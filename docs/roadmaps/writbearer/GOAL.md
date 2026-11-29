@@ -86,6 +86,8 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
   - **Picks:** every living merc picks its own, at every tier. Each offer is 3 cards, pick 1.
   - **Pool:** every common and elite offer holds at least 1 card for a spell that has a legendary. Each spell with a legendary pulls equally. Legendaries stack on one spell, and building one spell is the intended play. Spreading them weakens the pool's pull.
   - **Scaling:** commons and elites stack with no cap. In endless, no legendary is offered past the third (see open questions).
+  - **Story count:** a standard run offers 3 legendaries: 1 at the run's start, and 1 each for the bosses of phases 1 and 2. Later bosses give none in story (2026-11-29).
+  - **Labyrinth objective:** its traps deal 40% of max health, up from 12% and 22%, so two hits put down a merc or the bearer. The warnings stay, so the trap level is a test of reading them. Not an instant kill, as in the Labyrinth: a merc's death is permanent and the bearer's ends the run (orchestrator's call, 2026-11-29).
   - **Balance:** a naive run simulation (a whole run headless, picks made automatically, wins and deaths per phase over many seeds) gauges difficulty first. Per-rank gains and tier sizes are tuned from it.
   - **Gate reopened:** the seven jobs' skill sets did not pass the maintainer's review. builds-design reopens. The legendaries are redrawn and the maintainer reviews the skills again before more job work.
 - builds-design gate approved (2026-10-27): the seven jobs of doc 16, with mana costs, cooldowns and 20 new upgrades. Hazard Pay, Paid in Full, Haggler, Backstab and Night Eyes are dropped. If the Arcanist's element choice proves hard, split Fire and Frost into separate jobs or rework the elemental damage calculation.
@@ -97,11 +99,10 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 ## Open questions
 
+- Run length: story is 4 phases of 8 columns (`LAYERS` and `AREAS_PER_LAYER` in `src/gen/layers.ts`), the Labyrinth 3 acts of 4 to 5 challenge rooms. Keep it, or shorten it to match? With 3 legendaries, the bosses of phases 3 and 4 give none.
 - Endless legendary limit: which reading of "no legendary past the third" holds? (a) A spell holding all 3 of its legendaries leaves the legendary offers. (b) A merc gets no legendary after its third.
-- Story legendary count: start plus three bosses gives 4 picks, the Labyrinth gives 3 (start plus two act bosses). Is there a pick at the run's start, and how many in story? Maintainer to answer.
 - Mastery road reward: it no longer gives an elite upgrade. Drop it, or give it a new reward?
 - Waystation: matches the Labyrinth's Rest room. Should it gain a merchant that sells specific upgrades, as the Labyrinth's event rooms do? Not decided.
-- Labyrinth objective traps deal 12% or 22% of health. As the elite trap level, should they kill outright, as the Labyrinth's traps do?
 - Shards per merc level, or a party pool? Per merc level for now. Revisit if levels move to stage clears (one level per cleared stage). Blocks nothing.
 - Recruiting after the Guild House (taverns in phases 1 and 2, as doc 05 says) or Guild-only, as now? Blocks ie-party only.
 
