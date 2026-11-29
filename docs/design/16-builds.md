@@ -6,7 +6,7 @@ How a merc grows during a run. Option B, four spells with upgrades, is chosen (b
 
 These match `docs/roadmaps/writbearer/GOAL.md`. Where a later section disagrees, this section wins.
 
-**Upgrade tiers (2026-11-29).** The maintainer replaced the elite upgrades of this doc with four tiers, as Aghanim's Labyrinth's Scepter Shards: level (shards), common, elite and legendary. The full decision is in `docs/roadmaps/writbearer/GOAL.md` under "Upgrade tiers". Where this doc disagrees with it, GOAL.md wins: the upgrade tables below, the "one upgrade per spell" rule and the Waystation and Mastery sources are out of date until the doc is rewritten.
+**Upgrade tiers (2026-11-29).** The maintainer replaced the elite upgrades of this doc with four tiers, as Aghanim's Labyrinth's Scepter Shards: level (shards), common, elite and legendary. The full decision is in `docs/roadmaps/writbearer/GOAL.md` under "Upgrade tiers". Where this doc disagrees with it, GOAL.md wins: the elite upgrade tables in the job sections, the "one upgrade per spell" rule and the Waystation and Mastery sources are out of date. [Legendaries](#legendaries) replaces the upgrade tables.
 
 - Each job has 4 spells, known from level 1, and 1 innate passive with no rank and no choice.
 - Spells are listed in cast order. The AI casts the first spell whose rule wants to fire. The last spell is the always-ready filler.
@@ -16,6 +16,81 @@ These match `docs/roadmaps/writbearer/GOAL.md`. Where a later section disagrees,
 - There is no Auto spend. The player spends shards by hand.
 - Doc 09's trees are the pool for spells and upgrades. Synergies are dropped.
 - Per-rank gains are half of today's, so rank 10 is about today's rank 5.
+
+## Legendaries
+
+Approved by the maintainer on 2026-11-30. They replace the elite upgrade tables in the job sections below. The base spells, innates, mana costs and cooldowns in those sections stay. The tier rules are in `docs/roadmaps/writbearer/GOAL.md` under "Upgrade tiers".
+
+Rules every legendary follows:
+
+- **Stacking:** a spell can hold all 3 of its legendaries, so the 3 never cancel each other.
+- **Link:** each spell has a legendary that ties it to another of the merc's spells or to its innate. A linked spell fires free, at its own rank, and does not start its cooldown.
+- **Own numbers:** effects use the spell's own numbers, so its commons and elites keep growing them. `r` is the spell's rank.
+- **Damage:** each spell that deals no damage has one damage legendary, marked (damage) below. A merc that builds one spell always ends with damage. A no-damage spell is offered no damage lines until it holds that legendary.
+- **No number-only legendary.** A plain number belongs in the common and elite pools.
+
+### Vanguard
+
+| Spell | Legendaries |
+|---|---|
+| Intercept | **Oathbound:** when an enemy within 6 tiles starts an attack on the bearer, the Vanguard Intercepts it by itself, once per enemy every 4 s. **Bulldoze** (damage): the dash hits every enemy in its path for 120 + 10r%, knocks each 3 tiles away from the bearer and stuns it 1 s. **Hold the Line** (link): the landing casts Challenge. |
+| Challenge | **Whole Field:** taunts every enemy within 10 tiles. Taunted enemies deal 25% less damage. **Standard:** also plants a banner 3 tiles from the bearer, toward the largest group of enemies within 10 tiles. It has the Vanguard's health and armor. Enemies within 4 tiles of it stay taunted to it until it breaks. **Broken Ranks** (damage, link): every taunted enemy gets all 5 Sunder stacks and takes 80 + 6r% Earth damage. |
+| Shield Wall | **Phalanx:** every ally within 4 tiles gets the cover, and the formation can advance at half speed. **Reflect** (damage): blocked blows and projectiles go back at their sender for their own damage plus 50 + 5r%. **Counterblow** (link): each blocked melee blow casts Crush on the attacker, once per enemy per wall. |
+| Crush | **Rift:** splits the ground in a 10-tile line, a chasm nothing crosses for 6 s. Enemies on it are Petrified. **Stone Coffin:** a target Crush Petrifies becomes a wall for 8 s, then bursts for 300% of Crush's damage. **Tremor** (link): each Crush repeats on every stunned, rooted or Petrified enemy within 8 tiles. |
+
+### Warden
+
+| Spell | Legendaries |
+|---|---|
+| Cover | **Sanctuary:** also covers every ally within 4 tiles, for twice as long. **Body Double:** for the duration, monsters take the Warden for the bearer and cannot target the bearer. **Vendetta** (damage, link): every enemy that attacks the bearer or the Warden during Cover is marked. The Warden leaps to each in turn and strikes it for 100 + 8r%. |
+| Execute | **Headsman:** one swing executes every marked enemy within 5 tiles. **Regicide:** the threshold rises to 35%. On a boss, each hit takes 10% of its missing health. **Last Rites** (link): an execution marks every enemy within 4 tiles and resets Pursue. |
+| Tripwire | **Perimeter:** a 6-tile ring around the party that lasts the whole area. **Reversal** (damage): a triggered trap blasts the whole pack for 120 + 10r%, stuns it 1.5 s, and gives every merc a free hit on it. **Snapline** (link): a triggered trap casts Pursue on that enemy, from any distance. |
+| Pursue | **Hound:** chains through every marked enemy on the field, at 70% damage each. **Pack Hunt:** every melee merc leaps in with the Warden. **Death Warrant** (link): landing on a marked enemy below 20% casts Execute. |
+
+### Ranger
+
+| Spell | Legendaries |
+|---|---|
+| Snare | **Minefield** (damage): lays 6 snares in a ring around the bearer, renewed on each cast. Each roots and bites for 80 + 6r%. **Lure:** also drops a decoy that draws every non-boss within 10 tiles, and roots them all when it ends. **Live Wire** (link): a snared enemy acts as a small Lightning Rod while rooted. |
+| Lightning Rod | **Thunderstorm:** the field covers the whole area and strikes a random enemy every 0.5 s. **Conductor:** any ally's Storm hit inside the field arcs to every enemy in it. **Grounding** (link): enemies that die in the field leave a snare. |
+| Aimed Shot | **Railshot:** pierces everything in a line to the edge of the screen, walls included. **Opening Volley:** before the party is noticed, fires at every elite and captain in sight. **Rod Bolt** (link): plants a Lightning Rod where the shot ends. |
+| Charged Arrow | **Chain Lightning:** the chain keeps jumping while a new target is within 4 tiles. **Storm of Arrows:** fires one arrow at every enemy in reach. **Overload** (link, Static): a Shocked target explodes for 200% damage and Shock buildup within 3 tiles, which can set off the next Shocked enemy. |
+
+### Sellsword
+
+| Spell | Legendaries |
+|---|---|
+| Rush | **Bloodrush:** after landing, Rushes the next enemy attacking any ally, until none is left within 8 tiles. **Collar:** drags the target back to where the Sellsword started. **Dust Up** (link): the landing throws Pocket Sand in a ring. |
+| Pocket Sand | **Blind Brawl:** blinded enemies attack the nearest unit, friend or foe. **Turncoat:** pay gold, and the Human it hit with the most health fights for the party for the rest of the area. **Grit** (damage, link): blinded enemies get Hamstring's slow and bleed 15 + 2r% a second while blinded. |
+| Hamstring | **Hobble:** slows every enemy within 3 tiles, and a second slow roots. **Tendon Cut:** the slow lasts the rest of the area. **Follow-through** (link): casts Cleave on the target and its neighbors. |
+| Cleave | **Harvest:** a kill casts Cleave again at once. **Golden Edge:** each 100 gold the party carries adds 1% damage to all Sellsword spells. **Opening** (link): a hit on a blinded enemy resets Rush. |
+
+### Duelist
+
+| Spell | Legendaries |
+|---|---|
+| Duel | **Spectacle:** every non-elite within 8 tiles stops to watch, and they flee when the elite falls. **Kingslayer:** works on bosses. The party can still hit the boss, but it can attack only the Duelist. **En Garde** (damage, link, Riposte): Riposte's parry chance doubles during the Duel, and each parry counters for 120 + 10r%. |
+| Shadowstep | **Murder Chain:** a kill steps to the next caster or healer, with no limit. **Shadow:** leaves a copy that repeats the Duelist's attacks for 5 s. **Cut Through** (link): the arrival Lunges through the line behind the target. |
+| Lunge | **Untouchable:** every evade or parry fires Lunge as a critical. **Disarm:** the target cannot attack for 4 s. **Flurry Step** (link): casts Flurry on arrival. |
+| Flurry | **Blade Storm:** 3 s of spinning on the move, hitting everything within 2 tiles. **Hemorrhage:** bleed stacks with no limit and spreads when the bleeding enemy dies. **Vanishing Edge** (link): the last hit Shadowsteps to the next caster or healer. |
+
+### Arcanist
+
+| Spell | Legendaries |
+|---|---|
+| Frost Nova | **Glacier:** the whole area's ground freezes for 8 s. Enemies move 50% slower and Freeze lasts twice as long. **Frost Armor:** a Nova fires around any ally hit in melee, once per ally every 8 s. **Shard Ring** (link): fires a Frost Shard at every enemy outside the ring, within 8 tiles. |
+| Fireball | **Meteor:** a 5-tile hit for 300% that sets the ground alight. Friendly fire unless the Arcanist's effective Discipline is 60 or more. **Barrage:** one ball at every pack in sight. **Thermal Shock** (link): a Frozen enemy takes triple damage, and its Freeze ends in a Frost Nova. |
+| Frost Shard | **Shatter:** a Frozen non-boss it hits dies, and 6 shards fly out with Freeze buildup. **Permafrost:** Freeze never wears off while the target keeps being hit. **Twin Bolts** (link): each Frost Shard also fires a Firebolt. |
+| Firebolt | **Contagion:** Burn spreads every second, and burning enemies explode when they die. **Font:** each hit gives 2 mana to every ally. **Ember and Rime** (link): a kill casts Frost Nova around the corpse. |
+
+### Cleric
+
+| Spell | Legendaries |
+|---|---|
+| Ward | **Host Ward:** Wards the whole party, at 50% of the pool each. **Reflecting Ward** (damage): a Ward that breaks bursts on enemies within 2 tiles for the damage it absorbed. **Mending Ward** (link): a Ward that breaks casts Heal on its holder. |
+| Heal | **Resurrection:** can raise a dead merc. **Martyr:** when the Cleric dies, every dead ally in the area rises at 50%, and the Cleric rises 8 s later. **Wrath** (damage, link): each Heal also strikes the nearest enemy of the healed ally for the healed amount as Radiant damage, with Smite's bonus against Undead and Occult. |
+| Sacred Ground | **Hallowed Field** (damage): covers the whole area, heals every ally, and burns every enemy for 20 + 2r% Radiant damage a second, doubled on Undead and Occult. **Sanctuary:** no ally inside can drop below 1 health. **Bulwark of Faith** (link): the Wards of allies inside refill every second. |
+| Smite | **Exorcism:** destroys any non-boss Undead or Occult below 30%, and it explodes against others of its kind. **Judgement:** also strikes every enemy that hurt an ally in the last 3 s. **Holy Ground** (link): a kill lays a small Sacred Ground for 3 s. |
 
 ## What is wrong today
 
