@@ -6,6 +6,8 @@ How a merc grows during a run. Option B, four spells with upgrades, is chosen (b
 
 These match `docs/roadmaps/writbearer/GOAL.md`. Where a later section disagrees, this section wins.
 
+**Upgrade tiers (2026-11-29).** The maintainer replaced the elite upgrades of this doc with four tiers, as Aghanim's Labyrinth's Scepter Shards: level (shards), common, elite and legendary. The full decision is in `docs/roadmaps/writbearer/GOAL.md` under "Upgrade tiers". Where this doc disagrees with it, GOAL.md wins: the upgrade tables below, the "one upgrade per spell" rule and the Waystation and Mastery sources are out of date until the doc is rewritten.
+
 - Each job has 4 spells, known from level 1, and 1 innate passive with no rank and no choice.
 - Spells are listed in cast order. The AI casts the first spell whose rule wants to fire. The last spell is the always-ready filler.
 - Each spell holds at most 1 elite upgrade, which changes how the spell works. It is kept for the run.
