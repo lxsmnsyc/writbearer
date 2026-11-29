@@ -101,7 +101,10 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 ## Open questions
 
-- Run length: story is 4 phases of 8 columns (`LAYERS` and `AREAS_PER_LAYER` in `src/gen/layers.ts`), the Labyrinth 3 acts of 4 to 5 challenge rooms. Keep it, or shorten it to match? With 3 legendaries, the bosses of phases 3 and 4 give none.
+- Run length: story becomes 3 phases (maintainer, 2026-11-29), down from 4. Still open:
+  - Areas per phase: 8 columns today (`AREAS_PER_LAYER` in `src/gen/layers.ts`). The run simulation checks that the party is levelled enough for the final boss before this is fixed.
+  - Which of the four lore layers (the Marches, the Rift Road, the Undercroft, the Sunken Crown) goes or merges. `docs/design/10-lore.md` and the boss pools of `docs/design/13-bestiary.md` follow from it.
+  - Boss pools: doc 13 rolls each layer's boss from a pool of 3, 12 in all, and endless rolls from all 12. 4 are built (`src/content/bosses/`), 8 wait in bb-reeve-siege, bb-bishop-usurper, bb-bridge-lantern and bb-choir-regent. With 3 phases, 3 bosses lose their layer.
 - Endless legendary limit: which reading of "no legendary past the third" holds? (a) A spell holding all 3 of its legendaries leaves the legendary offers. (b) A merc gets no legendary after its third.
 - Shards per merc level, or a party pool? Per merc level for now. Revisit if levels move to stage clears (one level per cleared stage). Blocks nothing.
 - Recruiting after the Guild House (taverns in phases 1 and 2, as doc 05 says) or Guild-only, as now? Blocks ie-party only.
