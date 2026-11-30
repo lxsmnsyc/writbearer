@@ -1,6 +1,6 @@
 ---
 name: builds
-version: 4
+version: 5
 status: frozen
 defined_by: ut-rules
 ---
@@ -142,3 +142,4 @@ None usable before build-rules: nodes that need it start after it is frozen.
 - v2 (2026-10-27, frozen by build-rules): the final shape, with the temporary build registry and the helpers `giveSpells`, `cannotRaise`, `cannotUpgrade`, `upgradeOf` and `isBuilt`.
 - v3 (2026-11-30, frozen by ut-rules): upgrade tiers, stacking lines, pooled offers. Refined from the draft: `tier` optional (default elite), `describe`'s count optional, `patch` an object or a function, the damage rule keyed on a spell's damage legendary, the `requires` gate (asked for by tier-lines), and the added names `LEGENDARY_CAP`, `TIER_CARDS`, `tierOf`, `Held`, `heldOn`, `cannotPick`, `pickUpgrade`, `restoreUpgrades`, `castLinked` and `isLinkedCast`.
 - v4 (2026-11-30, change request from vanguard-tiers, accepted): `castLinked`, `isLinkedCast` and `countOf` live in `src/sim/links.ts`, which does not import the job registry. Job modules import them from there; `builds.ts` re-exports them. `castLinked` reads the folded spell from `unit.skills`.
+- v5 (2026-11-30, run-sim-tiers): `cannotUpgrade`, `applyUpgrade`, `offerUpgrades` and `upgradeOf` are deleted. Use `cannotPick`, `pickUpgrade` and `offerTier`. Mentions of them above are history.

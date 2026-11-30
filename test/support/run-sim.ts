@@ -25,8 +25,10 @@ import { type LayerMap, type MapNode, type Objective, generateLayerMap } from '.
 import { AREAS_PER_LAYER, LAYERS } from '../../src/gen/layers';
 import { type AreaPlan, type Stage, generateStage, monsterLevel } from '../../src/gen/stage';
 import {
+  type Upgrade,
   type Tier as UpgradeTier,
   cannotRaise,
+  legendariesOf,
   offerTier,
   pickUpgrade,
   raise,
@@ -39,6 +41,13 @@ import { Side } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 import dodge from './dodge';
 
+/**
+ * How a merc picks 1 of its 3 cards: `random` takes any card, `focus` takes
+ * the card for the spell that holds the most legendaries, as the intended
+ * play builds one spell.
+ */
+export type PickMode = 'random' | 'focus';
+
 /** What one simulated run is asked to do. */
 export interface RunOptions {
   seed: string;
@@ -46,6 +55,8 @@ export interface RunOptions {
   party: readonly JobKind[];
   phases: number;
   areasPerPhase: number;
+  // Default `random`
+  pick?: PickMode;
   // Gets a line for each fight area as it ends, to follow a run
   trace?: (line: string) => void;
 }
@@ -62,6 +73,8 @@ export interface PhaseResult {
   bossLevel: number;
   // Mean level of the living mercs as the boss fight begins
   mercLevelAtBoss: number | null;
+  // Share of the party's mercs alive as the boss fight begins
+  aliveAtBoss: number | null;
   mercsLost: number;
   // The bearer's lowest health share over the phase
   bearerLow: number;
@@ -100,16 +113,43 @@ const THREAT_REACH = 7;
 const DRINK_BELOW = 0.4;
 
 /**
- * Gives a merc an upgrade of a tier: it takes a random card of the 3 the game
- * offers. A merc with no card to take gets nothing. Every call into the
- * upgrade rules stays in here.
+ * Gives a merc an upgrade of a tier: it takes 1 card of the 3 the game
+ * offers, by `mode`. A merc with no card to take gets nothing. Every call
+ * into the upgrade rules stays in here.
  */
-export function pickUpgrades(merc: Unit, tier: UpgradeTier, rng: RNG): void {
+export function pickUpgrades(
+  merc: Unit,
+  tier: UpgradeTier,
+  rng: RNG,
+  mode: PickMode = 'random',
+): void {
   const offer = offerTier(merc, tier, rng);
   if (offer.length > 0) {
-    pickUpgrade(merc, rng.pick(offer));
+    pickUpgrade(merc, mode === 'focus' ? focusCard(merc, offer) : rng.pick(offer));
   }
   spendShards(merc);
+}
+
+// The card for the spell holding the most legendaries, the first spell on
+// a tie or when none holds one. A spell with no card gives way to the next.
+function focusCard(merc: Unit, offer: readonly Upgrade[]): Upgrade {
+  let best = offer[0];
+  let bestScore = -Infinity;
+  for (const card of offer) {
+    const order = merc.spells.findIndex((s) => s.id === card.spell);
+    // More legendaries first, then the earlier spell
+    const score = legendariesOf(merc, card.spell).length * 100 - order;
+    if (score > bestScore) {
+      best = card;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+/** A phase's boss level: one above the monsters of its last column. */
+export function bossLevelOf(phase: number): number {
+  return monsterLevel(phase * AREAS_PER_LAYER + AREAS_PER_LAYER - 1) + 1;
 }
 
 /** Spends every shard, each on the first spell below the rank cap. */
@@ -268,6 +308,7 @@ function traceLine(
 /** Plays one run through and reports each phase it reached. */
 export function simulateRun(options: RunOptions): RunResult {
   const { party, areasPerPhase } = options;
+  const mode = options.pick ?? 'random';
   const phases = Math.min(options.phases, LAYERS.length);
   const streams = new RunStreams(options.seed);
   const sim = new Sim(streams.get(1, Stream.Combat));
@@ -323,8 +364,9 @@ export function simulateRun(options: RunOptions): RunResult {
       reachedBoss: false,
       beatBoss: false,
       bossId,
-      bossLevel: monsterLevel(phase * AREAS_PER_LAYER + AREAS_PER_LAYER - 1) + 1,
+      bossLevel: bossLevelOf(phase),
       mercLevelAtBoss: null,
+      aliveAtBoss: null,
       mercsLost: 0,
       bearerLow: bearer.hp / bearer.derived.maxHp,
       fightTime: 0,
@@ -335,7 +377,7 @@ export function simulateRun(options: RunOptions): RunResult {
     // The run's start gives each living merc a legendary.
     if (phase === 0) {
       for (const m of living()) {
-        pickUpgrades(m, 'legendary', upgradeRng);
+        pickUpgrades(m, 'legendary', upgradeRng, mode);
       }
     }
     for (const [a, node] of path.entries()) {
@@ -357,13 +399,14 @@ export function simulateRun(options: RunOptions): RunResult {
         result.reachedBoss = true;
         const lv = living();
         result.mercLevelAtBoss = lv.reduce((n, m) => n + m.level, 0) / Math.max(1, lv.length);
+        result.aliveAtBoss = lv.length / Math.max(1, mercs.length);
       }
       // A Labyrinth needs the bearer through its traps and gates: counted
       // as cleared without play. It holds no packs.
       if (node.objective === 'maze') {
         result.objectives.push({ objective: 'maze', cleared: 'skipped' });
         for (const m of living()) {
-          pickUpgrades(m, 'elite', upgradeRng);
+          pickUpgrades(m, 'elite', upgradeRng, mode);
         }
         continue;
       }
@@ -434,7 +477,7 @@ export function simulateRun(options: RunOptions): RunResult {
         result.beatBoss = true;
         result.objectives.push({ objective: 'boss', cleared: 'played' });
         for (const m of bossGives(index) ? living() : []) {
-          pickUpgrades(m, 'legendary', upgradeRng);
+          pickUpgrades(m, 'legendary', upgradeRng, mode);
         }
         continue;
       }
@@ -443,7 +486,7 @@ export function simulateRun(options: RunOptions): RunResult {
         cleared: done ? 'played' : 'cap',
       });
       for (const m of living()) {
-        pickUpgrades(m, clearTier(node.kind, node.objective ?? 'hunt'), upgradeRng);
+        pickUpgrades(m, clearTier(node.kind, node.objective ?? 'hunt'), upgradeRng, mode);
       }
     }
     result.mercsLost = aliveBefore - living().length;
@@ -458,7 +501,10 @@ export interface PhaseRow {
   entered: number;
   reached: number;
   beat: number;
+  // Over the runs that reached the boss: the living mercs' mean level and
+  // the share of the party alive
   meanMercLevel: number | null;
+  meanAliveAtBoss: number | null;
   bossLevel: number;
   // Means over the runs that entered the phase, null if none did
   meanMercsLost: number | null;
@@ -510,7 +556,8 @@ export function report(runs: readonly RunResult[], phases: number): Report {
       meanMercLevel: mean(
         atBoss.flatMap((p) => (p.mercLevelAtBoss === null ? [] : [p.mercLevelAtBoss])),
       ),
-      bossLevel: monsterLevel(phase * AREAS_PER_LAYER + AREAS_PER_LAYER - 1) + 1,
+      meanAliveAtBoss: mean(atBoss.flatMap((p) => (p.aliveAtBoss === null ? [] : [p.aliveAtBoss]))),
+      bossLevel: bossLevelOf(phase),
       meanMercsLost: mean(here.map((p) => p.mercsLost)),
       meanBearerLow: mean(here.map((p) => p.bearerLow)),
       meanFightTime: mean(here.map((p) => p.fightTime)),
@@ -539,11 +586,12 @@ export function runSet(
   phases: number,
   areasPerPhase: number,
   trace?: (line: string) => void,
+  pick: PickMode = 'random',
 ): Report {
   const runs: RunResult[] = [];
   for (let s = 1; s <= seeds; s++) {
     trace?.(`seed S${s}`);
-    runs.push(simulateRun({ seed: `S${s}`, party, phases, areasPerPhase, trace }));
+    runs.push(simulateRun({ seed: `S${s}`, party, phases, areasPerPhase, trace, pick }));
   }
   return report(runs, phases);
 }
@@ -562,12 +610,12 @@ export function formatReport(title: string, r: Report): string {
     '',
     `${r.runs} runs, ${r.won} won. Ends: bearer died ${r.ends.bearer}, party died ${r.ends.party}, boss outlasted ${r.ends['boss-time']}.`,
     '',
-    '| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Boss level | Mercs lost | Bearer low | Fight time (s) |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Phase | Enter | Reach boss | Beat boss | Living merc level at boss | Mercs alive at boss | Boss level | Mercs lost | Bearer low | Fight time (s) |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const row of r.rows) {
     lines.push(
-      `| ${row.phase} | ${pct(row.entered, r.runs)} | ${pct(row.reached, r.runs)} | ${pct(row.beat, r.runs)} | ${fixed(row.meanMercLevel)} | ${row.bossLevel} | ${fixed(row.meanMercsLost, 2)} | ${pct(row.meanBearerLow, 1)} | ${fixed(row.meanFightTime, 0)} |`,
+      `| ${row.phase} | ${pct(row.entered, r.runs)} | ${pct(row.reached, r.runs)} | ${pct(row.beat, r.runs)} | ${fixed(row.meanMercLevel)} | ${pct(row.meanAliveAtBoss, 1)} | ${row.bossLevel} | ${fixed(row.meanMercsLost, 2)} | ${pct(row.meanBearerLow, 1)} | ${fixed(row.meanFightTime, 0)} |`,
     );
   }
   const cleared = Object.entries(r.objectives)

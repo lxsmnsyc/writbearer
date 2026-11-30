@@ -14,7 +14,6 @@ import { AREAS_PER_LAYER, LAYERS } from '../../gen/layers';
 import { BOSS_ROLL, rollBoss } from '../../content/bosses/index';
 import { type MiniBossId, miniBossesOf } from '../../content/minibosses';
 import { EVENT_BY_ID, pickEvent } from '../../content/events';
-import { seesAmbushes } from '../../content/jobs/warden/upgrades';
 import type GameState from './state';
 
 const AREA_ROW_STREAM = 100;
@@ -192,15 +191,13 @@ export function layerMap(g: GameState): {
   layer: number;
   title: string;
 } {
-  const foresight = seesAmbushes(g.sim);
   return {
-    // An Ambush shows as a Camp until the party has been there, unless a
-    // Warden with Never Surprised is in it.
+    // An Ambush shows as a Camp until the party has been there.
     map: {
       ...g.map,
       columns: g.map.columns.map((column, c) =>
         column.map((n, row) =>
-          foresight || g.path.some((p) => p.column === c && p.row === row) ? n : seenAs(n),
+          g.path.some((p) => p.column === c && p.row === row) ? n : seenAs(n),
         ),
       ),
     },

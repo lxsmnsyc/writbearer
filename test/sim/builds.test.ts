@@ -11,7 +11,6 @@ import {
   MAX_RANK,
   type Tier,
   type Upgrade,
-  applyUpgrade,
   cannotPick,
   castLinked,
   countOf,
@@ -19,7 +18,6 @@ import {
   isLinkedCast,
   legendariesOf,
   offerTier,
-  offerUpgrades,
   pickUpgrade,
   raise,
   rankCap,
@@ -172,13 +170,6 @@ describe('the build model', () => {
     expect(m.skills[3]).toEqual(cast);
   });
 
-  it('keeps the old one-upgrade-per-spell rule for the old offers', () => {
-    const m = merc();
-    expect(applyUpgrade(m, POOL[3])).toBeNull();
-    expect(applyUpgrade(m, POOL[4])).toBe('The spell already holds an upgrade.');
-    expect(m.upgrades.get('crush')).toEqual([POOL[3].id]);
-  });
-
   it('starts an upgrade’s passive at the spell’s rank, and again as the rank rises', () => {
     const ranks: number[] = [];
     let running = 0;
@@ -202,22 +193,6 @@ describe('the build model', () => {
     raise(m, 'crush');
     expect(ranks).toEqual([1, 2]);
     expect(running).toBe(1);
-  });
-
-  it('old offers give only upgrades of spells with none yet, the same for a seed', () => {
-    const m = merc();
-    withUpgrade(m, POOL[0]);
-    withUpgrade(m, POOL[3]);
-    const planned = upgrade('shieldWall', 7, { patch: undefined });
-    const pool = [...POOL, planned];
-    const offer = offerUpgrades(m, pool, new RNG(7), 3);
-    expect(offer).toHaveLength(3);
-    for (const u of offer) {
-      expect(['shieldWall', 'intercept']).toContain(u.spell);
-      expect(u).not.toBe(planned);
-    }
-    expect(offerUpgrades(m, pool, new RNG(7), 3)).toEqual(offer);
-    expect(offerUpgrades(m, pool, new RNG(7), 10)).toHaveLength(6);
   });
 
   it('loads the jobs’ upgrades from before the tiers as elites, held once', () => {

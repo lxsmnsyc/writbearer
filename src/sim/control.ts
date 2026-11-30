@@ -85,8 +85,8 @@ function hold(status: ActiveStatus): Lifecycle {
 
 /**
  * Mind control. The merc fights for the monsters until it ends. It no longer
- * counts as a party member (party wipe, morale, wages, experience), and
- * Cleanse lifts it. Ends early if its source dies.
+ * counts as a party member (party wipe, morale, wages, experience). Ends
+ * early if its source dies.
  */
 export const CONTROLLED: StatusDef = {
   id: 'controlled',

@@ -6,6 +6,8 @@
 //   --areas N      areas per phase, the boss's included (default 8)
 //   --party a,b,c  the jobs of one party; repeat for more sets. Without it,
 //                  the parties of test/sim/bosses.test.ts.
+//   --pick MODE    how a merc picks its card: random (default), or focus on
+//                  the spell holding the most legendaries
 //   --trace        print a line for each fight area as it ends
 //
 // The sim's code uses const enums and imports without extensions, which Node
@@ -36,15 +38,29 @@ const { values } = parseArgs({
     phases: { type: 'string', default: '3' },
     areas: { type: 'string', default: '8' },
     party: { type: 'string', multiple: true },
+    pick: { type: 'string', default: 'random' },
     trace: { type: 'boolean', default: false },
   },
 });
 
-const seeds = Number(values.seeds);
-const phases = Number(values.phases);
-const areas = Number(values.areas);
+// A whole number from an option, or an error naming the option
+function wholeNumber(name: string, text: string): number {
+  const n = Number(text);
+  if (!Number.isInteger(n)) {
+    throw new Error(`--${name} must be a whole number, not ${text}.`);
+  }
+  return n;
+}
+
+const seeds = wholeNumber('seeds', values.seeds);
+const phases = wholeNumber('phases', values.phases);
+const areas = wholeNumber('areas', values.areas);
 if (!(seeds >= 1 && phases >= 1 && phases <= 4 && areas >= 2)) {
   throw new Error('Needs --seeds >= 1, --phases 1 to 4 and --areas >= 2.');
+}
+const pick = values.pick;
+if (pick !== 'random' && pick !== 'focus') {
+  throw new Error(`--pick must be random or focus, not ${pick}.`);
 }
 
 const entry = fileURLToPath(new URL('../test/support/run-sim.ts', import.meta.url));
@@ -62,11 +78,11 @@ function print(line: string): void {
 }
 
 const parties = values.party ?? BOSS_TEST_PARTIES;
-print(`Run sim: ${seeds} seeds, ${phases} phases of ${areas} areas\n`);
+print(`Run sim: ${seeds} seeds, ${phases} phases of ${areas} areas, ${pick} picks\n`);
 for (const party of parties) {
   const jobs = sim.parseParty(party);
   const started = performance.now();
-  const report = sim.runSet(jobs, seeds, phases, areas, values.trace ? print : undefined);
+  const report = sim.runSet(jobs, seeds, phases, areas, values.trace ? print : undefined, pick);
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   print(`${sim.formatReport(jobs.join(', '), report)}\n(${seconds} s)\n`);
 }

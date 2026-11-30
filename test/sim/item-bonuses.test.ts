@@ -7,7 +7,7 @@ import { rankOf } from '../../src/content/skills';
 import { loadItem, saveItem } from '../../src/game/save';
 import { itemLines, plainItem } from '../../src/gen/loot';
 import { INTERCEPT } from '../../src/content/vanguard';
-import { MAX_RANK, type Upgrade, applyUpgrade } from '../../src/sim/builds';
+import { MAX_RANK, type Upgrade, pickUpgrade } from '../../src/sim/builds';
 import { EquipSlot, type ItemBase, ItemType } from '../../src/sim/item';
 import Sim from '../../src/sim/sim';
 import type { Modifier } from '../../src/sim/stats';
@@ -63,7 +63,7 @@ describe('spell rank bonus', () => {
     expect(rankOf(unit, 'heal')).toBe(base + 2);
     const martyr = JOBS.cleric.upgrades.find((u) => u.id === 'clMartyr');
     expect(martyr).toBeDefined();
-    expect(applyUpgrade(unit, martyr!)).toBeNull();
+    expect(pickUpgrade(unit, martyr!)).toBeNull();
     expect(rankOf(unit, 'heal')).toBe(base + 2);
     expect(rankOf(unit, 'smite')).toBe(rankOf(cleric(), 'smite'));
     unit.unequip(EquipSlot.Accessory1);
@@ -156,7 +156,7 @@ describe('rank bonus reaches upgrades and spells', () => {
     onTestFinished(() => {
       list.splice(list.indexOf(REACH), 1);
     });
-    expect(applyUpgrade(unit, REACH)).toBeNull();
+    expect(pickUpgrade(unit, REACH)).toBeNull();
     const base = unit.skillRank('heal');
     expect(unit.kit.reach).toBeCloseTo(reach + 0.5 * base);
     wear(unit, [{ spell: 'heal', rank: 2 }]);
@@ -188,7 +188,7 @@ describe('rank bonus reaches upgrades and spells', () => {
     onTestFinished(() => {
       list.splice(list.indexOf(COUNTED), 1);
     });
-    expect(applyUpgrade(unit, COUNTED)).toBeNull();
+    expect(pickUpgrade(unit, COUNTED)).toBeNull();
     expect(starts).toBe(1);
     // Heal gear leaves the Smite upgrade alone
     wear(unit, [{ spell: 'heal', rank: 1 }]);

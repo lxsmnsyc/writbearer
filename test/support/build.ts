@@ -1,4 +1,4 @@
-import { type Upgrade, applyUpgrade, cannotRaise, raise, upgradeById } from '../../src/sim/builds';
+import { type Upgrade, cannotRaise, pickUpgrade, raise, upgradeById } from '../../src/sim/builds';
 import type { Passive, Skill } from '../../src/sim/skill';
 import type Unit from '../../src/sim/unit';
 
@@ -31,7 +31,7 @@ export function withUpgrade(m: Unit, upgrade: Upgrade): void {
   if (upgradeById(upgrade.id) !== upgrade) {
     throw new Error(`${upgrade.id} is not one of a job's upgrades.`);
   }
-  const why = applyUpgrade(m, upgrade);
+  const why = pickUpgrade(m, upgrade);
   if (why) {
     throw new Error(why);
   }

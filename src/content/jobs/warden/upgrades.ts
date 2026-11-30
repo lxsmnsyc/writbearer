@@ -803,24 +803,6 @@ const deathWarrant = (spell: Skill): Partial<Skill> =>
     }
   });
 
-// ---------- The old Ambush hooks ----------
-
-// Never Surprised is no longer an upgrade, so no Warden watches an Ambush.
-// The map and the Ambush objective still call these.
-
-/** Whether the party sees Ambushes for what they are on the map. */
-export const seesAmbushes = (_sim: Sim): boolean => false;
-
-/** An Ambush springs: no Warden sets a Tripwire at the entrance now. */
-export function springAmbush(_sim: Sim, _entrance: { x: number; z: number }): void {
-  // Nothing: it was Never Surprised
-}
-
-/** An Ambush's monsters arrive: none are stunned now. */
-export function ambushersArrive(_sim: Sim, _units: readonly Unit[]): void {
-  // Nothing: it was Never Surprised
-}
-
 // ---------- The upgrades ----------
 
 const WARDEN_UPGRADES: Upgrade[] = [

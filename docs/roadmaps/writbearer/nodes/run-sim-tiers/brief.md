@@ -1,7 +1,7 @@
 ---
 id: run-sim-tiers
 title: Run the simulation on the upgrade tiers and drop the v2 helpers
-status: active
+status: done
 priority: must
 type: feature
 outline: false
@@ -15,7 +15,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 230000
 owns:
   - test/support/run-sim.ts
   - tools/run-sim.ts
