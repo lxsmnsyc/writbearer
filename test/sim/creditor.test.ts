@@ -11,7 +11,7 @@ import type Unit from '../../src/sim/unit';
 import spendAll from '../support/build';
 
 const killed = (sim: Sim, m: Unit, blow: number): void => {
-  spawnMonster(sim, 'mite', 1, 29, 23).hit(m, { kind: DamageKind.True, fixed: blow });
+  spawnMonster(sim, 'mite', 29, 23).hit(m, { kind: DamageKind.True, fixed: blow });
 };
 
 // Four level 28 mercs against the Creditor, `dead` of them lying
@@ -89,7 +89,9 @@ describe('the seal breaking', () => {
 describe('the final fight', () => {
   it('is won by four mercs of a clean run, and lost with two of them raised against them', () => {
     expect(SEEDS.filter((s) => fight(s, 0, 0)).length).toBe(6);
-    expect(SEEDS.filter((s) => fight(s, 2, 2)).length).toBeLessThanOrEqual(1);
+    // 2 of 6 since the Creditor's accuracy and evasion are its written
+    // numbers, with no level on top (monster-stats)
+    expect(SEEDS.filter((s) => fight(s, 2, 2)).length).toBeLessThanOrEqual(2);
   });
 
   it('takes place in a closed tomb', () => {

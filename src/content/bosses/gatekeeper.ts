@@ -4,7 +4,7 @@ import { BESTIARY } from '../bestiary';
 import { CHARGE, CLEAVE, slam } from '../boss-moves';
 import { CARD_BY_MONSTER } from '../cards';
 import { MONSTERS, spawnMonster } from '../roster';
-import { FIXED_LEVEL, atHealth, call, scaleBoss } from './shared';
+import { atHealth, call, scaleBoss } from './shared';
 import type { BossDef } from './types';
 
 /**
@@ -13,7 +13,7 @@ import type { BossDef } from './types';
  * of his guard come, and he starts slamming the ground around him.
  */
 function spawnGatekeeper(sim: Sim, x: number, z: number, scale = 1): Unit {
-  const boss = spawnMonster(sim, 'gatekeeper', FIXED_LEVEL, x, z);
+  const boss = spawnMonster(sim, 'gatekeeper', x, z);
   scaleBoss(boss, scale);
   let wounded = false;
   boss.skills.push(

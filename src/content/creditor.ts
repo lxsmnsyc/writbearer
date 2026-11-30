@@ -7,7 +7,6 @@ import { strike } from '../sim/sim';
 import { DREAD } from '../sim/statuses';
 import { DamageFlags, Side } from '../sim/types';
 import type Unit from '../sim/unit';
-import { FIXED_LEVEL } from './bosses/shared';
 import { spawnMonster } from './roster';
 
 // The end of the run, from the lore: the seal breaks at the tomb, and the
@@ -74,7 +73,7 @@ export interface Reveal {
  * bearer have nothing left to guard.
  */
 export function reveal(sim: Sim, bearer: Unit, souls: number): Reveal {
-  const creditor = spawnMonster(sim, 'creditor', FIXED_LEVEL, bearer.x, bearer.z);
+  const creditor = spawnMonster(sim, 'creditor', bearer.x, bearer.z);
   creditor.angle = bearer.angle;
   const share = souls * SOUL_SHARE;
   creditor.setBonus('souls', [

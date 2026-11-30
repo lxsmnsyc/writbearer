@@ -60,7 +60,7 @@ describe('passives', () => {
   it('Sunder, the innate: melee hits strip armor, stacking, then it grows back', () => {
     const sim = new Sim(1);
     const vanguard = spawnMerc(sim, 'vanguard', 5, 0, 0);
-    const soldier = spawnMonster(sim, 'hollowSoldier', 4, 30, 0);
+    const soldier = spawnMonster(sim, 'hollowSoldier', 30, 0);
     alwaysHit(sim);
     const armor = soldier.derived.armor;
     // True damage skips the hit roll, so both hits land.
@@ -88,7 +88,7 @@ describe('new skills', () => {
     const sim = new Sim(2);
     spawnBearer(sim, 0, 0);
     const ranger = spawnMerc(sim, 'ranger', 5, -1, 0);
-    const penitent = spawnMonster(sim, 'penitent', 4, 6, 0);
+    const penitent = spawnMonster(sim, 'penitent', 6, 0);
     penitent.aware = true;
     sim.tick();
     expect(ranger.startCast(SNARE, null)).toBe(true);
@@ -102,8 +102,8 @@ describe('new skills', () => {
   it('Charged Arrow leaps to a second enemy', () => {
     const sim = new Sim(3);
     const ranger = spawnMerc(sim, 'ranger', 5, 0, 0);
-    const first = spawnMonster(sim, 'hollowSoldier', 4, 5, 0);
-    const second = spawnMonster(sim, 'hollowSoldier', 4, 6.5, 1);
+    const first = spawnMonster(sim, 'hollowSoldier', 5, 0);
+    const second = spawnMonster(sim, 'hollowSoldier', 6.5, 1);
     for (const m of [first, second]) {
       m.kit.moveSpeed = 0;
     }
@@ -125,7 +125,7 @@ describe('new skills', () => {
     const sim = new Sim(4);
     const bearer = spawnBearer(sim, 0, 0);
     const vanguard = spawnMerc(sim, 'vanguard', 5, -4, 0);
-    const penitent = spawnMonster(sim, 'penitent', 4, 3, 0);
+    const penitent = spawnMonster(sim, 'penitent', 3, 0);
     penitent.aware = true;
     penitent.kit.moveSpeed = 0;
     sim.tick();

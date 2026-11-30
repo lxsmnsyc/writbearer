@@ -14,10 +14,7 @@ export interface PhaseStats {
 
 /**
  * A template whose derived stats equal `s`, with no growth per level and no
- * stat points that scale health or attack. Health and attack are exact at
- * any level. Accuracy and evasion still add the unit's level, and soft
- * defense still grows with it, until monster-stats makes spawn ignore level
- * for monsters.
+ * stat points. A monster spawns at level 0, so every stat is exact.
  */
 export function fixedStats(
   s: PhaseStats,

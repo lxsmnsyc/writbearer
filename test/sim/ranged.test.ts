@@ -21,7 +21,7 @@ describe('ranged monsters', () => {
     spawnBearer(sim, 30, 30);
     const merc = spawnMerc(sim, 'vanguard', 5, 10, 10);
     merc.toggles = { ...copyToggles(DEFAULT_TOGGLES), chase: 0 };
-    const archer = spawnMonster(sim, 'hollowArcher', 5, 15, 10);
+    const archer = spawnMonster(sim, 'hollowArcher', 15, 10);
     archer.aware = true;
     let fired = false;
     for (let t = 0; t < 3 && !fired; t += DT) {
@@ -37,7 +37,7 @@ describe('ranged monsters', () => {
     spawnBearer(sim, 35, 35);
     const merc = spawnMerc(sim, 'vanguard', 5, 20, 20);
     merc.toggles = { ...copyToggles(DEFAULT_TOGGLES), chase: 0 };
-    const slinger = spawnMonster(sim, 'penitentSlinger', 5, 21.5, 20);
+    const slinger = spawnMonster(sim, 'penitentSlinger', 21.5, 20);
     slinger.aware = true;
     const before = slinger.distanceTo(merc);
     for (let t = 0; t < 0.6; t += DT) {
@@ -89,7 +89,7 @@ describe('Multishot', () => {
       const m = spawnMerc(sim, 'vanguard', 5, x, z);
       m.toggles = { ...copyToggles(DEFAULT_TOGGLES), chase: 0 };
     }
-    const archer = spawnMonster(sim, 'hollowArcher', 5, 15, 12, { elite: true });
+    const archer = spawnMonster(sim, 'hollowArcher', 15, 12, { elite: true });
     affixesOf(sim).give(archer, 'multishot');
     archer.aware = true;
     let most = 0;
@@ -103,7 +103,7 @@ describe('Multishot', () => {
 
   it('is the Bone Quartermaster’s, with archers at its side', () => {
     const sim = field();
-    const { boss, escort } = spawnMiniBoss(sim, MINI_BOSSES.boneQuartermaster, 10, 20, 20);
+    const { boss, escort } = spawnMiniBoss(sim, MINI_BOSSES.boneQuartermaster, 20, 20);
     expect(boss.volley).toBe(3);
     expect(escort.filter((u) => u.kind === 'hollowArcher')).toHaveLength(2);
   });

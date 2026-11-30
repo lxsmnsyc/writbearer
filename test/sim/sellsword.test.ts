@@ -67,7 +67,7 @@ function setup(seed: number, x: number, z = 0): { sim: Sim; sword: Unit; foe: Un
   const sword = spawnMerc(sim, 'sellsword', 8, 0, 0, quiet());
   sword.kit.interval = 99;
   sword.kit.moveSpeed = 0;
-  const foe = spawnMonster(sim, 'hollowSoldier', 8, x, z);
+  const foe = spawnMonster(sim, 'hollowSoldier', x, z);
   foe.kit.moveSpeed = 2;
   foe.kit.interval = 99;
   foe.aware = true;
@@ -88,7 +88,7 @@ describe('the Sellsword job', () => {
     const bearer = spawnBearer(sim, 0, 0);
     const sword = spawnMerc(sim, 'sellsword', 5, 1, 0);
     for (const x of [3, 4]) {
-      spawnMonster(sim, 'hollowSoldier', 3, x, 0.5).aware = true;
+      spawnMonster(sim, 'hollowSoldier', x, 0.5).aware = true;
     }
     expect(sword.spells).toHaveLength(4);
     sim.run(60, () => !bearer.alive || sim.living(Side.Monster).length === 0);
@@ -126,8 +126,8 @@ describe('Rush', () => {
 describe('Pocket Sand', () => {
   it('builds blind in a cone and leaves those behind alone', () => {
     const { sim, sword, foe } = setup(2, 2, 0);
-    const beside = spawnMonster(sim, 'hollowSoldier', 8, 2, 0.8);
-    const behind = spawnMonster(sim, 'hollowSoldier', 8, -2, 0);
+    const beside = spawnMonster(sim, 'hollowSoldier', 2, 0.8);
+    const behind = spawnMonster(sim, 'hollowSoldier', -2, 0);
     beside.aware = true;
     behind.aware = true;
     expect(sword.startCast(POCKET_SAND, foe)).toBe(true);
@@ -193,11 +193,11 @@ describe('Cleave', () => {
   it('hits up to 3 enemies in the front arc, and none behind', () => {
     const { sim, sword, foe } = setup(2, 1);
     const crowd = [
-      spawnMonster(sim, 'hollowSoldier', 8, 1, 0.5),
-      spawnMonster(sim, 'hollowSoldier', 8, 1, -0.5),
-      spawnMonster(sim, 'hollowSoldier', 8, 0.9, 0.2),
+      spawnMonster(sim, 'hollowSoldier', 1, 0.5),
+      spawnMonster(sim, 'hollowSoldier', 1, -0.5),
+      spawnMonster(sim, 'hollowSoldier', 0.9, 0.2),
     ];
-    const behind = spawnMonster(sim, 'hollowSoldier', 8, -0.9, 0);
+    const behind = spawnMonster(sim, 'hollowSoldier', -0.9, 0);
     for (const e of [...crowd, behind]) {
       e.aware = true;
     }
@@ -222,7 +222,7 @@ describe('Cleave', () => {
 
   it('spares a unit that CheckTarget forbids, as a Duel bond does', () => {
     const { sim, sword, foe } = setup(2, 1);
-    const other = spawnMonster(sim, 'hollowSoldier', 8, 1, 0.4);
+    const other = spawnMonster(sim, 'hollowSoldier', 1, 0.4);
     other.aware = true;
     sim.on(SimEvents.CheckTarget, ValuePriority.Post, (event) => {
       if (event.target === other) {
@@ -241,7 +241,7 @@ describe('Second Wind', () => {
     const sim = new Sim(1);
     spawnBearer(sim, 0, 0);
     const sword = spawnMerc(sim, 'sellsword', 8, 1, 0, quiet());
-    const foe = spawnMonster(sim, 'hollowSoldier', 8, 6, 0);
+    const foe = spawnMonster(sim, 'hollowSoldier', 6, 0);
     const max = sword.derived.maxHp;
     const healed: number[] = [];
     sim.on(SimEvents.UnitHeal, HealPriority.Post, (event) => {
@@ -270,7 +270,7 @@ describe('Second Wind', () => {
       const sim = new Sim(seed);
       spawnBearer(sim, 0, 0);
       const sword = spawnMerc(sim, 'sellsword', 8, 1, 0, quiet());
-      const foe = spawnMonster(sim, 'hollowSoldier', 8, 6, 0);
+      const foe = spawnMonster(sim, 'hollowSoldier', 6, 0);
       let n = 0;
       sim.on(SimEvents.UnitHeal, HealPriority.Post, (event) => {
         if (event.target === sword) {

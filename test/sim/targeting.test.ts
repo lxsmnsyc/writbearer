@@ -33,7 +33,7 @@ describe('CheckTarget', () => {
     const sim = field();
     const bearer = spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const a = spawnMonster(sim, 'hollowArcher', 5, 15, 10);
+    const a = spawnMonster(sim, 'hollowArcher', 15, 10);
     expect(canTarget(merc, a)).toBe(true);
     expect(canTarget(a, merc)).toBe(true);
     expect(canTarget(merc, bearer)).toBe(false);
@@ -46,8 +46,8 @@ describe('CheckTarget', () => {
     const sim = field();
     spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const near = spawnMonster(sim, 'hollowArcher', 5, 14, 10);
-    const far = spawnMonster(sim, 'hollowArcher', 5, 17, 10);
+    const near = spawnMonster(sim, 'hollowArcher', 14, 10);
+    const far = spawnMonster(sim, 'hollowArcher', 17, 10);
     near.aware = true;
     far.aware = true;
     forbid(sim, near);
@@ -59,7 +59,7 @@ describe('CheckTarget', () => {
     const sim = field();
     spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const a = spawnMonster(sim, 'hollowArcher', 5, 14, 10);
+    const a = spawnMonster(sim, 'hollowArcher', 14, 10);
     a.aware = true;
     sim.tick(DT);
     expect(merc.target).toBe(a);
@@ -73,7 +73,7 @@ describe('CheckTarget', () => {
     spawnBearer(sim, 30, 30);
     const taunter = spawnMerc(sim, 'vanguard', 5, 12, 10);
     const other = spawnMerc(sim, 'vanguard', 5, 20, 10);
-    const monster = spawnMonster(sim, 'hollowArcher', 5, 16, 10);
+    const monster = spawnMonster(sim, 'hollowArcher', 16, 10);
     monster.aware = true;
     monster.addStatus(TAUNTED, taunter);
     forbid(sim, taunter);
@@ -85,8 +85,8 @@ describe('CheckTarget', () => {
     const sim = field();
     spawnBearer(sim, 30, 30);
     const merc = spawnMerc(sim, 'ranger', 5, 10, 10);
-    const a = spawnMonster(sim, 'hollowArcher', 5, 14, 10);
-    const b = spawnMonster(sim, 'hollowArcher', 5, 16, 10);
+    const a = spawnMonster(sim, 'hollowArcher', 14, 10);
+    const b = spawnMonster(sim, 'hollowArcher', 16, 10);
     forbid(sim, a);
     sim.fire(merc, b, { speed: 14, pierce: true, options: {} });
     for (let t = 0; t < 1; t += DT) {
@@ -100,7 +100,7 @@ describe('CheckTarget', () => {
     const sim = field();
     const bearer = spawnBearer(sim, 30, 30);
     const merc = spawnMerc(sim, 'vanguard', 5, 10, 10);
-    const a = spawnMonster(sim, 'hollowArcher', 5, 12, 10);
+    const a = spawnMonster(sim, 'hollowArcher', 12, 10);
     a.kit.moveSpeed = 0;
     forbid(sim, a);
     sim.traps.push({
@@ -147,7 +147,7 @@ describe('CheckTarget', () => {
     spawnBearer(sim, 30, 30);
     const near = spawnMerc(sim, 'vanguard', 5, 10, 10);
     const far = spawnMerc(sim, 'vanguard', 5, 14, 10);
-    const cantor = spawnMonster(sim, 'cantor', 5, 11, 10);
+    const cantor = spawnMonster(sim, 'cantor', 11, 10);
     cantor.aware = true;
     forbid(sim, near);
     sim.tick(DT);
@@ -159,7 +159,7 @@ describe('CheckTarget', () => {
     const sim = field();
     spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const a = spawnMonster(sim, 'hollowArcher', 5, 20, 10);
+    const a = spawnMonster(sim, 'hollowArcher', 20, 10);
     a.kit.moveSpeed = 0;
     let released = 0;
     const skill: Skill = {
@@ -190,8 +190,8 @@ describe('CheckTarget', () => {
     const sim = field();
     spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const a = spawnMonster(sim, 'hollowArcher', 5, 14, 10);
-    const b = spawnMonster(sim, 'hollowArcher', 5, 18, 10);
+    const a = spawnMonster(sim, 'hollowArcher', 14, 10);
+    const b = spawnMonster(sim, 'hollowArcher', 18, 10);
     a.aware = true;
     b.aware = true;
     merc.heard = { shout: Shout.Focus, from: 0, until: 99, target: b };
@@ -205,7 +205,7 @@ describe('CheckTarget', () => {
     spawnBearer(sim, 30, 30);
     const merc = spawnMerc(sim, 'vanguard', 5, 10, 10);
     spawnMerc(sim, 'vanguard', 5, 10, 14);
-    const monster = spawnMonster(sim, 'penitent', 5, 14, 10);
+    const monster = spawnMonster(sim, 'penitent', 14, 10);
     monster.aware = true;
     setZone(sim, {
       kind: 'bait',
@@ -227,7 +227,7 @@ describe('CheckTarget', () => {
     const sim = field();
     spawnBearer(sim, 30, 30);
     const owner = spawnMerc(sim, 'vanguard', 5, 10, 10);
-    const monster = spawnMonster(sim, 'penitent', 5, 14, 10);
+    const monster = spawnMonster(sim, 'penitent', 14, 10);
     monster.aware = true;
     setZone(sim, {
       kind: 'bait',
@@ -249,14 +249,14 @@ describe('CheckTarget', () => {
     const sim = field();
     const bearer = spawnBearer(sim, 16, 10);
     const blocker = spawnMerc(sim, 'vanguard', 5, 11, 10);
-    const monster = spawnMonster(sim, 'penitent', 5, 10, 10);
+    const monster = spawnMonster(sim, 'penitent', 10, 10);
     monster.aware = true;
     sim.tick(DT);
     expect(monster.swingTarget).toBe(blocker);
     const sim2 = field();
     spawnBearer(sim2, 16, 10);
     const blocker2 = spawnMerc(sim2, 'vanguard', 5, 11, 10);
-    const monster2 = spawnMonster(sim2, 'penitent', 5, 10, 10);
+    const monster2 = spawnMonster(sim2, 'penitent', 10, 10);
     monster2.aware = true;
     forbid(sim2, blocker2);
     sim2.tick(DT);
@@ -269,8 +269,8 @@ describe('CheckTarget', () => {
     spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'ranger', 5, 10, 10);
     merc.volley = 3;
-    const a = spawnMonster(sim, 'hollowArcher', 5, 13, 10);
-    const b = spawnMonster(sim, 'hollowArcher', 5, 13, 11);
+    const a = spawnMonster(sim, 'hollowArcher', 13, 10);
+    const b = spawnMonster(sim, 'hollowArcher', 13, 11);
     for (const m of [a, b]) {
       m.aware = true;
       m.kit.moveSpeed = 0;
@@ -293,7 +293,7 @@ describe('CheckTarget', () => {
     const sim = field();
     spawnBearer(sim, 30, 30);
     const merc = spawnMerc(sim, 'vanguard', 5, 10, 10);
-    const a = spawnMonster(sim, 'hollowArcher', 5, 10.8, 10);
+    const a = spawnMonster(sim, 'hollowArcher', 10.8, 10);
     a.kit.moveSpeed = 0;
     expect(merc.startAttack(a)).toBe(true);
     forbid(sim, a);
@@ -308,7 +308,7 @@ describe('CheckTarget', () => {
     const sim = field();
     spawnBearer(sim, 30, 30);
     const merc = spawnMerc(sim, 'vanguard', 5, 10, 10);
-    const a = spawnMonster(sim, 'hollowArcher', 5, 12, 10);
+    const a = spawnMonster(sim, 'hollowArcher', 12, 10);
     a.kit.moveSpeed = 0;
     let released = 0;
     const skill: Skill = {
@@ -338,7 +338,7 @@ describe('CheckTarget', () => {
     const sim = field();
     spawnBearer(sim, 30, 30);
     const merc = spawnMerc(sim, 'ranger', 5, 10, 10);
-    const a = spawnMonster(sim, 'hollowArcher', 5, 20, 10);
+    const a = spawnMonster(sim, 'hollowArcher', 20, 10);
     a.kit.moveSpeed = 0;
     sim.fire(merc, a, { speed: 14, homing: true, options: {} });
     forbid(sim, a);
@@ -353,7 +353,7 @@ describe('CheckTarget', () => {
     const sim = field();
     spawnBearer(sim, 30, 30);
     const merc = spawnMerc(sim, 'ranger', 5, 10, 10);
-    const a = spawnMonster(sim, 'hollowArcher', 5, 14, 10);
+    const a = spawnMonster(sim, 'hollowArcher', 14, 10);
     a.kit.moveSpeed = 0;
     merc.addStatus(STUN, a, 99);
     let asked = 0;

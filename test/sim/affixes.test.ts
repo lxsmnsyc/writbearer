@@ -40,8 +40,8 @@ describe('elite affixes', () => {
 
   it('share the first with the pack at half strength, if it is one they can share', () => {
     const sim = arena();
-    const elite = spawnMonster(sim, 'hollowSoldier', 8, 10, 10, { elite: true });
-    const mate = spawnMonster(sim, 'husk', 8, 11, 10);
+    const elite = spawnMonster(sim, 'hollowSoldier', 10, 10, { elite: true });
+    const mate = spawnMonster(sim, 'husk', 11, 10);
     const pace = mate.kit.moveSpeed;
     giveAffixes(sim, elite, [mate], ['swift', 'might']);
     expect(affixesOf(sim).of(elite)).toEqual(['swift', 'might']);
@@ -51,7 +51,7 @@ describe('elite affixes', () => {
 
   it('Stoneskin adds armor, and the Enchanted turn its hits to their element', () => {
     const sim = arena();
-    const u = spawnMonster(sim, 'husk', 8, 10, 10);
+    const u = spawnMonster(sim, 'husk', 10, 10);
     const armor = u.derived.armor;
     affixesOf(sim).give(u, 'stoneskin');
     affixesOf(sim).give(u, 'frostEnchanted');
@@ -61,13 +61,13 @@ describe('elite affixes', () => {
 
   it('Vampiric heals from what it deals, and Thorns throws back melee damage', () => {
     const sim = arena();
-    const vamp = spawnMonster(sim, 'husk', 8, 10, 10);
+    const vamp = spawnMonster(sim, 'husk', 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 8, 11, 10);
     affixesOf(sim).give(vamp, 'vampiric');
     vamp.hp = 10;
     strike(vamp, merc, 40);
     expect(vamp.hp).toBeGreaterThan(10);
-    const thorny = spawnMonster(sim, 'husk', 8, 20, 20);
+    const thorny = spawnMonster(sim, 'husk', 20, 20);
     affixesOf(sim).give(thorny, 'thorns');
     const hp = merc.hp;
     merc.hit(thorny, { kind: DamageKind.Physical, range: Range.Melee, flags: 0, fixed: 40 });
@@ -76,7 +76,7 @@ describe('elite affixes', () => {
 
   it('Warded takes magic first, and refills after a while unhit, unless kept from it', () => {
     const sim = arena();
-    const u = spawnMonster(sim, 'penitent', 8, 10, 10);
+    const u = spawnMonster(sim, 'penitent', 10, 10);
     const run = affixesOf(sim);
     run.give(u, 'warded');
     const { most } = run.wardOf(u);
@@ -101,9 +101,9 @@ describe('elite affixes', () => {
 
   it('Bound shares a hit among the group', () => {
     const sim = arena();
-    const a = spawnMonster(sim, 'husk', 8, 10, 10);
-    const b = spawnMonster(sim, 'husk', 8, 11, 10);
-    const c = spawnMonster(sim, 'husk', 8, 12, 10);
+    const a = spawnMonster(sim, 'husk', 10, 10);
+    const b = spawnMonster(sim, 'husk', 11, 10);
+    const c = spawnMonster(sim, 'husk', 12, 10);
     affixesOf(sim).bind([a, b, c]);
     const full = a.hp;
     const merc = spawnMerc(sim, 'vanguard', 8, 9, 10);
@@ -116,9 +116,9 @@ describe('elite affixes', () => {
 
   it('Might strengthens the pack near it while it lives, and Mending heals it', () => {
     const sim = arena();
-    const lead = spawnMonster(sim, 'penitent', 8, 10, 10);
-    const near = spawnMonster(sim, 'husk', 8, 12, 10);
-    const far = spawnMonster(sim, 'husk', 8, 30, 30);
+    const lead = spawnMonster(sim, 'penitent', 10, 10);
+    const near = spawnMonster(sim, 'husk', 12, 10);
+    const far = spawnMonster(sim, 'husk', 30, 30);
     const run = affixesOf(sim);
     const atk = near.derived.atkMax;
     run.give(lead, 'might');
@@ -138,10 +138,10 @@ describe('elite affixes', () => {
 
   it('Herald wakes the next pack in the area and sends it to the fight', () => {
     const sim = arena();
-    const herald = spawnMonster(sim, 'penitent', 8, 10, 10);
+    const herald = spawnMonster(sim, 'penitent', 10, 10);
     herald.aware = true;
-    const next = [spawnMonster(sim, 'husk', 8, 25, 25), spawnMonster(sim, 'husk', 8, 26, 25)];
-    const farther = spawnMonster(sim, 'husk', 8, 38, 2);
+    const next = [spawnMonster(sim, 'husk', 25, 25), spawnMonster(sim, 'husk', 26, 25)];
+    const farther = spawnMonster(sim, 'husk', 38, 2);
     affixesOf(sim).give(herald, 'herald');
     for (let t = 0; t < 10.1; t += 0.05) {
       affixesOf(sim).update(0.05);
@@ -153,7 +153,7 @@ describe('elite affixes', () => {
 
   it('Fire Enchanted bursts as it dies, shown first, sparing monsters', () => {
     const sim = arena();
-    const u = spawnMonster(sim, 'husk', 8, 10, 10);
+    const u = spawnMonster(sim, 'husk', 10, 10);
     affixesOf(sim).give(u, 'fireEnchanted');
     u.hit(u, { kind: DamageKind.True, fixed: u.derived.maxHp * 2, flags: DamageFlags.Redirected });
     expect(sim.warnings).toHaveLength(1);

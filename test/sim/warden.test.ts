@@ -49,8 +49,8 @@ describe('the Warden job', () => {
       const bearer = spawnBearer(sim, 0, 0);
       const warden = spawnMerc(sim, 'warden', 5, 0.8, 0.5);
       spawnMerc(sim, 'ranger', 5, -0.6, -0.6);
-      spawnMonster(sim, 'hollowSoldier', 4, 9, 0.5);
-      spawnMonster(sim, 'penitent', 4, 9.5, -0.5);
+      spawnMonster(sim, 'hollowSoldier', 9, 0.5);
+      spawnMonster(sim, 'penitent', 9.5, -0.5);
       bearer.order = { x: 10, z: 0 };
       sim.run(90, () => sim.living(Side.Monster).length === 0 || !bearer.alive);
       expect(bearer.alive).toBe(true);
@@ -66,7 +66,7 @@ describe('Interpose', () => {
     alwaysHit(sim);
     const bearer = spawnBearer(sim, 0, 0);
     const warden = spawnMerc(sim, 'warden', 10, 1, 0);
-    const foe = spawnMonster(sim, 'hollowSoldier', 5, 3, 0);
+    const foe = spawnMonster(sim, 'hollowSoldier', 3, 0);
     expect(warden.passives.has(INTERPOSE.id)).toBe(true);
     const hp = warden.hp;
     const bearerHp = bearer.hp;
@@ -82,7 +82,7 @@ describe('Interpose', () => {
     alwaysHit(sim);
     const bearer = spawnBearer(sim, 0, 0);
     const warden = spawnMerc(sim, 'warden', 10, -2.5, 0);
-    const foe = spawnMonster(sim, 'hollowSoldier', 5, 3, 0);
+    const foe = spawnMonster(sim, 'hollowSoldier', 3, 0);
     const hp = warden.hp;
     const bearerHp = bearer.hp;
     blow(foe, bearer, 100);
@@ -95,7 +95,7 @@ describe('Interpose', () => {
     alwaysHit(sim);
     const bearer = spawnBearer(sim, 0, 0);
     const warden = spawnMerc(sim, 'warden', 10, 5, 0);
-    const foe = spawnMonster(sim, 'hollowSoldier', 5, 3, 0);
+    const foe = spawnMonster(sim, 'hollowSoldier', 3, 0);
     const hp = warden.hp;
     blow(foe, bearer, 100);
     expect(warden.hp).toBe(hp);
@@ -108,7 +108,7 @@ describe('Interpose', () => {
     const bearer = spawnBearer(sim, 0, 0);
     spawnMerc(sim, 'warden', 10, 1, 0);
     const other = spawnMerc(sim, 'warden', 10, -1, 0);
-    const foe = spawnMonster(sim, 'hollowSoldier', 5, 3, 0);
+    const foe = spawnMonster(sim, 'hollowSoldier', 3, 0);
     const before = other.hp;
     blow(foe, bearer, 100);
     // The second Warden sees only the redirected hit, which it leaves alone.
@@ -122,7 +122,7 @@ describe('Cover', () => {
     alwaysHit(sim);
     const bearer = spawnBearer(sim, 0, 0);
     const warden = spawnMerc(sim, 'warden', 10, 2, 0);
-    const archer = spawnMonster(sim, 'hollowArcher', 5, 8, 0);
+    const archer = spawnMonster(sim, 'hollowArcher', 8, 0);
     still(bearer, warden, archer);
     archer.aware = true;
     archer.target = bearer;
@@ -147,7 +147,7 @@ describe('Cover', () => {
     alwaysHit(sim);
     const bearer = spawnBearer(sim, 0, 0);
     const warden = spawnMerc(sim, 'warden', 10, 2, 0);
-    const archer = spawnMonster(sim, 'hollowSoldier', 5, -8, 0);
+    const archer = spawnMonster(sim, 'hollowSoldier', -8, 0);
     still(bearer, warden, archer);
     warden.addStatus(COVERING, warden, 3);
     const hp = bearer.hp;
@@ -166,11 +166,11 @@ describe('Cover', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 0, 0);
     const warden = spawnMerc(sim, 'warden', 10, 1, 0);
-    const foe = spawnMonster(sim, 'hollowSoldier', 5, 6, 0);
+    const foe = spawnMonster(sim, 'hollowSoldier', 6, 0);
     foe.aware = true;
     foe.target = bearer;
     expect(COVER.wants(warden, null, sim)).toBe(false);
-    const archer = spawnMonster(sim, 'hollowArcher', 5, 8, 0);
+    const archer = spawnMonster(sim, 'hollowArcher', 8, 0);
     archer.aware = true;
     archer.target = bearer;
     expect(COVER.wants(warden, null, sim)).toBe(true);
@@ -183,7 +183,7 @@ describe('Execute', () => {
     alwaysHit(sim);
     spawnBearer(sim, 0, 0);
     const warden = spawnMerc(sim, 'warden', 10, 5, 0);
-    const foe = spawnMonster(sim, 'hollowSoldier', 5, 5.9, 0);
+    const foe = spawnMonster(sim, 'hollowSoldier', 5.9, 0);
     still(warden, foe);
     return { sim, warden, foe };
   };
@@ -245,7 +245,7 @@ describe('Tripwire', () => {
     alwaysHit(sim);
     const bearer = spawnBearer(sim, 0, 0);
     const warden = spawnMerc(sim, 'warden', 10, 1, 0);
-    const foe = spawnMonster(sim, 'hollowSoldier', 5, 8, 0);
+    const foe = spawnMonster(sim, 'hollowSoldier', 8, 0);
     still(bearer, warden);
     foe.aware = true;
     expect(TRIPWIRE.wants(warden, null, sim)).toBe(true);
@@ -269,7 +269,7 @@ describe('Tripwire', () => {
     const sim = new Sim(1);
     spawnBearer(sim, 0, 0);
     const warden = spawnMerc(sim, 'warden', 10, 1, 0);
-    const foe = spawnMonster(sim, 'hollowSoldier', 5, 2, 0);
+    const foe = spawnMonster(sim, 'hollowSoldier', 2, 0);
     foe.aware = true;
     expect(TRIPWIRE.wants(warden, null, sim)).toBe(false);
   });
@@ -280,7 +280,7 @@ describe('Pursue', () => {
     const sim = new Sim(1);
     spawnBearer(sim, 0, 0);
     const warden = spawnMerc(sim, 'warden', 10, 1, 0);
-    const foe = spawnMonster(sim, 'hollowSoldier', 5, 5, 0);
+    const foe = spawnMonster(sim, 'hollowSoldier', 5, 0);
     expect(PURSUE.wants(warden, foe, sim)).toBe(false);
     foe.addStatus(MARKED, warden);
     expect(PURSUE.wants(warden, foe, sim)).toBe(true);
@@ -291,7 +291,7 @@ describe('Pursue', () => {
     alwaysHit(sim);
     spawnBearer(sim, 0, 0);
     const warden = spawnMerc(sim, 'warden', 10, 1, 0);
-    const foe = spawnMonster(sim, 'hollowSoldier', 5, 5, 0);
+    const foe = spawnMonster(sim, 'hollowSoldier', 5, 0);
     still(warden, foe);
     foe.addStatus(MARKED, warden);
     const hp = foe.hp;
@@ -307,8 +307,8 @@ describe('Pursue', () => {
     alwaysHit(sim);
     spawnBearer(sim, 0, 0);
     const warden = spawnMerc(sim, 'warden', 10, 1, 0);
-    const plain = spawnMonster(sim, 'hollowSoldier', 5, 2, 0);
-    const marked = spawnMonster(sim, 'hollowSoldier', 5, 5, 3);
+    const plain = spawnMonster(sim, 'hollowSoldier', 2, 0);
+    const marked = spawnMonster(sim, 'hollowSoldier', 5, 3);
     still(warden, plain, marked);
     marked.addStatus(MARKED, warden);
     PURSUE.release(warden, plain, sim);

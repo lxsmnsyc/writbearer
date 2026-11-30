@@ -9,7 +9,6 @@ import { Side } from '../../src/sim/types';
 import { updateWarnings } from '../../src/sim/warning';
 
 const DT = 0.05;
-const LEVEL = 20;
 
 const ritual = (seed: number, index = 18): Stage =>
   generateStage(new RNG(seed), index, { kind: 'combat', ahead: ['combat'], objective: 'ritual' });
@@ -54,7 +53,7 @@ describe('a Ritual', () => {
     const rites = s.rites!;
     const step = (seconds: number): void => {
       for (let t = 0; t < seconds; t += DT) {
-        run.update(sim, DT, LEVEL);
+        run.update(sim, DT);
         updateWarnings(sim, DT);
       }
     };

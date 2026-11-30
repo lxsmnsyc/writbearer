@@ -1,3 +1,4 @@
+import resistLevel from './resist';
 import type { StatusDef } from './status';
 import type Unit from './unit';
 
@@ -5,7 +6,7 @@ import type Unit from './unit';
 // so statuses.ts can import this module without a cycle.
 const BASE_THRESHOLD = 100;
 const thresholdOnWil = (u: Unit): number =>
-  Math.round(BASE_THRESHOLD * (1 + (u.base.wil * 3) / 100) + u.level * 2);
+  Math.round(BASE_THRESHOLD * (1 + (u.base.wil * 3) / 100) + resistLevel(u) * 2);
 
 // Share of armor and resistance a body loses while its spirit is loose.
 export const UNMOORED_LOSS = 20;

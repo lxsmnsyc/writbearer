@@ -1,6 +1,6 @@
 ---
 name: area-spawn
-version: 1
+version: 2
 status: frozen
 audience: internal
 approved:
@@ -72,3 +72,25 @@ split-spawn creates the five step modules as no-ops (`export default function st
 ## Changes
 
 - v1: initial.
+- v2 (2026-11-30, monster-stats): monsters have no level. See "Version 2 changes" below.
+
+## Version 2 changes
+
+From monster-stats' outcome. Where this differs from the text above, this holds.
+
+For the orchestrator to fold into the contracts. Nothing was edited there.
+
+### monster-def
+
+- `spawnMonster(sim, kind, x, z, options?: MonsterOptions)`: no level. `MonsterOptions = { elite?, rank?, name?, modifiers?, atAreaPhase? }`. `modifiers` apply to every spawn. Every monster spawns at level 0.
+- `fixedStats`: every stat is exact at spawn (level 0). The "accuracy and evasion still add the unit's level" note is gone.
+- New in `src/content/monsters/place.ts` (re-exported by `roster.ts`): `Place { phase; size }`, `placeOf(kind)`, `bandOf(kind, size?)`, `scaleWritten(unit, factors)`, `evenly(scale)`, `StatFactors`, `rescaleToPhase(unit, phase)`. A def's `phase` and `size` feed `placeOf`.
+- `Unit.phase: number | null`: the phase a monster's written stats are for; null for mercs, the bearer, wards and bosses.
+- `resistLevel(u)` (`src/sim/resist.ts`, default export): buildup thresholds read it in place of `u.level`; 13, 22, 30, 39 by phase for a monster.
+- `spawnMiniBoss(sim, def, x, z)`, `spawnDisguisedAssassin(sim, x, z)`, `spawnBroodMother(sim, x, z)`; `RaiseOptions.make(sim, x, z)`, no `level` option.
+
+### area-spawn
+
+- `level.ts: monsterLevel` is deleted, with its re-exports in `packs.ts` and `src/gen/stage.ts`.
+- The `endless` step multiplies by the monster's own phase: `endlessScaleFor(areaPhase, unit.phase)`, exported with `applyEndless(unit, stage)` from `spawn-steps/endless.ts`.
+- `ObjectiveRun.update(sim, dt, pace)`, `Alarms.update(sim, dt, pack, pace)`, `new MutatorRun(sim)`: no level.

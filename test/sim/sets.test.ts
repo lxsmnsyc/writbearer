@@ -32,7 +32,7 @@ function party(): { sim: Sim; bearer: Unit; mercs: Unit[] } {
 // Kills a merc without tearing its body apart.
 function kill(sim: Sim, merc: Unit): void {
   merc.hp = 1;
-  spawnMonster(sim, 'mite', 1, merc.x, merc.z).hit(merc, { kind: DamageKind.True, fixed: 1 });
+  spawnMonster(sim, 'mite', merc.x, merc.z).hit(merc, { kind: DamageKind.True, fixed: 1 });
 }
 
 describe('squad sets', () => {

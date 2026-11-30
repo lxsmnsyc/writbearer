@@ -50,7 +50,7 @@ describe('area spawn steps', () => {
   it('pass a captain call through every step, tagged made', () => {
     const sim = new Sim(1);
     sim.setWorld([{ x0: 0, z0: 0, x1: 40, z1: 40 }]);
-    const captain = spawnMonster(sim, 'hollowSoldier', 6, 20, 20);
+    const captain = spawnMonster(sim, 'hollowSoldier', 20, 20);
     captain.calls = ['husk', 'husk', 'husk'];
     captain.aware = true;
     clear();
@@ -70,8 +70,8 @@ describe('area spawn steps', () => {
 
   it('tags a spawn with its source only while the site runs', () => {
     const sim = new Sim(1);
-    spawnTagged('placed', () => spawnMonster(sim, 'husk', 1, 5, 5));
-    spawnMonster(sim, 'husk', 1, 6, 6);
+    spawnTagged('placed', () => spawnMonster(sim, 'husk', 5, 5));
+    spawnMonster(sim, 'husk', 6, 6);
     expect(seen.calls[4].map((c) => c.ctx.source)).toEqual(['placed', 'made']);
   });
 
@@ -82,8 +82,8 @@ describe('area spawn steps', () => {
     spawnTagged(
       'placed',
       () => {
-        spawnMonster(sim, 'husk', 1, 5, 5);
-        return spawnMonster(sim, 'husk', 1, 6, 6);
+        spawnMonster(sim, 'husk', 5, 5);
+        return spawnMonster(sim, 'husk', 6, 6);
       },
       { pack, index: 0 },
     );

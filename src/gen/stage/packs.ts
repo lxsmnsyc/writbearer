@@ -52,7 +52,6 @@ export {
   packOf,
   siteKeepers,
 } from './factions';
-export { monsterLevel } from './level';
 export { THREAT } from './threat';
 
 // Whether a kind of monster shoots

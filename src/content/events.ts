@@ -64,16 +64,17 @@ const mercsOf = (sim: Sim): Unit[] => sim.living(Side.Party).filter((u) => u !==
 
 const ALL_LAYERS = [0, 1, 2, 3];
 
-// Monsters that come out of an Event, awake, round where it happens.
+// Monsters that come out of an Event, awake, round where it happens. They
+// are written for other phases, so they take the Event's phase.
 function ambush(scene: EventScene, kinds: MonsterKind[]): Unit[] {
   return kinds.map((kind, i) => {
     const a = (i / kinds.length) * Math.PI * 2;
     const u = spawnMonster(
       scene.sim,
       kind,
-      scene.level,
       scene.at.x + 1.5 + Math.cos(a) * 1.2,
       scene.at.z + Math.sin(a) * 1.2,
+      { atAreaPhase: true },
     );
     u.aware = true;
     return u;

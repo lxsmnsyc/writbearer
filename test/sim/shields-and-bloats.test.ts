@@ -37,7 +37,7 @@ describe('the Hollow Shieldbearer', () => {
   it('takes little of a blow from the front, and all of one from behind', () => {
     const sim = field();
     const merc = spawnMerc(sim, 'vanguard', 5, 10, 10);
-    const shield = spawnMonster(sim, 'hollowShieldbearer', 5, 11, 10);
+    const shield = spawnMonster(sim, 'hollowShieldbearer', 11, 10);
     const blow = (): number => {
       const before = shield.hp;
       strike(merc, shield, { fixed: 100, flags: DamageFlags.Sure });
@@ -55,7 +55,7 @@ describe('the Hollow Shieldbearer', () => {
   it('does not block magic', () => {
     const sim = field();
     const merc = spawnMerc(sim, 'vanguard', 5, 10, 10);
-    const shield = spawnMonster(sim, 'hollowShieldbearer', 5, 11, 10);
+    const shield = spawnMonster(sim, 'hollowShieldbearer', 11, 10);
     const blow = (): number => {
       const before = shield.hp;
       strike(merc, shield, { fixed: 100, kind: DamageKind.Magical });
@@ -74,7 +74,7 @@ describe('the Hollow Shieldbearer', () => {
     spawnBearer(sim, 35, 35);
     const merc = spawnMerc(sim, 'vanguard', 5, 18, 20);
     merc.toggles = { ...copyToggles(DEFAULT_TOGGLES), chase: 0 };
-    const shield = spawnMonster(sim, 'hollowShieldbearer', 5, 19, 20);
+    const shield = spawnMonster(sim, 'hollowShieldbearer', 19, 20);
     shield.aware = true;
     shield.angle = 0;
     sim.tick(0.1);
@@ -91,7 +91,7 @@ describe('the Bloat', () => {
   it('bursts once at the party, poisoning and leaving a cloud', () => {
     const sim = field();
     const bearer = spawnBearer(sim, 20, 20);
-    const bloat = spawnMonster(sim, 'bloat', 5, 21, 20);
+    const bloat = spawnMonster(sim, 'bloat', 21, 20);
     bloat.aware = true;
     let warned = false;
     for (let t = 0; t < 3; t += DT) {
@@ -109,7 +109,7 @@ describe('the Bloat', () => {
   it('only pops if killed before it bursts', () => {
     const sim = field();
     const bearer = spawnBearer(sim, 20, 20);
-    const bloat = spawnMonster(sim, 'bloat', 5, 21, 20);
+    const bloat = spawnMonster(sim, 'bloat', 21, 20);
     bloat.aware = true;
     for (let t = 0; t < 1 && !sim.warnings.some((w) => w.source === bloat); t += DT) {
       sim.tick(DT);

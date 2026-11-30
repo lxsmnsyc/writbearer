@@ -17,8 +17,8 @@ function scene(): { sim: Sim; bearer: Unit; merc: Unit; mite: Unit; other: Unit 
   const sim = field();
   const bearer = spawnBearer(sim, 10, 10);
   const merc = spawnMerc(sim, 'vanguard', 10, 11, 10);
-  const mite = spawnMonster(sim, 'mite', 1, 12, 10);
-  const other = spawnMonster(sim, 'mite', 1, 16, 10);
+  const mite = spawnMonster(sim, 'mite', 12, 10);
+  const other = spawnMonster(sim, 'mite', 16, 10);
   mite.aware = true;
   other.aware = true;
   return { sim, bearer, merc, mite, other };
@@ -60,11 +60,11 @@ describe('turned monsters', () => {
 
   it('refuses a boss, an elite, a mini-boss, the bearer and a merc', () => {
     const { sim, bearer, merc } = scene();
-    const boss = spawnMonster(sim, 'mite', 1, 30, 30);
+    const boss = spawnMonster(sim, 'mite', 30, 30);
     boss.rank = Rank.Boss;
-    const elite = spawnMonster(sim, 'mite', 1, 20, 20);
+    const elite = spawnMonster(sim, 'mite', 20, 20);
     elite.rank = Rank.Elite;
-    const named = spawnMonster(sim, 'mite', 1, 21, 20);
+    const named = spawnMonster(sim, 'mite', 21, 20);
     named.named = true;
     expect(turn(sim, boss, 5, bearer)).toBeNull();
     expect(turn(sim, elite, 5, bearer)).toBeNull();

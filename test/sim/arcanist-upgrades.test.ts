@@ -65,7 +65,7 @@ function arcanistWith(ids: string | string[] | null = null): { sim: Sim; arcanis
 
 // A still, awake, tough soldier
 function foe(sim: Sim, x: number, z: number): Unit {
-  const m = spawnMonster(sim, 'hollowSoldier', 3, x, z);
+  const m = spawnMonster(sim, 'hollowSoldier', x, z);
   m.aware = true;
   m.kit.moveSpeed = 0;
   m.kit.interval = 99;

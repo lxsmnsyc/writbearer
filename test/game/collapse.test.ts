@@ -59,7 +59,7 @@ describe('a Collapse', () => {
     const run = new ObjectiveRun('collapse', s);
     const step = (seconds: number): void => {
       for (let t = 0; t < seconds; t += DT) {
-        run.update(sim, DT, 12);
+        run.update(sim, DT);
       }
     };
     step(10);
@@ -67,7 +67,7 @@ describe('a Collapse', () => {
     expect(run.status(sim)).toContain('once the bearer moves on');
     bearer.x = s.entrance.x + 10;
     const merc = spawnMerc(sim, 'vanguard', 5, 1.2, s.depth / 2);
-    const monster = spawnMonster(sim, 'husk', 5, 1.2, s.depth / 2 + 3);
+    const monster = spawnMonster(sim, 'husk', 1.2, s.depth / 2 + 3);
     step(8);
     const c = s.collapse!;
     expect(c.front).toBeGreaterThan(2);

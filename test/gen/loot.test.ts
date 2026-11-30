@@ -139,7 +139,7 @@ describe('the pack', () => {
     const bearer = spawnBearer(sim, 0, 0);
     const vanguard = spawnMerc(sim, 'vanguard', 5, 6, 0);
     expect(cannotHand(sim, bearer, vanguard)).toBeNull();
-    spawnMonster(sim, 'crawler', 4, 3, 3).aware = true;
+    spawnMonster(sim, 'crawler', 3, 3).aware = true;
     expect(cannotHand(sim, bearer, vanguard)).toMatch(/stand next to/);
     vanguard.x = 1;
     expect(cannotHand(sim, bearer, vanguard)).toBeNull();

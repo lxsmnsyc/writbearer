@@ -33,10 +33,10 @@ describe('a mutator', () => {
   it('Blood moon: a monster below half health hits harder', () => {
     const hit = (blood: boolean, hurt: boolean): number => {
       const sim = new Sim(1);
-      const run = new MutatorRun(sim, () => 4);
+      const run = new MutatorRun(sim);
       run.set(blood ? ['bloodMoon'] : []);
       const merc = spawnMerc(sim, 'vanguard', 5, 0, 0);
-      const crawler = spawnMonster(sim, 'crawler', 4, 1, 0);
+      const crawler = spawnMonster(sim, 'crawler', 1, 0);
       if (hurt) {
         crawler.hp = 1;
       }
@@ -51,10 +51,10 @@ describe('a mutator', () => {
 
   it('Volatile: a monster bursts where it dies, after a warning', () => {
     const sim = new Sim(1);
-    const run = new MutatorRun(sim, () => 4);
+    const run = new MutatorRun(sim);
     run.set(['volatile']);
     const merc = spawnMerc(sim, 'vanguard', 5, 0, 0);
-    const crawler = spawnMonster(sim, 'crawler', 4, 1, 0);
+    const crawler = spawnMonster(sim, 'crawler', 1, 0);
     merc.hit(crawler, { kind: DamageKind.True, fixed: 100000 });
     expect(sim.warnings).toHaveLength(1);
     const before = merc.hp;
@@ -64,11 +64,11 @@ describe('a mutator', () => {
 
   it('Restless dead: a whole body rises as a Husk, a torn one does not', () => {
     const sim = new Sim(1);
-    const run = new MutatorRun(sim, () => 4);
+    const run = new MutatorRun(sim);
     run.set(['restless']);
     const merc = spawnMerc(sim, 'vanguard', 5, 0, 0);
-    const whole = spawnMonster(sim, 'crawler', 4, 10, 0);
-    const torn = spawnMonster(sim, 'crawler', 4, -10, 0);
+    const whole = spawnMonster(sim, 'crawler', 10, 0);
+    const torn = spawnMonster(sim, 'crawler', -10, 0);
     whole.hp = 1;
     merc.hit(whole, { kind: DamageKind.True, fixed: 1 });
     merc.hit(torn, { kind: DamageKind.True, fixed: 100000 });

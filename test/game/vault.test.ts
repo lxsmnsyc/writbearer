@@ -3,7 +3,7 @@ import RNG from '../../src/core/rng';
 import ObjectiveRun from '../../src/game/objective';
 import { enterStage, spawnParty } from '../../src/game/stage';
 import { generateLayerMap } from '../../src/gen/graph';
-import { type Stage, generateStage, monsterLevel, navFor } from '../../src/gen/stage';
+import { type Stage, generateStage, navFor } from '../../src/gen/stage';
 import Sim from '../../src/sim/sim';
 import { Side } from '../../src/sim/types';
 
@@ -59,14 +59,14 @@ describe('a Vault', () => {
     const v = s.vault!;
     bearer.x = v.door.x;
     bearer.z = v.door.z;
-    expect(run.update(sim, DT, monsterLevel(3))).toBe(false);
+    expect(run.update(sim, DT)).toBe(false);
     expect(run.status(sim)).toContain('holds the vault’s key');
     v.key = true;
     bearer.x = v.door.x - 3;
-    expect(run.update(sim, DT, monsterLevel(3))).toBe(false);
+    expect(run.update(sim, DT)).toBe(false);
     expect(run.status(sim)).toContain('Bring the key');
     bearer.x = v.door.x;
-    expect(run.update(sim, DT, monsterLevel(3))).toBe(true);
+    expect(run.update(sim, DT)).toBe(true);
     expect(v.open).toBe(true);
     expect(s.props.find((p) => p.kind === 'vault')?.open).toBe(true);
   });

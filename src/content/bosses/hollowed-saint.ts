@@ -8,7 +8,7 @@ import { BESTIARY } from '../bestiary';
 import { DREAD_NOVA, LUNGE } from '../boss-moves';
 import { CARD_BY_MONSTER } from '../cards';
 import { MONSTERS, spawnMonster } from '../roster';
-import { FIXED_LEVEL, atHealth, party, scaleBoss } from './shared';
+import { atHealth, party, scaleBoss } from './shared';
 import type { BossDef } from './types';
 
 // How far her Dread reaches, and how far once she is wounded to half
@@ -23,7 +23,7 @@ const DREAD_PER_SECOND = 14;
  * At half health her Dread reaches further, and she goes for the bearer.
  */
 function spawnSaint(sim: Sim, x: number, z: number, scale = 1): Unit {
-  const boss = spawnMonster(sim, 'hollowedSaint', FIXED_LEVEL, x, z);
+  const boss = spawnMonster(sim, 'hollowedSaint', x, z);
   scaleBoss(boss, scale);
   boss.skills.push(LUNGE, DREAD_NOVA);
   let aura = DREAD_AURA;

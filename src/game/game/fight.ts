@@ -3,7 +3,7 @@
 import { TICK } from '../../sim/sim';
 import { Side } from '../../sim/types';
 import type { Item } from '../../sim/item';
-import { type Stage, monsterLevel } from '../../gen/stage';
+import type { Stage } from '../../gen/stage';
 import { typicalLevel } from '../../gen/layers';
 import { topUp } from '../../sim/progress';
 import { closeArea } from '../spawn-steps/xp';
@@ -102,7 +102,7 @@ export function checkObjective(g: GameState): void {
     g.bonus?.tick(TICK);
   }
   const hidden = o?.hidden() === true;
-  const done = o?.update(g.sim, TICK, monsterLevel(g.stageIndex), g.director) === true;
+  const done = o?.update(g.sim, TICK, g.director) === true;
   if (hidden && !o.hidden()) {
     g.shake = Math.max(g.shake, 3);
     g.say('It was no camp. They close in from every side!');
@@ -175,13 +175,7 @@ export function checkBoss(g: GameState): void {
 
 // Horn-Bearers run for their posts; a horn blown calls a fresh pack.
 export function soundAlarms(g: GameState): void {
-  const blown = g.alarms.update(
-    g.sim,
-    TICK,
-    monsterLevel(g.stageIndex),
-    g.stage.hornPack,
-    g.director,
-  );
+  const blown = g.alarms.update(g.sim, TICK, g.stage.hornPack, g.director);
   if (blown > 0) {
     g.bonus?.blown();
     g.shake = Math.max(g.shake, 2);

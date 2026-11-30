@@ -72,7 +72,7 @@ describe('a monster added in a group file', () => {
   it('a def in a group file is everywhere a monster must be', () => {
     expect(isBuilt('gibbetKeeper')).toBe(true);
     // It spawns
-    const unit = spawnMonster(new Sim(1), 'gibbetKeeper', 1, 0, 0);
+    const unit = spawnMonster(new Sim(1), 'gibbetKeeper', 0, 0);
     expect(unit.kind).toBe('gibbetKeeper');
     expect(unit.derived.maxHp).toBe(120);
     // A card, a bestiary entry and threat

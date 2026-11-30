@@ -26,7 +26,7 @@ export { GUILD_RECRUITS, generateGuild, generateWaystation } from './stage/haven
 export type { Hazard, HazardKind } from './stage/hazards';
 export { type Gate, openGate } from './stage/maze';
 export { RITE_REACH, RITE_TIME, type Rite } from './stage/objectives';
-export { type Pack, THREAT, areaBudget, monsterLevel, rollAffixes } from './stage/packs';
+export { type Pack, THREAT, areaBudget, rollAffixes } from './stage/packs';
 export type { Prop, PropKind } from './stage/props';
 export { holesOf, navFor, rectOf, solidsOf } from './stage/reach';
 export type { KeyPoint } from './stage/spots';

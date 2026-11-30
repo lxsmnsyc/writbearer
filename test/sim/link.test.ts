@@ -18,9 +18,9 @@ const strike = (from: Unit, to: Unit, value: number): void => {
 
 function trio(sim: Sim): Unit[] {
   return [
-    spawnMonster(sim, 'husk', 8, 10, 10),
-    spawnMonster(sim, 'husk', 8, 11, 10),
-    spawnMonster(sim, 'husk', 8, 12, 10),
+    spawnMonster(sim, 'husk', 10, 10),
+    spawnMonster(sim, 'husk', 11, 10),
+    spawnMonster(sim, 'husk', 12, 10),
   ];
 }
 
@@ -102,7 +102,7 @@ describe('linked units', () => {
   it('swap places, linked and living only', () => {
     const sim = arena();
     const group = trio(sim);
-    const other = spawnMonster(sim, 'husk', 8, 20, 20);
+    const other = spawnMonster(sim, 'husk', 20, 20);
     const links = linksOf(sim);
     links.link(group);
     expect(links.swap(group[0], group[2])).toBe(true);

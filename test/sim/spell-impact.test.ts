@@ -11,12 +11,11 @@ import spendAll, { withUpgrade } from '../support/build';
 
 // What a job's spells add over its basic attacks (docs/design/16-builds.md,
 // "Clearing groups"). A level 10 merc beside the bearer fights a pack of 4
-// level 6 monsters twice, with its spells and with basic attacks only. The
+// monsters at their written stats twice, with its spells and with basic attacks only. The
 // bearer stands still. Neither it nor the merc can die, so every fight runs
 // to the last kill.
 
 const LEVEL = 10;
-const PACK_LEVEL = 6;
 // Two Crawlers go for whoever is nearest, two Hollowed run for the bearer.
 const PACK = ['crawler', 'crawler', 'hollowed', 'hollowed'] as const;
 const LIMIT = 180;
@@ -49,7 +48,7 @@ function fight(seed: number, kind: JobKind, spells: boolean, upgrade?: string): 
     );
   }
   const pack = [0, 1, 2, 3].map((i) => {
-    const m = spawnMonster(sim, PACK[i], PACK_LEVEL, 15 + (i % 2), 8.5 + i);
+    const m = spawnMonster(sim, PACK[i], 15 + (i % 2), 8.5 + i);
     m.aware = true;
     return m;
   });

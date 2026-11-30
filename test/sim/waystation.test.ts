@@ -37,7 +37,7 @@ describe('wages', () => {
     const odo = spawnMerc(sim, 'vanguard', 10, 3, 9, undefined, { name: 'Odo' });
     const maren = spawnMerc(sim, 'ranger', 10, 3, 11, undefined, { name: 'Maren' });
     const dead = spawnMerc(sim, 'cleric', 10, 4, 10, undefined, { name: 'Hask' });
-    spawnMonster(sim, 'mite', 1, 20, 20).hit(dead, { kind: DamageKind.True, fixed: 99999 });
+    spawnMonster(sim, 'mite', 20, 20).hit(dead, { kind: DamageKind.True, fixed: 99999 });
     // Hask's death cost the others heart; start them level.
     odo.morale = MORALE_START;
     maren.morale = MORALE_START;

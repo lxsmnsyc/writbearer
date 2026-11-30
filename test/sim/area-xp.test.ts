@@ -96,7 +96,7 @@ describe('experience weights', () => {
     const units: Unit[] = [];
     // 30 small and 3 large
     for (let i = 0; i < 33; i++) {
-      const u = spawnMonster(sim, 'crawler', 1, i, 0);
+      const u = spawnMonster(sim, 'crawler', i, 0);
       setXpWeight(u, i < 3 ? XP_WEIGHT.large : XP_WEIGHT.small);
       units.push(u);
     }
@@ -121,11 +121,9 @@ describe('experience weights', () => {
     const sim = new Sim(1);
     const stage = generateStage(new RNG(3), 3, { kind: 'combat', ahead: ['combat'] });
     setArea(sim, stage);
-    const small = spawnTagged('placed', () => spawnMonster(sim, 'crawler', 5, 0, 0));
-    const elite = spawnTagged('placed', () =>
-      spawnMonster(sim, 'crawler', 5, 1, 0, { elite: true }),
-    );
-    const called = spawnMonster(sim, 'crawler', 5, 2, 0);
+    const small = spawnTagged('placed', () => spawnMonster(sim, 'crawler', 0, 0));
+    const elite = spawnTagged('placed', () => spawnMonster(sim, 'crawler', 1, 0, { elite: true }));
+    const called = spawnMonster(sim, 'crawler', 2, 0);
     expect(xpWeight(small)).toBe(1);
     expect(elite.rank).toBe(Rank.Elite);
     expect(xpWeight(elite)).toBe(6);
@@ -216,7 +214,7 @@ describe('experience per area', () => {
 
   it('gives nothing for a called monster', () => {
     const { sim, mercs } = area();
-    const called = spawnMonster(sim, 'crawler', 5, 20, 20);
+    const called = spawnMonster(sim, 'crawler', 20, 20);
     slay(sim, called);
     expect(called.alive).toBe(false);
     expect(mercs.map((m) => m.xp)).toEqual([0, 0]);
@@ -237,7 +235,7 @@ describe('experience per area', () => {
     enterStage(sim, stage);
     run(sim, bearer, stage);
     // A Horde has no packs: its monsters come with the waves
-    const later = spawnTagged('placed', () => spawnMonster(sim, 'crawler', 5, 20, 20));
+    const later = spawnTagged('placed', () => spawnMonster(sim, 'crawler', 20, 20));
     slay(sim, later);
     expect(merc.xp / xpToNext(7)).toBeLessThan(2 / waveKinds);
   });
@@ -262,7 +260,8 @@ describe('depth from phase and column', () => {
       const { sim, stage } = area(index);
       for (const m of monsters(sim)) {
         const g = { stageIndex: stage.index } as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
-        expect(lootLevel(g, m)).toBe(m.level);
+        // Monsters have no level now (monster-stats); the old one was 2 + index
+        expect(lootLevel(g, m)).toBe(2 + index + (m.rank === Rank.Boss || m.named ? 1 : 0));
       }
       expect(itemLevel(index)).toBe(2 + index);
     }

@@ -19,7 +19,7 @@ function setup(): {
 } {
   const sim = floor();
   const bearer = spawnBearer(sim, 5, 20);
-  const mite = spawnMonster(sim, 'mite', 1, 5 + 6, 20);
+  const mite = spawnMonster(sim, 'mite', 5 + 6, 20);
   mite.kit.notice = 4;
   mite.kit.moveSpeed = 0;
   return { bearer, mite, sim };
@@ -72,7 +72,7 @@ describe('light radius', () => {
       spawnBearer(sim, 3, 21);
       const merc = spawnMerc(sim, 'vanguard', 5, 3, 20);
       merc.kit.sight = 4.5;
-      const mite = spawnMonster(sim, 'mite', 1, 3 + 5.5, 20);
+      const mite = spawnMonster(sim, 'mite', 3 + 5.5, 20);
       mite.aware = true;
       mite.kit.moveSpeed = 0;
       if (wide) {
@@ -89,7 +89,7 @@ describe('standing still', () => {
     const sim = floor();
     spawnBearer(sim, 5, 20);
     const merc = spawnMerc(sim, 'vanguard', 5, 3, 20);
-    const mite = spawnMonster(sim, 'mite', 1, 3 + 4, 20);
+    const mite = spawnMonster(sim, 'mite', 3 + 4, 20);
     mite.aware = true;
     mite.kit.moveSpeed = 0;
     // The merc is held back, so it idles.

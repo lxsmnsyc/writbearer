@@ -86,7 +86,7 @@ describe('card effects', () => {
   it('Crawler: basic attacks add Poison buildup, only while worn', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'vanguard', 5, 0, 0);
-    const target = spawnMonster(sim, 'hollowSoldier', 4, 1, 0);
+    const target = spawnMonster(sim, 'hollowSoldier', 1, 0);
     sim.on(SimEvents.CheckHit, ValuePriority.Post, (event) => {
       event.hit = true;
     });
@@ -108,7 +108,7 @@ describe('card effects', () => {
     helm.sockets = 1;
     helm.cards.push(CARD_BY_MONSTER.hollowed);
     merc.equip(EquipSlot.Head, helm);
-    const hollowed = spawnMonster(sim, 'hollowed', 4, 9, 0);
+    const hollowed = spawnMonster(sim, 'hollowed', 9, 0);
     merc.buildUp(DREAD, hollowed, 20);
     expect(merc.buildup.get(DREAD.id)).toBe(10);
   });

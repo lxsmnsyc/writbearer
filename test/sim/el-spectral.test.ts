@@ -10,7 +10,7 @@ import type Unit from '../../src/sim/unit';
 function setup(): { sim: Sim; merc: Unit; target: Unit } {
   const sim = new Sim(1);
   const merc = spawnMerc(sim, 'vanguard', 5, 0, 0);
-  const target = spawnMonster(sim, 'hollowSoldier', 4, 30, 0);
+  const target = spawnMonster(sim, 'hollowSoldier', 30, 0);
   target.derived.maxHp = 1e6;
   target.hp = 1e6;
   return { sim, merc, target };

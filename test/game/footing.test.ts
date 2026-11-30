@@ -20,8 +20,8 @@ describe('the ground of an open field', () => {
     const { sim, stage } = bare();
     stage.patches = [{ kind: 'water', x: 10, z: 10, r: 3 }];
     const merc = spawnMerc(sim, 'vanguard', 5, 10, 10);
-    const monster = spawnMonster(sim, 'husk', 5, 11, 10);
-    const dry = spawnMonster(sim, 'husk', 5, 20, 10);
+    const monster = spawnMonster(sim, 'husk', 11, 10);
+    const dry = spawnMonster(sim, 'husk', 20, 10);
     const pace = [merc.speed, monster.speed, dry.speed];
     new Footing().update(sim, 0.05, [stage]);
     expect(merc.speed).toBeLessThan(pace[0]);
@@ -32,7 +32,7 @@ describe('the ground of an open field', () => {
   it('burns anyone standing in embers once a second', () => {
     const { sim, stage } = bare();
     stage.patches = [{ kind: 'embers', x: 10, z: 10, r: 2 }];
-    const monster = spawnMonster(sim, 'husk', 5, 10, 10);
+    const monster = spawnMonster(sim, 'husk', 10, 10);
     const footing = new Footing();
     const full = monster.hp;
     for (let t = 0; t < 0.9; t += 0.05) {

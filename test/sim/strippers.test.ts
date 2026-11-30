@@ -35,7 +35,7 @@ function rig(): Rig {
   const bearer = spawnBearer(sim, 10, 10);
   const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
   const other = spawnMerc(sim, 'vanguard', 5, 12, 12);
-  const stripper = spawnMonster(sim, 'mite', 1, 13, 10);
+  const stripper = spawnMonster(sim, 'mite', 13, 10);
   markStripper(stripper);
   merc.equip(EquipSlot.Weapon, make('armingSword'));
   merc.equip(EquipSlot.Body, make('hauberk'));
@@ -127,7 +127,7 @@ describe('strippers', () => {
     expect(merc.derived.atkMin).toBe(other.derived.atkMin);
     expect(merc.derived.atkMax).toBe(other.derived.atkMax);
     // It still lands a basic attack on a foe
-    const foe = spawnMonster(sim, 'mite', 1, 12.5, 10);
+    const foe = spawnMonster(sim, 'mite', 12.5, 10);
     let landed = null;
     for (let i = 0; i < 40 && !landed; i++) {
       landed = merc.hit(foe, { flags: DamageFlags.BasicAttack });

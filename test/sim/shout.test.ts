@@ -33,7 +33,7 @@ describe('shouts', () => {
       spawnBearer(sim, 0, 0);
       const merc = spawnMerc(sim, 'vanguard', 5, 1, 0);
       merc.discipline = 100;
-      const husk = spawnMonster(sim, 'husk', 4, 5, 0);
+      const husk = spawnMonster(sim, 'husk', 5, 0);
       husk.aware = true;
       husk.kit.moveSpeed = 0;
       if (hold) {
@@ -52,7 +52,7 @@ describe('shouts', () => {
     const bearer = spawnBearer(sim, 0, 0);
     const merc = spawnMerc(sim, 'vanguard', 5, 2, 0);
     merc.discipline = 100;
-    const husk = spawnMonster(sim, 'husk', 4, 3, 0);
+    const husk = spawnMonster(sim, 'husk', 3, 0);
     husk.aware = true;
     husk.kit.moveSpeed = 0;
     sim.run(0.5);
@@ -68,7 +68,7 @@ describe('shouts', () => {
     const bearer = spawnBearer(sim, 0, 0);
     const merc = spawnMerc(sim, 'vanguard', 5, 4, 0);
     merc.discipline = 100;
-    const husk = spawnMonster(sim, 'husk', 4, 5.5, 0);
+    const husk = spawnMonster(sim, 'husk', 5.5, 0);
     husk.aware = true;
     husk.kit.moveSpeed = 0;
     cry(sim, Shout.Rally);
@@ -83,8 +83,8 @@ describe('shouts', () => {
     merc.discipline = 100;
     // No spells: Lightning Rod would kill both husks before the test looks.
     merc.skills.length = 0;
-    const near = spawnMonster(sim, 'husk', 4, 3, 0);
-    const far = spawnMonster(sim, 'husk', 4, 5, 1);
+    const near = spawnMonster(sim, 'husk', 3, 0);
+    const far = spawnMonster(sim, 'husk', 5, 1);
     for (const m of [near, far]) {
       m.aware = true;
       m.kit.moveSpeed = 0;

@@ -38,7 +38,7 @@ function rig(wards = 2): Rig {
   for (let i = 0; i < wards; i++) {
     list.push(spawnRefugee(sim, 1, 24, 6 + i * 4));
   }
-  const kidnapper = spawnMonster(sim, 'mite', 1, 16, 10);
+  const kidnapper = spawnMonster(sim, 'mite', 16, 10);
   markKidnapper(kidnapper);
   kidnapper.aware = true;
   const r: Rig = { sim, bearer, wards: list, kidnapper, deaths: 0 };
@@ -76,7 +76,7 @@ describe('kidnappers', () => {
   it('drags a ward off the map and the Escort counts it lost', () => {
     const r = rig(1);
     const run = escort();
-    run.update(r.sim, DT, 1);
+    run.update(r.sim, DT);
     runUntil(r.sim, () => heldBy(r.kidnapper) !== null);
     const victim = held(r);
     runUntil(r.sim, () => !r.kidnapper.alive);
@@ -85,16 +85,16 @@ describe('kidnappers', () => {
     expect(r.sim.units.has(victim)).toBe(false);
     expect(r.deaths).toBe(0);
     // The only ward is gone, below the need of one
-    run.update(r.sim, DT, 1);
+    run.update(r.sim, DT);
     expect(run.failed).toBe(true);
   });
 
   it('does not fail an Escort that still has enough wards', () => {
     const r = rig(2);
     const run = escort();
-    run.update(r.sim, DT, 1);
+    run.update(r.sim, DT);
     runUntil(r.sim, () => !r.kidnapper.alive);
-    run.update(r.sim, DT, 1);
+    run.update(r.sim, DT);
     expect(r.wards.filter((w) => w.alive)).toHaveLength(1);
     expect(run.failed).toBe(false);
   });

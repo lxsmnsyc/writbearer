@@ -1,4 +1,5 @@
 import { SimEvents, type UnitHealEvent } from './events';
+import resistLevel from './resist';
 import { type ActiveStatus, type StatusDef, buffsOf } from './status';
 import { allowed } from './targeting';
 import { HealPriority, Rank } from './types';
@@ -74,7 +75,8 @@ export const CURSED: StatusDef = {
   name: 'Cursed',
   duration: 8,
   immunity: 4,
-  threshold: (u) => Math.round(CURSE_BASE_THRESHOLD * (1 + (u.base.wil * 3) / 100) + u.level * 2),
+  threshold: (u) =>
+    Math.round(CURSE_BASE_THRESHOLD * (1 + (u.base.wil * 3) / 100) + resistLevel(u) * 2),
   modifiers: () => [
     { stat: 'atkMin', percent: -CURSE_WEAKEN },
     { stat: 'atkMax', percent: -CURSE_WEAKEN },

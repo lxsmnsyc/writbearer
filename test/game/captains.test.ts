@@ -13,7 +13,7 @@ const DT = 0.05;
 function lone(): { sim: Sim; captain: ReturnType<typeof spawnMonster> } {
   const sim = new Sim(1);
   sim.setWorld([{ x0: 0, z0: 0, x1: 40, z1: 40 }]);
-  const captain = spawnMonster(sim, 'hollowSoldier', 6, 20, 20);
+  const captain = spawnMonster(sim, 'hollowSoldier', 20, 20);
   captain.calls = ['husk', 'husk', 'husk'];
   captain.aware = true;
   return { sim, captain };

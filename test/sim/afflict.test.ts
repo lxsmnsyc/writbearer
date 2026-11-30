@@ -25,11 +25,11 @@ describe('frighten', () => {
     const sim = world();
     const bearer = spawnBearer(sim, 30, 20);
     const merc = spawnMerc(sim, 'vanguard', 5, 20, 20);
-    const mite = spawnMonster(sim, 'mite', 4, 24, 20);
-    const elite = spawnMonster(sim, 'mite', 4, 24, 22, { elite: true });
-    const boss = spawnMonster(sim, 'mite', 4, 24, 18);
+    const mite = spawnMonster(sim, 'mite', 24, 20);
+    const elite = spawnMonster(sim, 'mite', 24, 22, { elite: true });
+    const boss = spawnMonster(sim, 'mite', 24, 18);
     boss.rank = Rank.Boss;
-    const dead = spawnMonster(sim, 'mite', 4, 26, 20);
+    const dead = spawnMonster(sim, 'mite', 26, 20);
     dead.alive = false;
     const given = frighten(merc, [mite, elite, boss, dead, bearer], 3);
     expect(given.map((s) => s.unit)).toEqual([mite]);
@@ -42,7 +42,7 @@ describe('frighten', () => {
     const sim = world();
     spawnBearer(sim, 55, 35);
     const merc = spawnMerc(sim, 'vanguard', 5, 20, 20);
-    const mite = spawnMonster(sim, 'mite', 4, 23, 20);
+    const mite = spawnMonster(sim, 'mite', 23, 20);
     merc.still = true;
     mite.aware = true;
     frighten(merc, [mite], 2);
@@ -61,8 +61,8 @@ describe('frighten', () => {
   it('shrinks the time with WIL', () => {
     const sim = world();
     const merc = spawnMerc(sim, 'vanguard', 5, 20, 20);
-    const weak = spawnMonster(sim, 'mite', 4, 24, 20);
-    const strong = spawnMonster(sim, 'mite', 4, 24, 22);
+    const weak = spawnMonster(sim, 'mite', 24, 20);
+    const strong = spawnMonster(sim, 'mite', 24, 22);
     strong.base.wil += 20;
     const [a, b] = frighten(merc, [weak, strong], 4);
     expect(a.remaining).toBeGreaterThan(b.remaining);
@@ -71,7 +71,7 @@ describe('frighten', () => {
   it('is refused by a Dread-immune unit', () => {
     const sim = world();
     const merc = spawnMerc(sim, 'vanguard', 5, 20, 20);
-    const mite = spawnMonster(sim, 'mite', 4, 24, 20);
+    const mite = spawnMonster(sim, 'mite', 24, 20);
     mite.immunity.set('dread', 3);
     expect(frighten(merc, [mite], 3)).toEqual([]);
   });
@@ -85,7 +85,7 @@ describe('curse', () => {
   it('lowers attack and healing received, then ends on time', () => {
     const sim = world();
     const merc = spawnMerc(sim, 'vanguard', 5, 20, 20);
-    const mite = spawnMonster(sim, 'mite', 4, 24, 20);
+    const mite = spawnMonster(sim, 'mite', 24, 20);
     const before = mite.derived.atkMax;
     expect(curseOf(merc, mite, 1000)).toBe(true);
     expect(mite.derived.atkMax).toBeLessThan(before * 0.8);
@@ -100,8 +100,8 @@ describe('curse', () => {
   it('is resisted by WIL', () => {
     const sim = world();
     const merc = spawnMerc(sim, 'vanguard', 5, 20, 20);
-    const frail = spawnMonster(sim, 'mite', 4, 24, 20);
-    const stout = spawnMonster(sim, 'mite', 4, 24, 22);
+    const frail = spawnMonster(sim, 'mite', 24, 20);
+    const stout = spawnMonster(sim, 'mite', 24, 22);
     frail.base.wil = 0;
     stout.base.wil = 30;
     const need = (u: Unit): number => CURSED.threshold?.(u) ?? 0;
@@ -114,7 +114,7 @@ describe('curse', () => {
   it('can be given directly, shorter against high WIL', () => {
     const sim = world();
     const merc = spawnMerc(sim, 'vanguard', 5, 20, 20);
-    const mite = spawnMonster(sim, 'mite', 4, 24, 20);
+    const mite = spawnMonster(sim, 'mite', 24, 20);
     expect(curse(merc, mite, 1, true)).toBe(true);
     expect(mite.statuses.get(CURSED.id)?.remaining).toBeLessThanOrEqual(CURSED.duration);
   });
@@ -124,7 +124,7 @@ describe('dispel', () => {
   it('strips buffs in order but not Stun', () => {
     const sim = world();
     const merc = spawnMerc(sim, 'vanguard', 5, 20, 20);
-    const mite = spawnMonster(sim, 'mite', 4, 24, 20);
+    const mite = spawnMonster(sim, 'mite', 24, 20);
     mite.addStatus(MENDING, merc);
     mite.addStatus(SHIELD_WALL, merc);
     mite.addStatus(STUN, merc);
@@ -138,7 +138,7 @@ describe('dispel', () => {
   it('takes up to count and runs the stop hooks', () => {
     const sim = world();
     const merc = spawnMerc(sim, 'vanguard', 5, 20, 20);
-    const mite = spawnMonster(sim, 'mite', 4, 24, 20);
+    const mite = spawnMonster(sim, 'mite', 24, 20);
     mite.addStatus(SHIELD_WALL, merc);
     mite.addStatus(MENDING, merc);
     const taken = dispel(mite, 1);

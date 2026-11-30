@@ -50,8 +50,8 @@ describe('a bonus challenge', () => {
   it('Thorough needs every monster in the area dead, not those beyond it', () => {
     const sim = new Sim(1);
     const b = new Bonus('thorough', 'hunt', AREA);
-    const inside = spawnMonster(sim, 'crawler', 4, 10, 10);
-    spawnMonster(sim, 'crawler', 4, 60, 10);
+    const inside = spawnMonster(sim, 'crawler', 10, 10);
+    spawnMonster(sim, 'crawler', 60, 10);
     expect(b.met(sim)).toBe(false);
     expect(b.status(sim)).toContain('1 left');
     inside.alive = false;

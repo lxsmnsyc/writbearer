@@ -51,7 +51,7 @@ describe('Skill.friendlyFire', () => {
     const bearer = spawnBearer(sim, 10, 10);
     const caster = spawnMerc(sim, 'arcanist', 5, 11, 10);
     const ally = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const foe = spawnMonster(sim, 'hollowArcher', 5, 13, 10);
+    const foe = spawnMonster(sim, 'hollowArcher', 13, 10);
     const hit = areaVictims(caster, spell(), foe, 4);
     expect(hit.map((v) => v.target)).toEqual([foe]);
     expect(hit[0].flags).toBe(DamageFlags.AoE);
@@ -64,7 +64,7 @@ describe('Skill.friendlyFire', () => {
     const caster = spawnMerc(sim, 'arcanist', 5, 11, 10);
     const ally = spawnMerc(sim, 'vanguard', 5, 12, 10);
     const far = spawnMerc(sim, 'cleric', 5, 30, 30);
-    const foe = spawnMonster(sim, 'hollowArcher', 5, 13, 10);
+    const foe = spawnMonster(sim, 'hollowArcher', 13, 10);
     const hit = areaVictims(caster, spell(true), foe, 4);
     const targets = hit.map((v) => v.target);
     expect(targets).toContain(foe);
@@ -83,7 +83,7 @@ describe('Skill.friendlyFire', () => {
     spawnBearer(sim, 10, 10);
     const caster = spawnMerc(sim, 'arcanist', 5, 11, 10);
     const ally = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const foe = spawnMonster(sim, 'hollowArcher', 5, 13, 10);
+    const foe = spawnMonster(sim, 'hollowArcher', 13, 10);
     const skill = spell((u) => u.level < 10);
     expect(areaVictims(caster, skill, foe, 4).length).toBe(3);
     caster.level = 10;
@@ -112,7 +112,7 @@ describe('StatusDef.buff', () => {
   it('lists only the buffs, and a thief takes one with its time left', () => {
     const sim = field();
     const thief = spawnMerc(sim, 'sellsword', 5, 10, 10);
-    const foe = spawnMonster(sim, 'hollowArcher', 5, 12, 10);
+    const foe = spawnMonster(sim, 'hollowArcher', 12, 10);
     foe.addStatus(CURSED, foe);
     expect(buffsOf(foe)).toEqual([]);
     expect(stealBuff(thief, foe)).toBeNull();
@@ -142,7 +142,7 @@ describe('stealBuff failures', () => {
   it('leaves the buff where it was when the thief cannot take it, and keeps stacks', () => {
     const sim = field();
     const thief = spawnMerc(sim, 'sellsword', 5, 10, 10);
-    const foe = spawnMonster(sim, 'hollowArcher', 5, 12, 10);
+    const foe = spawnMonster(sim, 'hollowArcher', 12, 10);
     foe.addStatus(GILDED, foe);
     foe.addStatus(GILDED, foe);
     thief.immunity.set(GILDED.id, 3);
@@ -155,7 +155,7 @@ describe('stealBuff failures', () => {
   it('takes the Abbess Sanctified from an enemy', () => {
     const sim = field();
     const thief = spawnMerc(sim, 'sellsword', 5, 10, 10);
-    const foe = spawnMonster(sim, 'hollowArcher', 5, 12, 10);
+    const foe = spawnMonster(sim, 'hollowArcher', 12, 10);
     foe.addStatus(SANCTIFIED, foe);
     expect(stealBuff(thief, foe)?.def).toBe(SANCTIFIED);
   });
@@ -178,7 +178,7 @@ describe('BLIND', () => {
   it('builds up like Stun and lowers the hit chance of the blinded', () => {
     const sim = field();
     const attacker = spawnMerc(sim, 'vanguard', 5, 10, 10);
-    const target = spawnMonster(sim, 'hollowSoldier', 5, 11, 10);
+    const target = spawnMonster(sim, 'hollowSoldier', 11, 10);
     const before = chance(attacker, target);
     const against = chance(target, attacker);
     const limit = BLIND.threshold!(attacker);
@@ -194,7 +194,7 @@ describe('BLIND', () => {
   it('does not touch the hits of others, and ends with the status', () => {
     const sim = field();
     const attacker = spawnMerc(sim, 'vanguard', 5, 10, 10);
-    const target = spawnMonster(sim, 'hollowSoldier', 5, 11, 10);
+    const target = spawnMonster(sim, 'hollowSoldier', 11, 10);
     const before = chance(attacker, target);
     const other = chance(target, attacker);
     attacker.addStatus(BLIND, target);
@@ -210,7 +210,7 @@ describe('CheckChase', () => {
     const sim = field();
     spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10, { ...DEFAULT_TOGGLES, chase: 3 });
-    const foe = spawnMonster(sim, 'hollowArcher', 5, 10 + gap, 10);
+    const foe = spawnMonster(sim, 'hollowArcher', 10 + gap, 10);
     foe.aware = true;
     return { sim, merc, foe };
   }
@@ -250,8 +250,8 @@ describe('CheckProjectile', () => {
     const sim = field();
     spawnBearer(sim, 30, 30);
     const archer = spawnMerc(sim, 'ranger', 5, 10, 10);
-    const near = spawnMonster(sim, 'hollowArcher', 5, 14, 10);
-    const far = spawnMonster(sim, 'hollowArcher', 5, 16, 10);
+    const near = spawnMonster(sim, 'hollowArcher', 14, 10);
+    const far = spawnMonster(sim, 'hollowArcher', 16, 10);
     sim.fire(archer, pierce ? far : near, {
       speed: 14,
       homing: !pierce,
@@ -362,7 +362,7 @@ describe('nav.block', () => {
     spawnBearer(sim, 16, 2);
     const crowd: Unit[] = [];
     for (let i = 0; i < 10; i++) {
-      const m = spawnMonster(sim, 'hollowSoldier', 5, 7 + (i % 3) * 0.4, 0.6 + i * 0.32);
+      const m = spawnMonster(sim, 'hollowSoldier', 7 + (i % 3) * 0.4, 0.6 + i * 0.32);
       m.aware = true;
       crowd.push(m);
     }
@@ -408,8 +408,8 @@ describe('Priority.WeakToElement', () => {
       priorities: [Priority.WeakToElement, Priority.Nearest],
     });
     merc.attackElement = Element.Fire;
-    const near = spawnMonster(sim, 'hollowArcher', 5, 13, 10);
-    const far = spawnMonster(sim, 'hollowArcher', 5, 15, 10);
+    const near = spawnMonster(sim, 'hollowArcher', 13, 10);
+    const far = spawnMonster(sim, 'hollowArcher', 15, 10);
     near.element = first;
     far.element = second;
     near.aware = true;

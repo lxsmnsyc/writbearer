@@ -3,8 +3,8 @@ import { giveAffixes } from '../content/affixes';
 import { spawnBoss } from '../content/bosses';
 import { MINI_BOSSES, spawnMiniBoss } from '../content/minibosses';
 import { spawnDisguisedAssassin, spawnMonster, spawnRefugee } from '../content/roster';
-import { type Stage, monsterLevel } from '../gen/stage';
-import { phaseOf } from '../gen/layers';
+import type { Stage } from '../gen/stage';
+import { itemLevel, phaseOf } from '../gen/layers';
 import type Sim from '../sim/sim';
 import type Unit from '../sim/unit';
 import { spawnTagged } from './area-spawn';
@@ -42,7 +42,7 @@ export function spawnStage(sim: Sim, stage: Stage): Unit | null {
       spawnTagged(
         'placed',
         () => {
-          boss = spawnMiniBoss(sim, def, monsterLevel(stage.index) + 1, pack.x, pack.z).boss;
+          boss = spawnMiniBoss(sim, def, pack.x, pack.z).boss;
           return boss;
         },
         { pack },
@@ -61,7 +61,7 @@ export function spawnStage(sim: Sim, stage: Stage): Unit | null {
       const z = pack.z + Math.sin(a) * r;
       const u = spawnTagged(
         'placed',
-        () => spawnMonster(sim, kind, monsterLevel(stage.index), x, z, { elite: i === pack.elite }),
+        () => spawnMonster(sim, kind, x, z, { elite: i === pack.elite }),
         { pack, index: i },
       );
       u.marked = i === pack.marked;
@@ -83,9 +83,7 @@ export function spawnStage(sim: Sim, stage: Stage): Unit | null {
   }
   // Horn posts stand where they were laid, doing nothing but standing.
   for (const p of stage.posts ?? []) {
-    const post = spawnTagged('placed', () =>
-      spawnMonster(sim, 'hornPost', monsterLevel(stage.index), p.x, p.z),
-    );
+    const post = spawnTagged('placed', () => spawnMonster(sim, 'hornPost', p.x, p.z));
     post.still = true;
     post.aware = true;
   }
@@ -93,8 +91,11 @@ export function spawnStage(sim: Sim, stage: Stage): Unit | null {
   const refugees = stage.refugees ?? [];
   const assassin = assassinAmong(stage, refugees.length);
   refugees.forEach((r, i) => {
-    const spawnOne = i === assassin ? spawnDisguisedAssassin : spawnRefugee;
-    spawnOne(sim, monsterLevel(stage.index), r.x, r.z);
+    if (i === assassin) {
+      spawnDisguisedAssassin(sim, r.x, r.z);
+    } else {
+      spawnRefugee(sim, itemLevel(stage.index), r.x, r.z);
+    }
   });
   // A boss has fixed stats; endless scales it by its own phase's multiplier.
   const at = stage.boss;

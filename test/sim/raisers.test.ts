@@ -30,14 +30,14 @@ function rig(cap?: number): { sim: Sim; raiser: Unit; body: Unit } {
   const sim = new Sim(1);
   sim.setWorld([{ x0: 0, z0: 0, x1: 60, z1: 40 }]);
   spawnBearer(sim, 50, 30);
-  const raiser = spawnMonster(sim, 'cantor', 4, 10, 10);
+  const raiser = spawnMonster(sim, 'cantor', 10, 10);
   raiser.aware = true;
   raiser.hunt = Hunt.Support;
   markRaiser(raiser, {
     cap,
-    make: (s, level, x, z) => spawnMonster(s, 'hollowSoldier', level, x, z),
+    make: (s, x, z) => spawnMonster(s, 'hollowSoldier', x, z),
   });
-  const body = fall(spawnMonster(sim, 'hollowSoldier', 6, 12, 10));
+  const body = fall(spawnMonster(sim, 'hollowSoldier', 12, 10));
   return { sim, raiser, body };
 }
 
@@ -49,8 +49,8 @@ function fall(u: Unit): Unit {
   return u;
 }
 
-function make(sim: Sim, level: number, x: number, z: number): Unit {
-  return spawnMonster(sim, 'hollowSoldier', level, x, z);
+function make(sim: Sim, x: number, z: number): Unit {
+  return spawnMonster(sim, 'hollowSoldier', x, z);
 }
 
 describe('monster corpses', () => {
@@ -58,7 +58,7 @@ describe('monster corpses', () => {
     const sim = new Sim(1);
     sim.setWorld([{ x0: 0, z0: 0, x1: 60, z1: 40 }]);
     spawnBearer(sim, 50, 30);
-    const body = fall(spawnMonster(sim, 'hollowSoldier', 6, 12, 10));
+    const body = fall(spawnMonster(sim, 'hollowSoldier', 12, 10));
     run(sim, 10);
     expect(sim.units.has(body)).toBe(true);
     expect(body.alive).toBe(false);
@@ -80,7 +80,7 @@ describe('raise', () => {
     expect(up?.alive).toBe(true);
     expect(up?.side).toBe(Side.Monster);
     expect(up?.x).toBeCloseTo(12, 0);
-    expect(up?.level).toBe(4);
+    expect(up?.derived.maxHp).toBe(body.derived.maxHp);
     expect(up?.hp).toBeCloseTo((up?.derived.maxHp ?? 0) * 0.5, 5);
     expect(sim.units.has(body)).toBe(false);
     expect(wasRaised(must(up))).toBe(true);
@@ -91,7 +91,7 @@ describe('raise', () => {
 
   it('leaves a torn body alone', () => {
     const { sim, raiser } = rig();
-    const torn = spawnMonster(sim, 'hollowSoldier', 6, 12, 12);
+    const torn = spawnMonster(sim, 'hollowSoldier', 12, 12);
     torn.hp = 0;
     torn.lastBlow = { value: torn.derived.maxHp, flags: 0 };
     torn.die(null);
@@ -104,7 +104,7 @@ describe('raise', () => {
     const { sim, raiser, body } = rig();
     layToRest(body);
     expect(raise(raiser, body, { make })).toBeNull();
-    const other = fall(spawnMonster(sim, 'hollowSoldier', 6, 12, 12));
+    const other = fall(spawnMonster(sim, 'hollowSoldier', 12, 12));
     const guard = addRestGuard(sim, (u) => u === other);
     guard.start();
     expect(raise(raiser, other, { make })).toBeNull();
@@ -119,14 +119,14 @@ describe('raise', () => {
     expect(raise(raiser, up, { make })).toBeNull();
   });
 
-  it('can be called with an explicit kind and level', () => {
+  it('can be called with an explicit kind, which stands at its written stats', () => {
     const { sim, raiser, body } = rig();
     const up = raise(raiser, body, {
-      make: (s, level, x, z) => spawnMonster(s, 'mite', level, x, z),
-      level: 9,
+      make: (s, x, z) => spawnMonster(s, 'mite', x, z),
+      share: 1,
     });
     expect(up?.kind).toBe('mite');
-    expect(up?.level).toBe(9);
+    expect(up?.derived.maxHp).toBe(spawnMonster(new Sim(1), 'mite', 0, 0).derived.maxHp);
     expect(sim.units.has(must(up))).toBe(true);
   });
 });
@@ -172,7 +172,7 @@ describe('a raiser', () => {
   it('does not raise past its cap', () => {
     const { sim, raiser } = rig(2);
     for (let i = 0; i < 4; i++) {
-      fall(spawnMonster(sim, 'hollowSoldier', 6, 12 + i * 0.5, 12));
+      fall(spawnMonster(sim, 'hollowSoldier', 12 + i * 0.5, 12));
     }
     run(sim, 40);
     expect(raisedBy(raiser)).toHaveLength(2);
@@ -184,10 +184,10 @@ describe('a raiser', () => {
     spawnBearer(sim, 20, 20);
     spawnMerc(sim, 'vanguard', 8, 22, 20);
     spawnMerc(sim, 'vanguard', 8, 22, 22);
-    const raiser = spawnMonster(sim, 'cantor', 3, 25, 20);
+    const raiser = spawnMonster(sim, 'cantor', 25, 20);
     raiser.aware = true;
     markRaiser(raiser, { make });
-    fall(spawnMonster(sim, 'hollowSoldier', 3, 27, 22));
+    fall(spawnMonster(sim, 'hollowSoldier', 27, 22));
     run(sim, 60);
     expect(raiser.alive).toBe(false);
   });
@@ -209,7 +209,7 @@ describe('a raised unit and a Horde', () => {
     const at: Spot = { x: stage.width - 6, z: 4 };
     const pace: Pace = { calm: () => false, share: () => 1, spawnAt: () => at };
     for (let t = 0; t < 4; t += DT) {
-      objective.update(sim, DT, 12, pace);
+      objective.update(sim, DT, pace);
       updateWarnings(sim, DT);
     }
     const wave = sim.living(Side.Monster);

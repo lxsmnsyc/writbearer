@@ -30,7 +30,6 @@ import {
   areaBudget,
   generateStage,
   generateTomb,
-  monsterLevel,
 } from '../../src/gen/stage';
 import {
   type Upgrade,
@@ -80,8 +79,6 @@ export interface Levers {
   // The last phase ends in the tomb at the Creditor instead of a pool boss,
   // and every pool boss gives a legendary
   final?: boolean;
-  // Monster levels gained per area index (default 1, as `monsterLevel`)
-  growth?: number;
   // The share of today's threat budget growth per area an area keeps: 1 is
   // the game's, 0 holds every area to the first area's budget (default 1)
   threat?: number;
@@ -92,14 +89,6 @@ export interface Levers {
 
 /** The tomb's stage index after `phases` phases: the index after the last arena. */
 export const tombIndexOf = (phases: number): number => phases * AREAS_PER_LAYER;
-
-/**
- * The monsters' level at an area index under a growth per area. A growth of
- * 1 is the game's `monsterLevel`.
- */
-export function levelAt(index: number, growth = 1): number {
-  return growth === 1 ? monsterLevel(index) : 2 + Math.round(index * growth);
-}
 
 /**
  * The share of its usual threat an area holds when the budget grows by
@@ -184,24 +173,6 @@ const TOMB_STREAM = 2000;
 const TOMB_REACH = 2.4;
 // How long the bearer may walk to the sarcophagus before the seal breaks
 const TOMB_WALK_CAP = 30;
-
-// Moves every monster and ward of a freshly entered area to the growth
-// curve's level, keeping each one's lead over the area (a boss's +1).
-function relevel(sim: Sim, index: number, growth: number): void {
-  const shift = levelAt(index, growth) - monsterLevel(index);
-  if (shift === 0) {
-    return;
-  }
-  for (const u of sim.units) {
-    if (u.side === Side.Party) {
-      continue;
-    }
-    u.level = Math.max(1, u.level + shift);
-    u.recalc();
-    u.hp = u.derived.maxHp;
-    u.mana = u.derived.maxMana;
-  }
-}
 
 /**
  * Gives a merc an upgrade of a tier: it takes 1 card of the 3 the game
@@ -455,7 +426,6 @@ export function simulateRun(options: RunOptions): RunResult {
   const { party, areasPerPhase } = options;
   const mode = options.pick ?? 'random';
   const levers = options.levers ?? {};
-  const growth = levers.growth ?? 1;
   const phases = Math.min(options.phases, LAYERS.length);
   let souls = 0;
   let final: FinalResult | null = null;
@@ -612,7 +582,6 @@ export function simulateRun(options: RunOptions): RunResult {
       carryParty(sim, stage);
       restoreAll(sim);
       const boss = enterStage(sim, stage);
-      relevel(sim, index, growth);
       const objective = stage.objective ? new ObjectiveRun(stage.objective, stage) : null;
       const cap = isBoss ? BOSS_CAP : AREA_CAP;
       let t = 0;
@@ -629,7 +598,7 @@ export function simulateRun(options: RunOptions): RunResult {
         } else if (objective) {
           steer(sim, goalOf(sim, stage, objective.kind));
         }
-        if (objective?.update(sim, TICK, levelAt(index, growth), null) === true) {
+        if (objective?.update(sim, TICK, null) === true) {
           done = true;
         }
         const potion =

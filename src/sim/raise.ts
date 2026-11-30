@@ -5,17 +5,13 @@ import type Unit from './unit';
 
 /** A raised unit stands at this share of its maximum health by default. */
 export const RAISE_SHARE = 0.4;
-/** A raised unit is this many levels below the body it came from. */
-export const RAISE_LEVELS_LOST = 2;
 
 /** How to make the undead a body becomes. */
 export interface RaiseOptions {
-  // Makes the new monster at a place, added to the sim
-  make: (sim: Sim, level: number, x: number, z: number) => Unit;
+  // Makes the new monster at a place, added to the sim, at its written stats
+  make: (sim: Sim, x: number, z: number) => Unit;
   // Share of the new unit's max health it stands with
   share?: number;
-  // Its level; by default the body's, less RAISE_LEVELS_LOST
-  level?: number;
 }
 
 // Each raised unit, and who raised it. Never saved.
@@ -68,8 +64,7 @@ export function raise(raiser: Unit, corpse: Unit, options: RaiseOptions): Unit |
   }
   const sim = raiser.sim;
   sim.units.delete(corpse);
-  const level = Math.max(1, options.level ?? corpse.level - RAISE_LEVELS_LOST);
-  const unit = options.make(sim, level, corpse.x, corpse.z);
+  const unit = options.make(sim, corpse.x, corpse.z);
   unit.side = raiser.side;
   unit.aware = true;
   // A Hunt waits for what its quarry raises

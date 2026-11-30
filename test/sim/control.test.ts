@@ -39,7 +39,7 @@ function scene(): { sim: Sim; bearer: Unit; merc: Unit; boss: Unit } {
   const merc = spawnMerc(sim, 'vanguard', 10, 11, 10);
   merc.hunt = Hunt.Support;
   merc.order = { x: 5, z: 5 };
-  const boss = spawnMonster(sim, 'hollowSoldier', 10, 30, 30);
+  const boss = spawnMonster(sim, 'hollowSoldier', 30, 30);
   return { sim, bearer, merc, boss };
 }
 

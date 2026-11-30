@@ -5,13 +5,7 @@ import RNG from '../../core/rng';
 import Sim from '../../sim/sim';
 import { Effects } from '../../render/effects';
 import { Views } from '../../render/view';
-import {
-  generateGuild,
-  generateStage,
-  generateTomb,
-  monsterLevel,
-  withFightsAhead,
-} from '../../gen/stage';
+import { generateGuild, generateStage, generateTomb, withFightsAhead } from '../../gen/stage';
 import { AREAS_PER_LAYER, PHASES } from '../../gen/layers';
 import { EVENT_BY_ID } from '../../content/events';
 import { BASE_BY_ID, STARTER_PACK } from '../../content/items';
@@ -84,7 +78,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   for (const id of save?.miniBosses ?? []) {
     g.metMiniBosses.add(id);
   }
-  g.mutators = new MutatorRun(g.sim, () => monsterLevel(g.stageIndex));
+  g.mutators = new MutatorRun(g.sim);
   g.stageIndex = save?.stageIndex ?? Math.max(0, (g.options.area ?? 1) - 1);
   g.payroll = null;
   g.mapOpen = false;

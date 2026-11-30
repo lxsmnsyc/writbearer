@@ -7,26 +7,32 @@ import Unit from '../../sim/unit';
 import { Side } from '../../sim/types';
 import OLD_KING from './old-king';
 
-// A husk, made here because spawn.ts imports this module (an import cycle).
-function makeHusk(sim: Sim, level: number, x: number, z: number): Unit {
+// A husk at its written stats, made here because spawn.ts imports this
+// module (an import cycle). It passes no spawn step.
+function makeHusk(sim: Sim, x: number, z: number): Unit {
   const t = OLD_KING.husk;
   const at = sim.nav?.free(x, z) ?? { x, z };
-  return sim.add(
+  const husk = sim.add(
     new Unit(sim, {
       kind: 'husk',
       name: t.job.name,
       side: Side.Monster,
       job: t.job,
-      level,
+      // No level: the husk's stats are written for its phase.
+      level: 0,
       base: t.base,
       weapon: t.weapon,
       kit: t.kit,
+      modifiers: t.modifiers,
       race: t.race,
       hunt: t.hunt,
       x: at.x,
       z: at.z,
     }),
   );
+  // The Burned Village's phase, as in BUILT_PLACES in spawn.ts
+  husk.phase = 0;
+  return husk;
 }
 
 // The last area in which a Tithe-Taker took something, by sim

@@ -14,9 +14,8 @@ const BANDS = [
   { hp: [7000, 10000], attack: [75, 105], armor: [60, 130], accuracy: 32, evasion: 24 },
 ] as const;
 
-// Until spawn ignores level, accuracy and evasion add the unit's level.
-const within = (value: number, written: number): boolean =>
-  value >= written && value <= written + 1;
+// A boss has no level, so accuracy and evasion are the written numbers.
+const within = (value: number, written: number): boolean => value === written;
 
 const place = (id: string, areaPhase?: number): Unit =>
   spawnBoss(new Sim(1), BOSSES.get(id)!.phase, 5, 5, id, areaPhase);

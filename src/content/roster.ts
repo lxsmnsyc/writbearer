@@ -14,4 +14,6 @@ export {
   spawnMerc,
   spawnMonster,
   spawnRefugee,
+  type MonsterOptions,
 } from './spawn';
+export { bandOf, placeOf, type Place } from './monsters/place';

@@ -22,7 +22,7 @@ function scene(): { sim: Sim; source: Unit; near: Unit; far: Unit; dead: Unit; f
   const far = spawnMerc(sim, 'cleric', 5, 20, 0);
   const dead = spawnMerc(sim, 'cleric', 5, 1, 1);
   dead.alive = false;
-  const foe = spawnMonster(sim, 'hollowSoldier', 4, 30, 0);
+  const foe = spawnMonster(sim, 'hollowSoldier', 30, 0);
   return { sim, source, near, far, dead, foe };
 }
 

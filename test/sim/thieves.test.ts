@@ -40,7 +40,7 @@ function rig(items: number, gold = 0): Rig {
   const ground: GroundItem[] = [];
   const lines: string[] = [];
   const bearer = spawnBearer(sim, 10, 10);
-  const thief = spawnMonster(sim, 'mite', 1, 13, 10);
+  const thief = spawnMonster(sim, 'mite', 13, 10);
   markThief(thief);
   thief.aware = true;
   const g = {
@@ -157,9 +157,9 @@ describe('thieves', () => {
     });
     const hunt = new ObjectiveRun('hunt', stage);
     r.thief.marked = true;
-    expect(hunt.update(r.sim, DT, 5)).toBe(false);
+    expect(hunt.update(r.sim, DT)).toBe(false);
     runUntil(r.sim, () => !r.thief.alive);
     expect(r.thief.alive).toBe(false);
-    expect(hunt.update(r.sim, DT, 5)).toBe(true);
+    expect(hunt.update(r.sim, DT)).toBe(true);
   });
 });

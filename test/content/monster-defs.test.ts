@@ -31,6 +31,17 @@ describe('fixedStats', () => {
       expect(derived.armor).toBe(25);
       expect(derived.maxMana).toBe(20);
     }
+    // A monster spawns at level 0, where accuracy and evasion are exact too
+    const { derived } = deriveStats({
+      job: t.job,
+      level: 0,
+      base: t.base,
+      weapon: t.weapon,
+      modifiers: t.modifiers ?? [],
+    });
+    expect(derived.maxHp).toBe(300);
+    expect(derived.accuracy).toBe(14);
+    expect(derived.evasion).toBe(7);
   });
 });
 
@@ -46,28 +57,29 @@ describe('the monster registry', () => {
   it('an unbuilt kind has no template and never spawns', () => {
     expect(isBuilt('rotwood')).toBe(false);
     expect(templateOf('rotwood')).toBeUndefined();
-    expect(() => spawnMonster(new Sim(1), 'rotwood', 1, 0, 0)).toThrow();
+    expect(() => spawnMonster(new Sim(1), 'rotwood', 0, 0)).toThrow();
   });
 
-  // Every def in a group file, whichever pairs node has landed. Accuracy and
-  // evasion are not checked: they still add the unit's level until monster-stats.
+  // Every def in a group file, whichever pairs node has landed.
   it('every def spawns, is whole and sits in its phase band', () => {
     for (const [kind, def] of MONSTER_DEFS) {
       expect(PAIR_KINDS).toContain(kind);
       expect(def.kind).toBe(kind);
-      expect(spawnMonster(new Sim(1), kind, 1, 0, 0).kind).toBe(kind);
+      expect(spawnMonster(new Sim(1), kind, 0, 0).kind).toBe(kind);
       expect(CARD_OF.has(kind), kind).toBe(true);
       expect(bestiaryOf(kind), kind).toBeDefined();
       expect(MONSTER_ORDER, kind).toContain(kind);
       expect(MONSTER_LOOKS.has(kind), kind).toBe(true);
       const band = STAT_BANDS[def.phase][def.size];
-      const unit = spawnMonster(new Sim(1), kind, 1, 0, 0);
+      const unit = spawnMonster(new Sim(1), kind, 0, 0);
       const inside = (n: number, [lo, hi]: readonly [number, number]): boolean =>
         n >= lo && n <= hi;
       expect(inside(unit.derived.maxHp, band.hp), `${kind} hp`).toBe(true);
       expect(inside(unit.derived.atkMin, band.attack), `${kind} atkMin`).toBe(true);
       expect(inside(unit.derived.atkMax, band.attack), `${kind} atkMax`).toBe(true);
       expect(inside(unit.derived.armor, band.armor), `${kind} armor`).toBe(true);
+      expect(inside(unit.derived.accuracy, band.accuracy), `${kind} accuracy`).toBe(true);
+      expect(inside(unit.derived.evasion, band.evasion), `${kind} evasion`).toBe(true);
     }
   });
 });

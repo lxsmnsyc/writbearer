@@ -1,7 +1,7 @@
 ---
 id: monster-stats
 title: No monster levels: written stats per phase and the endless multiplier
-status: active
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 445473
 owns:
   - src/content/spawn.ts
   - src/content/monsters/old-king.ts

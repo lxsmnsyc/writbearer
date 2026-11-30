@@ -26,7 +26,7 @@ describe('the Revenant Knight', () => {
     const sim = world();
     spawnBearer(sim, 50, 30);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const knight = spawnMonster(sim, 'revenantKnight', 4, 14, 10);
+    const knight = spawnMonster(sim, 'revenantKnight', 14, 10);
     expect(knight.element).toBe(Element.Spectral);
     expect(knight.elementLevel).toBe(2);
     const hitWith = (element: Element): number =>
@@ -46,8 +46,8 @@ describe('the Gilded Effigy', () => {
   it('takes no Stun and no Dread, but a Soldier does; Freeze still holds it', () => {
     const sim = world();
     const bearer = spawnBearer(sim, 50, 30);
-    const effigy = spawnMonster(sim, 'gildedEffigy', 4, 14, 10);
-    const soldier = spawnMonster(sim, 'hollowSoldier', 4, 16, 10);
+    const effigy = spawnMonster(sim, 'gildedEffigy', 14, 10);
+    const soldier = spawnMonster(sim, 'hollowSoldier', 16, 10);
     expect(isSteadfast(effigy)).toBe(true);
     expect(isSteadfast(soldier)).toBe(false);
     for (const u of [effigy, soldier]) {
@@ -65,7 +65,7 @@ describe('the Gilded Effigy', () => {
   it('stays still with the bearer at 4 tiles and wakes at 2', () => {
     const sim = world();
     const bearer = spawnBearer(sim, 34, 20);
-    const effigy = spawnMonster(sim, 'gildedEffigy', 4, 30, 20);
+    const effigy = spawnMonster(sim, 'gildedEffigy', 30, 20);
     expect(effigy.hunt).toBe(Hunt.Nearest);
     for (let t = 0; t < 1; t += DT) {
       sim.tick(DT);
@@ -81,7 +81,7 @@ describe('the Gilded Effigy', () => {
 describe('the guard monsters', () => {
   it.each(GUARD)('%s spawns and has a card, a bestiary entry, a slot and a figure', (kind) => {
     const sim = world();
-    const unit = spawnMonster(sim, kind, 4, 10, 10);
+    const unit = spawnMonster(sim, kind, 10, 10);
     expect(unit.kind).toBe(kind);
     expect(MONSTERS[kind]).toBeDefined();
     expect(CARD_BY_MONSTER[kind]).toBeDefined();

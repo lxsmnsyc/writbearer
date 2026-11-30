@@ -5,7 +5,6 @@ import { legendariesOf } from '../../src/sim/builds';
 import Sim from '../../src/sim/sim';
 import {
   columnOf,
-  levelAt,
   pickUpgrades,
   report,
   runSet,
@@ -70,11 +69,6 @@ describe('the run sim', () => {
         expect(spell === legendary.spell || ids.length === 0).toBe(true);
       }
     }
-  });
-
-  it('counts monster levels on the growth curve', () => {
-    expect(levelAt(7)).toBe(9);
-    expect(levelAt(8, 0.75)).toBe(8);
   });
 
   it('holds an area to a share of the budget growth through the director scale', () => {

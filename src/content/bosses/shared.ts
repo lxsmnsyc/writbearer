@@ -6,10 +6,6 @@ import { spawnMonster } from '../roster';
 
 import { PHASES } from '../../gen/layers';
 
-// A boss has no level. Until spawn ignores level for monsters, this is the
-// level its unit carries, and the level its summons spawn at.
-export const FIXED_LEVEL = 1;
-
 // Doc 18 "Endless": L(p) = 4 + 6p, p counted from 1
 const endlessLevel = (p: number): number => 4 + 6 * p;
 const ENDLESS_BASE = 9;
@@ -65,13 +61,7 @@ export function call(
 ): Unit[] {
   return Array.from({ length: count }, (_, i) => {
     const a = boss.angle + Math.PI + ((i - (count - 1) / 2) * Math.PI) / 4;
-    const m = spawnMonster(
-      sim,
-      kind,
-      FIXED_LEVEL,
-      boss.x + Math.cos(a) * 2.5,
-      boss.z + Math.sin(a) * 2.5,
-    );
+    const m = spawnMonster(sim, kind, boss.x + Math.cos(a) * 2.5, boss.z + Math.sin(a) * 2.5);
     m.aware = true;
     return m;
   });

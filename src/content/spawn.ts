@@ -15,6 +15,9 @@ import { SPAWN_STEPS } from './monsters/spawn-steps';
 import { MONSTER_DEFS } from './monsters/defs';
 import { isPairKind } from './monsters/defs/kinds';
 import { MONSTERS, type MonsterKind, templateOf } from './monsters/table';
+import { placeOf, rescaleToPhase } from './monsters/place';
+import { applyEndless } from '../game/spawn-steps/endless';
+import { phaseOf, repeatOf } from '../gen/layers';
 import { applyTraits } from './traits';
 
 // The bearer cannot fight. Its stats only decide how much it can take.
@@ -81,20 +84,28 @@ const ASSASSIN_FUSE = 12;
 /**
  * A refugee that is a Hollowed in disguise. It joins the bearer like the
  * others, then turns on it: revealed, it changes sides and hunts the bearer.
+ * It meets the party at the strength of the area's phase, not the Hollowed's.
  */
-export function spawnDisguisedAssassin(sim: Sim, level: number, x: number, z: number): Unit {
+export function spawnDisguisedAssassin(sim: Sim, x: number, z: number): Unit {
   const at = sim.nav?.free(x, z) ?? { x, z };
+  // A Hollowed with its written stats, so it has no level.
   const unit = spawn(
     sim,
     'hollowed',
     MONSTERS.hollowed,
     Side.Ward,
-    level,
+    0,
     at.x,
     at.z,
     undefined,
     'Refugee',
   );
+  unit.phase = placeOf('hollowed')?.phase ?? null;
+  const stage = contextOf(sim).stage;
+  if (stage) {
+    rescaleToPhase(unit, repeatOf(phaseOf(stage.index)));
+    applyEndless(unit, stage);
+  }
   unit.disguise = 'refugee';
   unit.fuse = ASSASSIN_FUSE;
   unit.onReveal = () => {
@@ -160,13 +171,30 @@ const ELITE: Modifier[] = [
   { stat: 'armor', add: 25 },
 ];
 
+/** How a monster is spawned, past its kind and place. */
+export interface MonsterOptions {
+  // An elite: more health, attack and armor, and the elite rank
+  elite?: boolean;
+  // Its rank without the elite's stats, such as a mini-boss's
+  rank?: Rank;
+  name?: string;
+  // Added on top of its written stats, such as a mini-boss's bonus
+  modifiers?: readonly Modifier[];
+  // A kind met outside its own phase, such as an Event's ambush: its stats
+  // move to the live area's phase (rescaleToPhase)
+  atAreaPhase?: boolean;
+}
+
+/**
+ * Spawns a monster at its written stats. A monster has no level: its
+ * template holds its stats for its phase.
+ */
 export function spawnMonster(
   sim: Sim,
   kind: MonsterKind,
-  level: number,
   x: number,
   z: number,
-  options: { elite?: boolean; name?: string; modifiers?: readonly Modifier[] } = {},
+  options: MonsterOptions = {},
 ): Unit {
   const t = templateOf(kind);
   // An unbuilt PairKind has no template and never spawns (pairOf gives a stand-in).
@@ -178,29 +206,36 @@ export function spawnMonster(
   const at = sim.nav?.free(x, z) ?? { x, z };
   x = at.x;
   z = at.z;
-  const unit = options.elite
-    ? spawn(
-        sim,
-        kind,
-        {
-          ...t,
-          rank: Rank.Elite,
-          modifiers: [...(t.modifiers ?? []), ...ELITE, ...(options.modifiers ?? [])],
-        },
-        Side.Monster,
-        level,
-        x,
-        z,
-        undefined,
-        options.name,
-      )
-    : spawn(sim, kind, t, Side.Monster, level, x, z);
+  const unit = spawn(
+    sim,
+    kind,
+    {
+      ...t,
+      rank: options.elite ? Rank.Elite : (options.rank ?? t.rank),
+      modifiers: [
+        ...(t.modifiers ?? []),
+        ...(options.elite ? ELITE : []),
+        ...(options.modifiers ?? []),
+      ],
+    },
+    Side.Monster,
+    // Level 0 leaves written stats as they are: deriveStats adds nothing for it.
+    0,
+    x,
+    z,
+    undefined,
+    options.name,
+  );
+  unit.phase = placeOf(kind)?.phase ?? null;
   // Template-flag steps, in their order.
   for (const step of SPAWN_STEPS) {
     step(unit, t, sim);
   }
-  // Area steps, in their order.
   const ctx = contextOf(sim);
+  if (options.atAreaPhase && ctx.stage) {
+    rescaleToPhase(unit, repeatOf(phaseOf(ctx.stage.index)));
+  }
+  // Area steps, in their order.
   for (const step of AREA_SPAWN_STEPS) {
     step(unit, ctx, sim);
   }

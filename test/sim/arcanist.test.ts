@@ -100,7 +100,7 @@ function duel(element: Element, level = 1): { sim: Sim; arcanist: Unit; target: 
   alwaysHit(sim);
   spawnBearer(sim, 0, 0);
   const arcanist = spawnMerc(sim, 'arcanist', 8, 1, 0, toggles('frostShard', 'firebolt'));
-  const target = spawnMonster(sim, 'hollowSoldier', 3, 4, 0);
+  const target = spawnMonster(sim, 'hollowSoldier', 4, 0);
   target.element = element;
   target.elementLevel = level;
   target.aware = true;
@@ -198,8 +198,8 @@ describe('Elemental Sense', () => {
     };
     const arcanist = spawnMerc(sim, 'arcanist', 8, 0, 1, order);
     // The nearest enemy is Neutral; the farther one is Fire, weak to Frost.
-    const near = spawnMonster(sim, 'hollowSoldier', 3, 2, 1);
-    const far = spawnMonster(sim, 'hollowSoldier', 3, 4, 1);
+    const near = spawnMonster(sim, 'hollowSoldier', 2, 1);
+    const far = spawnMonster(sim, 'hollowSoldier', 4, 1);
     far.element = Element.Fire;
     for (const e of [near, far]) {
       e.aware = true;
@@ -236,7 +236,7 @@ describe('the Arcanist job', () => {
     const bearer = spawnBearer(sim, 0, 0);
     const arcanist = spawnMerc(sim, 'arcanist', 6, 1, 0);
     const vanguard = spawnMerc(sim, 'vanguard', 6, 2, 0.5);
-    const soldiers = [4, 5, 6].map((x) => spawnMonster(sim, 'hollowSoldier', 3, x, 0.5));
+    const soldiers = [4, 5, 6].map((x) => spawnMonster(sim, 'hollowSoldier', x, 0.5));
     for (const s of soldiers) {
       s.aware = true;
     }
@@ -258,8 +258,8 @@ describe('Frost Nova', () => {
     alwaysHit(sim);
     spawnBearer(sim, 0, 0);
     const arcanist = spawnMerc(sim, 'arcanist', 8, 0, 0, toggles());
-    const inside = [1, 2].map((x) => spawnMonster(sim, 'hollowSoldier', 3, x, 0));
-    const outside = spawnMonster(sim, 'hollowSoldier', 3, 4.5, 0);
+    const inside = [1, 2].map((x) => spawnMonster(sim, 'hollowSoldier', x, 0));
+    const outside = spawnMonster(sim, 'hollowSoldier', 4.5, 0);
     for (const e of [...inside, outside]) {
       e.aware = true;
       e.kit.moveSpeed = 0;
@@ -295,14 +295,14 @@ describe('Frost Nova', () => {
     alwaysHit(sim);
     spawnBearer(sim, 0, 0);
     const arcanist = spawnMerc(sim, 'arcanist', 8, 0, 0, toggles('frostNova'));
-    const far = spawnMonster(sim, 'hollowSoldier', 3, 5, 0);
+    const far = spawnMonster(sim, 'hollowSoldier', 5, 0);
     far.aware = true;
     far.kit.moveSpeed = 0;
     const cast = released(sim, arcanist);
     sim.run(1);
     // Nothing is within 2.5 tiles, so it holds the spell.
     expect(cast).toEqual([]);
-    const near = spawnMonster(sim, 'hollowSoldier', 3, 1.5, 0);
+    const near = spawnMonster(sim, 'hollowSoldier', 1.5, 0);
     near.aware = true;
     near.kit.moveSpeed = 0;
     setRank(arcanist, 'frostNova', 5);
@@ -321,11 +321,11 @@ describe('Fireball', () => {
     const arcanist = spawnMerc(sim, 'arcanist', 8, 0, 1, toggles());
     const ally = spawnMerc(sim, 'vanguard', 8, 4.5, 1, toggles());
     const pack = [
-      spawnMonster(sim, 'hollowSoldier', 3, 4, 0),
-      spawnMonster(sim, 'hollowSoldier', 3, 4.8, 0.6),
-      spawnMonster(sim, 'hollowSoldier', 3, 4.2, -0.8),
+      spawnMonster(sim, 'hollowSoldier', 4, 0),
+      spawnMonster(sim, 'hollowSoldier', 4.8, 0.6),
+      spawnMonster(sim, 'hollowSoldier', 4.2, -0.8),
     ];
-    const away = spawnMonster(sim, 'hollowSoldier', 3, 8, 0);
+    const away = spawnMonster(sim, 'hollowSoldier', 8, 0);
     for (const e of [...pack, away]) {
       e.aware = true;
       e.kit.moveSpeed = 0;
@@ -356,11 +356,11 @@ describe('Fireball', () => {
     const bearer = spawnBearer(sim, 0, 0);
     expect(bearer.alive).toBe(true);
     const arcanist = spawnMerc(sim, 'arcanist', 8, 0, 1);
-    const lone = spawnMonster(sim, 'hollowSoldier', 3, 4, 0);
+    const lone = spawnMonster(sim, 'hollowSoldier', 4, 0);
     expect(FIREBALL.wants(arcanist, lone, sim)).toBe(false);
-    const elite = spawnMonster(sim, 'hollowSoldier', 3, 4, 3, { elite: true });
+    const elite = spawnMonster(sim, 'hollowSoldier', 4, 3, { elite: true });
     expect(FIREBALL.wants(arcanist, elite, sim)).toBe(true);
-    spawnMonster(sim, 'hollowSoldier', 3, 4.5, 0.5);
+    spawnMonster(sim, 'hollowSoldier', 4.5, 0.5);
     expect(FIREBALL.wants(arcanist, lone, sim)).toBe(true);
   });
 
@@ -370,7 +370,7 @@ describe('Fireball', () => {
     spawnBearer(sim, 0, 0);
     const arcanist = spawnMerc(sim, 'arcanist', 8, 0, 1, toggles());
     const ally = spawnMerc(sim, 'vanguard', 8, 4.5, 1, toggles());
-    const target = spawnMonster(sim, 'hollowSoldier', 3, 4, 0);
+    const target = spawnMonster(sim, 'hollowSoldier', 4, 0);
     target.aware = true;
     target.derived.maxHp = 9999;
     target.hp = 9999;

@@ -55,7 +55,7 @@ describe('drinking', () => {
     ranger.mana = 0;
     // No spells to cast: mana is no use to it.
     const spells = ranger.skills.splice(0);
-    const crawler = spawnMonster(sim, 'crawler', 4, 3, 0);
+    const crawler = spawnMonster(sim, 'crawler', 3, 0);
     crawler.aware = true;
     sim.run(0.5);
     expect(ranger.belt[1]).not.toBeNull();
@@ -98,7 +98,7 @@ describe('the belt', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 0, 0);
     const ranger = spawnMerc(sim, 'ranger', 5, 6, 0);
-    spawnMonster(sim, 'crawler', 4, 3, 3).aware = true;
+    spawnMonster(sim, 'crawler', 3, 3).aware = true;
     const pack = new Pack();
     pack.add(potionStack(HEAL, 2));
     expect(packToBelt(sim, bearer, pack, ranger, pack.items[0].uid)).toMatch(/stand next to/);

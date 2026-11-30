@@ -4,7 +4,7 @@ import RNG from '../../src/core/rng';
 import ObjectiveRun from '../../src/game/objective';
 import { enterStage, spawnParty } from '../../src/game/stage';
 import { generateLayerMap } from '../../src/gen/graph';
-import { type Stage, generateStage, monsterLevel } from '../../src/gen/stage';
+import { type Stage, generateStage } from '../../src/gen/stage';
 import Sim from '../../src/sim/sim';
 import { DamageFlags, DamageKind, Side } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
@@ -56,7 +56,7 @@ describe('an Escort', () => {
     const wards = sim.living(Side.Ward);
     kill(wards[0]);
     kill(wards[1]);
-    run.update(sim, DT, monsterLevel(3));
+    run.update(sim, DT);
     expect(run.done).toBe(false);
     const exit = stage.exits[0];
     bearer.x = exit.x - 1;
@@ -65,17 +65,17 @@ describe('an Escort', () => {
       w.x = exit.x - 2;
       w.z = exit.z;
     }
-    expect(run.update(sim, DT, monsterLevel(3))).toBe(true);
+    expect(run.update(sim, DT)).toBe(true);
     expect(run.failed).toBe(false);
     expect(sim.living(Side.Ward)).toHaveLength(0);
   });
 
   it('fails once fewer than half are left, opening the way but owing nothing', () => {
     const { sim, run } = escort();
-    run.update(sim, DT, monsterLevel(3));
+    run.update(sim, DT);
     const wards = sim.living(Side.Ward);
     wards.slice(0, 3).forEach(kill);
-    expect(run.update(sim, DT, monsterLevel(3))).toBe(true);
+    expect(run.update(sim, DT)).toBe(true);
     expect(run.failed).toBe(true);
     expect(run.status(sim)).toContain('nothing is owed');
   });
@@ -111,7 +111,7 @@ describe('an Escort', () => {
     }
     bearer.x = stage.entrance.x + 30;
     const ward = sim.living(Side.Ward)[0];
-    const m = spawnMonster(sim, 'husk', 5, ward.x + 1.5, ward.z);
+    const m = spawnMonster(sim, 'husk', ward.x + 1.5, ward.z);
     m.aware = true;
     for (let t = 0; t < 0.5; t += DT) {
       sim.tick(DT);

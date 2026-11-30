@@ -85,13 +85,7 @@ function call(sim: Sim, captain: Unit): void {
       captain.calls.filter(isMonsterKind).forEach((kind, i) => {
         const a = (i / captain.calls.length) * Math.PI * 2;
         const r = i === 0 ? 0 : SPREAD;
-        const m = spawnMonster(
-          sim,
-          kind,
-          captain.level,
-          at.x + Math.cos(a) * r,
-          at.z + Math.sin(a) * r,
-        );
+        const m = spawnMonster(sim, kind, at.x + Math.cos(a) * r, at.z + Math.sin(a) * r);
         m.aware = true;
       });
     },

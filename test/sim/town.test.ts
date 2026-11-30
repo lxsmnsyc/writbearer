@@ -145,11 +145,11 @@ describe('the Synthesis bench', () => {
   it('gets its materials from monsters, by race and element', () => {
     const sim = new Sim(1);
     const rng = new RNG(3);
-    const boss = spawnMonster(sim, 'broodMother', 9, 0, 0);
+    const boss = spawnMonster(sim, 'broodMother', 0, 0);
     const found = materialsFrom(rng, boss);
     expect(found.get('chitin')).toBe(4);
     expect(found.get('venomEssence')).toBe(2);
-    const soldier = spawnMonster(sim, 'hollowSoldier', 9, 0, 0);
+    const soldier = spawnMonster(sim, 'hollowSoldier', 0, 0);
     let bone = 0;
     for (let i = 0; i < 400; i++) {
       bone += materialsFrom(rng, soldier).get('bone') ?? 0;
@@ -164,7 +164,7 @@ describe('the Temple and the Market', () => {
     const sim = new Sim(1);
     const dead = spawnMerc(sim, 'ranger', 5, 0, 0);
     const torn = spawnMerc(sim, 'ranger', 5, 1, 0);
-    const mite = spawnMonster(sim, 'mite', 1, 9, 9);
+    const mite = spawnMonster(sim, 'mite', 9, 9);
     dead.hp = 1;
     mite.hit(dead, { kind: DamageKind.True, fixed: 1 });
     mite.hit(torn, { kind: DamageKind.True, fixed: 99999 });
