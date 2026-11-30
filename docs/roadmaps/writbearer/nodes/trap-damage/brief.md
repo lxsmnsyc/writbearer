@@ -1,7 +1,7 @@
 ---
 id: trap-damage
 title: Labyrinth traps deal 40% of max health
-status: active
+status: done
 priority: must
 type: feature
 outline: false
@@ -15,7 +15,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 65874
 owns:
   - src/game/hazards.ts
   - test/game/hazards.test.ts

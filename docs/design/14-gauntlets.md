@@ -149,8 +149,8 @@ Planned: the Labyrinth becomes an obstacle course with a start, an end and on av
 
 | Trap | What it does |
 |---|---|
-| Spike grate | Today's trap. A square that strikes on a rhythm. |
-| Fire vent | Today's trap. A circle of fire on a rhythm. |
+| Spike grate | Today's trap. A square that strikes on a rhythm, for 40% of max health. |
+| Fire vent | Today's trap. A circle of fire on a rhythm, for 40% of max health. |
 | Arrow slit | Fires a bolt along a corridor, shown as a line first. |
 | Swinging blade | Sweeps across a corridor, back and forth. |
 | Falling floor | A square of floor that drops away after it is stepped on, shown first. It stays open, which can cut a route. |

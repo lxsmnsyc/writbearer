@@ -9,8 +9,8 @@ import { type WarningShape, warn } from '../sim/warning';
 // A monster lured onto one is hurt as much as a merc. A falling floor has
 // no beat: it gives way once the party steps on it, and stays a pit.
 
-const SPIKES = { r: 1.2, windup: 0.8, share: 0.12 };
-const VENT = { r: 1.6, windup: 1.4, share: 0.22 };
+const SPIKES = { r: 1.2, windup: 0.8, share: 0.4 };
+const VENT = { r: 1.6, windup: 1.4, share: 0.4 };
 // A bolt down the corridor, the cell's length and a tile wide
 const ARROWS = { length: 4, width: 1, windup: 0.6, share: 0.1 };
 // A blade across the corridor, a tile to one side of the middle, then the other
