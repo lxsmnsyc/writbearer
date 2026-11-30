@@ -24,6 +24,8 @@ shared:
   - src/sim/unit.ts
   - src/game/save.ts
   - src/game/game/saving.ts
+  - src/content/jobs/warden/upgrades.ts
+  - src/ui/spell-panel.tsx
 reserves: []
 provides: [builds]
 depends_on: []
