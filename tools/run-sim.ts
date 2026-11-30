@@ -10,13 +10,14 @@
 //                  the spell holding the most legendaries
 //   --parties SET  without --party: boss (the bosses.test.ts parties),
 //                  four (4-merc parties, as the Guild hires 4) or all (default)
-//   --trace        print a line for each fight area as it ends
+//   --trace        print a block for each lost seed: the area, the killer,
+//                  how the party came in, the potions left and the faults
+//   --follow       print a line for each fight area as it ends
 //
 // Sim-only overrides, none of them a game number:
 //
 //   --final        the last phase ends in the tomb at the Creditor, and
 //                  every pool boss gives a legendary
-//   --creditor N   the Creditor's level (default 2 above the tomb's monsters)
 //   --threat T     the share of today's threat budget growth per area each
 //                  area keeps, through the director's scale (default 1)
 //   --rest         heal the living to full before every area, an upper
@@ -67,8 +68,8 @@ const { values } = parseArgs({
     pick: { type: 'string', default: 'random' },
     parties: { type: 'string', default: 'all' },
     trace: { type: 'boolean', default: false },
+    follow: { type: 'boolean', default: false },
     final: { type: 'boolean', default: false },
-    creditor: { type: 'string' },
     threat: { type: 'string', default: '1' },
     rest: { type: 'boolean', default: false },
   },
@@ -94,21 +95,10 @@ if (pick !== 'random' && pick !== 'focus') {
   throw new Error(`--pick must be random or focus, not ${pick}.`);
 }
 
-// A positive number from an option, or an error naming the option
-function positive(name: string, text: string): number {
-  const n = Number(text);
-  if (!(Number.isFinite(n) && n > 0)) {
-    throw new Error(`--${name} must be a number above 0, not ${text}.`);
-  }
-  return n;
-}
-
 const levers = {
   final: values.final,
   threat: Number(values.threat),
   rest: values.rest,
-  creditorLevel:
-    values.creditor === undefined ? undefined : wholeNumber('creditor', values.creditor),
 };
 if (!(levers.threat >= 0)) {
   throw new Error(`--threat must be a number from 0, not ${values.threat}.`);
@@ -135,7 +125,7 @@ function print(line: string): void {
 const parties = values.party ?? set;
 const final = levers.final ? ', ending at the Creditor' : '';
 print(
-  `Run sim: ${seeds} seeds, ${phases} phases of ${areas} areas${final}, ${pick} picks, threat ${levers.threat}${levers.rest ? ', rest before every area' : ''}${levers.creditorLevel === undefined ? '' : `, Creditor level ${levers.creditorLevel}`}\n`,
+  `Run sim: ${seeds} seeds, ${phases} phases of ${areas} areas${final}, ${pick} picks, threat ${levers.threat}${levers.rest ? ', rest before every area' : ''}\n`,
 );
 for (const party of parties) {
   const jobs = sim.parseParty(party);
@@ -145,9 +135,10 @@ for (const party of parties) {
     seeds,
     phases,
     areas,
-    values.trace ? print : undefined,
+    values.follow ? print : undefined,
     pick,
     levers,
+    values.trace ? print : undefined,
   );
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   print(`${sim.formatReport(jobs.join(', '), report)}\n(${seconds} s)\n`);

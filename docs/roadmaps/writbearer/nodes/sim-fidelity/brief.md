@@ -1,7 +1,7 @@
 ---
 id: sim-fidelity
 title: Run sim that protects the bearer, heals as the game does and traces every loss
-status: active
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 371527
 owns:
   - test/support/run-sim.ts
   - test/support/dodge.ts

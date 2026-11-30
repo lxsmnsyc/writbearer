@@ -1,15 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { spawnMerc } from '../../src/content/roster';
+import { BASE_BY_ID } from '../../src/content/items';
+import { spawnBearer, spawnMerc } from '../../src/content/roster';
+import { Pack } from '../../src/game/inventory';
+import { potionStack, rollGold } from '../../src/gen/loot';
+import { Side } from '../../src/sim/types';
 import RNG from '../../src/core/rng';
 import { legendariesOf } from '../../src/sim/builds';
 import Sim from '../../src/sim/sim';
 import {
+  areasOf,
   columnOf,
+  formatLoss,
+  indexOf,
+  payReward,
   pickUpgrades,
   report,
   runSet,
   simulateRun,
+  stockBelts,
   threatScale,
+  tombIndexOf,
+  visitTown,
 } from '../support/run-sim';
 
 // The naive whole-run simulation's shape. It gates no numbers: those are
@@ -100,4 +111,128 @@ describe('the run sim', () => {
     expect(a.final).not.toBeNull();
     expect(a.runAreas).toBe(8);
   }, 60000);
+
+  it('walks the last phase of the story as the game does: 6 columns from index 25, the tomb at 31', () => {
+    expect(tombIndexOf(4)).toBe(31);
+    expect(tombIndexOf(1)).toBe(8);
+    expect(areasOf(3, 8)).toBe(6);
+    expect(areasOf(2, 8)).toBe(8);
+    expect(indexOf(3, 0)).toBe(25);
+    expect(indexOf(3, 5)).toBe(30);
+    expect(indexOf(1, 7)).toBe(15);
+    expect(Array.from({ length: 6 }, (_, a) => columnOf(a, 6, 6))).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
+  it('hands potions to the mercs and keeps one healing potion for the bearer', () => {
+    const sim = new Sim(1);
+    const bearer = spawnBearer(sim, 2, 2);
+    const mercs = [spawnMerc(sim, 'vanguard', 5, 3, 2), spawnMerc(sim, 'cleric', 5, 3, 3)];
+    const pack = new Pack();
+    pack.add(potionStack(BASE_BY_ID.get('healingDraught')!, 4));
+    const held = (): number =>
+      mercs.reduce((n, m) => n + (m.beltPotion('health')?.quantity ?? 0), 0);
+    const had = held();
+    stockBelts(sim, bearer, pack, mercs);
+    expect(pack.healingPotion()?.quantity).toBe(1);
+    expect(held() - had).toBe(3);
+  });
+
+  it('has a merc drink from its belt when hurt', () => {
+    const sim = new Sim(1);
+    const bearer = spawnBearer(sim, 2, 2);
+    const merc = spawnMerc(sim, 'vanguard', 5, 3, 2);
+    const pack = new Pack();
+    pack.add(potionStack(BASE_BY_ID.get('healingDraught')!, 4));
+    stockBelts(sim, bearer, pack, [merc]);
+    const before = merc.beltPotion('health')!.quantity;
+    merc.hp = merc.derived.maxHp * 0.2;
+    for (let i = 0; i < 20; i++) {
+      sim.tick();
+    }
+    expect(merc.beltPotion('health')?.quantity ?? 0).toBeLessThan(before);
+    expect(merc.hp).toBeGreaterThan(merc.derived.maxHp * 0.2);
+  });
+
+  it('heals the living on a Life road reward and no other', () => {
+    const sim = new Sim(1);
+    const bearer = spawnBearer(sim, 2, 2);
+    const merc = spawnMerc(sim, 'vanguard', 5, 3, 2);
+    merc.hp = 10;
+    bearer.hp = 10;
+    payReward(sim, 'gold');
+    expect(merc.hp).toBe(10);
+    payReward(sim, 'respite');
+    expect(merc.hp).toBe(merc.derived.maxHp);
+    expect(bearer.hp).toBe(bearer.derived.maxHp);
+    expect(sim.living(Side.Party)).toHaveLength(2);
+  });
+
+  it('raises a dead merc and buys draughts in a Town with the gold in the pack', () => {
+    const sim = new Sim(1);
+    spawnBearer(sim, 2, 2);
+    const merc = spawnMerc(sim, 'vanguard', 5, 3, 2);
+    merc.die(null);
+    expect(merc.alive).toBe(false);
+    const pack = new Pack();
+    pack.add(rollGold(new RNG(1), 10, 100));
+    visitTown(pack, [merc]);
+    expect(merc.alive).toBe(true);
+    expect(pack.healingPotion()?.quantity ?? 0).toBeGreaterThan(0);
+  });
+
+  it('traces every lost run, the same twice for the same seed', () => {
+    const lost: string[] = [];
+    const options = {
+      seed: 'S2',
+      party: ['vanguard', 'ranger', 'cleric', 'arcanist'] as const,
+      phases: 2,
+      areasPerPhase: 8,
+      pick: 'focus' as const,
+    };
+    const a = simulateRun({
+      ...options,
+      losses: (b) => {
+        lost.push(b);
+      },
+    });
+    const b = simulateRun(options);
+    expect(b).toEqual(a);
+    expect(a.won).toBe(a.loss === null);
+    if (a.loss) {
+      expect(lost).toEqual([formatLoss(a.loss)]);
+      expect(a.loss.faults).toBeInstanceOf(Array);
+      expect(a.loss.entering[0].kind).toBe('bearer');
+    }
+  }, 120000);
+
+  it('keeps the bearer alive behind a Vanguard on a seed the old sim lost it on', () => {
+    // Seed S12 of vanguard, ranger, cleric, arcanist lost the bearer to a
+    // horde in phase 1 before the mercs went ahead and the bearer stepped away
+    const run = simulateRun({
+      seed: 'S12',
+      party: ['vanguard', 'ranger', 'cleric', 'arcanist'],
+      phases: 1,
+      areasPerPhase: 8,
+      pick: 'focus',
+    });
+    expect(run.end).not.toBe('bearer');
+  }, 120000);
+
+  it('heals on a Respite reward and visits a Town on seeds that have them', () => {
+    const seen = { respite: 0, town: 0 };
+    for (const seed of ['S1', 'S2', 'S3', 'S4']) {
+      simulateRun({
+        seed,
+        party: ['vanguard', 'ranger', 'cleric', 'arcanist'],
+        phases: 2,
+        areasPerPhase: 8,
+        pick: 'focus',
+        notes: (what) => {
+          seen[what]++;
+        },
+      });
+    }
+    expect(seen.respite).toBeGreaterThan(0);
+    expect(seen.town).toBeGreaterThan(0);
+  }, 300000);
 });
