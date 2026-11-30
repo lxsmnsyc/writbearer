@@ -71,7 +71,7 @@ export default class Unit {
   // The blow that killed it, and whether it tore the body apart
   lastBlow: { value: number; flags: number } | null = null;
   torn = false;
-  // How much more gold it drops when killed, such as 1.5 after a Pocket Change kill
+  // How much more gold it drops when killed. Nothing sets it above 1 now.
   bounty = 1;
   // Counts that last the run and are saved with a merc, by key, such as the
   // phases a Sellsword survived (src/content/jobs/sellsword/upgrades.ts)
@@ -153,8 +153,9 @@ export default class Unit {
   spells: Skill[] = [];
   // Shards not yet spent: each raises one spell a rank
   shards = 0;
-  // The elite upgrade each spell holds: spell id to upgrade id
-  readonly upgrades = new Map<string, string>();
+  // The upgrades each spell holds: spell id to upgrade ids, in the order
+  // picked, a common or elite repeated once per pick (src/sim/builds.ts)
+  readonly upgrades = new Map<string, string[]>();
   // Experience toward the next level, and points not yet spent
   xp = 0;
   skillPoints = 0;

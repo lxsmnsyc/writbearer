@@ -102,7 +102,6 @@ describe('knockback', () => {
   });
 });
 
-// Immovable's own cases live in vanguard-upgrades.test.ts; here only the shared parts.
 describe('knockback and statuses', () => {
   it('a Shield Wall without Immovable does not stop a knockback', () => {
     const { sim, pusher } = setup();

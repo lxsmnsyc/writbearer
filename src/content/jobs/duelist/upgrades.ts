@@ -1,34 +1,43 @@
 import type { Lifecycle } from '../../../core/lifecycle';
 import { EventPriority } from '../../../core/event-emitter';
 import type { Upgrade } from '../../../sim/builds';
-import { SimEvents } from '../../../sim/events';
-import { shiftMorale } from '../../../sim/morale';
+import { SimEvents, type UnitDamageEvent } from '../../../sim/events';
+import { castLinked, countOf, isLinkedCast } from '../../../sim/links';
 import { strike } from '../../../sim/sim';
 import { type Passive, type Skill, areaVictims } from '../../../sim/skill';
-import type { StatusDef } from '../../../sim/status';
-import { BLEED } from '../../../sim/statuses';
-import { canTarget } from '../../../sim/targeting';
-import { DamageFlags, DamagePriority, Element, Side, ValuePriority } from '../../../sim/types';
+import type { ActiveStatus, StatusDef } from '../../../sim/status';
+import { allowed, canTarget } from '../../../sim/targeting';
+import {
+  DamageFlags,
+  DamageKind,
+  DamagePriority,
+  Range,
+  Side,
+  ValuePriority,
+} from '../../../sim/types';
 import type Unit from '../../../sim/unit';
-import { setZone } from '../../../sim/zone';
 import listen from '../../passives';
 import { isElite, rankOf } from '../../skills';
 import {
-  DUEL_RANGE,
+  DUELING,
   FLURRY,
-  FLURRY_HITS,
-  LUNGE,
-  LUNGE_RANGE,
-  SHADOWSTEP,
-  beginDuel,
-  duelTime,
+  KINGSLAYING,
+  LINE_STEP,
+  RIPOSTE_CHANCE,
+  casterFor,
   flurryRatio,
+  lungeRatio,
   partnerOf,
+  shadowstepRatio,
+  thrustRange,
 } from './spells';
 
-// The Duelist's 12 elite upgrades, from docs/design/16-builds.md. Numbers
-// are first guesses. Patches that add to a spell call the base spell's
-// `release`, so the spell itself keeps working as the duelist node built it.
+// The Duelist's 12 legendaries, 3 a spell, and its common and elite lines,
+// from docs/design/16-builds.md. Numbers are first guesses. A legendary
+// wraps the release of the spell as the lines before it left it, so the
+// lines keep working. A link legendary fires its spell through `castLinked`.
+
+type Release = Skill['release'];
 
 // Starts and stops several lifecycles as one.
 function together(...lives: Lifecycle[]): Lifecycle {
@@ -46,13 +55,13 @@ function together(...lives: Lifecycle[]): Lifecycle {
   };
 }
 
-// Runs a spell's base release with the caster marked in `during`, so a
-// listener can tell the spell's own hits from the rest.
-function marked(during: WeakSet<Unit>, base: Skill): Skill['release'] {
+// Runs a spell's release with the caster marked in `during`, so a listener
+// can tell the spell's own hits from the rest.
+function marked(during: WeakSet<Unit>, prev: Release): Release {
   return (u, target, sim) => {
     during.add(u);
     try {
-      base.release(u, target, sim);
+      prev(u, target, sim);
     } finally {
       during.delete(u);
     }
@@ -65,334 +74,416 @@ const isAlive = (u: Unit | null): boolean => u?.alive === true;
 // Whether a hit is one blow, not a tick of damage over time
 const isBlow = (flags: number): boolean => (flags & DamageFlags.DoT) === 0;
 
-// ---------- Duel ----------
+// A line that only grows a number the spell code reads from the lines held
+const NUMBER: Partial<Skill> = {};
 
-const GRAND_CRIT = 50;
+// ---------- Lines ----------
 
-/** Duel lasts until one of them dies. */
-const grandDuel: Partial<Skill> = {
-  release(u, target) {
-    if (
-      !target?.alive ||
-      partnerOf(u) ||
-      partnerOf(target) ||
-      u.distanceTo(target) > DUEL_RANGE + 0.5
-    ) {
+const pct = (n: number): string => `${n}%`;
+
+interface LineSpec {
+  id: string;
+  spell: string;
+  tier: 'common' | 'elite';
+  name: string;
+  text: string;
+  patch?: Upgrade['patch'];
+  damage?: boolean;
+  requires?: string;
+}
+
+// A common or elite line
+function line(spec: LineSpec): Upgrade {
+  return {
+    id: spec.id,
+    spell: spec.spell,
+    tier: spec.tier,
+    name: spec.name,
+    describe: () => spec.text,
+    patch: spec.patch ?? NUMBER,
+    damage: spec.damage,
+    requires: spec.requires,
+  };
+}
+
+// Takes `share` off the cooldown for each copy held
+const cooldownLine =
+  (share: number) =>
+  (spell: Skill, count: number): Partial<Skill> => ({
+    cooldown: spell.cooldown * (1 - share) ** count,
+  });
+
+// Takes `share` off the mana cost for each copy held
+const manaLine =
+  (share: number) =>
+  (spell: Skill, count: number): Partial<Skill> => ({
+    cost: spell.cost * (1 - share) ** count,
+  });
+
+// Percent points each damage line adds to its spell's damage, per copy
+const DAMAGE_STEP: Record<string, Record<string, number>> = {
+  shadowstep: { dlBackstab: 11, dlDeepBackstab: 22 },
+  lunge: { dlKeenPoint: 10, dlKeenerPoint: 21 },
+  flurry: { dlQuickBlades: 4, dlQuickerBlades: 7 },
+};
+
+// A spell's damage percent at a rank
+const BASE_RATIO: Record<string, (rank: number) => number> = {
+  shadowstep: shadowstepRatio,
+  lunge: lungeRatio,
+  flurry: flurryRatio,
+};
+
+// The percent points the damage lines of a spell add for a unit
+function damagePoints(spell: string, u: Unit): number {
+  let points = 0;
+  for (const [id, step] of Object.entries(DAMAGE_STEP[spell])) {
+    points += step * countOf(u, id);
+  }
+  return points;
+}
+
+// Release functions that already carry the damage lines of their spell
+const BOOSTED = new WeakSet<Release>();
+
+// Wraps a release so the blows it deals grow with the damage lines held.
+// One wrapper reads every damage line of the spell, so the lines add.
+function boost(spell: string, prev: Release): Release {
+  const wrapped: Release = (u, target, sim) => {
+    const points = damagePoints(spell, u);
+    if (points === 0) {
+      prev(u, target, sim);
       return;
     }
-    target.aware = true;
-    u.face(target);
-    beginDuel(u, target, Number.POSITIVE_INFINITY);
-  },
+    const factor = 1 + points / BASE_RATIO[spell](rankOf(u, spell));
+    const grow = (event: UnitDamageEvent): void => {
+      if (event.source === u && isBlow(event.flags)) {
+        event.value *= factor;
+      }
+    };
+    sim.on(SimEvents.UnitDamage, DamagePriority.Amplify, grow);
+    try {
+      prev(u, target, sim);
+    } finally {
+      sim.off(SimEvents.UnitDamage, DamagePriority.Amplify, grow);
+    }
+  };
+  BOOSTED.add(wrapped);
+  return wrapped;
+}
+
+const damagePatch =
+  (spell: string) =>
+  (base: Skill): Partial<Skill> =>
+    BOOSTED.has(base.release) ? {} : { release: boost(spell, base.release) };
+
+// ---------- Duel legendaries ----------
+
+const SPECTACLE_RADIUS = 8;
+const LINE_STEP_CROWD = 0.6;
+const SPOOK_TIME = 4;
+
+/** Watching the Duel: cannot act. */
+export const WATCHING: StatusDef = {
+  id: 'watching',
+  name: 'Watching',
+  duration: 4,
+  immunity: 0,
+  disables: true,
+  endsWithSource: true,
 };
 
-/** +50 crit rate on blows at the Duel partner. */
-const GRAND_DUEL: Passive = {
-  id: 'grandDuel',
-  setup: (unit) =>
-    listen(unit.sim, SimEvents.CheckHit, ValuePriority.Additive, (event) => {
-      if (event.source === unit && partnerOf(unit) === event.target) {
-        event.critRate += GRAND_CRIT;
-      }
-    }),
+/** Terrified by a fallen champion: runs from the Duelist. */
+export const SPOOKED: StatusDef = {
+  id: 'spooked',
+  name: 'Spooked',
+  duration: SPOOK_TIME,
+  immunity: 0,
+  flees: true,
 };
 
-const CHEER = 1;
+// Each spectator and the elite it watches
+const WATCHED = new WeakMap<Unit, Unit>();
 
-/** While the Duelist duels, every merc of the party gains 1 morale a second. */
-const CROWD_PLEASER: Passive = {
-  id: 'crowdPleaser',
-  setup: (unit) => {
-    let held = 0;
-    return listen(unit.sim, SimEvents.Tick, EventPriority.Post, (event) => {
-      const { sim } = unit;
-      if (!unit.alive || partnerOf(unit) === null) {
-        held = 0;
-        return;
-      }
-      held += event.dt;
-      while (held >= 1) {
-        held -= 1;
-        for (const m of sim.living(Side.Party)) {
-          if (m !== sim.bearer) {
-            shiftMorale(m, CHEER);
-          }
+/** Every non-elite within the watch stops to watch the Duel. */
+const spectacle = (spell: Skill): Partial<Skill> => ({
+  release(u, target, sim) {
+    const had = partnerOf(u);
+    spell.release(u, target, sim);
+    const bond = u.statuses.get(DUELING.id);
+    if (had || !bond || !target) {
+      return;
+    }
+    const radius = SPECTACLE_RADIUS + LINE_STEP_CROWD * countOf(u, 'dlBigCrowd');
+    for (const e of sim.living(Side.Monster)) {
+      if (e !== target && !isElite(e) && u.distanceTo(e) <= radius && !partnerOf(e)) {
+        if (e.addStatus(WATCHING, u, bond.remaining)) {
+          WATCHED.set(e, target);
         }
       }
-    });
-  },
-};
-
-const TAUNT_RANGE = 6;
-
-// The nearest awake elite the Duelist may challenge from afar
-function proudFor(u: Unit): Unit | null {
-  if (partnerOf(u)) {
-    return null;
-  }
-  let best: Unit | null = null;
-  for (const e of u.sim.living(Side.Monster)) {
-    if (
-      e.aware &&
-      isElite(e) &&
-      partnerOf(e) === null &&
-      u.distanceTo(e) <= TAUNT_RANGE &&
-      canTarget(u, e) &&
-      (!best || u.distanceTo(e) < u.distanceTo(best))
-    ) {
-      best = e;
-    }
-  }
-  return best;
-}
-
-/**
- * Duel reaches an elite up to 6 tiles away. The bond holds it at once, so it
- * can only go for the Duelist and walks to it.
- */
-const tauntTheProud: Partial<Skill> = {
-  aim: (u) => proudFor(u),
-  wants: (u, target) =>
-    target !== null &&
-    isElite(target) &&
-    partnerOf(u) === null &&
-    partnerOf(target) === null &&
-    u.distanceTo(target) <= TAUNT_RANGE,
-  release(u, target) {
-    if (
-      !target?.alive ||
-      partnerOf(u) ||
-      partnerOf(target) ||
-      u.distanceTo(target) > TAUNT_RANGE + 0.5
-    ) {
-      return;
-    }
-    target.aware = true;
-    u.face(target);
-    if (beginDuel(u, target, duelTime(rankOf(u, 'duel')))) {
-      target.face(u);
     }
   },
-};
+});
 
-// ---------- Shadowstep ----------
-
-const FLOURISH_MANA = 15;
-const FLOURISH_MORALE = 1;
-
-/** A Shadowstep that kills gives back mana and morale, and is ready again. */
-const flourish: Partial<Skill> = {
-  release(u, target, sim) {
-    // Only a target the step itself killed counts.
-    const was = isAlive(target);
-    SHADOWSTEP.release(u, target, sim);
-    if (!was || isAlive(target)) {
-      return;
-    }
-    u.mana = Math.min(u.derived.maxMana, u.mana + FLOURISH_MANA);
-    shiftMorale(u, FLOURISH_MORALE);
-    u.skillCooldowns.set(SHADOWSTEP.id, 0);
-  },
-};
-
-const SMOKE_TIME = 3;
-const SMOKE_RADIUS = 1;
-
-/**
- * Lost in smoke: no enemy may pick the Duelist, except a Duel partner. Those
- * that had it as their target drop it on their next think.
- */
-export const SMOKED: StatusDef = {
-  id: 'smoked',
-  name: 'Smoke',
-  duration: SMOKE_TIME,
-  immunity: 0,
-  setup: (status) =>
-    listen(status.unit.sim, SimEvents.CheckTarget, ValuePriority.Post, (event) => {
-      const u = status.unit;
-      if (event.target === u && event.source.side !== u.side && partnerOf(u) !== event.source) {
-        event.allowed = false;
+/** When the elite falls, the watchers flee. */
+const SPECTACLE: Passive = {
+  id: 'dlSpectacle',
+  setup: (unit) =>
+    listen(unit.sim, SimEvents.UnitDies, EventPriority.Post, (event) => {
+      for (const e of unit.sim.living(Side.Monster)) {
+        if (WATCHED.get(e) === event.source && e.statuses.has(WATCHING.id)) {
+          WATCHED.delete(e);
+          e.removeStatus(WATCHING.id);
+          e.addStatus(SPOOKED, unit, SPOOK_TIME);
+        }
       }
     }),
 };
 
-/** Shadowstep leaves a cloud where it began, and the enemies lose track of the Duelist. */
-const smokeStep: Partial<Skill> = {
-  release(u, target, sim) {
-    const x = u.x;
-    const z = u.z;
-    SHADOWSTEP.release(u, target, sim);
-    if (u.x === x && u.z === z) {
-      // It did not step
-      return;
-    }
-    setZone(sim, {
-      kind: 'smoke',
-      owner: u,
-      x,
-      z,
-      r: SMOKE_RADIUS,
-      life: SMOKE_TIME,
-      element: Element.Neutral,
-    });
-    u.addStatus(SMOKED, u, SMOKE_TIME);
-  },
-};
+/**
+ * Duel works on a boss: the party may still hit it, but it can attack only
+ * the Duelist. The base release reads the mark, so the other Duel
+ * legendaries wrap it in any order.
+ */
+const kingslayer = (spell: Skill): Partial<Skill> => ({
+  release: marked(KINGSLAYING, spell.release),
+});
 
-const MARK_HITS = 3;
-const MARK_BONUS = 1.2;
-const MARK_TIME = 10;
+const GARDE_BASE = 120;
+const GARDE_PER_RANK = 10;
+const GARDE_STEP = { sharpReply: 10, sharperReply: 21 };
+
+// The En Garde counter's damage percent
+const gardeRatio = (u: Unit, rank: number): number =>
+  GARDE_BASE +
+  GARDE_PER_RANK * rank +
+  GARDE_STEP.sharpReply * countOf(u, 'dlSharpReply') +
+  GARDE_STEP.sharperReply * countOf(u, 'dlSharperReply');
 
 /**
- * Marked by an assassin: its next blows on the unit deal 20% more. The
- * status's `power` holds the blows left.
+ * During a Duel, Riposte parries twice as often, and each parry counters
+ * for more. It runs after Riposte's own listener, so it only adds a second
+ * chance when Riposte did not parry.
  */
-export const ASSASSINS_MARK: StatusDef = {
-  id: 'assassinsMark',
-  name: "Assassin's Mark",
-  duration: MARK_TIME,
-  immunity: 0,
-  setup: (status) =>
-    listen(status.unit.sim, SimEvents.UnitDamage, DamagePriority.Amplify, (event) => {
-      if (event.target !== status.unit || event.source !== status.source || !isBlow(event.flags)) {
-        return;
-      }
-      event.value *= MARK_BONUS;
-      status.power--;
-      if (status.power <= 0) {
-        status.unit.removeStatus(status.def.id);
-      }
-    }),
-};
-
-/** Shadowstep marks its target for the Duelist's next 3 blows. */
-const assassinsMark: Partial<Skill> = {
-  release(u, target, sim) {
-    SHADOWSTEP.release(u, target, sim);
-    if (target?.alive && u.distanceTo(target) <= u.kit.reach + 0.5) {
-      target.addStatus(ASSASSINS_MARK, u, MARK_TIME, MARK_HITS);
-    }
-  },
-};
-
-// ---------- Lunge ----------
-
-// Duelists whose Lunge is being released with Feint
-const feinting = new WeakSet<Unit>();
-
-/** Lunge as cast with Feint: its thrust is marked for the Feint listener. */
-const feint: Partial<Skill> = {
-  release: marked(feinting, LUNGE),
-};
-
-/** Undoes the shield block on a feinting thrust. */
-const FEINT: Passive = {
-  id: 'feint',
-  setup: (unit) => {
-    // The damage just before the Block step
-    let held = 0;
-    const before = listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Reduce, (event) => {
-      if (event.source === unit && feinting.has(unit)) {
-        held = event.value;
-      }
-    });
-    // Assumes this runs after every blocking listener at this priority. The
-    // core one is registered when the Sim is built, so it runs first; a
-    // blocking listener added later than this one would still block.
-    const after = listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Block, (event) => {
-      if (event.source === unit && feinting.has(unit) && event.flags & DamageFlags.Blocked) {
-        event.value = held;
-        event.flags &= ~DamageFlags.Blocked;
-      }
-    });
-    return together(before, after);
-  },
-};
-
-const SIDESTEP_TIME = 3;
-const SIDESTEP_DODGE = 30;
-const SIDESTEP_GAP = 0.8;
-
-/** Stepped aside: blows aimed at the unit have 30 less hit chance. */
-export const SIDESTEPPING: StatusDef = {
-  id: 'sidestep',
-  name: 'Sidestep',
-  duration: SIDESTEP_TIME,
-  immunity: 0,
-  buff: true,
-  setup: (status) =>
-    listen(status.unit.sim, SimEvents.CheckHit, ValuePriority.Additive, (event) => {
-      if (event.target === status.unit) {
-        event.hitChance -= SIDESTEP_DODGE;
-      }
-    }),
-};
-
-// Steps `u` a little to one side of the line to `target`, if the ground is open.
-function stepAside(u: Unit, target: Unit): void {
-  const along = Math.atan2(target.z - u.z, target.x - u.x);
-  for (const side of [1, -1]) {
-    const a = along + (side * Math.PI) / 2;
-    const x = u.x + Math.cos(a) * SIDESTEP_GAP;
-    const z = u.z + Math.sin(a) * SIDESTEP_GAP;
-    if (!u.sim.nav || u.sim.nav.walkable(x, z)) {
-      u.x = x;
-      u.z = z;
-      u.face(target);
-      return;
-    }
-  }
-}
-
-/** Lunge ends with a sidestep that leaves the Duelist harder to hit. */
-const sidestep: Partial<Skill> = {
-  release(u, target, sim) {
-    if (!target?.alive || u.distanceTo(target) > LUNGE_RANGE + 0.5) {
-      return;
-    }
-    LUNGE.release(u, target, sim);
-    stepAside(u, target);
-    u.addStatus(SIDESTEPPING, u, SIDESTEP_TIME);
-  },
-};
-
-/**
- * After an evade, Lunge fires by itself at the attacker, free and as a
- * critical, when it is off cooldown and the Duelist is not casting. It cuts
- * a basic attack short. Its cooldown then starts.
- */
-const UNTOUCHABLE: Passive = {
-  id: 'untouchable',
-  setup: (unit) => {
-    let answering = false;
-    const evade = listen(unit.sim, SimEvents.UnitMiss, EventPriority.Post, (event) => {
-      const foe = event.source;
+const EN_GARDE: Passive = {
+  id: 'dlEnGarde',
+  setup: (unit, rank) => {
+    const second = listen(unit.sim, SimEvents.CheckHit, ValuePriority.Post, (event) => {
       if (
-        answering ||
         event.target !== unit ||
         !unit.alive ||
-        unit.disabled ||
-        unit.cast !== null ||
-        (unit.skillCooldowns.get(LUNGE.id) ?? 0) > 0 ||
-        !canTarget(unit, foe) ||
-        unit.distanceTo(foe) > LUNGE_RANGE
+        !event.hit ||
+        event.range !== Range.Melee ||
+        event.source !== partnerOf(unit) ||
+        event.flags & (DamageFlags.Sure | DamageFlags.Reflected) ||
+        unit.disabled
       ) {
         return;
       }
-      // A basic attack in progress gives way to the thrust.
-      unit.swing = -1;
-      unit.swingTarget = null;
-      answering = true;
-      try {
-        LUNGE.release(unit, foe, unit.sim);
-      } finally {
-        answering = false;
+      // Riposte took its 15%. This roll tops the chance up to 30%.
+      const extra = (RIPOSTE_CHANCE / (100 - RIPOSTE_CHANCE)) * 100;
+      if (unit.sim.rng.random() * 100 >= extra) {
+        return;
       }
-      unit.skillCooldowns.set(LUNGE.id, LUNGE.cooldown);
+      event.hit = false;
+      event.critical = false;
+      unit.face(event.source);
+      strike(unit, event.source, { flags: DamageFlags.BasicAttack | DamageFlags.Sure });
     });
-    // The answering thrust lands, as a critical.
+    // Every counter on the partner during the Duel is a Riposte counter
+    const counter = listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Amplify, (event) => {
+      const parry = DamageFlags.BasicAttack | DamageFlags.Sure;
+      if (
+        event.source === unit &&
+        event.target === partnerOf(unit) &&
+        (event.flags & parry) === parry &&
+        event.ratio > 0
+      ) {
+        event.value *= gardeRatio(unit, rank) / event.ratio;
+      }
+    });
+    return together(second, counter);
+  },
+};
+
+// ---------- Shadowstep legendaries ----------
+
+const CHAIN_MAX = 30;
+
+/** A kill steps to the next caster or healer, with no limit. */
+const murderChain = (spell: Skill): Partial<Skill> => ({
+  release(u, target) {
+    let next = target;
+    for (let i = 0; i < CHAIN_MAX && next; i++) {
+      spell.release(u, next, u.sim);
+      if (isAlive(next)) {
+        return;
+      }
+      next = casterFor(u);
+    }
+  },
+});
+
+const SHADOW_TIME = 5;
+const LINE_STEP_SHADOW = 0.4;
+
+// Seconds a Duelist's copy has left, and the area it was made in
+const COPY = new WeakMap<Unit, { left: number; area: number }>();
+
+// Whether the Duelist's copy is out now
+const copyOut = (u: Unit): boolean => {
+  const copy = COPY.get(u);
+  return copy !== undefined && copy.area === u.sim.area && copy.left > 0;
+};
+// Duelists whose copy is repeating a blow now
+const echoing = new WeakSet<Unit>();
+
+/** Shadowstep leaves a copy for 5 seconds. */
+const shadow = (spell: Skill): Partial<Skill> => ({
+  release(u, target, sim) {
+    spell.release(u, target, sim);
+    if (u.alive) {
+      COPY.set(u, {
+        left: SHADOW_TIME + LINE_STEP_SHADOW * countOf(u, 'dlLongShadow'),
+        area: sim.area,
+      });
+    }
+  },
+});
+
+/** The copy repeats every blow the Duelist deals while it lasts. */
+const SHADOW: Passive = {
+  id: 'dlShadow',
+  setup: (unit) => {
+    const tick = listen(unit.sim, SimEvents.Tick, EventPriority.Post, (event) => {
+      const copy = COPY.get(unit);
+      if (copy) {
+        copy.left -= event.dt;
+      }
+    });
+    const repeat = listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Post, (event) => {
+      const kind = event.flags & (DamageFlags.BasicAttack | DamageFlags.Skill);
+      if (
+        event.source !== unit ||
+        echoing.has(unit) ||
+        !copyOut(unit) ||
+        kind === 0 ||
+        !isBlow(event.flags) ||
+        !event.target.alive
+      ) {
+        return;
+      }
+      echoing.add(unit);
+      try {
+        strike(unit, event.target, {
+          ratio: event.ratio,
+          flat: event.flat,
+          flags: kind | (event.flags & DamageFlags.AoE),
+        });
+      } finally {
+        echoing.delete(unit);
+      }
+    });
+    return together(tick, repeat);
+  },
+};
+
+const LINE_WIDTH = 1.5;
+const LINE_MAX = 3;
+
+/**
+ * The arrival Lunges through the enemy back rows: the line runs from the
+ * target through the arrival point and on.
+ */
+const cutThrough = (spell: Skill): Partial<Skill> => ({
+  release(u, target, sim) {
+    spell.release(u, target, sim);
+    if (!target || !u.alive) {
+      return;
+    }
+    // The line starts at the Duelist and points away from the target
+    const dx = u.x - target.x;
+    const dz = u.z - target.z;
+    const len = Math.hypot(dx, dz) || 1;
+    const behind: { e: Unit; along: number }[] = [];
+    for (const e of allowed(u, sim.living(Side.Monster))) {
+      const along = ((e.x - u.x) * dx + (e.z - u.z) * dz) / len;
+      const off = Math.abs(((e.x - u.x) * dz - (e.z - u.z) * dx) / len);
+      if (e !== target && along > 0 && off <= LINE_WIDTH && u.distanceTo(e) <= thrustRange(u)) {
+        behind.push({ e, along });
+      }
+    }
+    behind.sort((a, b) => a.along - b.along);
+    for (const { e } of behind.slice(0, LINE_MAX)) {
+      if (e.alive) {
+        castLinked(u, 'lunge', e);
+      }
+    }
+  },
+});
+
+// ---------- Lunge legendaries ----------
+
+const DISARM_TIME = 4;
+const LINE_STEP_DISARM = 0.3;
+
+/**
+ * The engine has no disarm status. Stand-in: the target's physical blows
+ * and physical spells miss while it lasts. Magic still lands.
+ */
+export const DISARMED: StatusDef = {
+  id: 'disarmed',
+  name: 'Disarmed',
+  duration: DISARM_TIME,
+  immunity: 0,
+  setup: (status) =>
+    listen(status.unit.sim, SimEvents.CheckHit, ValuePriority.Post, (event) => {
+      if (event.source === status.unit) {
+        event.hit = false;
+        event.critical = false;
+      }
+    }),
+};
+
+// Duelists whose Lunge is answering an evade or a parry
+const answering = new WeakSet<Unit>();
+// Duelists whose answering Lunge has not yet struck its critical blow
+const armed = new WeakSet<Unit>();
+
+/**
+ * Every evade or parry fires Lunge at the attacker: free, with no cooldown
+ * started, and its thrust is a critical. A parry is a miss too, so one
+ * listener sees both. A miss by a disarmed attacker is not answered.
+ */
+const UNTOUCHABLE: Passive = {
+  id: 'dlUntouchable',
+  setup: (unit) => {
+    const evade = listen(unit.sim, SimEvents.UnitMiss, EventPriority.Post, (event) => {
+      const foe = event.source;
+      if (
+        answering.has(unit) ||
+        event.target !== unit ||
+        !unit.alive ||
+        unit.disabled ||
+        foe.statuses.has(DISARMED.id) ||
+        !canTarget(unit, foe) ||
+        unit.distanceTo(foe) > thrustRange(unit)
+      ) {
+        return;
+      }
+      answering.add(unit);
+      armed.add(unit);
+      try {
+        castLinked(unit, 'lunge', foe);
+      } finally {
+        armed.delete(unit);
+        answering.delete(unit);
+      }
+    });
+    // Only the first blow of the answer, the Lunge itself, is a critical
     const crit = listen(unit.sim, SimEvents.CheckHit, ValuePriority.Post, (event) => {
-      if (answering && event.source === unit) {
+      if (armed.has(unit) && event.source === unit) {
+        armed.delete(unit);
         event.hit = true;
         event.critical = true;
       }
@@ -401,183 +492,522 @@ const UNTOUCHABLE: Passive = {
   },
 };
 
-// ---------- Flurry ----------
+/** The target cannot attack for 4 seconds. */
+const disarm = (spell: Skill): Partial<Skill> => ({
+  release(u, target, sim) {
+    spell.release(u, target, sim);
+    if (target?.alive) {
+      target.addStatus(DISARMED, u, DISARM_TIME + LINE_STEP_DISARM * countOf(u, 'dlLongDisarm'));
+    }
+  },
+});
 
-// Duelists whose Flurry is being released with Bleed Out
-const bleeding = new WeakSet<Unit>();
+/** Lunge casts Flurry on arrival. */
+const flurryStep = (spell: Skill): Partial<Skill> => ({
+  release(u, target, sim) {
+    spell.release(u, target, sim);
+    if (target?.alive && u.alive) {
+      castLinked(u, 'flurry', target);
+    }
+  },
+});
 
-/** Flurry as cast with Bleed Out: its hits are marked for the Bleed Out listener. */
-const bleedOut: Partial<Skill> = {
-  release: marked(bleeding, FLURRY),
-};
+// ---------- Flurry legendaries ----------
 
-const bleedPower = (rank: number): number => 1 + rank * 0.2;
+const STORM_TIME = 3;
+const STORM_RADIUS = 2;
+const STORM_BEAT = 0.5;
+const LINE_STEP_WIDE = 0.2;
+const LINE_STEP_LONG = 0.25;
 
-/** A critical Flurry hit makes the target bleed. */
-const BLEED_OUT: Passive = {
-  id: 'bleedOut',
-  setup: (unit, rank) =>
-    listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Post, (event) => {
-      if (
-        event.source === unit &&
-        bleeding.has(unit) &&
-        event.flags & DamageFlags.Critical &&
-        event.target.alive
-      ) {
-        event.target.addStatus(BLEED, unit, undefined, bleedPower(rank));
+// Seconds of spin left and the time to the next sweep, per Duelist
+const SPIN = new WeakMap<Unit, { left: number; beat: number; area: number }>();
+
+/** Flurry starts 3 seconds of spinning on the move. */
+const bladeStorm = (spell: Skill): Partial<Skill> => ({
+  release(u, target, sim) {
+    spell.release(u, target, sim);
+    if (u.alive) {
+      SPIN.set(u, {
+        left: STORM_TIME + LINE_STEP_LONG * countOf(u, 'dlLongSpin'),
+        beat: STORM_BEAT,
+        area: sim.area,
+      });
+    }
+  },
+});
+
+/** While it spins, every enemy within 2 tiles takes a hit twice a second. */
+const BLADE_STORM: Passive = {
+  id: 'dlBladeStorm',
+  setup: (unit) =>
+    listen(unit.sim, SimEvents.Tick, EventPriority.Post, (event) => {
+      const spin = SPIN.get(unit);
+      if (!spin || spin.left <= 0 || spin.area !== unit.sim.area || !unit.alive) {
+        return;
+      }
+      spin.left -= event.dt;
+      spin.beat -= event.dt;
+      while (spin.beat <= 0) {
+        spin.beat += STORM_BEAT;
+        const radius = STORM_RADIUS + LINE_STEP_WIDE * countOf(unit, 'dlWideSpin');
+        // Flurry's damage lines add their points to the spin too
+        const ratio = flurryRatio(rankOf(unit, 'flurry')) + damagePoints('flurry', unit);
+        for (const v of areaVictims(unit, FLURRY, unit, radius)) {
+          if (v.target.alive) {
+            strike(unit, v.target, { ratio, flags: DamageFlags.Skill | v.flags });
+          }
+        }
       }
     }),
 };
 
-const CUT = 0.03;
-const CUTS_MAX = 20;
+// Duelists whose Flurry is being released with Hemorrhage
+const bleeding = new WeakSet<Unit>();
 
-/** Each blow in a row on the same target deals 3% more, up to 20 blows. */
-const THOUSAND_CUTS: Passive = {
-  id: 'thousandCuts',
-  setup: (unit) => {
-    let last: Unit | null = null;
-    let row = 0;
-    return listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Amplify, (event) => {
-      if (event.source !== unit || !isBlow(event.flags)) {
-        return;
+// Each stack bleeds this share of the Flurry hit that applied it, a second
+const BLEED_SHARE = 0.05;
+// Stacks a target holds from one Duelist
+const BLEED_STACKS = 10;
+const SPREAD_RADIUS = 3;
+
+// What a Flurry hit dealt before defense, by the hit
+const BEFORE_DEFENSE = new WeakMap<object, number>();
+
+// The damage each stack of a bleed holds a second, by the bleed it is on
+const DRIPS = new WeakMap<ActiveStatus, number[]>();
+
+/**
+ * Bleeding from a Hemorrhage. Each stack drips 5% of the Flurry hit that
+ * made it, a second, as Physical damage over time. At most 10 stacks.
+ */
+export const HEMORRHAGE: StatusDef = {
+  id: 'dlBleed',
+  name: 'Hemorrhage',
+  duration: 4,
+  immunity: 0,
+  maxStacks: BLEED_STACKS,
+  tick: (s, dt) => {
+    if (Math.floor(s.elapsed) > Math.floor(s.elapsed - dt) && s.elapsed >= 1) {
+      let drip = 0;
+      for (const d of DRIPS.get(s) ?? []) {
+        drip += d;
       }
-      if (event.target === last) {
-        row = Math.min(CUTS_MAX, row + 1);
-      } else {
-        last = event.target;
-        row = 0;
-      }
-      event.value *= 1 + CUT * row;
-    });
-  },
-};
-
-const WHIRL_RADIUS = 2;
-
-// The foes a Whirlwind would cut
-const whirled = (u: Unit): Unit[] => {
-  const out: Unit[] = [];
-  for (const v of areaVictims(u, FLURRY, u, WHIRL_RADIUS)) {
-    out.push(v.target);
-  }
-  return out;
-};
-
-/** Flurry's four hits go round every enemy within 2 tiles, one hit each in turn. */
-const whirlwind: Partial<Skill> = {
-  wants: (u) => whirled(u).length > 0,
-  elite: (u) => whirled(u).some(isElite),
-  release(u) {
-    const ratio = flurryRatio(rankOf(u, 'flurry'));
-    for (let i = 0; i < FLURRY_HITS; i++) {
-      for (const v of areaVictims(u, FLURRY, u, WHIRL_RADIUS)) {
-        if (v.target.alive) {
-          strike(u, v.target, { ratio, flags: DamageFlags.Skill | v.flags });
-        }
-      }
+      s.source.hit(s.unit, {
+        kind: DamageKind.Physical,
+        fixed: Math.max(1, Math.round(drip)),
+        flags: DamageFlags.DoT,
+      });
     }
   },
 };
 
+// Puts stacks on a target's bleed, up to the cap, and refreshes it
+function bleed(target: Unit, source: Unit, drips: readonly number[]): void {
+  const status = target.addStatus(HEMORRHAGE, source);
+  if (!status) {
+    return;
+  }
+  const list = DRIPS.get(status) ?? [];
+  DRIPS.set(status, list);
+  for (const d of drips) {
+    if (list.length < BLEED_STACKS) {
+      list.push(d);
+    }
+  }
+  status.stacks = list.length;
+}
+
+/** Flurry hits make the target bleed, stacking up to 10. */
+const hemorrhage = (spell: Skill): Partial<Skill> => ({ release: marked(bleeding, spell.release) });
+
+/** A bleeding enemy that dies passes its stacks to the enemies near it. */
+const HEMORRHAGE_EFFECT: Passive = {
+  id: 'dlHemorrhage',
+  setup: (unit) => {
+    // The hit before defense, so the drip meets the target's armor once
+    const read = listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Amplify, (event) => {
+      if (event.source === unit && bleeding.has(unit)) {
+        BEFORE_DEFENSE.set(event, event.value);
+      }
+    });
+    const add = listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Post, (event) => {
+      // Hits of a spell linked in from Flurry do not make stacks
+      if (
+        event.source === unit &&
+        bleeding.has(unit) &&
+        !isLinkedCast(unit, 'shadowstep') &&
+        !isLinkedCast(unit, 'lunge') &&
+        event.target.alive &&
+        event.value > 0
+      ) {
+        bleed(event.target, unit, [(BEFORE_DEFENSE.get(event) ?? event.value) * BLEED_SHARE]);
+      }
+    });
+    const spread = listen(unit.sim, SimEvents.UnitDies, EventPriority.Pre, (event) => {
+      const dying = event.source.statuses.get(HEMORRHAGE.id);
+      if (!dying || dying.source !== unit) {
+        return;
+      }
+      const drips = DRIPS.get(dying) ?? [];
+      for (const e of allowed(unit, unit.sim.living(Side.Monster))) {
+        if (e !== event.source && e.distanceTo(event.source) <= SPREAD_RADIUS) {
+          bleed(e, unit, drips);
+        }
+      }
+    });
+    return together(read, add, spread);
+  },
+};
+
+/** The last hit Shadowsteps to the next caster or healer. */
+const vanishingEdge = (spell: Skill): Partial<Skill> => ({
+  release(u, target, sim) {
+    spell.release(u, target, sim);
+    if (u.alive) {
+      castLinked(u, 'shadowstep');
+    }
+  },
+});
+
+// ---------- The list ----------
+
 const DUELIST_UPGRADES: Upgrade[] = [
+  // Duel legendaries
   {
-    id: 'grandDuel',
+    id: 'dlSpectacle',
     spell: 'duel',
-    name: 'Grand Duel',
+    tier: 'legendary',
+    name: 'Spectacle',
     describe: () =>
-      `Lasts until one of them dies. The Duelist gets +${GRAND_CRIT}% crit rate against its foe.`,
-    patch: grandDuel,
-    effect: GRAND_DUEL,
+      `Every non-elite within ${SPECTACLE_RADIUS} tiles stops to watch the Duel, and flees when the elite falls.`,
+    patch: spectacle,
+    effect: SPECTACLE,
   },
   {
-    id: 'crowdPleaser',
+    id: 'dlKingslayer',
     spell: 'duel',
-    name: 'Crowd Pleaser',
-    describe: () => `During the Duel, the party's morale rises by ${CHEER} a second.`,
-    effect: CROWD_PLEASER,
+    tier: 'legendary',
+    name: 'Kingslayer',
+    describe: () =>
+      'Works on bosses. The party can still hit the boss, but it can attack only the Duelist.',
+    patch: kingslayer,
   },
   {
-    id: 'tauntTheProud',
+    id: 'dlEnGarde',
     spell: 'duel',
-    name: 'Taunt the Proud',
+    tier: 'legendary',
+    name: 'En Garde',
+    damage: true,
     describe: (rank) =>
-      `Can be cast on an elite up to ${TAUNT_RANGE} tiles away. The ${duelTime(rank)} second Duel begins at once, and the elite walks to the Duelist.`,
-    patch: tauntTheProud,
+      `Riposte's parry chance doubles during the Duel, and each parry counters for ${GARDE_BASE + GARDE_PER_RANK * rank}%.`,
+    effect: EN_GARDE,
   },
+  // Shadowstep legendaries
   {
-    id: 'flourish',
+    id: 'dlMurderChain',
     spell: 'shadowstep',
-    name: 'Flourish',
-    describe: () =>
-      `A kill with it restores ${FLOURISH_MANA} mana and ${FLOURISH_MORALE} morale, and resets its cooldown.`,
-    patch: flourish,
+    tier: 'legendary',
+    name: 'Murder Chain',
+    describe: () => 'A kill steps to the next caster or healer, with no limit.',
+    patch: murderChain,
   },
   {
-    id: 'smokeStep',
+    id: 'dlShadow',
     spell: 'shadowstep',
-    name: 'Smoke Step',
-    describe: () =>
-      `Leaves a cloud on the start tile. Enemies lose track of the Duelist for ${SMOKE_TIME} seconds.`,
-    patch: smokeStep,
+    tier: 'legendary',
+    name: 'Shadow',
+    describe: () => `Leaves a copy that repeats the Duelist's attacks for ${SHADOW_TIME} seconds.`,
+    patch: shadow,
+    effect: SHADOW,
   },
   {
-    id: 'assassinsMark',
+    id: 'dlCutThrough',
     spell: 'shadowstep',
-    name: "Assassin's Mark",
-    describe: () =>
-      `The target takes ${Math.round((MARK_BONUS - 1) * 100)}% more damage from the Duelist's next ${MARK_HITS} hits.`,
-    patch: assassinsMark,
+    tier: 'legendary',
+    name: 'Cut Through',
+    describe: () => 'The arrival Lunges through the line behind the target, free.',
+    patch: cutThrough,
   },
+  // Lunge legendaries
   {
-    id: 'feint',
+    id: 'dlUntouchable',
     spell: 'lunge',
-    name: 'Feint',
-    describe: () => 'The thrust cannot be blocked.',
-    patch: feint,
-    effect: FEINT,
-  },
-  {
-    id: 'sidestep',
-    spell: 'lunge',
-    name: 'Sidestep',
-    describe: () =>
-      `Ends with a sidestep: hits on the Duelist have ${SIDESTEP_DODGE}% less chance to land for ${SIDESTEP_TIME} seconds.`,
-    patch: sidestep,
-  },
-  {
-    id: 'untouchable',
-    spell: 'lunge',
+    tier: 'legendary',
     name: 'Untouchable',
-    describe: () =>
-      'Fires by itself at the attacker right after an evade, free and as a critical, when it is off cooldown.',
+    describe: () => 'Every evade or parry fires Lunge at the attacker as a critical.',
     effect: UNTOUCHABLE,
   },
   {
-    id: 'bleedOut',
-    spell: 'flurry',
-    name: 'Bleed Out',
-    describe: (rank) =>
-      `Crits add bleed: ${bleedPower(rank).toFixed(1)}% of max health a second as True damage, for ${BLEED.duration} seconds.`,
-    patch: bleedOut,
-    effect: BLEED_OUT,
+    id: 'dlDisarm',
+    spell: 'lunge',
+    tier: 'legendary',
+    name: 'Disarm',
+    describe: () => `The target cannot attack for ${DISARM_TIME} seconds.`,
+    patch: disarm,
   },
   {
-    id: 'thousandCuts',
+    id: 'dlFlurryStep',
+    spell: 'lunge',
+    tier: 'legendary',
+    name: 'Flurry Step',
+    describe: () => 'Casts Flurry on arrival, free.',
+    patch: flurryStep,
+  },
+  // Flurry legendaries
+  {
+    id: 'dlBladeStorm',
     spell: 'flurry',
-    name: 'Thousand Cuts',
+    tier: 'legendary',
+    name: 'Blade Storm',
     describe: () =>
-      `Each hit in a row on the same target adds ${CUT * 100}% damage, up to ${CUTS_MAX} hits. Switching targets resets it.`,
-    effect: THOUSAND_CUTS,
+      `${STORM_TIME} seconds of spinning on the move, hitting everything within ${STORM_RADIUS} tiles.`,
+    patch: bladeStorm,
+    effect: BLADE_STORM,
   },
   {
-    id: 'whirlwind',
+    id: 'dlHemorrhage',
     spell: 'flurry',
-    name: 'Whirlwind',
+    tier: 'legendary',
+    name: 'Hemorrhage',
     describe: () =>
-      `The ${FLURRY_HITS} hits strike every enemy within ${WHIRL_RADIUS} tiles of the Duelist, one hit each in turn.`,
-    patch: whirlwind,
+      'Each hit adds a bleed stack, with no limit. A bleeding enemy that dies spreads its stacks.',
+    patch: hemorrhage,
+    effect: HEMORRHAGE_EFFECT,
   },
+  {
+    id: 'dlVanishingEdge',
+    spell: 'flurry',
+    tier: 'legendary',
+    name: 'Vanishing Edge',
+    describe: () => 'The last hit Shadowsteps to the next caster or healer, free.',
+    patch: vanishingEdge,
+  },
+
+  // Duel lines
+  line({
+    id: 'dlLongDuel',
+    spell: 'duel',
+    tier: 'common',
+    name: 'Long Duel',
+    text: `+${LINE_STEP.longDuel} s of bind.`,
+  }),
+  line({
+    id: 'dlLongCall',
+    spell: 'duel',
+    tier: 'common',
+    name: 'Long Call',
+    text: `+${LINE_STEP.longCall} tiles of cast range.`,
+  }),
+  line({
+    id: 'dlQuickChallenge',
+    spell: 'duel',
+    tier: 'common',
+    name: 'Quick Challenge',
+    text: '-8% cooldown.',
+    patch: cooldownLine(0.08),
+  }),
+  line({
+    id: 'dlSharpReply',
+    spell: 'duel',
+    tier: 'common',
+    name: 'Sharp Reply',
+    text: `+${pct(GARDE_STEP.sharpReply)} En Garde counter damage.`,
+    damage: true,
+  }),
+  line({
+    id: 'dlBigCrowd',
+    spell: 'duel',
+    tier: 'common',
+    name: 'Big Crowd',
+    text: `+${LINE_STEP_CROWD} tiles to the ${SPECTACLE_RADIUS}-tile watch.`,
+    requires: 'dlSpectacle',
+  }),
+  line({
+    id: 'dlLongerDuel',
+    spell: 'duel',
+    tier: 'elite',
+    name: 'Longer Duel',
+    text: `+${LINE_STEP.longerDuel} s of bind.`,
+  }),
+  line({
+    id: 'dlQuickerChallenge',
+    spell: 'duel',
+    tier: 'elite',
+    name: 'Quicker Challenge',
+    text: '-16% cooldown.',
+    patch: cooldownLine(0.16),
+  }),
+  line({
+    id: 'dlSharperReply',
+    spell: 'duel',
+    tier: 'elite',
+    name: 'Sharper Reply',
+    text: `+${pct(GARDE_STEP.sharperReply)} En Garde counter damage.`,
+    damage: true,
+  }),
+
+  // Shadowstep lines
+  line({
+    id: 'dlBackstab',
+    spell: 'shadowstep',
+    tier: 'common',
+    name: 'Backstab',
+    text: `+${pct(DAMAGE_STEP.shadowstep.dlBackstab)} damage.`,
+    patch: damagePatch('shadowstep'),
+  }),
+  line({
+    id: 'dlFarStep',
+    spell: 'shadowstep',
+    tier: 'common',
+    name: 'Far Step',
+    text: `+${LINE_STEP.farStep} tiles of range.`,
+  }),
+  line({
+    id: 'dlQuickStep',
+    spell: 'shadowstep',
+    tier: 'common',
+    name: 'Quick Step',
+    text: '-8% cooldown.',
+    patch: cooldownLine(0.08),
+  }),
+  line({
+    id: 'dlLongShadow',
+    spell: 'shadowstep',
+    tier: 'common',
+    name: 'Long Shadow',
+    text: `+${LINE_STEP_SHADOW} s of the copy.`,
+    requires: 'dlShadow',
+  }),
+  line({
+    id: 'dlDeepBackstab',
+    spell: 'shadowstep',
+    tier: 'elite',
+    name: 'Deep Backstab',
+    text: `+${pct(DAMAGE_STEP.shadowstep.dlDeepBackstab)} damage.`,
+    patch: damagePatch('shadowstep'),
+  }),
+  line({
+    id: 'dlFartherStep',
+    spell: 'shadowstep',
+    tier: 'elite',
+    name: 'Farther Step',
+    text: `+${LINE_STEP.fartherStep} tiles of range.`,
+  }),
+  line({
+    id: 'dlQuickerStep',
+    spell: 'shadowstep',
+    tier: 'elite',
+    name: 'Quicker Step',
+    text: '-16% cooldown.',
+    patch: cooldownLine(0.16),
+  }),
+
+  // Lunge lines
+  line({
+    id: 'dlKeenPoint',
+    spell: 'lunge',
+    tier: 'common',
+    name: 'Keen Point',
+    text: `+${pct(DAMAGE_STEP.lunge.dlKeenPoint)} damage.`,
+    patch: damagePatch('lunge'),
+  }),
+  line({
+    id: 'dlLongReach',
+    spell: 'lunge',
+    tier: 'common',
+    name: 'Long Reach',
+    text: `+${LINE_STEP.longReach} tiles of range.`,
+  }),
+  line({
+    id: 'dlQuickThrust',
+    spell: 'lunge',
+    tier: 'common',
+    name: 'Quick Thrust',
+    text: '-8% cooldown.',
+    patch: cooldownLine(0.08),
+  }),
+  line({
+    id: 'dlLongDisarm',
+    spell: 'lunge',
+    tier: 'common',
+    name: 'Long Disarm',
+    text: `+${LINE_STEP_DISARM} s of disarm.`,
+    requires: 'dlDisarm',
+  }),
+  line({
+    id: 'dlKeenerPoint',
+    spell: 'lunge',
+    tier: 'elite',
+    name: 'Keener Point',
+    text: `+${pct(DAMAGE_STEP.lunge.dlKeenerPoint)} damage.`,
+    patch: damagePatch('lunge'),
+  }),
+  line({
+    id: 'dlLongerReach',
+    spell: 'lunge',
+    tier: 'elite',
+    name: 'Longer Reach',
+    text: `+${LINE_STEP.longerReach} tiles of range.`,
+  }),
+
+  // Flurry lines
+  line({
+    id: 'dlQuickBlades',
+    spell: 'flurry',
+    tier: 'common',
+    name: 'Quick Blades',
+    text: `+${pct(DAMAGE_STEP.flurry.dlQuickBlades)} damage per hit.`,
+    patch: damagePatch('flurry'),
+  }),
+  line({
+    id: 'dlFastHands',
+    spell: 'flurry',
+    tier: 'common',
+    name: 'Fast Hands',
+    text: '-8% cooldown.',
+    patch: cooldownLine(0.08),
+  }),
+  line({
+    id: 'dlLightHands',
+    spell: 'flurry',
+    tier: 'common',
+    name: 'Light Hands',
+    text: '-8% mana.',
+    patch: manaLine(0.08),
+  }),
+  line({
+    id: 'dlWideSpin',
+    spell: 'flurry',
+    tier: 'common',
+    name: 'Wide Spin',
+    text: `+${LINE_STEP_WIDE} tiles to the ${STORM_RADIUS}-tile spin.`,
+    requires: 'dlBladeStorm',
+  }),
+  line({
+    id: 'dlLongSpin',
+    spell: 'flurry',
+    tier: 'common',
+    name: 'Long Spin',
+    text: `+${LINE_STEP_LONG} s to the ${STORM_TIME} s spin.`,
+    requires: 'dlBladeStorm',
+  }),
+  line({
+    id: 'dlQuickerBlades',
+    spell: 'flurry',
+    tier: 'elite',
+    name: 'Quicker Blades',
+    text: `+${pct(DAMAGE_STEP.flurry.dlQuickerBlades)} damage per hit.`,
+    patch: damagePatch('flurry'),
+  }),
+  line({
+    id: 'dlFasterHands',
+    spell: 'flurry',
+    tier: 'elite',
+    name: 'Faster Hands',
+    text: '-16% cooldown.',
+    patch: cooldownLine(0.16),
+  }),
 ];
 
 export default DUELIST_UPGRADES;

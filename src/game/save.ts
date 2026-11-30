@@ -8,7 +8,7 @@ import { AREAS_PER_LAYER, areaOf, layerOf } from '../gen/layers';
 import { freshUid } from '../gen/loot';
 import type { Stage } from '../gen/stage';
 import { type Toggles, copyToggles } from '../sim/ai';
-import { applyUpgrade, upgradeById } from '../sim/builds';
+import { restoreUpgrades, upgradeById } from '../sim/builds';
 import { isRested, markRested } from '../sim/corpse';
 import type { AffixRoll, EquipSlot, Item, ItemBase, Quality } from '../sim/item';
 import type Sim from '../sim/sim';
@@ -16,7 +16,7 @@ import type { Element } from '../sim/types';
 import type { BaseStats, Modifier } from '../sim/stats';
 import type Unit from '../sim/unit';
 import type { Pack, Vault } from './inventory';
-import type { UpgradeOffer } from './mastery';
+import type { UpgradeOffer } from './offers';
 import { Store, deleteRecord, readRecord, writeRecord } from './store';
 
 // The suspended run, from the tech-stack design: one slot in IndexedDB,
@@ -70,8 +70,9 @@ export interface MercSave {
   // Shards not spent, for a merc on the build model. A save without them is
   // from before its job had spells.
   shards?: number;
-  // Each spell's elite upgrade: spell id, upgrade id
-  upgrades?: [string, string][];
+  // Each spell's upgrades: spell id, upgrade ids held. A save from before the
+  // upgrade tiers has one elite upgrade id per spell instead of a list.
+  upgrades?: [string, string[] | string][];
   // Run-long counts kept by upgrades, such as the phases a Sellsword survived
   tally?: [string, number][];
   equipment: [EquipSlot, ItemSave][];
@@ -105,7 +106,7 @@ export interface RunSave {
   standing?: number;
   // The mini-bosses met so far, each only once a run
   miniBosses?: MiniBossId[];
-  // Elite upgrade offers open when the run was saved
+  // Upgrade offers open when the run was saved
   offers?: UpgradeOffer[];
 }
 
@@ -187,7 +188,12 @@ export function saveMerc(unit: Unit): MercSave {
     ...(isRested(unit) ? { rested: true } : {}),
     toggles: unit.toggles ? copyToggles(unit.toggles) : null,
     ranks: [...unit.skillRanks],
-    ...(unit.spells.length > 0 ? { shards: unit.shards, upgrades: [...unit.upgrades] } : {}),
+    ...(unit.spells.length > 0
+      ? {
+          shards: unit.shards,
+          upgrades: [...unit.upgrades].map(([spell, ids]): [string, string[]] => [spell, [...ids]]),
+        }
+      : {}),
     ...(unit.tally.size > 0 ? { tally: [...unit.tally] } : {}),
     equipment: [...unit.equipment].map(([slot, item]) => [slot, saveItem(item)]),
     belt: unit.belt.map((stack) => stack && saveItem(stack)),
@@ -253,14 +259,20 @@ function loadSpells(unit: Unit, s: MercSave): void {
       unit.skillRanks.set(id, rank);
     }
   }
-  for (const [spell, id] of s.upgrades ?? []) {
-    const upgrade = upgradeById(id);
-    if (upgrade) {
-      applyUpgrade(unit, upgrade);
-    } else if (unit.spells.some((known) => known.id === spell)) {
-      // An upgrade this version does not know, such as a renamed one, is
-      // kept by id: the spell still holds it, and the next save writes it back.
-      unit.upgrades.set(spell, id);
+  const knows = (spell: string): boolean => unit.spells.some((known) => known.id === spell);
+  for (const [spell, held] of s.upgrades ?? []) {
+    if (typeof held === 'string') {
+      // A save from before the upgrade tiers: an elite upgrade this version
+      // no longer has is dropped and paid back with a shard.
+      if (upgradeById(held)?.spell === spell && knows(spell)) {
+        restoreUpgrades(unit, spell, [held]);
+      } else {
+        unit.shards++;
+      }
+    } else if (knows(spell)) {
+      // An id this version does not know, such as a renamed one, is kept:
+      // the next save writes it back.
+      restoreUpgrades(unit, spell, held);
     }
   }
 }

@@ -296,7 +296,7 @@ function rollElement(rng: RNG, item: Item): void {
   }
 }
 
-/** A pile of gold, more deeper in. `bounty` multiplies it, as Pocket Change does. */
+/** A pile of gold, more deeper in. `bounty` multiplies it. Nothing sets it above 1 now. */
 export function rollGold(rng: RNG, itemLevel: number, bounty = 1): Item {
   return {
     uid: nextUid++,

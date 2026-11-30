@@ -34,7 +34,7 @@ The game no longer uses these trees. Mercs follow build model B of [builds](16-b
 
 - **Experience:** each kill is worth 10 per monster level, 35 for an elite and 150 for a boss. It is shared evenly by the living mercs. A level needs `20 × level^1.5` experience: 224 from level 5, 632 from level 10.
 - **Shards:** each merc level gives 1 shard. A shard raises one spell a rank, from 1 to 10, capped at 1 + level / 2. The player spends them by hand on the Spells tab.
-- **Elite upgrades:** each spell holds one, kept for the run. They are offered as 3 cards, pick 1, at the Waystations of phases 2 to 4 and on Mastery roads.
+- **Upgrades:** common, elite and legendary lines, offered as 3 cards, pick 1, for each living merc on cleared areas, bosses and the run start. See [builds](16-builds.md).
 - **Stats:** each level gives 3 stat points, spent on the Stats tab.
 - A merc with shards to spend shows a + on its party card. A level up shows a gold ring and rising light.
 

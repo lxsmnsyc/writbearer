@@ -16,7 +16,7 @@ The game matches its design notes in `docs/design/`. Every item there is built, 
 
 ## Acceptance
 
-- starting-jobs: `pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e` passes; no spell or upgrade of the seven starting jobs is left "designed, not in the game"; a run offers elite upgrades at the Waystations and on Mastery roads; a boss test wins with a party of new jobs.
+- starting-jobs: `pnpm typecheck && pnpm lint && pnpm test && pnpm test:e2e` passes; no spell or upgrade of the seven starting jobs is left "designed, not in the game"; a run offers common, elite and legendary upgrades from cleared levels and bosses (upgrade tiers, 2026-11-29); a boss test wins with a party of new jobs.
 - Each later milestone: its outline nodes are refined, built and merged, and `COVERAGE.md` shows none of its items open.
 
 ## Milestones
@@ -76,7 +76,25 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 ## Decisions
 
 - The Guild House offers five recruits at the start of a run, drawn by slot; the player hires up to four (roster-balance).
-- Build model B of `docs/design/16-builds.md` (build-variety, 2026-10-27), as in Aghanim's Labyrinth: each job has 4 spells known from level 1 and 1 innate passive. Each spell holds one elite upgrade, which changes how it works, kept for the run. Shards are the regular upgrades: they stack, 1 per merc level, each raising one spell a rank (1 to 10, capped at 1 + level / 2). Elite upgrades come from the Waystations of phases 2 to 4 and a Mastery road reward. No Auto spend: the player spends by hand. Doc 09's trees become the pool for spells and upgrades; synergies are dropped.
+- Superseded in part by the upgrade tiers decision below (2026-11-29). Build model B of `docs/design/16-builds.md` (build-variety, 2026-10-27), as in Aghanim's Labyrinth: each job has 4 spells known from level 1 and 1 innate passive. Each spell holds one elite upgrade, which changes how it works, kept for the run. Shards are the regular upgrades: they stack, 1 per merc level, each raising one spell a rank (1 to 10, capped at 1 + level / 2). Elite upgrades come from the Waystations of phases 2 to 4 and a Mastery road reward. No Auto spend: the player spends by hand. Doc 09's trees become the pool for spells and upgrades; synergies are dropped.
+- Upgrade tiers (maintainer, 2026-11-29), as Aghanim's Labyrinth's Scepter Shards. Replaces the elite upgrades, their sources and the one-upgrade-per-spell rule of build model B. Spells, innates and shards stay.
+  - **Level:** each merc level gives 1 shard, +1 rank to a spell the player picks, as now.
+  - **Common:** a small scaling line on one spell, such as more damage or a shorter cooldown.
+  - **Elite:** a scaling line about twice a common.
+  - **Legendary:** changes what the spell does. It raises the spell's own idea to the size of the area, the party or a system that fires by itself, or links the spell to the merc's other spells. A legendary that is only a number is not allowed. The Labyrinth removed its number-only legendaries (Quick Slide, Reverse Polarity Radius).
+  - **Sources:** clearing a level opens the choice by itself, then the level's chest drops. A Fight area, the Vault objective included, gives a common. An Elite area and the Labyrinth objective give an elite. The Labyrinth objective counts as the trap level because it is the only level with no enemies. Clearing a boss gives a legendary. Waystations and the Mastery road reward no longer give elite upgrades.
+  - **Picks:** every living merc picks its own, at every tier. Each offer is 3 cards, pick 1.
+  - **Pool:** every common and elite offer holds at least 1 card for a spell that has a legendary. Each spell with a legendary pulls equally. Legendaries stack on one spell, and building one spell is the intended play. Spreading them weakens the pool's pull.
+  - **Scaling:** commons and elites stack with no cap. In endless, no legendary is offered past the third (see open questions).
+  - **Story count:** a standard run offers 3 legendaries: 1 at the run's start, and 1 each for the bosses of phases 1 and 2. Later bosses give none in story (2026-11-29).
+  - **Labyrinth objective:** its traps deal 40% of max health, up from 12% and 22%, so two hits put down a merc or the bearer. The warnings stay, so the trap level is a test of reading them. Not an instant kill, as in the Labyrinth: a merc's death is permanent and the bearer's ends the run (orchestrator's call, 2026-11-29).
+  - **Waystation:** it is the Labyrinth's Rest room, not an event room. It keeps the paymaster and the party vault, and gains a consumables stall and maybe an item seller. It offers no upgrades (2026-11-29).
+  - **Road rewards:** they match the Labyrinth's room rewards (Gold, Items, Life), which are separate from the shard. The Mastery road reward is dropped, since the Labyrinth's room rewards hold no upgrade. Signposts still show each area's objective and reward. An Elite area doubles its road reward and gives an elite instead of a common, as the Labyrinth's Elite Challenge rooms do (2026-11-29).
+  - **Balance:** a naive run simulation (a whole run headless, picks made automatically, wins and deaths per phase over many seeds) gauges difficulty first. Per-rank gains and tier sizes are tuned from it.
+  - **Legendaries approved (2026-11-30):** 3 per spell, in `docs/design/16-builds.md#legendaries`. The base spells stay as doc 16 has them. Each no-damage spell has one damage legendary. The maintainer judges the rest in play.
+  - **Nodes (2026-11-30):** ut-rules (the rules, `contracts/builds.md` v3), ut-offers (offers on clear, boss and run start; Mastery and Waystation offers removed), trap-damage, ws-stall, tier-lines (the common and elite lines in doc 16), one `<job>-tiers` node per job, and three-phases (outline until run-sim reports). run-sim's `pickUpgrades` switches to `offerTier` once ut-rules lands.
+  - **Lines unreviewed:** the maintainer does not review the common and elite lines before play (2026-11-30). They judge them in a run.
+  - **Gate reopened:** the seven jobs' skill sets did not pass the maintainer's review. builds-design reopens. The legendaries are redrawn and the maintainer reviews the skills again before more job work.
 - builds-design gate approved (2026-10-27): the seven jobs of doc 16, with mana costs, cooldowns and 20 new upgrades. Hazard Pay, Paid in Full, Haggler, Backstab and Night Eyes are dropped. If the Arcanist's element choice proves hard, split Fire and Frost into separate jobs or rework the elemental damage calculation.
 - Arcanist shape (debate, 2026-11-03, `debate/debate.md`): keep one Arcanist with Fire and Frost and Elemental Sense. The split into one-element jobs stays the fallback only if the Elemental Sense test fails; later one-element jobs come through mj-new-jobs-design with their own spells.
 - Clearing groups (2026-10-27): every job can help clear a pack, but for the Duelist and the Warden only through an elite upgrade. Doc 16 gives every spell a mana cost and a cooldown, and roster-balance measures what each job's spells add over basic attacks.
@@ -86,12 +104,17 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 ## Open questions
 
+- Run length: story becomes 3 phases (maintainer, 2026-11-29), down from 4. Still open:
+  - Areas per phase: 8 columns today (`AREAS_PER_LAYER` in `src/gen/layers.ts`). The run simulation checks that the party is levelled enough for the final boss before this is fixed.
+  - Which of the four lore layers (the Marches, the Rift Road, the Undercroft, the Sunken Crown) goes or merges. `docs/design/10-lore.md` and the boss pools of `docs/design/13-bestiary.md` follow from it.
+  - Boss pools: doc 13 rolls each layer's boss from a pool of 3, 12 in all, and endless rolls from all 12. 4 are built (`src/content/bosses/`), 8 wait in bb-reeve-siege, bb-bishop-usurper, bb-bridge-lantern and bb-choir-regent. With 3 phases, 3 bosses lose their layer.
+- Endless legendary limit: which reading of "no legendary past the third" holds? (a) A spell holding all 3 of its legendaries leaves the legendary offers. (b) A merc gets no legendary after its third.
 - Shards per merc level, or a party pool? Per merc level for now. Revisit if levels move to stage clears (one level per cleared stage). Blocks nothing.
 - Recruiting after the Guild House (taverns in phases 1 and 2, as doc 05 says) or Guild-only, as now? Blocks ie-party only.
 
 ## Gates
 
-- builds-design: the user approves the seven jobs' spells and upgrades before job-registry starts.
+- builds-design: the user approves the seven jobs' spells and upgrades before job-registry starts. Reopened 2026-11-29: the maintainer reviews the skills again under the upgrade tiers. Passed 2026-11-30 for the legendaries; the lines are judged in play.
 - job-registry: review the job-def contract before the job nodes fan out.
 - roster-balance: play a run with the new offers before closing starting-jobs.
 - mj-new-jobs-design: the user picks which new jobs enter the plan.

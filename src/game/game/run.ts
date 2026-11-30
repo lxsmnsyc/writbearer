@@ -23,7 +23,7 @@ import { type RunSave, loadMerc, loadPack } from '../save';
 import { START_LEVEL, carryParty, spawnParty } from '../stage';
 import MutatorRun from '../mutators';
 import Director from '../director';
-import { loadOffers } from '../mastery';
+import { loadOffers } from '../offers';
 import type GameState from './state';
 import { START_GOLD } from './state';
 import { aheadOf, buildStage, fightsAhead, goTo, rollMap, sidesAhead } from './route';

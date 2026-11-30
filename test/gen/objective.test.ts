@@ -277,7 +277,7 @@ describe('a Labyrinth', () => {
       updateWarnings(sim, 0.05);
     }
     expect(sim.warnings).toHaveLength(0);
-    expect(bearer.hp).toBe(hp - Math.round(bearer.derived.maxHp * 0.12));
+    expect(bearer.hp).toBe(hp - Math.round(bearer.derived.maxHp * 0.4));
     expect(mite.hp).toBeLessThan(mite.derived.maxHp);
   });
 });

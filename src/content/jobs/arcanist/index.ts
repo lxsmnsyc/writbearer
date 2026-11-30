@@ -17,7 +17,7 @@ import ARCANIST_UPGRADES from './upgrades';
 
 // Fire and Frost magic: area spells, and a bolt picked by what the target
 // is weak to. The highest damage of the starting jobs, at some risk to its
-// friends once it takes Inferno.
+// friends once it takes Meteor.
 const ARCANIST: JobDef = {
   kind: 'arcanist',
   template: {

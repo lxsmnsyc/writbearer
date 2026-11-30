@@ -12,7 +12,6 @@ import { AREAS_PER_LAYER } from '../../gen/layers';
 import { plainItem, rollGold, rollItem, rollPotion } from '../../gen/loot';
 import { CARD_OF, GEMS } from '../../content/cards';
 import { MATERIAL_NAME, type Materials, gather } from '../../content/materials';
-import { masteryOffer } from '../mastery';
 import type GameState from './state';
 import { here } from './route';
 
@@ -31,8 +30,8 @@ const MATERIALS_PAID: readonly [string, number][] = [
 ];
 const ESSENCES = ['venomEssence', 'occultEssence', 'radiantEssence'];
 const BLESSING_FROM_LAYER = 2;
-// Area stream ids for a Mastery offer, apart from the Waystations'
-const MASTERY_STREAM = 3000;
+// An Elite area pays its road reward this many times over.
+const ELITE_TIMES = 2;
 // How far a chest blocks bodies, as the stage's chests do
 const CHEST_SOLID = 0.35;
 
@@ -43,7 +42,7 @@ export const BONUS_PAYS: Record<Reward, string> = {
   cards: 'A second card.',
   materials: 'Twice the materials.',
   respite: 'The dead rise too.',
-  mastery: 'The merc you pick gains a shard.',
+  mastery: 'Twice the gold.',
 };
 
 /** What a reward's chest is filled with, as it opens. */
@@ -54,6 +53,8 @@ export interface ChestFill {
   // Whether the bonus challenge was met, and 2 if so, else 1
   better: boolean;
   more: number;
+  // 2 in an Elite area, which doubles its reward, else 1
+  times: number;
   // The chest's gold pile, and everything it holds so far
   gold: Item;
   out: Item[];
@@ -68,20 +69,22 @@ export interface RewardDef {
   done?(g: GameState, better: boolean): void;
 }
 
+const GOLD_REWARD: RewardDef = {
+  fill({ gold, more, times }) {
+    gold.quantity *= GOLD_PILE * more * times;
+  },
+};
+
 /** Every reward kind, by its `Reward` id. */
 export const REWARDS: Record<Reward, RewardDef> = {
-  gold: {
-    fill({ gold, more }) {
-      gold.quantity *= GOLD_PILE * more;
-    },
-  },
+  gold: GOLD_REWARD,
   arms: {
-    fill({ g, rng, level, better, out }) {
+    fill({ g, rng, level, better, times, out }) {
       const jobs = g
         .mercs()
         .filter((m) => m.alive)
         .map((m) => m.job.name);
-      for (let i = 0; i < ARMS_ITEMS; i++) {
+      for (let i = 0; i < ARMS_ITEMS * times; i++) {
         const job = jobs.length > 0 ? rng.pick(jobs) : undefined;
         const atLeast = better && i === 0 ? Quality.Rare : Quality.Magic;
         out.push(rollItem(rng, level, Rank.Elite, { atLeast, job }, g.sim));
@@ -89,16 +92,16 @@ export const REWARDS: Record<Reward, RewardDef> = {
     },
   },
   cards: {
-    fill({ g, rng, more, out }) {
-      for (let i = 0; i < more; i++) {
+    fill({ g, rng, more, times, out }) {
+      for (let i = 0; i < more * times; i++) {
         out.push(plainItem(cardHere(g, rng)));
       }
     },
   },
   materials: {
-    fill({ g, rng, more }) {
-      const found: Materials = new Map(MATERIALS_PAID.map(([id, n]) => [id, n * more]));
-      found.set(rng.pick(ESSENCES), 2 * more);
+    fill({ g, rng, more, times }) {
+      const found: Materials = new Map(MATERIALS_PAID.map(([id, n]) => [id, n * more * times]));
+      found.set(rng.pick(ESSENCES), 2 * more * times);
       if (Math.floor(g.stageIndex / AREAS_PER_LAYER) >= BLESSING_FROM_LAYER) {
         found.set('blessing', 1);
       }
@@ -123,20 +126,8 @@ export const REWARDS: Record<Reward, RewardDef> = {
       g.say('A respite: the party is whole again.');
     },
   },
-  // One offer when the fight is won: a card for each of 3 different mercs.
-  // A met bonus challenge adds a shard to the merc picked.
-  mastery: {
-    fill() {},
-    done(g, better) {
-      const rng = g.streams.area(1, Stream.Loot, MASTERY_STREAM + g.stageIndex);
-      const offer = masteryOffer(g.mercs(), rng, better);
-      if (offer) {
-        g.offers.push(offer);
-        g.say('Mastery: a merc may take an elite upgrade.');
-        g.itemsChanged();
-      }
-    },
-  },
+  // No longer generated. An old save's chest pays as gold.
+  mastery: GOLD_REWARD,
 };
 
 // What a fight's chest holds: an item, gold and potions, and its reward,
@@ -151,7 +142,8 @@ export function spoilsOf(
   const gold = rollGold(rng, level);
   const out = [rollItem(rng, level, Rank.Elite, {}, g.sim), gold, rollPotion(rng, level, 2)];
   const more = better ? 2 : 1;
-  REWARDS[reward].fill({ g, rng, level, better, more, gold, out });
+  const times = g.stage.kind === 'elite' ? ELITE_TIMES : 1;
+  REWARDS[reward].fill({ g, rng, level, better, more, times, gold, out });
   return out;
 }
 

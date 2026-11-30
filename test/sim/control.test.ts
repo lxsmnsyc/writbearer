@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { beginDuel } from '../../src/content/jobs/duelist/spells';
-import { WARD } from '../../src/content/cleric';
-import CLERIC_UPGRADES from '../../src/content/jobs/cleric/upgrades';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { rankOf } from '../../src/content/skills';
 import { Hunt } from '../../src/sim/ai';
@@ -26,7 +24,7 @@ import { type Skill, Targeting } from '../../src/sim/skill';
 import { type StatusDef, stealBuff } from '../../src/sim/status';
 import { DamageKind, Side } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
-import { setRank, withUpgrade } from '../support/build';
+import { setRank } from '../support/build';
 
 function field(): Sim {
   const sim = new Sim(1);
@@ -67,18 +65,6 @@ describe('mind control', () => {
     const { bearer, boss } = scene();
     expect(control(boss, bearer)).toBeNull();
     expect(bearer.side).toBe(Side.Party);
-  });
-
-  it('is lifted by Cleanse', () => {
-    const { sim, merc, boss } = scene();
-    const cleric = spawnMerc(sim, 'cleric', 10, 12, 10);
-    const cleanse = CLERIC_UPGRADES.find((u) => u.id === 'cleanse')!;
-    withUpgrade(cleric, cleanse);
-    const ward = cleric.skills.find((s) => s.id === 'ward') ?? WARD;
-    control(boss, merc);
-    ward.release(cleric, merc, sim);
-    expect(isControlled(merc)).toBe(false);
-    expect(merc.side).toBe(Side.Party);
   });
 
   it('ends when its source dies', () => {

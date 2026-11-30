@@ -222,20 +222,6 @@ export const REFRESHING: StatusDef = {
   tick: restore('mana'),
 };
 
-/** Healing over time from a Cleric's Renew. Its power is health per pulse. */
-export const RENEWED: StatusDef = {
-  id: 'renewed',
-  name: 'Renewed',
-  duration: 6,
-  immunity: 0,
-  buff: true,
-  tick: (s, dt) => {
-    if (Math.floor(s.elapsed) !== Math.floor(s.elapsed - dt)) {
-      s.source.heal(s.unit, s.power);
-    }
-  },
-};
-
 /**
  * Radiant. Holy fire that clings to the dead and the Occult: they take a
  * fifth more damage from the other side while it burns. Nothing else can

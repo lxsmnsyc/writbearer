@@ -18,6 +18,7 @@ import { type BonusState, SWIFT_TIME } from '../bonus';
 import { type AreaScore, PHASE_NAME, type Phase } from '../director';
 import type GameState from './state';
 import type { BonusStatus, ComingGroup } from './types';
+import { OFFER_STREAM, bossGives, clearTier, queueOffers } from '../offers';
 import { BONUS_PAYS, REWARDS, layChest } from './rewards';
 import { here } from './route';
 
@@ -127,11 +128,31 @@ export function checkObjective(g: GameState): void {
   if (g.prize) {
     REWARDS[g.prize].done?.(g, better);
   }
+  // Each living merc picks an upgrade before the chest drops: a common for
+  // a Fight area, an elite for an Elite area and the Labyrinth.
+  queueOffers(g, clearTier(g.stage.kind, o.kind), OFFER_STREAM.clear + g.stageIndex);
   if (g.bonus) {
     const name = CHALLENGE_NAME[g.bonus.kind];
     g.say(better ? `${name}: met. The reward is better for it.` : `${name}: failed.`);
   }
   layChest(g, o.kind, better);
+}
+
+// The boss of phase 1 or 2 falls: each living merc picks a legendary, once.
+export function checkBoss(g: GameState): void {
+  if (
+    !g.boss ||
+    g.boss.alive ||
+    here(g)?.kind !== 'boss' ||
+    g.offeredAt === g.stageIndex ||
+    !g.bearer.alive
+  ) {
+    return;
+  }
+  g.offeredAt = g.stageIndex;
+  if (bossGives(g.stageIndex)) {
+    queueOffers(g, 'legendary', OFFER_STREAM.boss + g.stageIndex);
+  }
 }
 
 // Horn-Bearers run for their posts; a horn blown calls a fresh pack.

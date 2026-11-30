@@ -1,11 +1,12 @@
 import type { Lifecycle } from '../../../core/lifecycle';
 import { Hunt } from '../../../sim/ai';
 import { SimEvents } from '../../../sim/events';
+import { countOf } from '../../../sim/links';
 import { strike } from '../../../sim/sim';
 import { type Passive, type Skill, Targeting } from '../../../sim/skill';
 import type { StatusDef } from '../../../sim/status';
 import { allowed } from '../../../sim/targeting';
-import { DamageFlags, Range, Side, ValuePriority } from '../../../sim/types';
+import { DamageFlags, Range, Rank, Side, ValuePriority } from '../../../sim/types';
 import type Unit from '../../../sim/unit';
 import listen from '../../passives';
 import { inReach, isElite, rankOf } from '../../skills';
@@ -23,10 +24,50 @@ export const LUNGE_RANGE = 4;
 export const RIPOSTE_CHANCE = 15;
 
 export const duelTime = (rank: number): number => 4 + rank * 0.5;
+
+// What each line adds to a base number of the spell, per copy held. The
+// lines are declared in upgrades.ts; the spell code reads them here because
+// it owns the numbers.
+export const LINE_STEP = {
+  longCall: 0.2,
+  longDuel: 0.4,
+  longerDuel: 0.7,
+  farStep: 0.6,
+  fartherStep: 1.3,
+  longReach: 0.3,
+  longerReach: 0.6,
+} as const;
+
+// Sums the copies of lines the unit holds, each times its step
+const lineSum = (u: Unit, ...ids: (keyof typeof LINE_STEP)[]): number => {
+  let sum = 0;
+  for (const id of ids) {
+    sum += LINE_STEP[id] * countOf(u, `dl${id[0].toUpperCase()}${id.slice(1)}`);
+  }
+  return sum;
+};
+
+/** How far from the Duelist an elite may stand for a Duel, with its lines. */
+export const duelRange = (u: Unit): number => DUEL_RANGE + lineSum(u, 'longCall');
+/** Seconds a Duel binds at a rank, with its lines. */
+export const bindTime = (u: Unit, rank: number): number =>
+  duelTime(rank) + lineSum(u, 'longDuel', 'longerDuel');
+/** How far Shadowstep reaches, with its lines. */
+export const stepRange = (u: Unit): number =>
+  SHADOWSTEP_RANGE + lineSum(u, 'farStep', 'fartherStep');
+/** How far Lunge reaches, with its lines. */
+export const thrustRange = (u: Unit): number =>
+  LUNGE_RANGE + lineSum(u, 'longReach', 'longerReach');
 export const shadowstepRatio = (rank: number): number => 130 + rank * 10;
 export const lungeRatio = (rank: number): number => 120 + rank * 10;
 export const flurryRatio = (rank: number): number => 40 + rank * 4;
 export const FLURRY_HITS = 4;
+
+// Duelists whose Duel is being released with Kingslayer
+export const KINGSLAYING = new WeakSet<Unit>();
+
+// The power of a Duel with a boss: the party may still hit it
+const KING = 2;
 
 /**
  * Bound in a Duel. Both fighters carry it, each with the other as its source.
@@ -46,6 +87,18 @@ export const DUELING: StatusDef = {
     const forbid = (event: { source: Unit; target: Unit; allowed: boolean }): void => {
       // Only the pair may choose each other: a choice that crosses the bond is refused.
       const bound = (u: Unit): boolean => u === a || u === b;
+      if (status.power >= KING) {
+        // A boss duel: the party may still hit the boss, but nobody else
+        // may pick the Duelist, and the pair pick only each other.
+        const boss = a.rank === Rank.Boss ? a : b;
+        const duelist = boss === a ? b : a;
+        if (bound(event.source)) {
+          event.allowed = event.target === (event.source === a ? b : a);
+        } else if (event.target === duelist) {
+          event.allowed = false;
+        }
+        return;
+      }
       if (bound(event.source) !== bound(event.target)) {
         event.allowed = false;
       }
@@ -64,13 +117,17 @@ export const DUELING: StatusDef = {
 /** The unit a unit is bound to in a Duel, or null. */
 export const partnerOf = (u: Unit): Unit | null => u.statuses.get(DUELING.id)?.source ?? null;
 
-/** Binds `a` and `b` in a Duel for `time` seconds. Returns whether it began. */
-export function beginDuel(a: Unit, b: Unit, time: number): boolean {
+/**
+ * Binds `a` and `b` in a Duel for `time` seconds. With `king`, a boss may
+ * still be hit by the party. Returns whether it began.
+ */
+export function beginDuel(a: Unit, b: Unit, time: number, king = false): boolean {
   if (partnerOf(a) || partnerOf(b)) {
     return false;
   }
-  const first = a.addStatus(DUELING, b, time);
-  const second = b.addStatus(DUELING, a, time);
+  const power = king ? KING : 1;
+  const first = a.addStatus(DUELING, b, time, power);
+  const second = b.addStatus(DUELING, a, time, power);
   if (!first || !second) {
     // Either side refused it (immune, dead): neither is bound.
     a.removeStatus(DUELING.id);
@@ -105,7 +162,7 @@ export const DUEL: Skill = {
       isElite(target) &&
       !dueling(u) &&
       !dueling(target) &&
-      u.distanceTo(target) <= DUEL_RANGE
+      u.distanceTo(target) <= duelRange(u)
     );
   },
   elite(_u, target) {
@@ -116,13 +173,18 @@ export const DUEL: Skill = {
       !target?.alive ||
       dueling(u) ||
       dueling(target) ||
-      u.distanceTo(target) > DUEL_RANGE + 0.5
+      u.distanceTo(target) > duelRange(u) + 0.5
     ) {
       return;
     }
     target.aware = true;
     u.face(target);
-    beginDuel(u, target, duelTime(rankOf(u, 'duel')));
+    beginDuel(
+      u,
+      target,
+      bindTime(u, rankOf(u, 'duel')),
+      KINGSLAYING.has(u) && target.rank === Rank.Boss,
+    );
   },
 };
 
@@ -132,10 +194,10 @@ function isCaster(e: Unit): boolean {
 }
 
 // The nearest caster or healer the Duelist may target
-function casterFor(u: Unit): Unit | null {
+export function casterFor(u: Unit): Unit | null {
   let best: Unit | null = null;
   for (const e of allowed(u, u.sim.living(Side.Monster))) {
-    if (e.aware && isCaster(e) && u.distanceTo(e) <= SHADOWSTEP_RANGE) {
+    if (e.aware && isCaster(e) && u.distanceTo(e) <= stepRange(u)) {
       if (!best || u.distanceTo(e) < u.distanceTo(best)) {
         best = e;
       }
@@ -146,7 +208,7 @@ function casterFor(u: Unit): Unit | null {
 
 // Moves `u` to a point `gap` tiles from `target` along the bearing `angle`,
 // if the ground there is open. Returns whether it moved.
-function stepTo(u: Unit, target: Unit, angle: number, gap: number): boolean {
+export function stepTo(u: Unit, target: Unit, angle: number, gap: number): boolean {
   const x = target.x + Math.cos(angle) * gap;
   const z = target.z + Math.sin(angle) * gap;
   if (u.sim.nav && !u.sim.nav.walkable(x, z)) {
@@ -178,7 +240,7 @@ export const SHADOWSTEP: Skill = {
     return target !== null && isElite(target);
   },
   release(u, target) {
-    if (!target?.alive || u.distanceTo(target) > SHADOWSTEP_RANGE + 0.5) {
+    if (!target?.alive || u.distanceTo(target) > stepRange(u) + 0.5) {
       return;
     }
     // Behind is opposite to where the target faces.
@@ -207,12 +269,12 @@ export const LUNGE: Skill = {
   windup: 0.3,
   recovery: 0.3,
   targeting: Targeting.Enemy,
-  wants: (u, target) => target !== null && u.distanceTo(target) <= LUNGE_RANGE,
+  wants: (u, target) => target !== null && u.distanceTo(target) <= thrustRange(u),
   elite(_u, target) {
     return target !== null && isElite(target);
   },
   release(u, target) {
-    if (!target?.alive || u.distanceTo(target) > LUNGE_RANGE + 0.5) {
+    if (!target?.alive || u.distanceTo(target) > thrustRange(u) + 0.5) {
       return;
     }
     // Ends one reach from the target, on the side the Duelist came from.

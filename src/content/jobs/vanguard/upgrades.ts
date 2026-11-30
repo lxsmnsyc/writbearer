@@ -1,313 +1,250 @@
-import { type Lifecycle, MergedLifecycle } from '../../../core/lifecycle';
-import knockback from '../../../sim/knockback';
+import { EventPriority } from '../../../core/event-emitter';
 import type { Upgrade } from '../../../sim/builds';
+import { castLinked, countOf } from '../../../sim/links';
 import { SimEvents } from '../../../sim/events';
+import knockback from '../../../sim/knockback';
 import type Sim from '../../../sim/sim';
-import { ARROW_SPEED } from '../../../sim/sim';
-import { type Passive, type Skill, Targeting } from '../../../sim/skill';
-import type { StatusDef } from '../../../sim/status';
-import { PETRIFY, SHIELD_WALL, STUN, SUNDERED } from '../../../sim/statuses';
-import { canTarget, hostiles } from '../../../sim/targeting';
-import {
-  DamageFlags,
-  DamageKind,
-  DamagePriority,
-  Element,
-  Range,
-  Side,
-  ValuePriority,
-} from '../../../sim/types';
+import { strike } from '../../../sim/sim';
+import type { Passive, Skill } from '../../../sim/skill';
+import type { ActiveStatus } from '../../../sim/status';
+import { PETRIFY, ROOTED, SHIELD_WALL, STUN, SUNDERED, TAUNTED } from '../../../sim/statuses';
+import { hostiles } from '../../../sim/targeting';
+import { DamageFlags, DamageKind, DamagePriority, Element, Range, Side } from '../../../sim/types';
 import type Unit from '../../../sim/unit';
 import { setZone } from '../../../sim/zone';
 import listen from '../../passives';
-import { inLine, inReach, isElite, rankOf } from '../../skills';
-import {
-  CHALLENGE,
-  CRUSH,
-  INTERCEPT,
-  SHIELD_WALL_SKILL,
-  bash,
-  bashStun,
-  challengeTime,
-  crushEarth,
-  crushRatio,
-  taunt,
-} from '../../vanguard';
+import { rankOf } from '../../skills';
+import { CHALLENGE_RADIUS, challengeTime, crushEarth, crushRatio, taunt } from '../../vanguard';
 
-// The Vanguard's 12 elite upgrades, from docs/design/16-builds.md. Numbers
-// are first guesses. Patches that add to a spell call the base spell's
-// `release`, so the spell itself keeps working as src/content/vanguard.ts has it.
+// The Vanguard's 12 legendaries and its common and elite lines, from
+// docs/design/16-builds.md. Numbers are first guesses. A line reads its count
+// with `countOf` where it runs, so lines stack with no cap.
+
+const n = countOf;
+
+// A share left after `count` cuts of `share` each, never 0
+const left = (share: number, count: number): number => (1 - share) ** count;
+
+const floorAt = (value: number, min: number): number => Math.max(min, value);
 
 // ---------- Intercept ----------
 
-const VOW_ARMOR = 20;
-const VOW_TIME = 6;
+// Base numbers of the spell, which src/content/vanguard.ts keeps private
+const interceptReach = (rank: number): number => 4 + rank * 0.5;
+const OATH_RANGE = 6;
+const OATH_COOLDOWN = 4;
+const BULLDOZE_RATIO = 120;
+const BULLDOZE_PER_RANK = 10;
+const BULLDOZE_PUSH = 3;
+const BULLDOZE_STUN = 1;
+// How close to the dash an enemy must stand to be run through
+const DASH_WIDTH = 0.9;
 
-/** Sworn to the bearer: +20 armor. */
-export const VOWED: StatusDef = {
-  id: 'vowed',
-  name: 'Vowed',
-  duration: VOW_TIME,
-  immunity: 0,
-  buff: true,
-  modifiers: () => [{ stat: 'armor', add: VOW_ARMOR }],
-};
-
-const BURDEN_SHARE = 0.3;
-const BURDEN_TIME = 5;
-
-/** Taking a share of every hit on the bearer. */
-export const BURDENED: StatusDef = {
-  id: 'burdened',
-  name: 'Shared Burden',
-  duration: BURDEN_TIME,
-  immunity: 0,
-  buff: true,
-};
-
-// Runs the dash and reports where it began and whether it moved the Vanguard.
-function dashed(u: Unit, target: Unit | null, sim: Sim): { x: number; z: number; moved: boolean } {
-  const x = u.x;
-  const z = u.z;
-  INTERCEPT.release(u, target, sim);
-  return { x, z, moved: u.x !== x || u.z !== z };
+// The enemy nearest the bearer that is going for it.
+function threatToBearer(u: Unit): Unit | null {
+  const bearer = u.sim.bearer;
+  if (!bearer?.alive) {
+    return null;
+  }
+  const threats = u.sim
+    .living(Side.Monster)
+    .filter((e) => e.target === bearer && e.distanceTo(bearer) <= 4)
+    .sort((a, b) => a.distanceTo(bearer) - b.distanceTo(bearer));
+  return threats.at(0) ?? null;
 }
 
-/** On arrival, the Vanguard and the bearer gain +20 armor for 6 seconds. */
-const vow: Partial<Skill> = {
-  release(u, target, sim) {
-    if (dashed(u, target, sim).moved) {
-      u.addStatus(VOWED, u);
-      sim.bearer?.addStatus(VOWED, u);
+// Intercept reaches farther by the Long Stride and Longer Stride lines. Both lines
+// share this patch and read the total, so they add.
+const reachLine = (spell: Skill): Partial<Skill> => ({
+  wants(u, target, sim) {
+    if (spell.wants(u, target, sim)) {
+      return true;
     }
+    const extra = 0.5 * n(u, 'vgLongStride') + n(u, 'vgLongerStride');
+    const bearer = sim.bearer;
+    return (
+      threatToBearer(u) !== null &&
+      bearer !== null &&
+      u.distanceTo(bearer) > 1.5 &&
+      u.distanceTo(bearer) <= interceptReach(rankOf(u, 'intercept')) + extra
+    );
   },
-};
+});
 
-/** For 5 seconds after the dash, the Vanguard takes 30% of every hit on the bearer. */
-const sharedBurden: Partial<Skill> = {
-  release(u, target, sim) {
-    if (dashed(u, target, sim).moved) {
-      u.addStatus(BURDENED, u);
-    }
-  },
-};
+const bulldozeRatio = (u: Unit): number =>
+  BULLDOZE_RATIO +
+  BULLDOZE_PER_RANK * rankOf(u, 'intercept') +
+  13 * n(u, 'vgRam') +
+  26 * n(u, 'vgBatteringRam');
 
-/** The Vanguard takes 30% of every hit on the bearer while Burdened. */
-const SHARED_BURDEN_EFFECT: Passive = {
-  id: 'sharedBurden',
-  setup: (unit) =>
-    listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Pre, (event) => {
-      if (
-        event.target !== unit.sim.bearer ||
-        !unit.alive ||
-        !unit.statuses.has(BURDENED.id) ||
-        event.value <= 0 ||
-        event.flags & DamageFlags.Redirected
-      ) {
-        return;
-      }
-      const taken = Math.floor(event.value * BURDEN_SHARE);
-      if (taken > 0) {
-        event.value -= taken;
-        event.source.hit(unit, {
-          kind: DamageKind.True,
-          fixed: taken,
-          flags: DamageFlags.Redirected,
-        });
-      }
-    }),
-};
-
-const CHARGE_STUN = 40;
-// How close to the dash an enemy must stand to be run through
-const CHARGE_WIDTH = 0.9;
-const CHARGE_PUSH = 1.5;
+// Runs the dash and reports where it began
+function dashed(spell: Skill, u: Unit, target: Unit | null, sim: Sim): { x: number; z: number } {
+  const x = u.x;
+  const z = u.z;
+  spell.release(u, target, sim);
+  return { x, z };
+}
 
 /**
- * Each enemy the dash passes through gets 40 stun buildup and is pushed 1.5
- * tiles aside, to the side of the dash it stands on.
+ * The dash hits every enemy in its path, knocks each 3 tiles away from the
+ * bearer and stuns it 1 second.
  */
-const charge: Partial<Skill> = {
+const bulldoze = (spell: Skill): Partial<Skill> => ({
   release(u, target, sim) {
-    const { x, z } = dashed(u, target, sim);
+    const { x, z } = dashed(spell, u, target, sim);
     const lx = u.x - x;
     const lz = u.z - z;
     const length = Math.hypot(lx, lz);
     if (length === 0) {
       return;
     }
+    const bearer = sim.bearer;
     for (const e of hostiles(u)) {
       const along = ((e.x - x) * lx + (e.z - z) * lz) / length;
       const across = ((e.x - x) * lz - (e.z - z) * lx) / length;
-      if (along < 0 || along > length || Math.abs(across) > CHARGE_WIDTH) {
+      if (along < 0 || along > length || Math.abs(across) > DASH_WIDTH) {
         continue;
       }
-      e.buildUp(STUN, u, CHARGE_STUN);
-      // Aside is the perpendicular, on the side the enemy is on
-      const side = across < 0 ? -1 : 1;
-      const dx = (lz / length) * side;
-      const dz = (-lx / length) * side;
-      knockback(u, e, { x: e.x - dx, z: e.z - dz }, CHARGE_PUSH);
+      strike(u, e, {
+        range: Range.Melee,
+        ratio: bulldozeRatio(u),
+        flags: DamageFlags.Skill | DamageFlags.AoE,
+      });
+      if (!e.alive) {
+        continue;
+      }
+      knockback(u, e, bearer ?? { x, z }, BULLDOZE_PUSH);
+      e.addStatus(STUN, u, BULLDOZE_STUN);
     }
   },
-};
+});
 
-// ---------- Challenge ----------
-
-const LAST_LINE_AT = 0.3;
-const LAST_LINE_RADIUS = 5;
-
-// The area each Vanguard last fired Last Line in. Kept outside the passive:
-// raising Challenge sets the passive up again. Party units carry over between areas.
-const FIRED = new WeakMap<Unit, number>();
+// When each Vanguard last Intercepted for each enemy, in sim time, for one area
+const OATH_SEEN = new WeakMap<Unit, { area: number; seen: Map<Unit, number> }>();
 
 /**
- * Once an area, when the bearer drops below 30% health, taunts every enemy
- * within 5 tiles of the bearer, as Challenge would.
+ * When an enemy within 6 tiles starts a blow on the bearer, the Vanguard
+ * Intercepts by itself, once per enemy every 4 seconds.
  */
-const LAST_LINE: Passive = {
-  id: 'lastLine',
-  setup: (unit, rank): Lifecycle =>
-    listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Post, (event) => {
+const OATHBOUND: Passive = {
+  id: 'oathbound',
+  setup: (unit) =>
+    listen(unit.sim, SimEvents.Tick, EventPriority.Post, () => {
       const { sim } = unit;
       const bearer = sim.bearer;
-      if (
-        event.target !== bearer ||
-        !bearer.alive ||
-        !unit.alive ||
-        unit.disabled ||
-        FIRED.get(unit) === sim.area ||
-        bearer.hp >= bearer.derived.maxHp * LAST_LINE_AT
-      ) {
+      if (!unit.alive || unit.disabled || !bearer?.alive) {
         return;
       }
-      FIRED.set(unit, sim.area);
-      for (const e of hostiles(unit)) {
-        if (e.distanceTo(bearer) <= LAST_LINE_RADIUS) {
-          taunt(unit, e, challengeTime(rank));
+      // Forget the dead, and every enemy of an earlier area
+      let book = OATH_SEEN.get(unit);
+      if (!book || book.area !== sim.area) {
+        book = { area: sim.area, seen: new Map<Unit, number>() };
+        OATH_SEEN.set(unit, book);
+      }
+      const { seen } = book;
+      for (const known of seen.keys()) {
+        if (!known.alive) {
+          seen.delete(known);
         }
+      }
+      const range = OATH_RANGE + 0.6 * n(unit, 'vgWatchful');
+      for (const e of sim.living(Side.Monster)) {
+        if (e.swing < 0 || e.swingTarget !== bearer || unit.distanceTo(e) > range) {
+          continue;
+        }
+        if (sim.time - (seen.get(e) ?? -Infinity) < OATH_COOLDOWN) {
+          continue;
+        }
+        seen.set(e, sim.time);
+        castLinked(unit, 'intercept');
+        return;
       }
     }),
 };
 
-const BANNER_RADIUS = 4;
-const BANNER_TIME = 10;
-const BANNER_CALM = 0.5;
-const BANNER_MORALE = 1;
-
-/**
- * Challenge also plants a banner for 10 seconds. Allies near it gain morale
- * each second and take half the dread buildup.
- */
-const banner: Partial<Skill> = {
+/** The landing casts Challenge, free, with Challenge's own lines. */
+const holdTheLine = (spell: Skill): Partial<Skill> => ({
   release(u, target, sim) {
-    CHALLENGE.release(u, target, sim);
-    // One banner of its own at a time
-    for (let i = sim.zones.length - 1; i >= 0; i--) {
-      if (sim.zones[i].owner === u && sim.zones[i].kind === 'banner') {
-        sim.zones.splice(i, 1);
+    spell.release(u, target, sim);
+    castLinked(u, 'challenge');
+  },
+});
+
+// ---------- Challenge ----------
+
+const WHOLE_FIELD_RADIUS = 10;
+const WHOLE_FIELD_CUT = 0.25;
+const BANNER_SEEK = 10;
+const BANNER_OFFSET = 3;
+const BANNER_HOLD = 4;
+const BANNER_LIFE = 10;
+const BROKEN_STACKS = 5;
+const BROKEN_RATIO = 80;
+const BROKEN_PER_RANK = 6;
+
+const roarTime = (u: Unit): number =>
+  challengeTime(rankOf(u, 'challenge')) + 0.3 * n(u, 'vgLongRoar') + 0.6 * n(u, 'vgLongerRoar');
+const roarRadius = (u: Unit): number =>
+  CHALLENGE_RADIUS + 0.3 * n(u, 'vgLoudRoar') + 0.6 * n(u, 'vgLouderRoar');
+
+/** Challenge as the time and radius lines leave it. */
+function roar(u: Unit): void {
+  const time = roarTime(u);
+  const radius = roarRadius(u);
+  for (const e of hostiles(u)) {
+    if (u.distanceTo(e) <= radius) {
+      taunt(u, e, time);
+    }
+  }
+}
+const roarLine: Partial<Skill> = {
+  release(u) {
+    roar(u);
+  },
+};
+
+/** Taunts every enemy within 10 tiles. */
+const wholeField = (spell: Skill): Partial<Skill> => ({
+  release(u, target, sim) {
+    spell.release(u, target, sim);
+    const time = roarTime(u);
+    for (const e of hostiles(u)) {
+      if (u.distanceTo(e) <= WHOLE_FIELD_RADIUS) {
+        taunt(u, e, time);
       }
     }
-    setZone(sim, {
-      kind: 'banner',
-      owner: u,
-      x: u.x,
-      z: u.z,
-      r: BANNER_RADIUS,
-      life: BANNER_TIME,
-      element: Element.Neutral,
-      calm: BANNER_CALM,
-      pulse: (ally) => {
-        if (ally.side === u.side && ally !== sim.bearer) {
-          ally.morale = Math.min(100, ally.morale + BANNER_MORALE);
-        }
-      },
-    });
   },
-};
+});
 
-/**
- * Challenge becomes a shove on one enemy: 100% damage, stun buildup,
- * interrupts casts. It taunts only that enemy.
- */
-const shieldBash: Partial<Skill> = {
-  describe: (rank) =>
-    `A shove on one enemy for 100% damage. Adds ${bashStun(rank)} stun buildup and interrupts skills. Taunts it for ${challengeTime(rank)} seconds.`,
-  targeting: Targeting.Enemy,
-  wants(u, target, sim) {
-    // Worth it to break a skill, to stop something after the bearer, or to
-    // finish a stun already building.
-    return (
-      inReach(u, target) &&
-      canTarget(u, target) &&
-      (target.cast !== null ||
-        target.target === sim.bearer ||
-        (target.buildup.get(STUN.id) ?? 0) > 0)
-    );
-  },
-  elite: (_u, target) => target !== null && isElite(target),
-  release(u, target) {
-    // A target that stepped away during the windup, or that is not the Vanguard's to pick, is missed.
-    if (!target?.alive || !canTarget(u, target) || u.distanceTo(target) > u.kit.reach + 0.5) {
-      return;
-    }
-    const rank = rankOf(u, 'challenge');
-    bash(u, target, rank);
-    taunt(u, target, challengeTime(rank));
-  },
-};
-
-// ---------- Shield Wall ----------
-
-const IMMOVABLE_EXTRA = 1;
-
-/** Shield Wall lasts 1 second longer. */
-const immovable: Partial<Skill> = {
-  release(u, target, sim) {
-    SHIELD_WALL_SKILL.release(u, target, sim);
-    const wall = u.statuses.get(SHIELD_WALL.id);
-    if (wall) {
-      wall.remaining += IMMOVABLE_EXTRA;
-    }
-  },
-};
-
-/** No stun, Petrify, fear or knockback while Shield Wall stands. */
-const IMMOVABLE: Passive = {
-  id: 'immovable',
+/** Enemies taunted by the Vanguard deal 25% less damage. */
+const WHOLE_FIELD_EFFECT: Passive = {
+  id: 'wholeField',
   setup: (unit) =>
-    new MergedLifecycle([
-      listen(unit.sim, SimEvents.CheckStatusDuration, ValuePriority.Post, (event) => {
-        if (
-          event.target === unit &&
-          (event.status === STUN || event.status === PETRIFY || event.status.flees) &&
-          unit.statuses.has(SHIELD_WALL.id)
-        ) {
-          event.disabled = true;
-        }
-      }),
-      listen(unit.sim, SimEvents.CheckKnockback, ValuePriority.Post, (event) => {
-        if (event.target === unit && unit.statuses.has(SHIELD_WALL.id)) {
-          event.disabled = true;
-        }
-      }),
-    ]),
+    listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Pre, (event) => {
+      if (event.value <= 0 || event.source.statuses.get(TAUNTED.id)?.source !== unit) {
+        return;
+      }
+      const cut = Math.min(1, WHOLE_FIELD_CUT + 0.03 * n(unit, 'vgCowed'));
+      event.value *= 1 - cut;
+    }),
 };
 
-const rampartTime = (rank: number): number => 4 + rank * 0.5;
-
-// The nearest awake archer or caster shooting at the party
-function shooter(u: Unit): Unit | null {
+// The enemy with the most others within 3 tiles, among those near the bearer
+function largestGroup(u: Unit, bearer: Unit): Unit | null {
   let best: Unit | null = null;
-  for (const e of u.sim.living(Side.Monster)) {
-    if (
-      e.aware &&
-      e.job.range === Range.Ranged &&
-      e.target?.side === Side.Party &&
-      u.distanceTo(e) <= 10 &&
-      u.sim.sees(u, e) &&
-      (!best || u.distanceTo(e) < u.distanceTo(best))
-    ) {
+  let most = -1;
+  for (const e of hostiles(u)) {
+    if (bearer.distanceTo(e) > BANNER_SEEK) {
+      continue;
+    }
+    let near = 0;
+    for (const o of hostiles(u)) {
+      if (e.distanceTo(o) <= 3) {
+        near++;
+      }
+    }
+    if (near > most) {
+      most = near;
       best = e;
     }
   }
@@ -315,46 +252,106 @@ function shooter(u: Unit): Unit | null {
 }
 
 /**
- * Shield Wall plants a wall toward the nearest archer instead. The Vanguard
- * can move. Projectiles that fly into the wall stop.
+ * Also plants a banner 3 tiles from the bearer, toward the largest group of
+ * enemies. Enemies within 4 tiles of it stay taunted to the Vanguard while it
+ * stands. (The banner is a zone: it has no health or armor.)
  */
-const rampart: Partial<Skill> = {
-  describe: (rank) =>
-    `Plants a wall toward the nearest archer for ${rampartTime(rank)} seconds. The Vanguard can move. Arrows and bolts that fly into it stop.`,
-  wants: (u, _target, sim) =>
-    shooter(u) !== null && !sim.zones.some((z) => z.owner === u && z.kind === 'rampart'),
-  elite: (u) => {
-    const s = shooter(u);
-    return s !== null && isElite(s);
-  },
-  release(u, _target, sim) {
-    const s = shooter(u);
-    if (!s) {
+const standard = (spell: Skill): Partial<Skill> => ({
+  release(u, target, sim) {
+    spell.release(u, target, sim);
+    const bearer = sim.bearer;
+    if (!bearer) {
       return;
     }
-    const d = u.distanceTo(s) || 1;
-    const step = Math.min(1.6, d / 2);
+    const group = largestGroup(u, bearer);
+    if (!group) {
+      return;
+    }
+    const d = bearer.distanceTo(group) || 1;
+    const x = bearer.x + ((group.x - bearer.x) / d) * BANNER_OFFSET;
+    const z = bearer.z + ((group.z - bearer.z) / d) * BANNER_OFFSET;
+    const r = BANNER_HOLD + 0.8 * n(u, 'vgRallyPoint');
+    for (let i = sim.zones.length - 1; i >= 0; i--) {
+      if (sim.zones[i].owner === u && sim.zones[i].kind === 'banner') {
+        sim.zones.splice(i, 1);
+      }
+    }
+    const hold = (e: Unit): void => {
+      if (e.side !== u.side && e.alive) {
+        taunt(u, e, 1.5);
+      }
+    };
     setZone(sim, {
-      kind: 'rampart',
+      kind: 'banner',
       owner: u,
-      x: u.x + ((s.x - u.x) / d) * step,
-      z: u.z + ((s.z - u.z) / d) * step,
-      r: 1.3,
-      life: rampartTime(rankOf(u, 'shieldWall')),
-      element: Element.Earth,
-      blocks: true,
+      x,
+      z,
+      r,
+      life: BANNER_LIFE,
+      element: Element.Neutral,
+      pulse: hold,
     });
+    for (const e of hostiles(u)) {
+      if (Math.hypot(e.x - x, e.z - z) <= r) {
+        hold(e);
+      }
+    }
   },
-};
+});
 
-const BASTION_REACH = 2;
+const brokenRatio = (u: Unit): number =>
+  BROKEN_RATIO + BROKEN_PER_RANK * rankOf(u, 'challenge') + 9 * n(u, 'vgRankBreaker');
+
+/**
+ * Every taunted enemy gets all 5 Sunder stacks and takes Earth damage.
+ */
+const brokenRanks = (spell: Skill): Partial<Skill> => ({
+  release(u, target, sim) {
+    spell.release(u, target, sim);
+    const power = Math.max(1, rankOf(u, 'sunder'));
+    for (const e of hostiles(u)) {
+      if (e.statuses.get(TAUNTED.id)?.source !== u) {
+        continue;
+      }
+      for (let i = 0; i < BROKEN_STACKS; i++) {
+        e.addStatus(SUNDERED, u, undefined, power);
+      }
+      strike(u, e, {
+        range: Range.Melee,
+        element: Element.Earth,
+        ratio: brokenRatio(u),
+        flags: DamageFlags.Skill | DamageFlags.AoE,
+      });
+    }
+  },
+});
+
+// ---------- Shield Wall ----------
+
+const PHALANX_REACH = 4;
+const PHALANX_SPEED = 0.5;
+const REFLECT_BASE = 50;
+const REFLECT_PER_RANK = 5;
+
+/** Seconds on the wall, `per` for each copy of the line `id`. */
+const firmWall =
+  (id: string, per: number) =>
+  (spell: Skill): Partial<Skill> => ({
+    release(u, target, sim) {
+      spell.release(u, target, sim);
+      const wall = u.statuses.get(SHIELD_WALL.id);
+      if (wall) {
+        wall.remaining += per * n(u, id);
+      }
+    },
+  });
 
 // Whether `guard` stands between `from` and `ally`, close enough to cover it.
-function covers(guard: Unit, from: Unit, ally: Unit): boolean {
+function covers(guard: Unit, from: Unit, ally: Unit, reach: number): boolean {
   const dx = ally.x - from.x;
   const dz = ally.z - from.z;
   const l2 = dx * dx + dz * dz;
-  if (l2 === 0 || guard.distanceTo(ally) > BASTION_REACH) {
+  if (l2 === 0 || guard.distanceTo(ally) > reach) {
     return false;
   }
   const t = ((guard.x - from.x) * dx + (guard.z - from.z) * dz) / l2;
@@ -365,11 +362,11 @@ function covers(guard: Unit, from: Unit, ally: Unit): boolean {
 }
 
 /**
- * While Shield Wall stands, allies within 2 tiles behind it get the same
- * cover from the front: physical blows stopped, magic halved.
+ * Every ally within 4 tiles behind the wall gets its cover from the front:
+ * physical blows stopped, magic halved.
  */
-const BASTION: Passive = {
-  id: 'bastion',
+const PHALANX_EFFECT: Passive = {
+  id: 'phalanx',
   setup: (unit) =>
     listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Block, (event) => {
       const { target } = event;
@@ -380,7 +377,7 @@ const BASTION: Passive = {
         target.side !== unit.side ||
         event.source.side === unit.side ||
         event.kind === DamageKind.True ||
-        !covers(unit, event.source, target)
+        !covers(unit, event.source, target, PHALANX_REACH + 0.4 * n(unit, 'vgWideLine'))
       ) {
         return;
       }
@@ -393,190 +390,683 @@ const BASTION: Passive = {
     }),
 };
 
-// ---------- Crush ----------
-
-const FAULT_LENGTH = 5;
-const FAULT_SHARE = 0.8;
-
-// The enemies in the shockwave's line that the Vanguard may pick.
-function inFault(u: Unit, target: Unit): Unit[] {
-  const out: Unit[] = [];
-  for (const e of inLine(u, target)) {
-    if (u.distanceTo(e) <= FAULT_LENGTH && canTarget(u, e)) {
-      out.push(e);
+/** The formation can advance at half speed while the wall stands. */
+const phalanx = (spell: Skill): Partial<Skill> => ({
+  release(u, target, sim) {
+    spell.release(u, target, sim);
+    const wall = u.statuses.get(SHIELD_WALL.id);
+    if (wall) {
+      wall.def = { ...wall.def, slow: PHALANX_SPEED };
     }
-  }
-  return out;
-}
+  },
+});
+
+// The damage of a blow before the wall took any of it
+const BEFORE = new WeakMap<object, number>();
 
 /**
- * Crush becomes a 5-tile shockwave in a line. Every enemy in it takes 80% of
- * Crush's damage and buildup.
+ * Blocked blows and projectiles go back at their sender for their own damage
+ * plus 50 + 5r%.
  */
-const faultLine: Partial<Skill> = {
-  describe: (rank) =>
-    `A shockwave ${FAULT_LENGTH} tiles long. Every enemy in it takes ${Math.round(crushRatio(rank) * FAULT_SHARE)}% damage and ${Math.round(crushEarth(rank) * FAULT_SHARE)} Earth buildup.`,
-  wants: (u, target) =>
-    target !== null &&
-    canTarget(u, target) &&
-    u.distanceTo(target) <= FAULT_LENGTH - 0.5 &&
-    (inFault(u, target).length >= 2 || isElite(target)),
-  elite: (u, target) => target !== null && inFault(u, target).some(isElite),
+const REFLECT_EFFECT: Passive = {
+  id: 'shieldReflect',
+  setup: (unit) => {
+    const record = listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Reduce, (event) => {
+      if (event.target === unit) {
+        BEFORE.set(event, event.value);
+      }
+    });
+    const send = listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Post, (event) => {
+      const before = BEFORE.get(event);
+      if (
+        before === undefined ||
+        before <= 0 ||
+        !unit.alive ||
+        !unit.statuses.has(SHIELD_WALL.id) ||
+        event.flags & (DamageFlags.Reflected | DamageFlags.Flank | DamageFlags.DoT) ||
+        event.kind === DamageKind.True ||
+        event.value >= before ||
+        event.source.side === unit.side ||
+        !event.source.alive
+      ) {
+        return;
+      }
+      const extra =
+        REFLECT_BASE +
+        REFLECT_PER_RANK * rankOf(unit, 'shieldWall') +
+        6 * n(unit, 'vgRebound') +
+        11 * n(unit, 'vgHardRebound');
+      unit.hit(event.source, {
+        kind: DamageKind.True,
+        fixed: Math.floor(before * (1 + extra / 100)),
+        flags: DamageFlags.Reflected,
+      });
+    });
+    return {
+      start: () => {
+        record.start();
+        send.start();
+      },
+      stop: () => {
+        record.stop();
+        send.stop();
+      },
+    };
+  },
+};
+
+// Enemies each wall has already answered
+const ANSWERED = new WeakMap<ActiveStatus, Set<Unit>>();
+
+/**
+ * Each blocked melee blow casts Crush on the attacker, once per enemy per wall.
+ */
+const COUNTERBLOW_EFFECT: Passive = {
+  id: 'counterblow',
+  setup: (unit) =>
+    listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Post, (event) => {
+      const wall = unit.statuses.get(SHIELD_WALL.id);
+      if (
+        !wall ||
+        event.target !== unit ||
+        !(event.flags & DamageFlags.Blocked) ||
+        event.range !== Range.Melee ||
+        event.source.side === unit.side ||
+        !event.source.alive
+      ) {
+        return;
+      }
+      const done = ANSWERED.get(wall) ?? new Set<Unit>();
+      ANSWERED.set(wall, done);
+      if (done.has(event.source)) {
+        return;
+      }
+      done.add(event.source);
+      castLinked(unit, 'crush', event.source);
+    }),
+};
+
+// Blows the ward listeners have already cut, so two lines cut a blow once
+const WARDED = new WeakSet<object>();
+
+// Warded Face and Sealed Face stop more of the magic the wall lets through.
+// The wall halves it. The two lines add their points, to all of it at most.
+function wardEffect(id: string): Passive {
+  return {
+    id,
+    setup: (unit) =>
+      listen(unit.sim, SimEvents.UnitDamage, DamagePriority.Barrier, (event) => {
+        if (
+          event.target !== unit ||
+          event.kind !== DamageKind.Magical ||
+          event.flags & DamageFlags.Flank ||
+          WARDED.has(event) ||
+          !unit.statuses.has(SHIELD_WALL.id)
+        ) {
+          return;
+        }
+        WARDED.add(event);
+        const extra = Math.min(0.5, 0.05 * n(unit, 'vgWardedFace') + 0.1 * n(unit, 'vgSealedFace'));
+        event.value *= floorAt(1 - 2 * extra, 0);
+      }),
+  };
+}
+
+// ---------- Crush ----------
+
+const RIFT_LENGTH = 10;
+const RIFT_TIME = 6;
+const COFFIN_TIME = 8;
+const COFFIN_BURST = 3;
+const COFFIN_RADIUS = 2;
+const TREMOR_RANGE = 8;
+
+const crushDamage = (u: Unit): number =>
+  crushRatio(rankOf(u, 'crush')) + 15 * n(u, 'vgHeavyBlow') + 30 * n(u, 'vgHeavierBlow');
+const crushBuild = (u: Unit): number =>
+  crushEarth(rankOf(u, 'crush')) + 4 * n(u, 'vgStoneWeight') + 8 * n(u, 'vgStoneMass');
+
+// One Crush blow with the lines it holds
+function crushStrike(u: Unit, target: Unit): void {
+  strike(u, target, {
+    ratio: crushDamage(u),
+    flags: DamageFlags.Skill,
+    buildup: [{ status: PETRIFY, amount: crushBuild(u) }],
+  });
+}
+
+/** Crush as the damage and Earth lines leave it. */
+function crushRelease(u: Unit, target: Unit | null): void {
+  if (!target?.alive || u.distanceTo(target) > u.kit.reach + 0.5) {
+    return;
+  }
+  crushStrike(u, target);
+}
+const crushLine: Partial<Skill> = {
+  release(u, target) {
+    crushRelease(u, target);
+  },
+};
+
+/**
+ * Splits the ground in a 10-tile line for 6 seconds. Nothing crosses it, and
+ * enemies on it are Petrified.
+ */
+const rift = (spell: Skill): Partial<Skill> => ({
   release(u, target, sim) {
+    spell.release(u, target, sim);
     if (!target) {
       return;
     }
-    const rank = rankOf(u, 'crush');
-    // The projectile skips enemies the Vanguard may not pick, such as one dueled by another.
-    sim.fire(u, target, {
-      speed: ARROW_SPEED * 0.8,
-      distance: FAULT_LENGTH,
-      radius: 0.6,
-      pierce: true,
-      skill: 'faultLine',
-      options: {
-        range: Range.Melee,
-        ratio: crushRatio(rank) * FAULT_SHARE,
-        flags: DamageFlags.Skill | DamageFlags.AoE,
-        buildup: [{ status: PETRIFY, amount: Math.round(crushEarth(rank) * FAULT_SHARE) }],
-      },
-    });
+    const d = u.distanceTo(target) || 1;
+    const dx = (target.x - u.x) / d;
+    const dz = (target.z - u.z) / d;
+    const life = RIFT_TIME + 0.6 * n(u, 'vgDeepRift');
+    // The tiles under the line shut for as long as it lasts
+    const tiles: [number, number][] = [];
+    for (let along = 1; along <= RIFT_LENGTH; along += 0.5) {
+      const tx = Math.floor(u.x + dx * along);
+      const tz = Math.floor(u.z + dz * along);
+      if (!tiles.some((t) => t[0] === tx && t[1] === tz)) {
+        tiles.push([tx, tz]);
+      }
+    }
+    sim.nav?.block(tiles, life);
+    // Five discs, two tiles apart
+    for (let i = 0; i < RIFT_LENGTH / 2; i++) {
+      const along = 1 + i * 2;
+      setZone(sim, {
+        kind: 'rift',
+        owner: u,
+        x: u.x + dx * along,
+        z: u.z + dz * along,
+        r: 1,
+        life,
+        element: Element.Earth,
+        blocks: true,
+        pulse: (e) => {
+          if (e.side !== u.side) {
+            e.addStatus(PETRIFY, u, 2);
+          }
+        },
+      });
+    }
   },
-};
+});
 
-const QUAKE_SPREAD = 3;
-const QUAKE_EARTH = 40;
+interface Coffin {
+  at: number;
+  x: number;
+  z: number;
+  area: number;
+}
+const COFFINS = new WeakMap<Unit, Coffin[]>();
 
-/** When Crush's target is Petrified, every enemy within 3 tiles of it gets 40 Earth buildup. */
-const earthshaker: Partial<Skill> = {
+/** A target Crush Petrifies becomes a wall for 8 seconds, then bursts. */
+const stoneCoffin = (spell: Skill): Partial<Skill> => ({
   release(u, target, sim) {
-    CRUSH.release(u, target, sim);
-    if (!target || !target.statuses.has(PETRIFY.id)) {
+    spell.release(u, target, sim);
+    if (!target?.alive || !target.statuses.has(PETRIFY.id)) {
       return;
     }
+    const wall = target.statuses.get(PETRIFY.id);
+    if (wall) {
+      wall.remaining = Math.max(wall.remaining, COFFIN_TIME);
+    }
+    // The wall shuts its tile
+    sim.nav?.block([[Math.floor(target.x), Math.floor(target.z)]], COFFIN_TIME);
+    const list = COFFINS.get(u) ?? [];
+    COFFINS.set(u, list);
+    list.push({ at: sim.time + COFFIN_TIME, x: target.x, z: target.z, area: sim.area });
+  },
+});
+
+const STONE_COFFIN_EFFECT: Passive = {
+  id: 'stoneCoffin',
+  setup: (unit) =>
+    listen(unit.sim, SimEvents.Tick, EventPriority.Post, () => {
+      const { sim } = unit;
+      const list = COFFINS.get(unit);
+      if (!list) {
+        return;
+      }
+      for (let i = list.length - 1; i >= 0; i--) {
+        const c = list[i];
+        if (c.area !== sim.area) {
+          list.splice(i, 1);
+        } else if (sim.time >= c.at) {
+          list.splice(i, 1);
+          const ratio = crushDamage(unit) * (COFFIN_BURST + 0.6 * n(unit, 'vgTombBurst'));
+          for (const e of hostiles(unit)) {
+            if (Math.hypot(e.x - c.x, e.z - c.z) <= COFFIN_RADIUS) {
+              strike(unit, e, {
+                range: Range.Melee,
+                ratio,
+                flags: DamageFlags.Skill | DamageFlags.AoE,
+              });
+            }
+          }
+        }
+      }
+    }),
+};
+
+// Held down by the earth or a stun
+const pinned = (e: Unit): boolean =>
+  e.statuses.has(STUN.id) || e.statuses.has(ROOTED.id) || e.statuses.has(PETRIFY.id);
+
+/**
+ * Each Crush repeats, free, on every stunned, rooted or Petrified enemy within
+ * 8 tiles. A repeat is one more blow with the Crush lines, from where the
+ * Vanguard stands, so it also follows a Crush that Counterblow casts.
+ */
+const tremor = (spell: Skill): Partial<Skill> => ({
+  release(u, target, sim) {
+    spell.release(u, target, sim);
     for (const e of hostiles(u)) {
-      if (e !== target && e.distanceTo(target) <= QUAKE_SPREAD) {
-        e.buildUp(PETRIFY, u, QUAKE_EARTH);
+      if (e !== target && e.alive && pinned(e) && u.distanceTo(e) <= TREMOR_RANGE) {
+        crushStrike(u, e);
       }
     }
   },
-};
+});
 
-const SUNDER_STACKS = 5;
+// ---------- The upgrades ----------
 
-/** Crush puts all 5 Sunder stacks on the target at once. */
-const sunderingBlow: Partial<Skill> = {
-  release(u, target, sim) {
-    const before = target?.statuses.get(SUNDERED.id)?.stacks ?? 0;
-    CRUSH.release(u, target, sim);
-    const sundered = target?.statuses.get(SUNDERED.id);
-    // Only a blow that landed (and so added a stack) fills the rest.
-    if (!target || !sundered || sundered.stacks <= before) {
-      return;
-    }
-    for (let i = sundered.stacks; i < SUNDER_STACKS; i++) {
-      target.addStatus(SUNDERED, u, undefined, sundered.power);
-    }
-  },
-};
+// A line that only grows a number its spell or legendary reads at the cast
+const NUMBER: Partial<Skill> = {};
+
+const pct = (value: number): string => `${Math.round(value * 100)}%`;
 
 const VANGUARD_UPGRADES: Upgrade[] = [
+  // Intercept
   {
-    id: 'vow',
+    id: 'oathbound',
     spell: 'intercept',
-    name: 'Vow',
+    tier: 'legendary',
+    name: 'Oathbound',
     describe: () =>
-      `On arrival, the Vanguard and the bearer gain +${VOW_ARMOR} armor for ${VOW_TIME} seconds.`,
-    patch: vow,
+      `When an enemy within ${OATH_RANGE} tiles starts an attack on the bearer, Intercepts it by itself, once per enemy every ${OATH_COOLDOWN} seconds.`,
+    effect: OATHBOUND,
   },
   {
-    id: 'sharedBurden',
+    id: 'bulldoze',
     spell: 'intercept',
-    name: 'Shared Burden',
-    describe: () =>
-      `For ${BURDEN_TIME} seconds after the dash, the Vanguard takes ${BURDEN_SHARE * 100}% of every hit on the bearer.`,
-    patch: sharedBurden,
-    effect: SHARED_BURDEN_EFFECT,
+    tier: 'legendary',
+    name: 'Bulldoze',
+    damage: true,
+    describe: (rank) =>
+      `The dash hits every enemy in its path for ${BULLDOZE_RATIO + BULLDOZE_PER_RANK * rank}% damage, knocks each ${BULLDOZE_PUSH} tiles away from the bearer and stuns it ${BULLDOZE_STUN} second.`,
+    patch: (spell) => bulldoze(spell),
   },
   {
-    id: 'charge',
+    id: 'holdTheLine',
     spell: 'intercept',
-    name: 'Charge',
-    describe: () =>
-      `Each enemy the dash passes through gets ${CHARGE_STUN} stun buildup and is pushed aside.`,
-    patch: charge,
+    tier: 'legendary',
+    name: 'Hold the Line',
+    describe: () => 'The landing casts Challenge.',
+    patch: (spell) => holdTheLine(spell),
   },
   {
-    id: 'lastLine',
+    id: 'vgLongStride',
+    spell: 'intercept',
+    tier: 'common',
+    name: 'Long Stride',
+    describe: (_rank, count = 1) => `+${0.5 * count} tiles of reach.`,
+    patch: reachLine,
+  },
+  {
+    id: 'vgQuickGuard',
+    spell: 'intercept',
+    tier: 'common',
+    name: 'Quick Guard',
+    describe: (_rank, count = 1) => `-${pct(1 - left(0.1, count))} cooldown.`,
+    patch: (spell, count) => ({ cooldown: spell.cooldown * left(0.1, count) }),
+  },
+  {
+    id: 'vgLightStep',
+    spell: 'intercept',
+    tier: 'common',
+    name: 'Light Step',
+    describe: (_rank, count = 1) => `-${pct(1 - left(0.1, count))} mana.`,
+    patch: (spell, count) => ({ cost: spell.cost * left(0.1, count) }),
+  },
+  {
+    id: 'vgRam',
+    spell: 'intercept',
+    tier: 'common',
+    name: 'Ram',
+    damage: true,
+    describe: (_rank, count = 1) => `+${13 * count}% Bulldoze damage.`,
+    patch: NUMBER,
+  },
+  {
+    id: 'vgWatchful',
+    spell: 'intercept',
+    tier: 'common',
+    name: 'Watchful',
+    requires: 'oathbound',
+    describe: (_rank, count = 1) => `+${0.6 * count} tiles to the ${OATH_RANGE}-tile watch.`,
+    patch: NUMBER,
+  },
+  {
+    id: 'vgLongerStride',
+    spell: 'intercept',
+    tier: 'elite',
+    name: 'Longer Stride',
+    describe: (_rank, count = 1) => `+${count} tile of reach.`,
+    patch: reachLine,
+  },
+  {
+    id: 'vgQuickerGuard',
+    spell: 'intercept',
+    tier: 'elite',
+    name: 'Quicker Guard',
+    describe: (_rank, count = 1) => `-${pct(1 - left(0.2, count))} cooldown.`,
+    patch: (spell, count) => ({ cooldown: spell.cooldown * left(0.2, count) }),
+  },
+  {
+    id: 'vgBatteringRam',
+    spell: 'intercept',
+    tier: 'elite',
+    name: 'Battering Ram',
+    damage: true,
+    describe: (_rank, count = 1) => `+${26 * count}% Bulldoze damage.`,
+    patch: NUMBER,
+  },
+
+  // Challenge
+  {
+    id: 'wholeField',
     spell: 'challenge',
-    name: 'Last Line',
-    describe: (rank) =>
-      `Also fires by itself, once an area, when the bearer drops below ${LAST_LINE_AT * 100}% health. It taunts within ${LAST_LINE_RADIUS} tiles of the bearer for ${challengeTime(rank)} seconds.`,
-    effect: LAST_LINE,
+    tier: 'legendary',
+    name: 'Whole Field',
+    describe: () =>
+      `Taunts every enemy within ${WHOLE_FIELD_RADIUS} tiles. Taunted enemies deal ${pct(WHOLE_FIELD_CUT)} less damage.`,
+    patch: (spell) => wholeField(spell),
+    effect: WHOLE_FIELD_EFFECT,
   },
   {
-    id: 'banner',
+    id: 'standard',
     spell: 'challenge',
-    name: 'Banner',
+    tier: 'legendary',
+    name: 'Standard',
     describe: () =>
-      `Also plants a banner for ${BANNER_TIME} seconds. Allies within ${BANNER_RADIUS} tiles gain morale and take half the dread buildup.`,
-    patch: banner,
+      `Also plants a banner ${BANNER_OFFSET} tiles from the bearer, toward the largest group of enemies. Enemies within ${BANNER_HOLD} tiles of it stay taunted while it stands.`,
+    patch: (spell) => standard(spell),
   },
   {
-    id: 'shieldBash',
+    id: 'brokenRanks',
     spell: 'challenge',
-    name: 'Shield Bash',
+    tier: 'legendary',
+    name: 'Broken Ranks',
+    damage: true,
     describe: (rank) =>
-      `Becomes a shove on one enemy: 100% damage, ${bashStun(rank)} stun buildup, interrupts casts. It taunts only that enemy.`,
-    patch: shieldBash,
+      `Every taunted enemy gets all ${BROKEN_STACKS} Sunder stacks and takes ${BROKEN_RATIO + BROKEN_PER_RANK * rank}% Earth damage.`,
+    patch: (spell) => brokenRanks(spell),
   },
   {
-    id: 'immovable',
+    id: 'vgLongRoar',
+    spell: 'challenge',
+    tier: 'common',
+    name: 'Long Roar',
+    describe: (_rank, count = 1) => `+${0.3 * count} s of taunt.`,
+    patch: roarLine,
+  },
+  {
+    id: 'vgLoudRoar',
+    spell: 'challenge',
+    tier: 'common',
+    name: 'Loud Roar',
+    describe: (_rank, count = 1) => `+${0.3 * count} tiles of radius.`,
+    patch: roarLine,
+  },
+  {
+    id: 'vgQuickRoar',
+    spell: 'challenge',
+    tier: 'common',
+    name: 'Quick Roar',
+    describe: (_rank, count = 1) => `-${pct(1 - left(0.1, count))} cooldown.`,
+    patch: (spell, count) => ({ cooldown: spell.cooldown * left(0.1, count) }),
+  },
+  {
+    id: 'vgRankBreaker',
+    spell: 'challenge',
+    tier: 'common',
+    name: 'Rank Breaker',
+    damage: true,
+    describe: (_rank, count = 1) => `+${9 * count}% Broken Ranks damage.`,
+    patch: NUMBER,
+  },
+  {
+    id: 'vgCowed',
+    spell: 'challenge',
+    tier: 'common',
+    name: 'Cowed',
+    requires: 'wholeField',
+    describe: (_rank, count = 1) => `+${3 * count}% to the ${pct(WHOLE_FIELD_CUT)} damage cut.`,
+    patch: NUMBER,
+  },
+  {
+    id: 'vgLongerRoar',
+    spell: 'challenge',
+    tier: 'elite',
+    name: 'Longer Roar',
+    describe: (_rank, count = 1) => `+${0.6 * count} s of taunt.`,
+    patch: roarLine,
+  },
+  {
+    id: 'vgLouderRoar',
+    spell: 'challenge',
+    tier: 'elite',
+    name: 'Louder Roar',
+    describe: (_rank, count = 1) => `+${0.6 * count} tiles of radius.`,
+    patch: roarLine,
+  },
+  {
+    id: 'vgRallyPoint',
+    spell: 'challenge',
+    tier: 'elite',
+    name: 'Rally Point',
+    requires: 'standard',
+    describe: (_rank, count = 1) =>
+      `+${0.8 * count} tiles to the banner's ${BANNER_HOLD}-tile hold.`,
+    patch: NUMBER,
+  },
+
+  // Shield Wall
+  {
+    id: 'phalanx',
     spell: 'shieldWall',
-    name: 'Immovable',
+    tier: 'legendary',
+    name: 'Phalanx',
     describe: () =>
-      `No stun, Petrify, Dread or knockback during it. Lasts ${IMMOVABLE_EXTRA} second longer.`,
-    patch: immovable,
-    effect: IMMOVABLE,
+      `Every ally within ${PHALANX_REACH} tiles gets the cover, and the formation can advance at half speed.`,
+    patch: (spell) => phalanx(spell),
+    effect: PHALANX_EFFECT,
   },
   {
-    id: 'rampart',
+    id: 'shieldReflect',
     spell: 'shieldWall',
-    name: 'Rampart',
+    tier: 'legendary',
+    name: 'Reflect',
+    damage: true,
     describe: (rank) =>
-      `Plants a wall toward the nearest archer for ${rampartTime(rank)} seconds instead. The Vanguard can move. Projectiles that fly into the wall stop.`,
-    patch: rampart,
+      `Blocked blows and projectiles go back at their sender for their own damage plus ${REFLECT_BASE + REFLECT_PER_RANK * rank}%.`,
+    effect: REFLECT_EFFECT,
   },
   {
-    id: 'bastion',
+    id: 'counterblow',
     spell: 'shieldWall',
-    name: 'Bastion',
-    describe: () =>
-      `Allies within ${BASTION_REACH} tiles behind it get the same cover from the front.`,
-    effect: BASTION,
+    tier: 'legendary',
+    name: 'Counterblow',
+    describe: () => 'Each blocked melee blow casts Crush on the attacker, once per enemy per wall.',
+    effect: COUNTERBLOW_EFFECT,
   },
   {
-    id: 'faultLine',
-    spell: 'crush',
-    name: 'Fault Line',
-    describe: () =>
-      `Becomes a ${FAULT_LENGTH}-tile shockwave in a line. Every enemy in it takes ${FAULT_SHARE * 100}% of Crush's damage and buildup.`,
-    patch: faultLine,
+    id: 'vgFirmStance',
+    spell: 'shieldWall',
+    tier: 'common',
+    name: 'Firm Stance',
+    describe: (_rank, count = 1) => `+${0.25 * count} s of wall.`,
+    patch: firmWall('vgFirmStance', 0.25),
   },
   {
-    id: 'earthshaker',
-    spell: 'crush',
-    name: 'Earthshaker',
-    describe: () =>
-      `When the target is Petrified, every enemy within ${QUAKE_SPREAD} tiles of it gets ${QUAKE_EARTH} Earth buildup.`,
-    patch: earthshaker,
+    id: 'vgWardedFace',
+    spell: 'shieldWall',
+    tier: 'common',
+    name: 'Warded Face',
+    describe: (_rank, count = 1) =>
+      `+${Math.min(50, 5 * count)}% of non-physical damage stopped from the front, past the half.`,
+    effect: wardEffect('vgWardedFace'),
   },
   {
-    id: 'sunderingBlow',
+    id: 'vgQuickBrace',
+    spell: 'shieldWall',
+    tier: 'common',
+    name: 'Quick Brace',
+    describe: (_rank, count = 1) => `-${pct(1 - left(0.1, count))} cooldown.`,
+    patch: (spell, count) => ({ cooldown: spell.cooldown * left(0.1, count) }),
+  },
+  {
+    id: 'vgRebound',
+    spell: 'shieldWall',
+    tier: 'common',
+    name: 'Rebound',
+    damage: true,
+    describe: (_rank, count = 1) => `+${6 * count}% Reflect damage.`,
+    patch: NUMBER,
+  },
+  {
+    id: 'vgWideLine',
+    spell: 'shieldWall',
+    tier: 'common',
+    name: 'Wide Line',
+    requires: 'phalanx',
+    describe: (_rank, count = 1) => `+${0.4 * count} tiles to the ${PHALANX_REACH}-tile cover.`,
+    patch: NUMBER,
+  },
+  {
+    id: 'vgFirmerStance',
+    spell: 'shieldWall',
+    tier: 'elite',
+    name: 'Firmer Stance',
+    describe: (_rank, count = 1) => `+${0.5 * count} s of wall.`,
+    patch: firmWall('vgFirmerStance', 0.5),
+  },
+  {
+    id: 'vgSealedFace',
+    spell: 'shieldWall',
+    tier: 'elite',
+    name: 'Sealed Face',
+    describe: (_rank, count = 1) =>
+      `+${Math.min(50, 10 * count)}% of non-physical damage stopped from the front.`,
+    effect: wardEffect('vgSealedFace'),
+  },
+  {
+    id: 'vgHardRebound',
+    spell: 'shieldWall',
+    tier: 'elite',
+    name: 'Hard Rebound',
+    damage: true,
+    describe: (_rank, count = 1) => `+${11 * count}% Reflect damage.`,
+    patch: NUMBER,
+  },
+
+  // Crush
+  {
+    id: 'rift',
     spell: 'crush',
-    name: 'Sundering Blow',
-    describe: () => `Puts all ${SUNDER_STACKS} Sunder stacks on the target at once.`,
-    patch: sunderingBlow,
+    tier: 'legendary',
+    name: 'Rift',
+    describe: () =>
+      `Splits the ground in a ${RIFT_LENGTH}-tile line for ${RIFT_TIME} seconds. Enemies on it are Petrified.`,
+    patch: (spell) => rift(spell),
+  },
+  {
+    id: 'stoneCoffin',
+    spell: 'crush',
+    tier: 'legendary',
+    name: 'Stone Coffin',
+    describe: () =>
+      `A target Crush Petrifies becomes a wall for ${COFFIN_TIME} seconds, then bursts for ${COFFIN_BURST * 100}% of Crush's damage.`,
+    patch: (spell) => stoneCoffin(spell),
+    effect: STONE_COFFIN_EFFECT,
+  },
+  {
+    id: 'tremor',
+    spell: 'crush',
+    tier: 'legendary',
+    name: 'Tremor',
+    describe: () =>
+      `Each Crush repeats on every stunned, rooted or Petrified enemy within ${TREMOR_RANGE} tiles.`,
+    patch: (spell) => tremor(spell),
+  },
+  {
+    id: 'vgHeavyBlow',
+    spell: 'crush',
+    tier: 'common',
+    name: 'Heavy Blow',
+    describe: (_rank, count = 1) => `+${15 * count}% damage.`,
+    patch: crushLine,
+  },
+  {
+    id: 'vgStoneWeight',
+    spell: 'crush',
+    tier: 'common',
+    name: 'Stone Weight',
+    describe: (_rank, count = 1) => `+${4 * count} Earth buildup.`,
+    patch: crushLine,
+  },
+  {
+    id: 'vgQuickBlow',
+    spell: 'crush',
+    tier: 'common',
+    name: 'Quick Blow',
+    describe: (_rank, count = 1) => `-${pct(1 - left(0.1, count))} cooldown.`,
+    patch: (spell, count) => ({ cooldown: spell.cooldown * left(0.1, count) }),
+  },
+  {
+    id: 'vgCheapBlow',
+    spell: 'crush',
+    tier: 'common',
+    name: 'Cheap Blow',
+    describe: (_rank, count = 1) => `-${pct(1 - left(0.1, count))} mana.`,
+    patch: (spell, count) => ({ cost: spell.cost * left(0.1, count) }),
+  },
+  {
+    id: 'vgDeepRift',
+    spell: 'crush',
+    tier: 'common',
+    name: 'Deep Rift',
+    requires: 'rift',
+    describe: (_rank, count = 1) => `+${0.6 * count} s of chasm.`,
+    patch: NUMBER,
+  },
+  {
+    id: 'vgHeavierBlow',
+    spell: 'crush',
+    tier: 'elite',
+    name: 'Heavier Blow',
+    describe: (_rank, count = 1) => `+${30 * count}% damage.`,
+    patch: crushLine,
+  },
+  {
+    id: 'vgStoneMass',
+    spell: 'crush',
+    tier: 'elite',
+    name: 'Stone Mass',
+    describe: (_rank, count = 1) => `+${8 * count} Earth buildup.`,
+    patch: crushLine,
+  },
+  {
+    id: 'vgTombBurst',
+    spell: 'crush',
+    tier: 'elite',
+    name: 'Tomb Burst',
+    requires: 'stoneCoffin',
+    describe: (_rank, count = 1) => `+${60 * count}% to the ${COFFIN_BURST * 100}% burst.`,
+    patch: NUMBER,
   },
 ];
 

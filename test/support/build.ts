@@ -1,4 +1,4 @@
-import { type Upgrade, applyUpgrade, cannotRaise, raise, upgradeById } from '../../src/sim/builds';
+import { type Upgrade, cannotRaise, pickUpgrade, raise, upgradeById } from '../../src/sim/builds';
 import type { Passive, Skill } from '../../src/sim/skill';
 import type Unit from '../../src/sim/unit';
 
@@ -31,7 +31,7 @@ export function withUpgrade(m: Unit, upgrade: Upgrade): void {
   if (upgradeById(upgrade.id) !== upgrade) {
     throw new Error(`${upgrade.id} is not one of a job's upgrades.`);
   }
-  const why = applyUpgrade(m, upgrade);
+  const why = pickUpgrade(m, upgrade);
   if (why) {
     throw new Error(why);
   }
@@ -51,4 +51,27 @@ export function teach(m: Unit, thing: Skill | Passive, rank = 1): void {
   } else if (!m.skills.includes(thing)) {
     m.skills.push(thing);
   }
+}
+
+/**
+ * Upgrade lines of all three tiers for each spell, two of each, all built:
+ * a test job's pool for the offers.
+ */
+export function tierLines(spells: readonly Skill[]): Upgrade[] {
+  const lines: Upgrade[] = [];
+  for (const spell of spells) {
+    for (const tier of ['common', 'elite', 'legendary'] as const) {
+      for (const n of [1, 2]) {
+        lines.push({
+          id: `${spell.id}-${tier}-${n}`,
+          spell: spell.id,
+          tier,
+          name: `${spell.id} ${tier} ${n}`,
+          describe: () => 'A test upgrade.',
+          patch: { cost: 0 },
+        });
+      }
+    }
+  }
+  return lines;
 }

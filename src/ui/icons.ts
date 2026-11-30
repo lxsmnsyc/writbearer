@@ -2,7 +2,6 @@ import type { ComponentProps, JSX } from 'solid-js';
 import GiAnkh from '~icons/game-icons/ankh';
 import GiAnvil from '~icons/game-icons/anvil';
 import GiAnvilImpact from '~icons/game-icons/anvil-impact';
-import GiBarbedArrow from '~icons/game-icons/barbed-arrow';
 import GiBellShield from '~icons/game-icons/bell-shield';
 import GiBiceps from '~icons/game-icons/biceps';
 import GiBlackKnightHelm from '~icons/game-icons/black-knight-helm';
@@ -23,7 +22,6 @@ import GiChemicalDrop from '~icons/game-icons/chemical-drop';
 import GiCloak from '~icons/game-icons/cloak';
 import GiCrescentStaff from '~icons/game-icons/crescent-staff';
 import GiCrossMark from '~icons/game-icons/cross-mark';
-import GiCrossShield from '~icons/game-icons/cross-shield';
 import GiCrossedSwords from '~icons/game-icons/crossed-swords';
 import GiCrownedSkull from '~icons/game-icons/crowned-skull';
 import GiCultist from '~icons/game-icons/cultist';
@@ -32,31 +30,24 @@ import GiDeathSkull from '~icons/game-icons/death-skull';
 import GiDervishSwords from '~icons/game-icons/dervish-swords';
 import GiDiabloSkull from '~icons/game-icons/diablo-skull';
 import GiDrop from '~icons/game-icons/drop';
-import GiEagleEmblem from '~icons/game-icons/eagle-emblem';
 import GiEarthCrack from '~icons/game-icons/earth-crack';
 import GiEarthSpit from '~icons/game-icons/earth-spit';
 import GiElectric from '~icons/game-icons/electric';
-import GiEnergyShield from '~icons/game-icons/energy-shield';
 import GiFallingRocks from '~icons/game-icons/falling-rocks';
 import GiFeather from '~icons/game-icons/feather';
 import GiFencer from '~icons/game-icons/fencer';
-import GiFireRay from '~icons/game-icons/fire-ray';
 import GiFlagObjective from '~icons/game-icons/flag-objective';
 import GiFlangedMace from '~icons/game-icons/flanged-mace';
 import GiFlyingFlag from '~icons/game-icons/flying-flag';
-import GiFootprint from '~icons/game-icons/footprint';
 import GiGemPendant from '~icons/game-icons/gem-pendant';
 import GiGuardedTower from '~icons/game-icons/guarded-tower';
 import GiGhost from '~icons/game-icons/ghost';
 import GiHangingSpider from '~icons/game-icons/hanging-spider';
-import GiHeadshot from '~icons/game-icons/headshot';
 import GiHealing from '~icons/game-icons/healing';
 import GiHealthPotion from '~icons/game-icons/health-potion';
 import GiHeartBottle from '~icons/game-icons/heart-bottle';
 import GiHeartPlus from '~icons/game-icons/heart-plus';
-import GiHeartWings from '~icons/game-icons/heart-wings';
 import GiHelp from '~icons/game-icons/help';
-import GiHolySymbol from '~icons/game-icons/holy-symbol';
 import GiCowled from '~icons/game-icons/cowled';
 import GiRingingBell from '~icons/game-icons/ringing-bell';
 import GiHood from '~icons/game-icons/hood';
@@ -70,8 +61,6 @@ import GiKnightBanner from '~icons/game-icons/knight-banner';
 import GiLaurelCrown from '~icons/game-icons/laurel-crown';
 import GiLeatherBoot from '~icons/game-icons/leather-boot';
 import GiLeatherVest from '~icons/game-icons/leather-vest';
-import GiLightningBow from '~icons/game-icons/lightning-bow';
-import GiLightningStorm from '~icons/game-icons/lightning-storm';
 import GiLinkedRings from '~icons/game-icons/linked-rings';
 import GiLockedChest from '~icons/game-icons/locked-chest';
 import GiMagicPotion from '~icons/game-icons/magic-potion';
@@ -86,7 +75,6 @@ import GiPadlock from '~icons/game-icons/padlock';
 import GiPentagramRose from '~icons/game-icons/pentagram-rose';
 import GiPocketBow from '~icons/game-icons/pocket-bow';
 import GiPopeCrown from '~icons/game-icons/pope-crown';
-import GiRegeneration from '~icons/game-icons/regeneration';
 import GiReturnArrow from '~icons/game-icons/return-arrow';
 import GiRing from '~icons/game-icons/ring';
 import GiRobe from '~icons/game-icons/robe';
@@ -105,14 +93,11 @@ import GiStoneBust from '~icons/game-icons/stone-bust';
 import GiSkullCrack from '~icons/game-icons/skull-crack';
 import GiSkullCrossedBones from '~icons/game-icons/skull-crossed-bones';
 import GiSling from '~icons/game-icons/sling';
-import GiSparkles from '~icons/game-icons/sparkles';
 import GiSpartanHelmet from '~icons/game-icons/spartan-helmet';
 import GiSpiderAlt from '~icons/game-icons/spider-alt';
 import GiSpiderFace from '~icons/game-icons/spider-face';
-import GiSpikedFence from '~icons/game-icons/spiked-fence';
 import GiSpikedHalo from '~icons/game-icons/spiked-halo';
 import GiSpikedShell from '~icons/game-icons/spiked-shell';
-import GiSpikes from '~icons/game-icons/spikes';
 import GiSprint from '~icons/game-icons/sprint';
 import GiStiletto from '~icons/game-icons/stiletto';
 import GiStoneWall from '~icons/game-icons/stone-wall';
@@ -189,30 +174,12 @@ export const ICONS = {
   sharedBurden: GiLinkedRings,
   banner: GiKnightBanner,
   lastLine: GiShieldOpposition,
-  pinDown: GiBarbedArrow,
-  eagleEye: GiEagleEmblem,
   piercingArrow: GiSupersonicArrow,
-  killshot: GiHeadshot,
-  rearguard: GiFootprint,
   bait: GiTargetDummy,
-  spikeField: GiSpikes,
-  killingGround: GiSpikedFence,
   static: GiElectric,
-  arcVolley: GiLightningBow,
-  thunderhead: GiLightningStorm,
   // Also a Respite on the map. The Cleric's Heal brings its own copy.
   heal: GiHealing,
-  renew: GiRegeneration,
-  cleanse: GiSparkles,
-  resurrection: GiAnkh,
-  martyr: GiHeartWings,
-  wallOfFaith: GiCrossShield,
-  veil: GiEnergyShield,
   aegis: GiBellShield,
-  holyLight: GiSunbeams,
-  turnUndead: GiSkullCrack,
-  consecrate: GiHolySymbol,
-  purge: GiFireRay,
   hymn: GiMusicSpell,
   // Units, by kind
   bearer: GiScrollUnfurled,

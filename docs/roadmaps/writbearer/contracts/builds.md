@@ -1,8 +1,8 @@
 ---
 name: builds
-version: 2
+version: 5
 status: frozen
-defined_by: build-rules
+defined_by: ut-rules
 ---
 
 # Contract: builds
@@ -68,6 +68,65 @@ The registry is temporary. job-registry makes `buildFor(kind)` and `upgradeById(
 - A saved upgrade id that no build resolves stays in `unit.upgrades`. The spell still counts as upgraded, and the next save writes the id back.
 - The Town trainer (mj-trainer-synergies) resets shards only. Upgrades stay.
 
+## Version 3 (frozen by ut-rules)
+
+The upgrade tiers of `GOAL.md` ("Upgrade tiers") replace the one elite upgrade per spell. Spells, innates, shards and ranks stay as above. The v2 interface above stays, except `Upgrade` and `Unit.upgrades`, which change as below.
+
+```ts
+// src/sim/builds.ts
+export type Tier = 'common' | 'elite' | 'legendary';
+export const LEGENDARY_CAP = 3;
+export const TIER_CARDS = 3;
+export interface Upgrade {
+  id: string;
+  spell: string;
+  tier?: Tier; // left out: 'elite', so the upgrades written before the tiers load as elites
+  name: string;
+  describe: (rank: number, count?: number) => string; // count: how many the merc holds; read as 1 when left out
+  // An object is applied as is, whatever the count. A function gets the spell
+  // as the lines folded before it left it, and the line's count.
+  patch?: Partial<Skill> | ((spell: Skill, count: number) => Partial<Skill>);
+  effect?: Passive; // restarted on each raise and each pick of the line; read the count with countOf
+  damage?: boolean; // a damage line, or the damage legendary of a no-damage spell
+  requires?: string; // id of a legendary on the same spell; the line waits for it
+}
+export interface Held { upgrade: Upgrade; count: number }
+
+// on Unit
+readonly upgrades: Map<string, string[]>; // spell id -> upgrade ids in pick order, a line repeated once per pick
+
+export const tierOf: (u: Upgrade) => Tier; // u.tier ?? 'elite'
+export function heldOn(unit: Unit, spell: string): Held[]; // fold order; unknown ids left out
+export function countOf(unit: Unit, upgrade: string): number;
+export function legendariesOf(unit: Unit, spell?: string): Upgrade[];
+export function cannotPick(unit: Unit, upgrade: Upgrade): string | null;
+export function pickUpgrade(unit: Unit, upgrade: Upgrade): string | null; // any tier
+export function offerTier(unit: Unit, tier: Tier, rng: RNG, n?: number): Upgrade[]; // default n = TIER_CARDS
+export function restoreUpgrades(unit: Unit, spell: string, ids: readonly string[]): void; // for loading saves
+
+// Link legendaries: fires one of the unit's 4 spells free. Emits only
+// UnitSkillRelease, at once, with spellOf(unit, base) at its own rank. No
+// mana, no cooldown, the cast in progress untouched. Target: `target`, else
+// the spell's `aim`, else unit.target. False if nothing fired (dead, not its
+// spell, aim found nobody, target forbidden, or the spell is already inside
+// a linked release of this unit).
+export function castLinked(unit: Unit, spell: string, target?: Unit | null): boolean;
+export const isLinkedCast: (unit: Unit, spell: string) => boolean; // true during that release
+```
+
+`applyUpgrade`, `cannotUpgrade`, `offerUpgrades` and `upgradeOf` keep the v2 one-per-spell rule for the Mastery and Waystation offers. They are deprecated and go when ut-offers replaces their callers.
+
+Behavior:
+
+- Commons and elites stack with no cap. Each pick adds 1 to the line's count.
+- `spellOf` folds every line the spell holds: commons and elites in first-pick order, then legendaries, each patch once with its count.
+- A spell holds up to 3 legendaries, each once. A held legendary leaves the offers.
+- Pool: when the merc holds a legendary, every common and elite offer has at least 1 card for a spell holding a legendary. That card's spell is drawn first, each spell holding a legendary with equal weight. The other cards are drawn at random from the rest. Legendary offers have no pull.
+- Damage: a spell is a no-damage spell when its job has a built legendary with `damage: true` for it. Such a spell is offered, and can pick, no common or elite `damage` line until it holds that legendary.
+- Requires: a common or elite line with `requires` grows a number only that legendary has. It is not offered, and cannot be picked, until the unit holds that legendary.
+- Offers hold only built upgrades (`isBuilt`) the merc can pick, from `buildFor(unit.kind)`. `offerTier` is deterministic for a seed and draws only from the stream it is given.
+- Saves: `upgrades` saves as spell id to id list. An unknown id in a list is kept and written back. An old save's single elite upgrade id is loaded with count 1 if a build resolves it; otherwise it is dropped and the merc gets +1 shard. `SAVE_VERSION` stays 3.
+
 ## Stub
 
 None usable before build-rules: nodes that need it start after it is frozen.
@@ -75,8 +134,12 @@ None usable before build-rules: nodes that need it start after it is frozen.
 ## Contract tests
 
 - `test/sim/builds.test.ts`: rank cap by level; `raise` fails at the cap and with no shards; `applyUpgrade` fails on a spell that holds one; `spellOf` applies the patch; `offerUpgrades` skips spells that hold one and is deterministic for a seed; the save round trip keeps shards and upgrades; an old save refunds tree ranks.
+- v3, same file: a common stacks 5 times and its patch grows with the count; fold order; a fourth legendary is refused; an offer for a merc holding a legendary has a card for that spell (1,000 seeds); equal pull between two such spells; no `damage` line before the damage legendary; no `requires` line before its legendary; an unbuilt damage legendary gates nothing; `castLinked` fires free with the spell's lines and refuses a link back; same seed, same offer; save round trip of lines and legendaries; unknown ids kept; an old save's elite loads once or pays 1 shard; the jobs' 84 upgrades load as elites.
 
 ## Changes
 
 - v1: initial.
 - v2 (2026-10-27, frozen by build-rules): the final shape, with the temporary build registry and the helpers `giveSpells`, `cannotRaise`, `cannotUpgrade`, `upgradeOf` and `isBuilt`.
+- v3 (2026-11-30, frozen by ut-rules): upgrade tiers, stacking lines, pooled offers. Refined from the draft: `tier` optional (default elite), `describe`'s count optional, `patch` an object or a function, the damage rule keyed on a spell's damage legendary, the `requires` gate (asked for by tier-lines), and the added names `LEGENDARY_CAP`, `TIER_CARDS`, `tierOf`, `Held`, `heldOn`, `cannotPick`, `pickUpgrade`, `restoreUpgrades`, `castLinked` and `isLinkedCast`.
+- v4 (2026-11-30, change request from vanguard-tiers, accepted): `castLinked`, `isLinkedCast` and `countOf` live in `src/sim/links.ts`, which does not import the job registry. Job modules import them from there; `builds.ts` re-exports them. `castLinked` reads the folded spell from `unit.skills`.
+- v5 (2026-11-30, run-sim-tiers): `cannotUpgrade`, `applyUpgrade`, `offerUpgrades` and `upgradeOf` are deleted. Use `cannotPick`, `pickUpgrade` and `offerTier`. Mentions of them above are history.

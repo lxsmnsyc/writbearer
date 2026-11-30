@@ -10,7 +10,7 @@ import { meet } from './recruits';
 import { rest, visitStation, visitTown } from './station';
 import { visitEvent } from './encounter';
 import { workWalkUps } from './walkups';
-import { checkObjective, exitsOpen, noteMonsters, relieve, soundAlarms } from './fight';
+import { checkBoss, checkObjective, exitsOpen, noteMonsters, relieve, soundAlarms } from './fight';
 import { leave, moveOn, workGround } from './areas';
 import { breakSeal, endFinale } from './tomb';
 
@@ -71,6 +71,7 @@ function step(g: GameState): void {
   soundAlarms(g);
   relieve(g);
   checkObjective(g);
+  checkBoss(g);
   g.acc -= TICK;
   if (wakeBoss(g.sim, g.boss)) {
     // The boss rises to meet the party.

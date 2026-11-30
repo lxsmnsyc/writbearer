@@ -33,7 +33,7 @@ The Sellsword's innate Second Wind says "once per stage" but fires once per run:
 
 ## Context
 
-- Found in sellsword-upgrades (outcome, Gotchas). Play Dead in `src/content/jobs/sellsword/upgrades.ts` shows the pattern.
+- Found in sellsword-upgrades (outcome, Gotchas). Play Dead showed the pattern (`git show 53331ed:src/content/jobs/sellsword/upgrades.ts`); it was removed by sellsword-tiers.
 - Rule: `src/content/CLAUDE.md`, once-per-area effects.
 
 ## Acceptance
