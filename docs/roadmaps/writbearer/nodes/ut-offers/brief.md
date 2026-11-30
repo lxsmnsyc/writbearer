@@ -1,7 +1,7 @@
 ---
 id: ut-offers
 title: Upgrade tiers: offers on clear, boss and run start
-status: todo
+status: active
 priority: must
 type: feature
 outline: false
