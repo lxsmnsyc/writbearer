@@ -91,6 +91,8 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
   - **Experience per area (maintainer, 2026-11-30):** clearing an area grants one level, so an area with only traps still levels the party. Only fight areas grant a level: Camps, Events and Towns do not. The area's level requirement is split over its monsters, with a bigger share for the large ones, so killing every monster also fills exactly one level.
   - **No monster levels (maintainer, 2026-11-30):** monsters have no level. Their strength comes from depth (phase and column) and the rating, and experience never depends on a monster's level. Doc 18's monster level table is replaced.
   - **Traps at rating 7 (maintainer, 2026-11-30):** traps deal 100% of max HP from rating 7. This replaces the 2026-11-29 "40%, no instant kill" rule for ratings 7 and 8 only.
+  - **Elite areas without mini-bosses (maintainer, 2026-11-30):** an Elite area fields no mini-boss. Its harder monsters (elite affixes, the extra large pack and area effect) are the challenge.
+  - **Saved rating (maintainer, 2026-11-30):** keeping the highest open rating between runs is not meta progression, since it gives no power.
 - Upgrade tiers (maintainer, 2026-11-29), as Aghanim's Labyrinth's Scepter Shards. Replaces the elite upgrades, their sources and the one-upgrade-per-spell rule of build model B. Spells, innates and shards stay.
   - **Level:** each merc level gives 1 shard, +1 rank to a spell the player picks, as now.
   - **Common:** a small scaling line on one spell, such as more damage or a shorter cooldown.
