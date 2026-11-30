@@ -77,6 +77,11 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 - The Guild House offers five recruits at the start of a run, drawn by slot; the player hires up to four (roster-balance).
 - Superseded in part by the upgrade tiers decision below (2026-11-29). Build model B of `docs/design/16-builds.md` (build-variety, 2026-10-27), as in Aghanim's Labyrinth: each job has 4 spells known from level 1 and 1 innate passive. Each spell holds one elite upgrade, which changes how it works, kept for the run. Shards are the regular upgrades: they stack, 1 per merc level, each raising one spell a rank (1 to 10, capped at 1 + level / 2). Elite upgrades come from the Waystations of phases 2 to 4 and a Mastery road reward. No Auto spend: the player spends by hand. Doc 09's trees become the pool for spells and upgrades; synergies are dropped.
+- Three phases (maintainer, 2026-11-30):
+  - **Fit for the final boss:** a run simulation decides whether the party reaches the Creditor levelled enough to beat it. If not, the phase structure (areas per phase) or merc scaling (experience, monster levels) changes until it is. fit-final measures and proposes; the maintainer picks.
+  - **Themes, as Aghanim's Labyrinth:** each area has a theme that decides its enemy group, its terrain look and its layout. Each phase has an overarching theme that its area themes belong to.
+  - **The phases:** 1, the exterior of the capital. 2, the interior of the capital. 3, the main setting, which ends at the Creditor. The four old layers (the Marches, the Rift Road, the Drowned Undercroft, the Sunken Crown) become material for area themes, not phases.
+  - **Bosses:** all 12 stay. Each goes to the phase it fits, 1 or 2. Phase 3 has only the Creditor, its dedicated final boss.
 - Upgrade tiers (maintainer, 2026-11-29), as Aghanim's Labyrinth's Scepter Shards. Replaces the elite upgrades, their sources and the one-upgrade-per-spell rule of build model B. Spells, innates and shards stay.
   - **Level:** each merc level gives 1 shard, +1 rank to a spell the player picks, as now.
   - **Common:** a small scaling line on one spell, such as more damage or a shorter cooldown.
@@ -104,10 +109,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 ## Open questions
 
-- Run length: story becomes 3 phases (maintainer, 2026-11-29), down from 4. Still open:
-  - Areas per phase: 8 columns today (`AREAS_PER_LAYER` in `src/gen/layers.ts`). The run simulation checks that the party is levelled enough for the final boss before this is fixed.
-  - Which of the four lore layers (the Marches, the Rift Road, the Undercroft, the Sunken Crown) goes or merges. `docs/design/10-lore.md` and the boss pools of `docs/design/13-bestiary.md` follow from it.
-  - Boss pools: doc 13 rolls each layer's boss from a pool of 3, 12 in all, and endless rolls from all 12. 4 are built (`src/content/bosses/`), 8 wait in bb-reeve-siege, bb-bishop-usurper, bb-bridge-lantern and bb-choir-regent. With 3 phases, 3 bosses lose their layer.
+- Run length: story becomes 3 phases (maintainer, 2026-11-29). Areas per phase stay open until fit-final reports (see the decision "Three phases").
 - Endless legendary limit: which reading of "no legendary past the third" holds? (a) A spell holding all 3 of its legendaries leaves the legendary offers. (b) A merc gets no legendary after its third.
 - Shards per merc level, or a party pool? Per merc level for now. Revisit if levels move to stage clears (one level per cleared stage). Blocks nothing.
 - Recruiting after the Guild House (taverns in phases 1 and 2, as doc 05 says) or Guild-only, as now? Blocks ie-party only.
