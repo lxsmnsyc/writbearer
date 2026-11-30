@@ -1,12 +1,15 @@
 import { JOBS, JOB_KINDS, isJobKind } from '../content/jobs';
 import type RNG from '../core/rng';
-import { SimEvents } from './events';
-import { type Passive, type Skill, Targeting } from './skill';
-import { forbids } from './targeting';
+import type { Passive, Skill } from './skill';
 import type Unit from './unit';
 import { MAX_RANK } from './stats';
 import { RANK_LISTENERS } from './unit/gear';
 import { effectiveRank } from './unit/casting';
+import { countOf } from './links';
+
+// The link helpers live in a module without the job registry, so job
+// modules can import them without an import cycle.
+export { castLinked, countOf, isLinkedCast } from './links';
 
 // The build model of docs/design/16-builds.md: each job has 4 spells, known
 // from level 1. Shards raise a spell's rank, 1 per merc level. Upgrades come
@@ -138,19 +141,6 @@ export function heldOn(unit: Unit, spell: string): Held[] {
     (tierOf(upgrade) === 'legendary' ? legendaries : lines).push(held);
   }
   return [...lines, ...legendaries];
-}
-
-/** How many of an upgrade the unit holds, 0 if none. */
-export function countOf(unit: Unit, upgrade: string): number {
-  let n = 0;
-  for (const ids of unit.upgrades.values()) {
-    for (const id of ids) {
-      if (id === upgrade) {
-        n++;
-      }
-    }
-  }
-  return n;
 }
 
 /** The legendaries a unit holds, on one spell or on all, in the order picked. */
@@ -365,57 +355,6 @@ export function offerTier(unit: Unit, tier: Tier, rng: RNG, n = TIER_CARDS): Upg
   const rest = rng.shuffle(open.filter((u) => u !== first)).slice(0, n - 1);
   return rng.shuffle([first, ...rest]);
 }
-
-// The spells of each unit inside a linked release now, so a link back to
-// a spell still releasing does not recurse.
-const LINKING = new WeakMap<Unit, Set<string>>();
-
-/**
- * Fires one of the unit's spells for a link legendary: free, at the
- * spell's own rank, with every line it holds. It spends no mana, starts no
- * cooldown and does not stop the cast in progress. It emits only
- * `UnitSkillRelease`, at once: there is no windup.
- *
- * The target is `target`, else the spell's own `aim`, else whom the unit
- * fights. Returns false when nothing fired: the unit is dead, the spell is
- * not one of its 4, the aim found nobody, the rules forbid the target, or
- * the spell is already inside a linked release of this unit.
- */
-export function castLinked(unit: Unit, spell: string, target: Unit | null = null): boolean {
-  const base = unit.spells.find((s) => s.id === spell);
-  const busy = LINKING.get(unit) ?? new Set<string>();
-  if (!unit.alive || !base || busy.has(spell)) {
-    return false;
-  }
-  // Aim as the AI would, when the caller names nobody.
-  const skill = spellOf(unit, base);
-  const aimed = target ?? (skill.aim ? skill.aim(unit, unit.sim) : unit.target);
-  if (skill.aim && !aimed) {
-    return false;
-  }
-  if (skill.targeting === Targeting.Enemy && aimed && forbids(unit, aimed)) {
-    return false;
-  }
-  // Release at once, marked so a link back to this spell is refused.
-  busy.add(spell);
-  LINKING.set(unit, busy);
-  try {
-    unit.sim.emit(SimEvents.UnitSkillRelease, {
-      id: 'UnitSkillRelease',
-      disabled: false,
-      source: unit,
-      skill,
-      target: aimed,
-    });
-  } finally {
-    busy.delete(spell);
-  }
-  return true;
-}
-
-/** Whether a spell of the unit is releasing now through `castLinked`. */
-export const isLinkedCast = (unit: Unit, spell: string): boolean =>
-  LINKING.get(unit)?.has(spell) === true;
 
 /** Deprecated, old one-per-spell rule: the old offers use it until ut-offers. */
 export function cannotUpgrade(unit: Unit, upgrade: Upgrade): string | null {

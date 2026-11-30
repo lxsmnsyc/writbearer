@@ -222,13 +222,19 @@ describe('the build model', () => {
 
   it('loads the jobs’ upgrades from before the tiers as elites, held once', () => {
     let n = 0;
+    let untiered = 0;
     for (const kind of JOB_KINDS) {
+      // Jobs moved to the tiers declare a tier on every upgrade.
+      if (JOBS[kind].upgrades.some((u) => u.tier !== undefined)) {
+        continue;
+      }
+      untiered++;
       for (const u of JOBS[kind].upgrades) {
         expect(tierOf(u), u.id).toBe('elite');
         n++;
       }
     }
-    expect(n).toBe(84);
+    expect(n).toBe(12 * untiered);
     const m = merc(5, UPGRADES);
     const first = UPGRADES.find((u) => u.spell === 'crush')!;
     expect(pickUpgrade(m, first)).toBeNull();
