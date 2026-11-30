@@ -5,7 +5,7 @@
 - The player controls a citizen who must reach the end of the journey alive.
 - The citizen cannot attack. Mercenaries (mercs) fight on their own.
 - The player decides where the citizen goes, what the mercs carry, and how the mercs prioritize targets and skills.
-- If the citizen dies, the run ends. Mercs die permanently.
+- If the citizen dies, the run ends. Mercs have lives, and no merc is lost for good. A merc with a life stands up after 10 seconds. A merc with none stays down until the area is cleared, then stands up. See [merc lives](17-phases.md#merc-lives).
 
 Closest references:
 
@@ -28,7 +28,7 @@ Closest references:
 ```
 Run (seed)
   Phase 1..N        a biome with modifiers
-    Stage graph     a layered graph of nodes, 8 layers
+    Stage graph     a layered graph of 5 columns of areas, with Events between them
       Stage         an area of the world, joined seamlessly to the next
 ```
 
@@ -38,21 +38,20 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 
 - Each phase is a layer of the Hollow with its own biome. See [lore](10-lore.md#why-the-citizen-keeps-going-deeper).
 - Each phase rolls one or two modifiers: night, rain, plague, war zone, faction control.
-- Each phase starts at a Waystation, where the party's vault opens. See [items](06-items-inventory.md#vault).
-- Phases 1 and 2 end with a boss in a closed arena. Phase 3 ends at the Creditor's tomb.
+- Phase 1 starts at the Guild House. Phases 2 and 3 start at a Waystation, where the party's vault opens. See [items](06-items-inventory.md#vault).
+- Each phase has 5 areas: 4 fight columns, then a boss in a closed arena (phases 1 and 2) or the Creditor's tomb (phase 3). A Camp Event always stands before the tomb. See [phases](17-phases.md#the-map-of-a-phase).
 - After the boss, the party descends to the next layer. This is the only loading screen inside a run.
 
 ### Stage node types
 
-- Combat, Elite and Boss.
-- Camp: rest, reorganize the party, swap the bench, craft.
-- Town: merchant, tavern, blacksmith, temple.
-- Event: a text choice with consequences.
-- Ambush: looks like a safe node, but is a fight.
+- Areas: Fight, Elite, Labyrinth and Boss. A fight's objective is Hunt, Horde, Vault, Escort, Collapse or Ritual.
+- Labyrinth: an area of traps and no monsters, with the elite-tier offer. See [Labyrinth areas](17-phases.md#labyrinth-areas).
+- Events, between two columns and not areas: the 8 story events, Camp (rest, reorganize the party, swap the bench, craft) and Town (merchant, tavern, blacksmith, temple; phases 1 and 2 only). See [Events](17-phases.md#events).
+- Road rewards: Gold, Items or Lives. See [road rewards](17-phases.md#road-rewards).
 - Refugee: an extra NPC to escort for a reward.
 - Shrine: a buff, or a stronger buff with a curse. Shrines are the Creditor's altars. See [lore](10-lore.md#the-creditors-strength).
 - Treasure.
-- Shortcut: a path that skips one or two layers of the stage graph. See [stages](11-stages.md#shortcuts).
+- Shortcut: a path that skips one or two layers of the stage graph. See [stages](11-stages.md#shortcuts). It conflicts with one level per column, so it is an open choice in [phases](17-phases.md#open-choices).
 
 ### Stages
 
@@ -65,16 +64,18 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 
 ## Run length
 
-Draft 2026-12-01, for review. Target: 45 to 60 minutes for a full run. A roguelike run, not a Diablo 2 run of days. Endless mode is the long play. See [phases](17-phases.md) for the three phases and their area themes.
+Target: 45 to 60 minutes for a full run. A roguelike run, not a Diablo 2 run of days. Endless mode is the long play. See [phases](17-phases.md) for the three phases and their area themes.
 
 | Part | Count | Time |
 |---|---|---|
 | Phases | 3. Phases 1 and 2 end at a boss. Phase 3 ends at the Creditor's tomb. | |
-| Nodes visited per phase | 8. fit-final may set 10. | 15 to 20 minutes per phase |
-| Combat stage | 60% of nodes | 1.5 to 3 minutes each |
-| Other nodes | 40% of nodes | about 1 minute each, with menus |
+| Areas per phase | 5: 4 fight columns, then the boss or the tomb. | 15 to 20 minutes per phase |
+| Fight areas | 12 of the 15 areas, a Labyrinth area counted as one | 1.5 to 3 minutes each, a Labyrinth area about 1 |
+| Bosses and the tomb | 3 | 3 to 6 minutes each |
+| Events | 3 to 4 a run, with phase 3's Camp | about 1 minute each, with menus |
 
-- A run can be saved and resumed at any node.
+- A run can be saved and resumed at any area or Event.
+- A party gains 14 levels over a run, from 5 to 19.
 
 ### Endless mode
 
@@ -84,7 +85,7 @@ Draft 2026-12-01, for review. Target: 45 to 60 minutes for a full run. A rogueli
 - Each phase rolls a biome from the full pool, plus modifiers.
 - Phases never end. Enemy tiers and modifiers keep rising until the citizen dies.
 - There is no Writ, no Creditor and no final fight.
-- **In the game so far:** the start screen chooses Story or Endless, on the same seed; `?endless` starts in it. Phases are named "Phase 1", "Phase 2" and on, on the HUD and the map. Each is a layer map of 8 areas ending in a boss's arena, then a Waystation, as in the story. Each phase rolls its biome, one of the four layers' ground, monster packs, boss and Events, from its own `map` stream. Monster levels and threat budgets keep rising with depth as they do in the story, without end. Wandering mercs and a Town are offered in every phase. The way down from the fourth phase leads on to the fifth, not to the tomb. When the bearer falls, the compendium keeps the deepest phase reached; endless runs do not count toward the story's endings. Modifiers such as night or rain wait for those systems.
+- **In the game so far:** the start screen chooses Story or Endless, on the same seed; `?endless` starts in it. Phases are named "Phase 1", "Phase 2" and on, on the HUD and the map. Each is a layer map ending in a boss's arena, then a Waystation, as in the story. The three-phase change (docs 17 and 18) makes each 5 areas, and endless phase `n` repeats phase `((n − 1) mod 3) + 1`. Each phase rolls its biome, one of the four layers' ground, monster packs, boss and Events, from its own `map` stream. Monster levels and threat budgets keep rising with depth as they do in the story, without end. Wandering mercs and a Town are offered in every phase. The way down from the fourth phase leads on to the fifth, not to the tomb. When the bearer falls, the compendium keeps the deepest phase reached; endless runs do not count toward the story's endings. Modifiers such as night or rain wait for those systems.
 
 ## Between runs
 
