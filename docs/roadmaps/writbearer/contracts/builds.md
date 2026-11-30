@@ -1,8 +1,8 @@
 ---
 name: builds
-version: 2
-status: frozen
-defined_by: build-rules
+version: 3
+status: draft
+defined_by: ut-rules
 ---
 
 # Contract: builds
@@ -68,6 +68,41 @@ The registry is temporary. job-registry makes `buildFor(kind)` and `upgradeById(
 - A saved upgrade id that no build resolves stays in `unit.upgrades`. The spell still counts as upgraded, and the next save writes the id back.
 - The Town trainer (mj-trainer-synergies) resets shards only. Upgrades stay.
 
+## Version 3 (draft, ut-rules freezes it)
+
+The upgrade tiers of `GOAL.md` ("Upgrade tiers") replace the one elite upgrade per spell. Spells, innates, shards and ranks stay as above. ut-rules may refine the names below and freezes the contract when its tests pass.
+
+```ts
+// src/sim/builds.ts
+export type Tier = 'common' | 'elite' | 'legendary';
+export interface Upgrade {
+  id: string;
+  spell: string;
+  tier: Tier;
+  name: string;
+  describe: (rank: number, count: number) => string; // count: how many the spell holds
+  patch?: (base: Skill, count: number) => Partial<Skill>; // commons and elites scale with count
+  effect?: Passive;
+  damage?: boolean; // a damage line or the damage legendary of a no-damage spell
+}
+
+// on Unit
+readonly upgrades: Map<string, string[]>; // spell id -> upgrade ids held, repeats allowed for commons and elites
+
+export function offerTier(unit: Unit, tier: Tier, rng: RNG, n?: number): Upgrade[]; // default n = 3
+export function countOf(unit: Unit, upgrade: string): number;
+export function legendariesOf(unit: Unit, spell?: string): Upgrade[];
+```
+
+Behavior:
+
+- Commons and elites stack with no cap. Each pick adds 1 to the line's count.
+- A spell holds up to its 3 legendaries. A held legendary leaves the offers.
+- Pool: when the merc holds a legendary, every common and elite offer has at least 1 card for a spell holding a legendary. Spells holding a legendary are drawn with equal weight.
+- Damage: a spell that deals no damage is offered no `damage` lines until it holds its damage legendary.
+- `offerTier` is deterministic for a seed and draws from the stream it is given.
+- Saves: `upgrades` saves as spell id to id list. An old save's single elite upgrade id that no build resolves is dropped, and the merc gets +1 shard for it.
+
 ## Stub
 
 None usable before build-rules: nodes that need it start after it is frozen.
@@ -80,3 +115,4 @@ None usable before build-rules: nodes that need it start after it is frozen.
 
 - v1: initial.
 - v2 (2026-10-27, frozen by build-rules): the final shape, with the temporary build registry and the helpers `giveSpells`, `cannotRaise`, `cannotUpgrade`, `upgradeOf` and `isBuilt`.
+- v3 (2026-11-30, draft for ut-rules): upgrade tiers, stacking lines, pooled offers.

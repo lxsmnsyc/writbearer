@@ -92,6 +92,8 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
   - **Road rewards:** they match the Labyrinth's room rewards (Gold, Items, Life), which are separate from the shard. The Mastery road reward is dropped, since the Labyrinth's room rewards hold no upgrade. Signposts still show each area's objective and reward. An Elite area doubles its road reward and gives an elite instead of a common, as the Labyrinth's Elite Challenge rooms do (2026-11-29).
   - **Balance:** a naive run simulation (a whole run headless, picks made automatically, wins and deaths per phase over many seeds) gauges difficulty first. Per-rank gains and tier sizes are tuned from it.
   - **Legendaries approved (2026-11-30):** 3 per spell, in `docs/design/16-builds.md#legendaries`. The base spells stay as doc 16 has them. Each no-damage spell has one damage legendary. The maintainer judges the rest in play.
+  - **Nodes (2026-11-30):** ut-rules (the rules, `contracts/builds.md` v3), ut-offers (offers on clear, boss and run start; Mastery and Waystation offers removed), trap-damage, ws-stall, tier-lines (the common and elite lines in doc 16), one `<job>-tiers` node per job, and three-phases (outline until run-sim reports). run-sim's `pickUpgrades` switches to `offerTier` once ut-rules lands.
+  - **Lines unreviewed:** the maintainer does not review the common and elite lines before play (2026-11-30). They judge them in a run.
   - **Gate reopened:** the seven jobs' skill sets did not pass the maintainer's review. builds-design reopens. The legendaries are redrawn and the maintainer reviews the skills again before more job work.
 - builds-design gate approved (2026-10-27): the seven jobs of doc 16, with mana costs, cooldowns and 20 new upgrades. Hazard Pay, Paid in Full, Haggler, Backstab and Night Eyes are dropped. If the Arcanist's element choice proves hard, split Fire and Frost into separate jobs or rework the elemental damage calculation.
 - Arcanist shape (debate, 2026-11-03, `debate/debate.md`): keep one Arcanist with Fire and Frost and Elemental Sense. The split into one-element jobs stays the fallback only if the Elemental Sense test fails; later one-element jobs come through mj-new-jobs-design with their own spells.
@@ -112,7 +114,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 ## Gates
 
-- builds-design: the user approves the seven jobs' spells and upgrades before job-registry starts. Reopened 2026-11-29: the maintainer reviews the skills again under the upgrade tiers.
+- builds-design: the user approves the seven jobs' spells and upgrades before job-registry starts. Reopened 2026-11-29: the maintainer reviews the skills again under the upgrade tiers. Passed 2026-11-30 for the legendaries; the lines are judged in play.
 - job-registry: review the job-def contract before the job nodes fan out.
 - roster-balance: play a run with the new offers before closing starting-jobs.
 - mj-new-jobs-design: the user picks which new jobs enter the plan.
