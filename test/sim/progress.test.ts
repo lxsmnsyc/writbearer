@@ -3,10 +3,10 @@ import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { CHARGED_ARROW, EAGLE_EYE, SNARE } from '../../src/content/ranger';
 import { INTERCEPT } from '../../src/content/vanguard';
 import { SimEvents } from '../../src/sim/events';
-import { STAT_POINTS, gainXp, killXp, xpToNext } from '../../src/sim/progress';
+import { STAT_POINTS, gainXp, xpToNext } from '../../src/sim/progress';
 import Sim from '../../src/sim/sim';
 import { ROOTED, SUNDERED } from '../../src/sim/statuses';
-import { DamageKind, DamagePriority, Rank, ValuePriority } from '../../src/sim/types';
+import { DamageKind, DamagePriority, ValuePriority } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 import { teach } from '../support/build';
 
@@ -25,16 +25,6 @@ describe('experience', () => {
     expect(ranger.level).toBe(7);
     expect(ranger.shards).toBe(shards + 2);
     expect(ranger.statPoints).toBe(STAT_POINTS * 2);
-  });
-
-  it('gives more for elites and deeper monsters', () => {
-    const sim = new Sim(1);
-    const plain = spawnMonster(sim, 'crawler', 4, 0, 0);
-    const deep = spawnMonster(sim, 'crawler', 8, 0, 0);
-    const elite = spawnMonster(sim, 'crawler', 4, 0, 0, { elite: true });
-    expect(elite.rank).toBe(Rank.Elite);
-    expect(killXp(deep)).toBeGreaterThan(killXp(plain));
-    expect(killXp(elite)).toBeGreaterThan(killXp(deep));
   });
 
   it('raises a stat with a point', () => {

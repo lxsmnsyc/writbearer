@@ -1,7 +1,7 @@
 ---
 id: area-xp
 title: One level per fight area, and depth from phase and column
-status: active
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 285680
 owns:
   - src/sim/progress.ts
   - src/game/spawn-steps/xp.ts

@@ -23,7 +23,7 @@ import ObjectiveRun from '../objective';
 import { BLOSSOM_REACH } from '../footing';
 import Hazards from '../hazards';
 import Bonus from '../bonus';
-import { START_LEVEL, carryParty, dropStage, enterStage, joinStage } from '../stage';
+import { carryParty, dropStage, enterStage, joinStage } from '../stage';
 import type GameState from './state';
 import {
   aheadOf,
@@ -37,6 +37,7 @@ import {
   sidesAhead,
 } from './route';
 import { beginEvent } from './encounter';
+import { hiredLevel } from './recruits';
 import { restoreAll } from '../../sim/strip';
 import { persist } from './saving';
 import { OFFER_STREAM, queueOffers } from '../offers';
@@ -95,10 +96,7 @@ export function enter(g: GameState, joined = false): void {
   g.wanderers = guild.map((at, i) => ({ offer: g.starting[i], ...at, met: false }));
   if (camp) {
     g.wanderers.push({
-      offer: rollOffer(
-        g.streams.area(1, Stream.Recruits, g.stageIndex),
-        START_LEVEL + Math.floor(g.stageIndex / 2),
-      ),
+      offer: rollOffer(g.streams.area(1, Stream.Recruits, g.stageIndex), hiredLevel(g)),
       ...camp,
       met: false,
     });

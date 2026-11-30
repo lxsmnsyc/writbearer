@@ -16,8 +16,6 @@
 //
 //   --final        the last phase ends in the tomb at the Creditor, and
 //                  every pool boss gives a legendary
-//   --xp X         multiply every kill's experience by X (default 1)
-//   --curve E      a level needs 20 x level^E experience (default 1.5)
 //   --growth G     monster levels per area index (default 1)
 //   --creditor N   the Creditor's level (default 2 above the tomb's monsters)
 //   --threat T     the share of today's threat budget growth per area each
@@ -71,8 +69,6 @@ const { values } = parseArgs({
     parties: { type: 'string', default: 'all' },
     trace: { type: 'boolean', default: false },
     final: { type: 'boolean', default: false },
-    xp: { type: 'string', default: '1' },
-    curve: { type: 'string', default: '1.5' },
     growth: { type: 'string', default: '1' },
     creditor: { type: 'string' },
     threat: { type: 'string', default: '1' },
@@ -111,8 +107,6 @@ function positive(name: string, text: string): number {
 
 const levers = {
   final: values.final,
-  xpScale: positive('xp', values.xp),
-  curve: positive('curve', values.curve),
   growth: positive('growth', values.growth),
   threat: Number(values.threat),
   rest: values.rest,
@@ -144,7 +138,7 @@ function print(line: string): void {
 const parties = values.party ?? set;
 const final = levers.final ? ', ending at the Creditor' : '';
 print(
-  `Run sim: ${seeds} seeds, ${phases} phases of ${areas} areas${final}, ${pick} picks, xp x${levers.xpScale}, curve ${levers.curve}, growth ${levers.growth}, threat ${levers.threat}${levers.rest ? ', rest before every area' : ''}${levers.creditorLevel === undefined ? '' : `, Creditor level ${levers.creditorLevel}`}\n`,
+  `Run sim: ${seeds} seeds, ${phases} phases of ${areas} areas${final}, ${pick} picks, growth ${levers.growth}, threat ${levers.threat}${levers.rest ? ', rest before every area' : ''}${levers.creditorLevel === undefined ? '' : `, Creditor level ${levers.creditorLevel}`}\n`,
 );
 for (const party of parties) {
   const jobs = sim.parseParty(party);

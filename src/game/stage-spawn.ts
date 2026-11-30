@@ -39,10 +39,14 @@ export function spawnStage(sim: Sim, stage: Stage): Unit | null {
     if (pack.mini) {
       const def = MINI_BOSSES[pack.mini];
       let boss!: Unit;
-      spawnTagged('placed', () => {
-        boss = spawnMiniBoss(sim, def, monsterLevel(stage.index) + 1, pack.x, pack.z).boss;
-        return boss;
-      });
+      spawnTagged(
+        'placed',
+        () => {
+          boss = spawnMiniBoss(sim, def, monsterLevel(stage.index) + 1, pack.x, pack.z).boss;
+          return boss;
+        },
+        { pack },
+      );
       boss.marked = pack.marked === 0;
       boss.bearsKey = pack.key === 0;
       continue;

@@ -4,8 +4,22 @@ import { look } from '../../render/rig';
 import { JOBS } from '../../content/jobs';
 import type { Offer } from '../../content/recruits';
 import { spawnMerc } from '../../content/roster';
+import { START_LEVEL } from '../stage';
 import type GameState from './state';
 import { MEET_REACH, PARTY_SIZE, type Wanderer } from './state';
+
+/** The level a merc hired now joins at: the lowest living merc's, or the start's. */
+export function hiredLevel(g: GameState): number {
+  let lowest = START_LEVEL;
+  let found = false;
+  for (const m of g.mercs()) {
+    if (m.alive && (!found || m.level < lowest)) {
+      lowest = m.level;
+      found = true;
+    }
+  }
+  return lowest;
+}
 
 /** Hires the merc being talked to. Returns why it failed, or null. */
 export function hire(g: GameState): string | null {

@@ -4,6 +4,9 @@ import { TICK } from '../../sim/sim';
 import { Side } from '../../sim/types';
 import type { Item } from '../../sim/item';
 import { type Stage, monsterLevel } from '../../gen/stage';
+import { typicalLevel } from '../../gen/layers';
+import { topUp } from '../../sim/progress';
+import { closeArea } from '../spawn-steps/xp';
 import {
   CHALLENGE_NAME,
   MUTATOR_NAME,
@@ -22,10 +25,8 @@ import { OFFER_STREAM, bossGives, clearTier, queueOffers } from '../offers';
 import { BONUS_PAYS, REWARDS, layChest } from './rewards';
 import { here } from './route';
 
-// An objective's usual time, against its Swift bonus's, for the director;
-// and how many levels above the depth's monsters mercs are expected to be
+// An objective's usual time, against its Swift bonus's, for the director
 const USUAL_PER_SWIFT = 1.2;
-const LEVEL_LEAD = 3;
 // How many of an area's key points are of a kind
 const spotsOf = (stage: Stage, kind: 'spawn' | 'boss' | 'relief'): number =>
   (stage.spots ?? []).filter((s) => s.kind === kind).length;
@@ -113,6 +114,8 @@ export function checkObjective(g: GameState): void {
   if (o.failed) {
     // A failed Escort opens the way on, and pays nothing.
     g.bonusMet = g.bonus ? false : null;
+    // No level for a failed Escort. To give one, call levelMercs(g) here.
+    closeArea(g.stage);
     reportArea(g, o.kind, false);
     g.say('Too many refugees were lost. The way on is open, but nothing is owed.');
     return;
@@ -128,6 +131,8 @@ export function checkObjective(g: GameState): void {
   if (g.prize) {
     REWARDS[g.prize].done?.(g, better);
   }
+  // Clearing gives each living merc a level, before the offers.
+  levelMercs(g);
   // Each living merc picks an upgrade before the chest drops: a common for
   // a Fight area, an elite for an Elite area and the Labyrinth.
   queueOffers(g, clearTier(g.stage.kind, o.kind), OFFER_STREAM.clear + g.stageIndex);
@@ -136,6 +141,18 @@ export function checkObjective(g: GameState): void {
     g.say(better ? `${name}: met. The reward is better for it.` : `${name}: failed.`);
   }
   layChest(g, o.kind, better);
+}
+
+// A cleared fight area tops each living merc up to its next level.
+function levelMercs(g: GameState): void {
+  // Kills after the clear pay nothing
+  closeArea(g.stage);
+  for (const m of g.mercs()) {
+    if (m.alive && topUp(m) > 0) {
+      g.effects.levelUp(m);
+      g.hooks.onChange?.();
+    }
+  }
 }
 
 // The boss of phase 1 or 2 falls: each living merc picks a legendary, once.
@@ -150,6 +167,7 @@ export function checkBoss(g: GameState): void {
     return;
   }
   g.offeredAt = g.stageIndex;
+  levelMercs(g);
   if (bossGives(g.stageIndex)) {
     queueOffers(g, 'legendary', OFFER_STREAM.boss + g.stageIndex);
   }
@@ -195,7 +213,7 @@ function reportArea(g: GameState, kind: Objective, bonus: boolean | null): void 
     potions,
     usual: SWIFT_TIME[kind] * USUAL_PER_SWIFT,
     bonus,
-    levelAhead: mercs.length > 0 ? level - (monsterLevel(g.stageIndex) + LEVEL_LEAD) : 0,
+    levelAhead: mercs.length > 0 ? level - typicalLevel(g.stageIndex) : 0,
   });
 }
 

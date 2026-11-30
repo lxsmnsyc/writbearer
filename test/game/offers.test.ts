@@ -48,6 +48,8 @@ function stand(mercs: Unit[], stageIndex = 0, kind = 'boss'): GameState {
     mercs: () => mercs,
     say: () => {},
     itemsChanged: () => {},
+    effects: { levelUp: () => {} },
+    hooks: {},
   };
   return g as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
 }

@@ -4,7 +4,7 @@ import { Stream } from '../../core/seed';
 import type RNG from '../../core/rng';
 import type Unit from '../../sim/unit';
 import { type Item, refinable } from '../../sim/item';
-import { monsterLevel } from '../../gen/stage';
+import { itemLevel } from '../../gen/layers';
 import { itemName } from '../../gen/loot';
 import type { Recipe } from '../../content/recipes';
 import {
@@ -88,7 +88,7 @@ export function socketItem(g: GameState, item: Item): string {
 
 /** The bench makes a recipe. Returns why it could not, or null. */
 export function craft(g: GameState, recipe: Recipe): string | null {
-  const why = craftRecipe(craftRng(g), g.pack, recipe, monsterLevel(g.stageIndex), g.sim);
+  const why = craftRecipe(craftRng(g), g.pack, recipe, itemLevel(g.stageIndex), g.sim);
   g.itemsChanged();
   return why;
 }

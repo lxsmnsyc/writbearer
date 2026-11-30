@@ -3,14 +3,15 @@ import { EventPriority } from '../../core/event-emitter';
 import { Stream } from '../../core/seed';
 import { fellTurned } from '../../sim/control';
 import { SimEvents } from '../../sim/events';
-import { DamageFlags, DamagePriority, Side } from '../../sim/types';
+import { DamageFlags, DamagePriority, Rank, Side } from '../../sim/types';
 import type Unit from '../../sim/unit';
-import { gainXp, killXp } from '../../sim/progress';
+import { gainShare } from '../../sim/progress';
 import { rollCards, rollDrops, rollSetPiece, rollUnique } from '../../gen/loot';
 import { gather, materialsFrom } from '../../content/materials';
 import { countWeaponUse, survivePhase } from '../../content/jobs/sellsword/upgrades';
-import { AREAS_PER_LAYER } from '../../gen/layers';
+import { AREAS_PER_LAYER, itemLevel } from '../../gen/layers';
 import { applySets } from '../../content/sets';
+import { takeKillShare } from '../spawn-steps/xp';
 import type GameState from './state';
 import { endRun } from './saving';
 import watchTheft from './theft';
@@ -77,15 +78,23 @@ export default function watchSim(g: GameState): void {
         [
           ...rollDrops(
             g.streams.get(1, Stream.Loot),
-            event.source.level,
+            lootLevel(g, event.source),
             event.source.rank,
             event.source.bounty,
             g.sim,
           ),
           ...rollCards(g.streams.get(1, Stream.Loot), event.source.kind, event.source.rank),
           ...[
-            rollUnique(g.streams.get(1, Stream.Loot), event.source.level, event.source.rank),
-            rollSetPiece(g.streams.get(1, Stream.Loot), event.source.level, event.source.rank),
+            rollUnique(
+              g.streams.get(1, Stream.Loot),
+              lootLevel(g, event.source),
+              event.source.rank,
+            ),
+            rollSetPiece(
+              g.streams.get(1, Stream.Loot),
+              lootLevel(g, event.source),
+              event.source.rank,
+            ),
           ].filter((i) => i !== null),
         ],
         event.source,
@@ -109,12 +118,19 @@ export default function watchSim(g: GameState): void {
   });
 }
 
-// A kill's experience, shared evenly by the living mercs.
+// The item level of a monster's drops: the area's, and a level more for a boss or a mini-boss
+export function lootLevel(g: GameState, monster: Unit): number {
+  return itemLevel(g.stageIndex) + (monster.rank === Rank.Boss || monster.named ? 1 : 0);
+}
+
+// A kill's experience: the kill's share of a level, to every living merc
 function shareXp(g: GameState, monster: Unit): void {
-  const mercs = g.mercs().filter((m) => m.alive);
-  const each = Math.round(killXp(monster) / Math.max(1, mercs.length));
-  for (const m of mercs) {
-    if (gainXp(m, each) > 0) {
+  const share = takeKillShare(monster);
+  if (share <= 0) {
+    return;
+  }
+  for (const m of g.mercs()) {
+    if (m.alive && gainShare(m, share) > 0) {
       g.effects.levelUp(m);
       g.hooks.onChange?.();
     }

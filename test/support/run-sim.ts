@@ -42,8 +42,8 @@ import {
   raise,
 } from '../../src/sim/builds';
 import { SimEvents } from '../../src/sim/events';
-import { shiftDiscipline } from '../../src/sim/morale';
-import { STAT_POINTS, gainXp, killXp } from '../../src/sim/progress';
+import { gainShare, topUp } from '../../src/sim/progress';
+import { closeArea, takeKillShare } from '../../src/game/spawn-steps/xp';
 import Sim, { TICK } from '../../src/sim/sim';
 import { restoreAll } from '../../src/sim/strip';
 import { Side } from '../../src/sim/types';
@@ -80,10 +80,6 @@ export interface Levers {
   // The last phase ends in the tomb at the Creditor instead of a pool boss,
   // and every pool boss gives a legendary
   final?: boolean;
-  // Multiplies every kill's experience (default 1)
-  xpScale?: number;
-  // The level curve's exponent: a level needs 20 x level^curve (default 1.5)
-  curve?: number;
   // Monster levels gained per area index (default 1, as `monsterLevel`)
   growth?: number;
   // The share of today's threat budget growth per area an area keeps: 1 is
@@ -93,9 +89,6 @@ export interface Levers {
   // Life road rewards, potions and Towns the sim leaves out
   rest?: boolean;
 }
-
-// The game's level curve exponent (src/sim/progress.ts)
-const XP_CURVE = 1.5;
 
 /** The tomb's stage index after `phases` phases: the index after the last arena. */
 export const tombIndexOf = (phases: number): number => phases * AREAS_PER_LAYER;
@@ -191,35 +184,6 @@ const TOMB_STREAM = 2000;
 const TOMB_REACH = 2.4;
 // How long the bearer may walk to the sarcophagus before the seal breaks
 const TOMB_WALK_CAP = 30;
-
-/**
- * Adds experience as `gainXp` does, on a level curve of 20 x level^curve.
- * The game's curve calls `gainXp` itself. Returns the levels gained.
- */
-export function gainXpOn(unit: Unit, xp: number, curve = XP_CURVE): number {
-  if (curve === XP_CURVE) {
-    return gainXp(unit, xp);
-  }
-  const need = (level: number): number => Math.round(20 * level ** curve);
-  unit.xp += xp;
-  let gained = 0;
-  while (unit.xp >= need(unit.level)) {
-    unit.xp -= need(unit.level);
-    unit.level++;
-    if (unit.spells.length > 0) {
-      unit.shards++;
-    } else {
-      unit.skillPoints++;
-    }
-    unit.statPoints += STAT_POINTS;
-    shiftDiscipline(unit, 1);
-    gained++;
-  }
-  if (gained > 0) {
-    unit.recalc();
-  }
-  return gained;
-}
 
 // Moves every monster and ward of a freshly entered area to the growth
 // curve's level, keeping each one's lead over the area (a boss's +1).
@@ -491,7 +455,6 @@ export function simulateRun(options: RunOptions): RunResult {
   const { party, areasPerPhase } = options;
   const mode = options.pick ?? 'random';
   const levers = options.levers ?? {};
-  const xpScale = levers.xpScale ?? 1;
   const growth = levers.growth ?? 1;
   const phases = Math.min(options.phases, LAYERS.length);
   let souls = 0;
@@ -513,7 +476,7 @@ export function simulateRun(options: RunOptions): RunResult {
   }
   // The fight area the party is in, for the Vault's key
   let current: Stage | null = null;
-  // A kill's experience, shared evenly by the living mercs, as the game does
+  // A kill's share of a level to every living merc, as the game does
   sim.on(SimEvents.UnitDies, EventPriority.Post, (e) => {
     const dead = e.source;
     if (dead.bearsKey && current?.vault) {
@@ -526,14 +489,21 @@ export function simulateRun(options: RunOptions): RunResult {
     if (dead.side !== Side.Monster || dead.still) {
       return;
     }
-    const share = living();
-    const each = Math.round((killXp(dead) * xpScale) / Math.max(1, share.length));
-    for (const m of share) {
-      if (gainXpOn(m, each, levers.curve) > 0) {
+    const share = takeKillShare(dead);
+    for (const m of share > 0 ? living() : []) {
+      if (gainShare(m, share) > 0) {
         spendShards(m);
       }
     }
   });
+  // The clear tops each merc up to its next level, as the game does
+  const levelUp = (group: readonly Unit[]): void => {
+    for (const m of group) {
+      if (topUp(m) > 0) {
+        spendShards(m);
+      }
+    }
+  };
   const met = new Set<MiniBossId>();
   const results: PhaseResult[] = [];
   let end: RunResult['end'] = 'won';
@@ -618,6 +588,7 @@ export function simulateRun(options: RunOptions): RunResult {
       // as cleared without play. It holds no packs.
       if (node.objective === 'maze') {
         result.objectives.push({ objective: 'maze', cleared: 'skipped' });
+        levelUp(living());
         for (const m of living()) {
           pickUpgrades(m, 'elite', upgradeRng, mode);
         }
@@ -677,6 +648,8 @@ export function simulateRun(options: RunOptions): RunResult {
       }
       result.fightTime += t;
       current = null;
+      // Given up or cleared, the area pays no more kills
+      closeArea(stage);
       options.trace?.(
         traceLine(phase, a, node, t, boss ? !boss.alive : done, sim, [bearer, ...mercs]),
       );
@@ -693,6 +666,7 @@ export function simulateRun(options: RunOptions): RunResult {
         }
         result.beatBoss = true;
         result.objectives.push({ objective: 'boss', cleared: 'played' });
+        levelUp(living());
         // With `final`, every pool boss gives a legendary: the last phase
         // has none, as the Creditor ends it.
         const gives = levers.final === true || bossGives(index);
@@ -705,6 +679,9 @@ export function simulateRun(options: RunOptions): RunResult {
         objective: node.objective ?? 'hunt',
         cleared: done ? 'played' : 'cap',
       });
+      // A cleared area gives each living merc a level; a capped one or a failed
+      // Escort is not cleared, as in the game (src/game/game/fight.ts).
+      levelUp(done && objective?.failed !== true ? living() : []);
       for (const m of living()) {
         pickUpgrades(m, clearTier(node.kind, node.objective ?? 'hunt'), upgradeRng, mode);
       }

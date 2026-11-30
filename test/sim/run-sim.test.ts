@@ -3,10 +3,8 @@ import { spawnMerc } from '../../src/content/roster';
 import RNG from '../../src/core/rng';
 import { legendariesOf } from '../../src/sim/builds';
 import Sim from '../../src/sim/sim';
-import { gainXp } from '../../src/sim/progress';
 import {
   columnOf,
-  gainXpOn,
   levelAt,
   pickUpgrades,
   report,
@@ -85,19 +83,6 @@ describe('the run sim', () => {
     // Today's budget is 24 + 6 per index: 72 at index 8
     expect(threatScale(8, 0)).toBeCloseTo(24 / 72);
     expect(threatScale(8, 0.5)).toBeCloseTo(48 / 72);
-  });
-
-  it('levels on the game curve by default, faster on a flatter one', () => {
-    const sim = new Sim(1);
-    const a = spawnMerc(sim, 'vanguard', 5, 0, 0);
-    const b = spawnMerc(sim, 'vanguard', 5, 0, 0);
-    const c = spawnMerc(sim, 'vanguard', 5, 0, 0);
-    gainXp(a, 2000);
-    gainXpOn(b, 2000);
-    gainXpOn(c, 2000, 1.3);
-    expect(b.level).toBe(a.level);
-    expect(b.xp).toBe(a.xp);
-    expect(c.level).toBeGreaterThan(a.level);
   });
 
   it('ends the last phase at the Creditor with final, the same for the same seed', () => {

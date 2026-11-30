@@ -9,7 +9,8 @@ import { START_LEVEL, carryParty, enterStage, spawnParty } from '../../src/game/
 import { potionStack } from '../../src/gen/loot';
 import { type Stage, generateStage } from '../../src/gen/stage';
 import { SimEvents } from '../../src/sim/events';
-import { gainXp, killXp } from '../../src/sim/progress';
+import { gainShare, topUp } from '../../src/sim/progress';
+import { takeKillShare } from '../../src/game/spawn-steps/xp';
 import Sim from '../../src/sim/sim';
 import { Side } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
@@ -70,17 +71,23 @@ function run(jobs: Offer['kind'][], seed: string, stages: number): number {
     if (e.source.side !== Side.Monster) {
       return;
     }
-    const living = mercs.filter((m) => m.alive);
-    living.forEach((merc) => {
-      if (gainXp(merc, Math.round(killXp(e.source) / living.length)) > 0) {
+    const share = takeKillShare(e.source);
+    for (const merc of mercs.filter((m) => m.alive)) {
+      if (gainShare(merc, share) > 0) {
         spendAll(merc);
       }
-    });
+    }
   });
   enterStage(sim, stage);
   for (let i = 0; i < stages; i++) {
     if (!cross(sim, bearer, mercs, pack, stage)) {
       return i;
+    }
+    // Crossing an area clears it: each living merc gains the level.
+    for (const merc of mercs.filter((m) => m.alive)) {
+      if (topUp(merc) > 0) {
+        spendAll(merc);
+      }
     }
     stage = generateStage(streams.area(1, Stream.Layout, i + 1), i + 1);
     carryParty(sim, stage);
