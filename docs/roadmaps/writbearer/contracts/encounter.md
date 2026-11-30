@@ -77,7 +77,8 @@ GameState.rating: number; // 1 until rating-rules sets it from the run's options
 ## Behavior
 
 - `rollMap` in `src/game/game/route.ts` makes the map stream's RNG once, passes it to `generateLayerMap`, then to each `MAP_ROLLS` entry in order. Draws before them do not move, so every map of a saved or shared seed keeps its rooms, kinds, objectives, rewards and mutators.
-- The roll follows doc 17 "Choosing an area's encounter" steps 1 to 5: column by column, rooms in row order; pool = the phase's encounters open at the column that suit the room's objective; drop those on any path into the room, then those already in the column; pick with equal weight; refill step 3, then step 2 (the one seen longest ago on the path first). The rule never reads the pool's size.
+- The roll follows doc 17 "Choosing an area's encounter" steps 1 to 5: column by column, rooms in row order; pool = the phase's encounters open at the column (Ambush rooms: only those listing Ambush; Silence rooms: any); drop those on any path into the room, then those already in the column; pick with equal weight; refill step 3, then step 2 (the one seen longest ago on the path first). The rule never reads the pool's size.
+- **Objective follows the encounter** (doc 17 step 6, maintainer 2026-12-01): a room keeps its rolled objective when the encounter lists it. Otherwise it takes one of the encounter's objectives allowed at the depth (`objectivesFor`), with equal weight, then rolls its challenge again and replaces mutators the new objective does not allow. The run's opening Hunt and Silence rooms keep their objective.
 - **Opening column** and **Silence:** as in Design.
 - **Endless:** phase n rolls from `ENCOUNTERS[repeatOf(n)]`.
 - `buildStage` copies `node.encounter`, `node.effects` and `g.rating` into the plan, and generation copies the encounter and effects onto the stage.
@@ -91,7 +92,7 @@ encounter-roll creates `map-rolls/rating-elite.ts` and `map-rolls/effects.ts` as
 
 ## Contract tests
 
-`test/gen/encounter-roll.test.ts`: no walked path meets an encounter twice in phases 1 to 3 over many seeds; no column shows one twice; every Fight, Elite and Ambush room has an encounter that suits its objective and is open at its column; adding a 9th encounter to a phase changes no rule; maps before the roll are unchanged.
+`test/gen/encounter-roll.test.ts`: no walked path meets an encounter twice in phases 1 to 3 over many seeds; no column shows one twice; every Fight, Elite and Ambush room has an encounter that lists its objective (Silence excepted) and is open at its column; every challenge and mutator suits the final objective; adding a 9th encounter to a phase changes no rule; maps before the roll are unchanged.
 
 ## Changes
 

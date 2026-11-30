@@ -173,11 +173,12 @@ This keeps the old limits: Escort in the Marches and the Rift Road, Collapse on 
 
 Encounters are rolled with the layer map, from the `map` stream, after its last existing draw (`rollMutators`). The draws before it do not move, so every saved and shared seed keeps its map (`src/gen/CLAUDE.md`).
 
-The objective roll stays where it is. The encounter roll comes after it and picks only from the encounters that suit the area's objective.
+An area's objective follows its encounter's theme: the encounter is chosen first, and the objective comes from its list (maintainer, 2026-12-01). The map draws before the encounter roll stay as they are, so the objective the map rolled is kept when the encounter lists it.
 
 For each column, from the first to the last, and for each Fight, Elite or Ambush room in it:
 
-1. Start from the phase's pool: every encounter open at this column that suits the room's objective.
+1. Start from the phase's pool: every encounter open at this column. An Ambush room takes only encounters that list Ambush, since the room is laid as a Camp before the roll. A Silence room takes any.
+6. Fit the objective to the encounter. If the encounter lists the room's objective, keep it. Otherwise pick one of the encounter's objectives that the depth allows (`objectivesFor`), each with the same weight, then roll the room's challenge again and drop the mutators the new objective does not allow, picking replacements from what it allows. Every encounter lists Hunt, so a fit always exists. The opening Hunt of the run stays a Hunt.
 2. Remove every encounter already given to a room on any path into this one. No walked path meets an encounter twice.
 3. Remove every encounter already given to another room of this column. A column's choices never show the same encounter twice.
 4. Pick one of what is left, each with the same weight.
@@ -186,7 +187,7 @@ For each column, from the first to the last, and for each Fight, Elite or Ambush
 - **Twice on a map:** an encounter may stand twice on one phase's map, in two columns no path joins.
 - **Openers:** column 1 and 2 rooms roll like any other, so no phase always opens on the same encounter.
 - **A growing pool:** the rule never counts the pool. A new encounter is one more entry in its phase's list, with an opening column and its objectives. The roll takes it as it is. A larger pool only makes step 5 rarer.
-- **Pool of 8:** a path in phases 1 to 3 crosses at most 7 fight areas. Every encounter suits Hunt, so step 2 alone never empties a pool of 8 for it. A rare objective with 3 or 4 encounters may reach step 5 late in a phase.
+- **Pool of 8:** a path in phases 1 to 3 crosses at most 7 fight areas, so steps 2 and 3 alone rarely empty a pool of 8. Only Ambush rooms roll from a smaller pool.
 - **Seeds:** a new encounter changes the rolls of seeds made before it. Four-phases records the pool's order in its outcome, as it does for boss pools.
 
 The map and the signpost show the encounter's name next to the objective, as the Labyrinth's outposts show a room's name.
