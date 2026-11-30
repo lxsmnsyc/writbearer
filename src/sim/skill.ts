@@ -53,7 +53,7 @@ export interface Skill {
    */
   aim?: (unit: Unit, sim: Sim) => Unit | null;
   /**
-   * Its area hits also reach the caster's own side, as Inferno does. The
+   * Its area hits also reach the caster's own side, as Meteor does. The
    * function form decides per caster. Read it through `areaVictims`.
    */
   friendlyFire?: boolean | ((unit: Unit) => boolean);

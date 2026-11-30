@@ -376,7 +376,7 @@ describe('Fireball', () => {
     target.hp = 9999;
     arcanist.kit.interval = 99;
     target.kit.interval = 99;
-    // As an elite upgrade (Inferno) patches the spell it casts
+    // As an elite upgrade (Meteor) patches the spell it casts
     const i = arcanist.skills.findIndex((s) => s.id === 'fireball');
     arcanist.skills[i] = { ...FIREBALL, friendlyFire: true };
     const hits = record(sim, arcanist);

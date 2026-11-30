@@ -1,7 +1,7 @@
 ---
 id: arcanist-tiers
 title: Arcanist: 12 legendaries and its common and elite lines
-status: active
+status: done
 priority: must
 type: feature
 outline: false
@@ -15,7 +15,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 513831
 owns:
   - src/content/jobs/arcanist/upgrades.ts
   - test/sim/arcanist-upgrades.test.ts
