@@ -217,6 +217,14 @@ All eight steps are in (`src/game/director.ts`, `src/sim/flow.ts`). The director
 - **Relief:** each time a peak fades into a relax, the director may grow a blossom at one of the area's relief spots, as Left 4 Dead places items. The chance is half, times one less the standing: likely for a party struggling, rarer for one doing well, never under 15%. The spot must be within 20 tiles of the bearer and out of the party's sight, and an area grows at most two. Nothing tells the player it came from the director.
 - **Overlay:** `?director` in the address shows the phase and its time left, the pacing, the standing, each member's intensity, and how the last area scored. It also counts the area's key points and draws them on the ground: red for spawn, gold for boss and teal for relief.
 
+## Difficulty rating
+
+The player's rating changes the director at two ratings. See [difficulty](18-difficulty.md#the-rating).
+
+- **Rating 0:** enemies have 25% less health and damage. The director's rules do not change.
+- **Rating 8:** the director never eases a fight below 1. Every fight's scale runs from 1 to 1.25, not 0.75 to 1.25, as an Elite fight's already does. The Labyrinth's traps keep the same floor.
+- **Strength signal:** the standing's strength part still scores mercs at 3 levels over the depth's monsters as even. Doc 18 sets monster levels so a typical path scores 0.
+
 ## Sources
 
 - Michael Booth, "The AI Systems of Left 4 Dead", GDC 2009. [Slides](https://steamcdn-a.akamaihd.net/apps/valve/2009/ai_systems_of_l4d_mike_booth.pdf).

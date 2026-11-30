@@ -241,3 +241,38 @@ Each new monster needs a figure. The rig already draws paper figures on a skelet
 | Bloat, Carrion Moth | Crawler | A swollen body, wings |
 | Drowned Wailer, Revenant Knight | Husk, Hollow soldier | Drawn pale and see-through |
 | Gilded Effigy | Hollow soldier | Drawn in gold, with a crown |
+
+## Monsters for the pairs
+
+Each area theme fields one pair: a large monster and a small one. See [difficulty](18-difficulty.md#monster-pairs) for the pairs and how areas form from them.
+
+### Large monsters
+
+- **Size:** a large monster has 150% more health, 25% more attack and 10 more armor than a plain monster of its level. It is drawn 1.5 times larger and costs 8 threat.
+- **Captain:** it calls 2 of its theme's small monsters every 12 seconds while aware, up to 6 alive at once.
+- **Elites:** only large monsters roll elite affixes. At rating 6 and up, elites and mini-bosses roll 1 more affix. See [the rating](18-difficulty.md#the-rating).
+- **Made large:** the Cantor, Hollow Shieldbearer, Ossuary Priest, Drowned Bell, Flagellant, Confessor, Whisperer, Gilded Effigy, Skulker and Revenant Knight, and the designed Drowned Wailer, Chain Warden and Rift Vulture.
+
+### New monsters
+
+| Monster | Faction | Theme | What it does | Element | What answers it |
+|---|---|---|---|---|---|
+| Gibbet Keeper | Old King's guard | Burned Village | A hooded executioner with a great axe. Its chop lands along a 3 tile line, shown first. It calls Husks up from the gallows. | Neutral | Stepping off the line, killing it before its Husks pile up. |
+| Rotwood | Blight | Blighted Wood | A dead tree walking under the Blight. Roots burst along a line toward the bearer, shown first, and hold whoever they catch for 2 seconds. Mites drop from it when struck. | Venom | Fire, ranged mercs, keeping the bearer off its lines. |
+| Blight Mound | Blight | Blight Seam | A heap of Blight grown into the rock. It does not move. It spits Venom at 6 tiles and buds a Mite every 4 seconds. | Venom | Breaking it first, area damage for the Mites. |
+| Siege Captain | Old King's guard | Siege Lines | Plants a war banner as it wakes. Soldiers within 5 tiles of the banner deal 20% more damage. The banner breaks as a horn post does. | Neutral | Breaking the banner, pulling soldiers away from it. |
+| Hollow Halberdier | Old King's guard | Barracks | A tall soldier whose halberd sweeps a half circle 2.5 tiles deep, shown first, and knocks back whoever it hits. | Neutral | Flanking, ranged mercs, Fall back. |
+| Censer-Bearer | Church | Cathedral of the Seal | Swings a great censer. Its smoke fills 3 tiles around it and moves with it. Shots and spells from outside the smoke cannot target those inside. | Radiant | Melee mercs in the smoke, killing it first. |
+| Hollowed Noble | Hollowed | Palace Plazas | A mad courtier in rotten finery. Each Hollowed that dies within 6 tiles of it gives it 10% more attack, for the rest of the area. | Occult | Killing it first, or pulling the Hollowed away from it. |
+
+### Art for the pairs
+
+| Monster | Built on | Added shape |
+|---|---|---|
+| Gibbet Keeper | Hollow soldier | A hood and a great axe |
+| Rotwood | Dead tree | Legs of roots |
+| Blight Mound | Crawler | A swollen heap with no legs |
+| Siege Captain | Hollow soldier | A tall banner |
+| Hollow Halberdier | Hollow soldier | A halberd taller than it |
+| Censer-Bearer | Penitent | A censer on a long chain |
+| Hollowed Noble | the Hollowed | A high collar and a long coat |

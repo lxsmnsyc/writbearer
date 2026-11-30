@@ -1,7 +1,7 @@
 ---
 id: difficulty-design
 title: Design monster pairs, the difficulty rating and experience per area
-status: active
+status: done
 priority: must
 type: docs
 outline: false
@@ -15,7 +15,7 @@ exclusive: []
 fulfilled_by:
 gate: true
 added: 2026-11-30
-spent:
+spent: 178417
 owns:
   - docs/design/18-difficulty.md
   - docs/roadmaps/writbearer/nodes/difficulty-design/

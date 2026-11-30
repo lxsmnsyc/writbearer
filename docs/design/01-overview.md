@@ -138,6 +138,13 @@ The UI hides details the player has not discovered in any run yet.
 - Seeds can be shared, so players can compare runs on the same seed.
 - **In the game so far:** the start screen shows the run's seed. A seed typed in starts that run instead, trimmed and upper-cased; New seed draws another; Copy link copies a link that starts the seed in its mode (`?seed=WRIT`, with `&endless` for endless mode), or shows the link where the clipboard is not allowed. The end-of-run screen shows the seed, where the run ended and how many were slain, so players can compare.
 
+### Difficulty rating
+
+- The player picks a rating from 0 to 8 before a run. Rating 1 is the default, and rating 0 is an easy mode. See [difficulty](18-difficulty.md#the-rating).
+- Ratings 0 and 1 are open from the first run. Beating the Creditor at rating N opens N+1.
+- The compendium keeps the highest open rating. A rating gives no power, so it does not break the rule of no meta progression above.
+- A fight area gives each living merc one level when cleared. See [experience per area](18-difficulty.md#experience-per-area).
+
 ## Tone
 
 - Adult. Mercs are paid killers with vices.

@@ -105,6 +105,7 @@ This keeps the old limits: Escort in the Marches and the Rift Road, Collapse on 
 
 - **Boss fields:** the Brood Mother and the Lantern-Eater fight in the Blighted Wood's look. The Drowned Reeve fights in the Drowned Fen's. The Abbess fights in the Pilgrim Road's, at a roofless abbey.
 - **The Rim** is the first view down into the Hollow, so it opens late in the phase.
+- **Pairs:** each theme fields one large and one small monster, in [phase 1 pairs](18-difficulty.md#phase-1-pairs). The enemy group above is what the theme fields until its pair is built.
 
 ### Phase 2 themes
 
@@ -118,6 +119,7 @@ This keeps the old limits: Escort in the Marches and the Rift Road, Collapse on 
 
 - **Boss fields:** the `Gatekeeper` and the Siege Crew fight in the Siege Lines' look, before the city gate. The Bridge-Warden fights on his bridge, in the Chasm Bridges' look. The Ossuary Bishop fights in the Necropolis.
 - **The Signet** of the Old King is found here. See [regalia](#regalia).
+- **Pairs:** see [phase 2 pairs](18-difficulty.md#phase-2-pairs).
 
 ### Phase 3 themes
 
@@ -131,6 +133,7 @@ This keeps the old limits: Escort in the Marches and the Rift Road, Collapse on 
 
 - **Boss fields:** the Drowned Choir fights on islands in the Flooded Cellars' look. The Hollowed Saint and the Faceless Regent fight in the Hollowed Warrens'. The Usurper fights in the Barracks', in the guard's old hall.
 - **The Scepter** of the Old King is found here. See [regalia](#regalia).
+- **Pairs:** see [phase 3 pairs](18-difficulty.md#phase-3-pairs).
 
 ### Phase 4 themes
 
@@ -144,6 +147,7 @@ This keeps the old limits: Escort in the Marches and the Rift Road, Collapse on 
 
 - **The Royal Crypts** are the way down to the tomb, so they open late.
 - **The Crown** of the Old King is found here. See [regalia](#regalia).
+- **Pairs:** see [phase 4 pairs](18-difficulty.md#phase-4-pairs).
 
 ### Other areas
 
@@ -244,6 +248,7 @@ Docs 11, 13 and 14 name the old layers. Read them as phases, in order, unless th
 - **Ruins layout:** a new ground plan for `src/gen/fields.ts`. Loose shells of house walls, two to four tiles a side, each with one or two gaps, on open ground with streets between. Used by the Burned Village, the Siege Lines, the Sunken Streets and the Palace Plazas.
 - **Area themes:** 20 themes, 5 per phase, as data.
 - **No new monsters.** Every monster and boss named here is in [the bestiary](13-bestiary.md) or the base enemies of doc 07.
+- **Pairs (doc 18):** [difficulty](18-difficulty.md#monster-pairs) gives each theme a pair and adds 7 monsters for them. The line above holds for this doc's enemy groups.
 
 ## Open choices
 
