@@ -1,7 +1,7 @@
 ---
 id: ut-rules
 title: Upgrade tiers: stacking lines, legendaries and pooled offers
-status: todo
+status: active
 priority: must
 type: feature
 outline: false

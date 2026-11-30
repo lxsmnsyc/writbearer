@@ -1,7 +1,7 @@
 ---
 id: trap-damage
 title: Labyrinth traps deal 40% of max health
-status: todo
+status: active
 priority: must
 type: feature
 outline: false

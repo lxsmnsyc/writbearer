@@ -1,7 +1,7 @@
 ---
 id: run-sim
 title: Naive whole-run simulation for difficulty
-status: todo
+status: active
 priority: must
 type: feature
 outline: false
