@@ -138,9 +138,9 @@ describe('spell impact', () => {
     }
   });
 
-  it("clears faster with the Duelist's Whirlwind than with its base spells", () => {
-    const up = measure('duelist', true, 'whirlwind');
-    report(`impact duelist + whirlwind: ${round(up)}`);
+  it("clears faster with the Duelist's Blade Storm than with its base spells", () => {
+    const up = measure('duelist', true, 'dlBladeStorm');
+    report(`impact duelist + bladeStorm: ${round(up)}`);
     expect(up.time).toBeLessThan(results.get('duelist')!.spells.time);
   });
 });
