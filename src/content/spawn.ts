@@ -9,6 +9,8 @@ import { slotFor } from '../sim/item';
 import { BASE_BY_ID } from './items';
 import { JOBS, type JobKind, type Template } from './jobs';
 import { job, stats } from './jobs/stats';
+import { contextOf } from '../game/area-spawn';
+import { AREA_SPAWN_STEPS } from '../game/spawn-steps';
 import { SPAWN_STEPS } from './monsters/spawn-steps';
 import { MONSTERS, type MonsterKind } from './monsters/table';
 import { applyTraits } from './traits';
@@ -190,6 +192,11 @@ export function spawnMonster(
   // Template-flag steps, in their order.
   for (const step of SPAWN_STEPS) {
     step(unit, t, sim);
+  }
+  // Area steps, in their order.
+  const ctx = contextOf(sim);
+  for (const step of AREA_SPAWN_STEPS) {
+    step(unit, ctx, sim);
   }
   return unit;
 }

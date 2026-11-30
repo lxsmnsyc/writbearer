@@ -1,6 +1,7 @@
 import { giveAffixes } from '../content/affixes';
 import { MINI_BOSSES, spawnMiniBoss } from '../content/minibosses';
 import { type MonsterKind, spawnMonster } from '../content/roster';
+import { spawnTagged } from './area-spawn';
 import type { Objective } from '../gen/graph';
 import { RITE_REACH, RITE_TIME, type Stage, type Wave, floorOf, rectOf } from '../gen/stage';
 import { raisedBy } from '../sim/raise';
@@ -429,13 +430,13 @@ export default class ObjectiveRun {
     const units: Unit[] = [];
     // A mini-boss leads it, with its escort.
     if (wave.mini) {
-      const { boss, escort } = spawnMiniBoss(
-        sim,
-        MINI_BOSSES[wave.mini],
-        level + 1,
-        wave.from.x,
-        wave.from.z,
-      );
+      const def = MINI_BOSSES[wave.mini];
+      let escort: Unit[] = [];
+      const boss = spawnTagged('placed', () => {
+        const made = spawnMiniBoss(sim, def, level + 1, wave.from.x, wave.from.z);
+        escort = made.escort;
+        return made.boss;
+      });
       for (const u of [boss, ...escort]) {
         u.aware = true;
         const bearer = sim.bearer;
@@ -445,13 +446,15 @@ export default class ObjectiveRun {
     }
     wave.kinds.forEach((kind, i) => {
       const a = (i / wave.kinds.length) * Math.PI * 2;
-      const u = spawnMonster(
-        sim,
-        kind,
-        level,
-        wave.from.x + Math.cos(a) * 1.2,
-        wave.from.z + Math.sin(a) * 1.2,
-        { elite: i === wave.elite },
+      const u = spawnTagged('placed', () =>
+        spawnMonster(
+          sim,
+          kind,
+          level,
+          wave.from.x + Math.cos(a) * 1.2,
+          wave.from.z + Math.sin(a) * 1.2,
+          { elite: i === wave.elite },
+        ),
       );
       u.aware = true;
       // It rushes the party, as Left 4 Dead's mobs do, though it came where

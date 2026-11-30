@@ -1,7 +1,7 @@
 ---
 id: split-spawn
 title: Split the pack code and route every monster spawn through area steps
-status: active
+status: done
 priority: must
 type: refactor
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 177889
 owns:
   - src/gen/stage/packs.ts
   - src/gen/stage/factions.ts

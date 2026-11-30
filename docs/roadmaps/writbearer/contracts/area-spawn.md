@@ -1,7 +1,7 @@
 ---
 name: area-spawn
 version: 1
-status: draft
+status: frozen
 audience: internal
 approved:
 defined_by: split-spawn
