@@ -25,6 +25,9 @@ shared:
   - src/sim/builds.ts
   - test/sim/builds.test.ts
   - package.json
+  - src/game/game/route.ts
+  - src/game/objective.ts
+  - src/content/jobs/warden/upgrades.ts
 reserves: []
 provides: []
 depends_on:
@@ -73,6 +76,7 @@ Switch run-sim to the upgrade tiers, rerun its report, and delete the one-upgrad
 - [ ] `pickUpgrades` uses `offerTier` and `pickUpgrade`: a common on a Fight area clear, an elite on an Elite area and the Labyrinth, a legendary on the phase 1 and 2 bosses and at the run start. Each living merc picks at random from its 3 cards. A second mode favors the spell holding the most legendaries, as the intended play. Report both.
 - [ ] Review nits from run-sim: label merc level at boss as "living mercs" and also report the share alive; extract `bossLevelOf(phase)`; reject non-integer `--seeds`, `--phases` and `--areas`.
 - [ ] Delete the v2 helpers if `grep -rn` finds no caller in `src/`, `test/` or `tools/` beyond their own tests. Remove those tests.
+- [ ] Delete the no-op Ambush exports `seesAmbushes`, `springAmbush` and `ambushersArrive` that warden-tiers left in the Warden module, and their callers in `src/game/game/route.ts` and `src/game/objective.ts`.
 - [ ] Rerun 32 seeds of the `bosses.test.ts` parties at 3 phases of 6, 8 and 10 areas, both pick modes. Put the tables in the outcome next to the first report's numbers.
 
 ## Acceptance
