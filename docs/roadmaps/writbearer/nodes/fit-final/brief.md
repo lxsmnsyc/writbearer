@@ -1,7 +1,7 @@
 ---
 id: fit-final
 title: Is the party fit for the Creditor, and what makes it fit
-status: active
+status: done
 priority: must
 type: feature
 outline: false
@@ -15,7 +15,7 @@ exclusive: []
 fulfilled_by:
 gate: true
 added: 2026-11-30
-spent:
+spent: 304226
 owns:
   - test/support/run-sim.ts
   - tools/run-sim.ts
