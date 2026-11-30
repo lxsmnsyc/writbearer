@@ -105,7 +105,7 @@ This keeps the old limits: Escort in the Marches and the Rift Road, Collapse on 
 
 - **Boss fields:** the Brood Mother and the Lantern-Eater fight in the Blighted Wood's look. The Drowned Reeve fights in the Drowned Fen's. The Abbess fights in the Pilgrim Road's, at a roofless abbey.
 - **The Rim** is the first view down into the Hollow, so it opens late in the phase.
-- **Pairs:** each theme fields one large and one small monster, in [phase 1 pairs](18-difficulty.md#phase-1-pairs). The enemy group above is what the theme fields until its pair is built.
+- **Pairs:** each theme fields one large and one small monster, in [phase 1 pairs](18-difficulty.md#phase-1-pairs). The Pilgrim Road's pair is the Cantor and the Penitent Slinger. The enemy group above is what the theme fields until its pair is built.
 
 ### Phase 2 themes
 
@@ -240,7 +240,7 @@ Docs 11, 13 and 14 name the old layers. Read them as phases, in order, unless th
 | The Sunken Crown | Phase 4 | The Hollowed Saint, the Usurper and the Faceless Regent are in phase 3. |
 
 - **Elite affixes:** 1, 2, 2 and 3, by phase.
-- **Mini-bosses:** each phase uses the four of its old layer. A theme's Elite area picks a mini-boss whose monster is in the theme's group, when one is.
+- **Mini-bosses:** each phase uses the four of its old layer. Elite areas field no mini-boss; see [difficulty](18-difficulty.md#elite-areas). Mini-bosses appear only in ordinary areas, as doc 13 says.
 - **Ground patches:** the counts of `GROUND` in `src/gen/stage/ground.ts` are the phase defaults. A theme may set its own, as its row says.
 
 ## New in this doc

@@ -137,6 +137,7 @@ In the game so far (`src/content/minibosses.ts`):
 - Gimmicks: the Bell-Ringer's Herald wakes the next pack every ten seconds. The First Keeper's Ward refills only while its Cantors live. The Shield-Oath is a Shieldbearer with two Shieldbearers and two soldiers, all Bound. The Drowned Cantor raises a pool of water every 6 seconds near it, up to four, which drain when it dies. The Last Herald calls two Hollowed at a time, as a captain does. The Horn of the Road blows a horn post, then blinks to another, shown on the ground for 0.8 seconds first, and blows it 15 seconds later; two posts stand in any fight it is in. Its Teleport brings it beside the bearer when no post is left. The Bone Quartermaster is a Hollow Archer with Multishot and Stoneskin, with two archers and two soldiers; its volleys are not yet shown on the ground first.
 - Where: every Elite fight holds one, but a Labyrinth, an Ambush or a Ritual. From the Rift Road down, an ordinary Hunt, Escort, Vault or Collapse holds one a quarter of the time, from the `director` stream. An Elite fight's stands at its farthest boss spot, so the fight ends on it; an ordinary one's at one of its boss spots. An Elite Hunt's first quarry is it, an Elite Horde's last wave is led by it, and a Vault's key is on it.
 - Not yet: their compendium entries and cards.
+- Elite areas (doc 18, 2026-11-30): an Elite area fields no mini-boss. Mini-bosses keep only the ordinary quarter of Hunts, Escorts, Vaults and Collapses from phase 2. Monsters have no level, so a mini-boss takes its area's depth scale. See [difficulty](18-difficulty.md#elite-areas).
 
 | Layer | Mini-boss | Affixes | Gimmick |
 |---|---|---|---|
@@ -248,9 +249,10 @@ Each area theme fields one pair: a large monster and a small one. See [difficult
 
 ### Large monsters
 
-- **Size:** a large monster has 150% more health, 25% more attack and 10 more armor than a plain monster of its level. It is drawn 1.5 times larger and costs 8 threat.
+- **Size:** a large monster has 150% more health, 25% more attack and 10 more armor than a plain monster at the same depth. It is drawn 1.5 times larger and costs 8 threat.
 - **Captain:** it calls 2 of its theme's small monsters every 12 seconds while aware, up to 6 alive at once.
 - **Elites:** only large monsters roll elite affixes. At rating 6 and up, elites and mini-bosses roll 1 more affix. See [the rating](18-difficulty.md#the-rating).
+- **Pilgrim Road:** its pair is the Cantor and the Penitent Slinger. The Cloister keeps the Flagellant and the Penitent.
 - **Made large:** the Cantor, Hollow Shieldbearer, Ossuary Priest, Drowned Bell, Flagellant, Confessor, Whisperer, Gilded Effigy, Skulker and Revenant Knight, and the designed Drowned Wailer, Chain Warden and Rift Vulture.
 
 ### New monsters

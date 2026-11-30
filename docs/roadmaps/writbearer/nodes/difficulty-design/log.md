@@ -7,3 +7,15 @@
 - Levels: typical path is 5 fight areas and the boss a phase. Monster level set 3 under the typical merc level, the director's strength norm.
 - Creditor set at 30, typical merc level at the tomb plus 2.
 - `check_prose.py` on doc 18: no errors, 1 long-sentence warning (a line of numbers). Docs 13 and 01 have errors only on lines from before this node.
+
+## Fix round, 2026-11-30
+
+- Branch `feat/difficulty-design` reset to `batch/writbearer` at 38a1c60. Read the four newest GOAL.md decisions: no monster levels, traps at rating 7, Elite areas without mini-bosses, saved rating.
+- Code read: `src/sim/stats.ts` (level raises max HP, accuracy, evasion, soft defense, not attack), `src/content/spawn.ts` (`spawnMonster` takes a level), monster templates (`hpPerLevel` about 9% of `baseHp`), merc jobs (max HP grows about 7% of the level 5 value a level), `src/game/stage.ts`, `src/game/game/smith.ts` and `src/game/game/tomb.ts` (`monsterLevel` callers).
+- Monster level table replaced by a depth scale: health `1 + 0.10 × step`, attack `1 + 0.07 × step`, hit and guard (accuracy, evasion, soft defense) `1 + 0.06 × step`. Steps follow the first draft's monster levels less 2, so the matchup with the typical mercs stays.
+- Bosses: one fixed scale a phase (steps 6, 12, 18). Tomb monsters step 23. The Creditor step 25, balanced for four level-28 mercs.
+- Elite areas: no mini-boss, no champion. The farthest boss spot takes an elite large monster. Mini-boss experience weight removed. A mini-boss in an ordinary fight weighs as an elite large monster, 10.
+- Pilgrim Road pair: Cantor and Penitent Slinger. Docs 13 and 17 updated.
+- Traps at 100% from rating 7 and the saved rating moved to a new "Settled" section.
+- Docs 13 and 15: lines from the first round that named monster levels now name depth. Doc 13 mini-bosses gain one line.
+- `check_prose.py` on doc 18: 0 errors, 1 warning on a line from the first round.

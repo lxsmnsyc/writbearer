@@ -223,7 +223,7 @@ The player's rating changes the director at two ratings. See [difficulty](18-dif
 
 - **Rating 0:** enemies have 25% less health and damage. The director's rules do not change.
 - **Rating 8:** the director never eases a fight below 1. Every fight's scale runs from 1 to 1.25, not 0.75 to 1.25, as an Elite fight's already does. The Labyrinth's traps keep the same floor.
-- **Strength signal:** the standing's strength part still scores mercs at 3 levels over the depth's monsters as even. Doc 18 sets monster levels so a typical path scores 0.
+- **Strength signal:** monsters have no level under doc 18. The standing's strength part scores the mercs' mean level against the typical merc level of the depth, a third for each level. A typical path scores 0. See [depth scale](18-difficulty.md#depth-scale).
 
 ## Sources
 

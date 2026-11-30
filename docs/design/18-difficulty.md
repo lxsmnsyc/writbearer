@@ -1,6 +1,6 @@
 # Difficulty
 
-Draft for the maintainer's review. It designs three decisions of 2026-11-30 from `docs/roadmaps/writbearer/GOAL.md`, under "Four phases and run length". They are the monster pair of each area theme, the difficulty rating from 0 to 8, and one level per fight area. It also says what scales monsters by depth once their level no longer drives experience. four-phases and the run sim's follow-up are refined after review.
+Draft for the maintainer's review. It designs three decisions of 2026-11-30 from `docs/roadmaps/writbearer/GOAL.md`, under "Four phases and run length". They are the monster pair of each area theme, the difficulty rating from 0 to 8, and one level per fight area. It also says what scales monsters by depth, since monsters have no level. four-phases and the run sim's follow-up are refined after review.
 
 ## Summary
 
@@ -8,7 +8,7 @@ Draft for the maintainer's review. It designs three decisions of 2026-11-30 from
 - **Area effects:** 12 effects on every enemy of an area, and 4 more on its large monsters only. Ratings 2 to 8 roll 1 to 4 of them on every fight area. See [area effects](#area-effects).
 - **Rating:** 0 is easy, 1 is the base game, and each step from 2 to 8 adds a change every run meets. Ratings 0 and 1 start open. Beating the Creditor at rating N opens N+1. See [the rating](#the-rating).
 - **Experience:** every fight area gives each living merc exactly one level, from its kills and the rest on clearing it. A typical run enters the bosses at levels 10, 16 and 22, and the tomb at 28. See [experience per area](#experience-per-area).
-- **Monster strength:** monster levels stay, but come from a fixed table by phase and column, 3 under the typical merc level. The Creditor is level 30. See [monster strength](#monster-strength).
+- **Monster strength:** monsters have no level. A depth scale by phase and column multiplies their health, attack, accuracy, evasion and soft defense, so fights match the typical merc level. Bosses and the Creditor have fixed scales. See [monster strength](#monster-strength).
 
 ## How the Labyrinth does it
 
@@ -28,7 +28,7 @@ Each themed area fields one pair. The large monster stands close to a mini-boss 
 
 ### Sizes
 
-- **Large:** a monster's size is part of its kind. A large monster has 150% more health, 25% more attack and 10 more armor than a plain monster of its level. It is drawn 1.5 times larger. It costs 8 threat.
+- **Large:** a monster's size is part of its kind. A large monster has 150% more health, 25% more attack and 10 more armor than a plain monster at the same depth. It is drawn 1.5 times larger. It costs 8 threat.
 - **Mini-boss for scale:** a mini-boss has 250% more health, 40% more attack and 20 more armor (`src/content/minibosses.ts`). A large monster sits between a plain monster and a mini-boss.
 - **Small:** a small monster keeps its stats and threat as `THREAT` in `src/gen/stage/packs.ts` has them.
 - **Captain:** every large monster is its pack's captain. While it lives and is aware, it calls 2 of its theme's small monsters every 12 seconds, up to 6 alive at once. This is the existing captain rule (`appointCaptains`), made fixed for large monsters.
@@ -40,7 +40,7 @@ Each themed area fields one pair. The large monster stands close to a mini-boss 
 | Burned Village | Gibbet Keeper (new) | Husk | An executioner of the guard calls the hanged townsfolk up from the gallows. |
 | Blighted Wood | Rotwood (new) | Mite | A walking dead tree drops Mites when struck. |
 | Drowned Fen | Drowned Wailer (designed, not built) | Bloat | A drowned giant draws the Bloats out of the water. |
-| Pilgrim Road | Cantor | Penitent | The Church's first keepers sing over their flock. |
+| Pilgrim Road | Cantor | Penitent Slinger | The Church's first keepers sing while pilgrims sling stones from the roadside. |
 | The Rim | Chain Warden (designed, not built) | Hollow soldier | The guard holds the edge, and the Warden hooks the bearer toward its squad. |
 
 ### Phase 2 pairs
@@ -96,7 +96,6 @@ One line each. [The bestiary](13-bestiary.md#monsters-for-the-pairs) holds them 
 ### Monsters left out of the pairs
 
 - **Horn-Bearer:** stays in the Alarmed mutator, which gives every pack one, and in the Horn of the Road mini-boss.
-- **Penitent Slinger:** no theme fields it. It stays only as a mini-boss escort. See [open choices](#open-choices).
 - **Carrion Moth:** no theme fields it. It stays in the Moth-Queen mini-boss and the Lantern-Eater's field.
 
 ### Before a pair is built
@@ -111,14 +110,14 @@ A theme with a monster not yet in the game fields doc 17's enemy group instead, 
 - **The Church's site and the watch:** their packs become swarms of the theme's small monster.
 - **Waves and mobs:** a Horde's, Ritual's or Ambush's wave is a swarm of small monsters. Every second wave is led by a large monster. Hunt and Escort mobs are small monsters only.
 - **Elites:** only large monsters roll elite affixes. The pack shares the first affix at half strength, as today. Elite counts stay 1, 2, 2 and 3 by phase.
-- **Mini-bosses:** a mini-boss is a named large monster. An Elite area takes a mini-boss of its phase whose base monster is in its pair. If none fits, it takes the pair's large monster as a champion: mini-boss stats, 2 affixes rolled from the `layout` stream, named "the <monster> Champion".
+- **Mini-bosses:** an Elite area fields none. A mini-boss appears only in its other use in [the bestiary](13-bestiary.md#mini-bosses). That is an ordinary Hunt, Escort, Vault or Collapse a quarter of the time, from phase 2. It takes its area's depth scale.
 - **Boss fields:** the two packs that stray on the near side are swarms of a small monster. It is the one of the theme whose look the boss field takes.
 
 ### Elite areas
 
 - **Same pair:** an Elite area fields its theme's pair. Its budget is 1.4 times a Fight's, as now.
 - **One more large pack:** it holds 1 large monster more than a Fight area of its column.
-- **Mini-boss:** it ends on a mini-boss at its farthest boss spot, as now.
+- **No mini-boss:** its harder monsters are the challenge. Its large monsters roll elite affixes as every area's do. Its farthest boss spot takes an elite large monster, so the area still ends on its hardest fight.
 - **Effects:** from rating 2, it rolls 1 area effect more than the rating gives a Fight area, as the Labyrinth's Elite rooms do.
 
 ### The Labyrinth objective
@@ -204,6 +203,7 @@ The player picks a rating from 0 to 8 before the run. Each rating keeps every ch
 - **Extra Elite:** rolled after the themes, from the `map` stream. It turns one Fight room of columns 3 to 6 into an Elite, never on a road to or from another Elite. The room keeps its theme and objective.
 - **Camps heal half:** applies to the Camp's fire and the fire after an Ambush. Blossoms, potions and Towns do not change.
 - **Rating 0 scope:** the 25% applies to every enemy: monsters, mini-bosses, bosses and the Creditor. Experience does not change.
+- **Order:** every rating change multiplies on top of the [depth scale](#depth-scale). Rating 0's cut, area effects and the director's scale all apply to the scaled stats.
 - **Director:** see [the level director](15-director.md#difficulty-rating). At rating 8 the director's scale floor is 1 for every fight and for the Labyrinth's traps.
 
 ### Opening ratings
@@ -229,7 +229,7 @@ Clearing a fight area gives each living merc exactly one level. Kills fill that 
 
 ### The split
 
-- **Weights:** each monster rolled when the area is built has a weight. A small monster weighs 1. A large monster weighs 5. An elite adds 5. A mini-boss weighs 15, and a boss 30.
+- **Weights:** each monster rolled when the area is built has a weight. A small monster weighs 1. A large monster weighs 5. An elite adds 5. A boss weighs 30. A mini-boss in an ordinary fight weighs as an elite large monster, 10. Weights never depend on depth.
 - **Counted:** packs, swarms, the lair, site keepers, quarry, mini-bosses, escorts and bosses. Every wave and mob rolled with the area counts at full size.
 - **Not counted:** monsters made during the fight give nothing. These are a large monster's calls, summons, raised dead and horn calls. The part of a wave the director leaves out gives nothing either.
 - **Share:** a monster's share is its weight over the total weight of the area. When it dies, every living merc gains that share of its own next level. Each merc fills its bar at the same rate whatever its level.
@@ -239,7 +239,7 @@ Clearing a fight area gives each living merc exactly one level. Kills fill that 
 ### In the code
 
 - **Unit:** `xp` stays in the units of `xpToNext`, so saved runs keep their meaning. A share gives `share × xpToNext(level)`.
-- **Kills:** `killXp` in `src/sim/progress.ts` becomes a share from weights, not 5, 35 or 150 per monster level. `shareXp` in `src/game/game/listeners.ts` gives every living merc the full share instead of a split.
+- **Kills:** `killXp` in `src/sim/progress.ts` becomes a share from weights and reads no level. `shareXp` in `src/game/game/listeners.ts` gives every living merc the full share instead of a split.
 - **Clear:** a new step on clearing an area tops each living merc up to its next level, before the offers.
 - **Curve:** `xpToNext` no longer sets pacing. It stays as the unit of the bar.
 
@@ -275,55 +275,91 @@ If the maintainer picks 10 areas a phase: 7 fight areas and the boss a phase. Ty
 
 ## Monster strength
 
-Monster level no longer drives experience. It still drives health, accuracy, evasion and soft defense (`src/sim/stats.ts`). Monster levels stay, set by a fixed table by phase and column, not by `monsterLevel(index) = 2 + index`.
+Monsters have no level. Their strength comes from depth, the phase and column of their area, and from the rating. Experience never reads it.
 
-### The rule
+### Depth scale
 
-- **Gap:** a monster's level is the typical merc level on entering its column, less 3. The director already scores a party at 3 levels over the depth's monsters as even (strength, [the level director](15-director.md#in-the-game-so-far)).
-- **Steps:** one level a column for columns 1 to 6, the same in column 7, and the boss 1 above column 7.
-- **Formula:** in phases 1 to 3, a column `c` monster of phase `p` is `2 + 6 × (p − 1) + min(c − 1, 5)`. In phase 4, it is `20 + (c − 2)` for columns 2 to 6.
+A monster is built at level 1 from its template. Its area's depth scale then multiplies five stats, the ones level used to raise in `src/sim/stats.ts`:
 
-| Phase | Columns 1 to 7 | Boss | Mercs at the boss, typical |
-|---|---|---|---|
-| 1 | 2, 3, 4, 5, 6, 7, 7 | 8 | 10 |
-| 2 | 8, 9, 10, 11, 12, 13, 13 | 14 | 16 |
-| 3 | 14, 15, 16, 17, 18, 19, 19 | 20 | 22 |
-| 4 | Waystation, 20, 21, 22, 23, 24, camp | Tomb 25, the Creditor 30 | 28 |
+- **Health:** max HP.
+- **Attack:** weapon attack and spell attack, both ends of each range. Level did not raise attack before. The scale adds it so a hit takes the same share of a merc's health at every depth.
+- **Hit and guard:** accuracy, evasion and soft defense.
 
-- **Today:** monsters run 2 to 9 in phase 1 and the boss is 10. The tomb's monsters are 34 and the Creditor 36. fit-final measured mercs at 7.0 to 7.2 against the phase 1 boss.
-- **Mini-bosses and large monsters:** a mini-boss stays 1 level above its area. A large monster has its area's level, and its size gives its strength.
-- **Endless:** each phase adds 6 levels, as phases 2 and 3 do.
+The scale counts steps of depth. A step is one level of the typical merc.
+
+- **Steps, phases 1 to 3:** column `c` of phase `p` is step `6 × (p − 1) + min(c − 1, 5)`. Column 7 has column 6's step. The boss is 1 step past column 7.
+- **Steps, phase 4:** column `c` is step `18 + (c − 2)` for columns 2 to 6. The tomb's monsters are step 23.
+- **Health:** `1 + 0.10 × step`. This is the growth level gave a monster's health before, about 9% to 10% of its base a level.
+- **Attack:** `1 + 0.07 × step`. A merc's max health grows by about 7% of its level 5 value a level, such as the Sellsword's 24 a level on 336.
+- **Hit and guard:** `1 + 0.06 × step`. A merc's accuracy and evasion grow by 1 a level from about 17 at level 5.
+
+| Phase | Stat | Col 1 | Col 2 | Col 3 | Col 4 | Col 5 | Col 6 | Col 7 | Boss |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Health | 1.00 | 1.10 | 1.20 | 1.30 | 1.40 | 1.50 | 1.50 | 1.60 |
+| 1 | Attack | 1.00 | 1.07 | 1.14 | 1.21 | 1.28 | 1.35 | 1.35 | 1.42 |
+| 1 | Hit and guard | 1.00 | 1.06 | 1.12 | 1.18 | 1.24 | 1.30 | 1.30 | 1.36 |
+| 2 | Health | 1.60 | 1.70 | 1.80 | 1.90 | 2.00 | 2.10 | 2.10 | 2.20 |
+| 2 | Attack | 1.42 | 1.49 | 1.56 | 1.63 | 1.70 | 1.77 | 1.77 | 1.84 |
+| 2 | Hit and guard | 1.36 | 1.42 | 1.48 | 1.54 | 1.60 | 1.66 | 1.66 | 1.72 |
+| 3 | Health | 2.20 | 2.30 | 2.40 | 2.50 | 2.60 | 2.70 | 2.70 | 2.80 |
+| 3 | Attack | 1.84 | 1.91 | 1.98 | 2.05 | 2.12 | 2.19 | 2.19 | 2.26 |
+| 3 | Hit and guard | 1.72 | 1.78 | 1.84 | 1.90 | 1.96 | 2.02 | 2.02 | 2.08 |
+| 4 | Health | Waystation | 2.80 | 2.90 | 3.00 | 3.10 | 3.20 | Camp | Tomb 3.30, the Creditor 3.50 |
+| 4 | Attack | Waystation | 2.26 | 2.33 | 2.40 | 2.47 | 2.54 | Camp | Tomb 2.61, the Creditor 2.75 |
+| 4 | Hit and guard | Waystation | 2.08 | 2.14 | 2.20 | 2.26 | 2.32 | Camp | Tomb 2.38, the Creditor 2.50 |
+
+- **Target:** each scale is set for the typical merc level at that point. That is 5 at the start, 10, 16 and 22 at the bosses of phases 1 to 3, and 28 at the tomb. See [levels over a run](#levels-over-a-run).
+- **Same matchup as before:** the steps follow the monster levels of the first draft. Those sat 3 under the typical mercs, the gap the director scores as even. Health, hit and guard grow as level made them grow. Attack is new.
+- **Today:** monsters run levels 2 to 9 in phase 1 and the boss is 10. The tomb's monsters are 34 and the Creditor 36. fit-final measured mercs at 7.0 to 7.2 against the phase 1 boss.
+- **On top:** a large monster's size, an elite's affixes and a mini-boss's bonus multiply on top of its area's scale. So do the rating and the director.
+- **Endless:** each phase adds 6 steps, as phases 2 and 3 do.
+
+### Bosses
+
+- **Fixed scale:** each phase's boss has one fixed scale, the Boss column above. Every boss of a phase's pool of four gets the same scale. It is set for four typical mercs, at level 10 in phase 1, 16 in phase 2 and 22 in phase 3.
+- **The path does not move it:** a party that took more fights meets the same boss and is stronger for it.
 
 ### The Creditor
 
-- **Level:** 30, the typical merc level at the tomb plus 2. The tomb is the only fight where the enemy stands above the mercs. `src/game/game/tomb.ts` sets it from the table, not as 2 above the tomb's monsters.
-- **Balance:** fit-final found that parties reaching the Creditor mostly beat it even 12 levels under it. Its souls, raised mercs and shrines carry the fight. The follow-up sim checks that a typical party at level 28 beats it in at least half of the runs that reach it. That is fit-final's target. If not, its level moves, not the mercs'.
+- **Fixed scale:** health 3.50, attack 2.75, hit and guard 2.50. That is step 25, 2 steps past the tomb's monsters.
+- **Balance:** the Creditor is balanced for four level-28 mercs, the typical party at the tomb. With correct picks, such a party beats it. `src/game/game/tomb.ts` sets its scale from this section, not as 2 levels above the tomb's monsters.
+- **Sim check:** the follow-up sim checks that a typical party at level 28 beats it. fit-final's target is a win in at least half of the runs that reach it. If not, the Creditor's scale moves, not the mercs' levels. fit-final found that parties reaching the Creditor mostly beat it even 12 levels under it, since its souls, raised mercs and shrines carry the fight.
 - **Sim faults first:** fit-final found the sim party wearing down in phase 2 and the bearer dying in a third of losses. Those are sim faults to fix before any number here is tuned.
+
+### In the code
+
+- **Spawn:** `spawnMonster` in `src/content/spawn.ts` takes a depth scale instead of a level. It builds the monster at level 1 and multiplies `maxHp`, `atkMin`, `atkMax`, `matkMin`, `matkMax`, `accuracy`, `evasion` and `softDef`.
+- **Depth:** `monsterLevel(index)` in `src/gen/stage` gives way to a scale read from the phase and column.
+- **Templates:** a monster's `hpPerLevel` is no longer read.
 
 ### What the player sees
 
-- **Levels:** a monster's level shows where it shows today. The compendium shows it once the kind is beaten.
+- **No level:** a monster shows no level, on the field, in its tooltip or in the compendium. No threat marker takes its place. A large monster's size and an elite's affix names already show which foes are harder.
+- **Depth:** the phase and column set a monster's scale, so the map already says how deep an area is. The signpost shows no scale.
 - **The bar:** each merc's experience bar fills with the area's kills and tops up on clearing it. A merc's level is the count of fight areas cleared, plus 5.
-- **No level gap shown:** the signpost does not show monster levels. The phase and column set them, so the map already says how deep an area is.
 
 ## What the docs change
 
 - [Phases](17-phases.md#area-themes): each phase's theme table points at its pairs here.
-- [The bestiary](13-bestiary.md#monsters-for-the-pairs): the 7 new monsters and the large size.
-- [The level director](15-director.md#difficulty-rating): the rating 8 floor.
+- [The bestiary](13-bestiary.md#monsters-for-the-pairs): the 7 new monsters and the large size. [Its mini-bosses](13-bestiary.md#mini-bosses) gain a line: Elite areas field none.
+- [The level director](15-director.md#difficulty-rating): the rating 8 floor, and the strength signal without monster levels.
 - [Overview](01-overview.md#difficulty-rating): the rating and which ratings are open.
+
+## Settled
+
+- **Monster levels:** none. The depth scale replaces them (maintainer, 2026-11-30).
+- **Elite areas:** no mini-boss and no champion. The extra large pack, elite affixes and the extra area effect are the challenge (maintainer, 2026-11-30).
+- **Penitent Slinger:** the Pilgrim Road's small monster. The Cloister keeps the Penitent.
+- **Traps at 100% from rating 7:** settled. From rating 7 a full-health merc dies to one trap hit. This replaces the 2026-11-29 "40%, no instant kill" rule for ratings 7 and 8 only (maintainer, 2026-11-30).
+- **The saved rating:** keeping the highest open rating between runs is not meta progression, since it gives no power (maintainer, 2026-11-30).
 
 ## Open choices
 
-- **Monster level gap:** 3 under the typical merc level, to match the director's even score. A gap of 2 would make every fight harder at rating 1.
-- **The Creditor at 30:** 2 above the typical mercs. fit-final's numbers suggest the fight stays winnable well under its level.
+- **Depth scale numbers:** 10% health, 7% attack and 6% hit and guard a step are first guesses. The follow-up sim tunes them.
 - **Large monster numbers:** 150% more health, 25% more attack, 10 more armor and 8 threat are first guesses.
-- **Weights:** small 1, large 5, elite +5, mini-boss 15, boss 30.
+- **Weights:** small 1, large 5, elite +5, boss 30.
 - **Elite area effects:** an Elite area rolls one more effect only from rating 2. At ratings 0 and 1 it has its mutator and no effect.
-- **Champion:** an Elite area whose pair has no doc 13 mini-boss takes "the <monster> Champion". The other choice is to design one mini-boss per large monster, 20 in all.
-- **Penitent Slinger:** no pair fields it. It could replace the Penitent as the Pilgrim Road's small monster, or be cut from areas.
 - **Hired mercs:** join at the lowest living merc's level. The other choice is the typical level for the column.
-- **Traps at 100% from rating 7:** the accepted draft has it. The 2026-11-29 trap decision chose 40% and no instant kill because a merc's death is permanent. At rating 7 a full-health merc dies to one trap hit.
 - **The Creditor's effect at rating 7:** "bosses" here includes the Creditor.
 - **Links with a locked rating:** start at the highest open rating. The other choice is to let a link start any rating, which opens the ladder to anyone with a link.
 - **No rewards by rating:** the Labyrinth's gold cut at Sorcerer is left out.
