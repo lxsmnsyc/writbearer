@@ -79,9 +79,11 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 - Superseded in part by the upgrade tiers decision below (2026-11-29). Build model B of `docs/design/16-builds.md` (build-variety, 2026-10-27), as in Aghanim's Labyrinth: each job has 4 spells known from level 1 and 1 innate passive. Each spell holds one elite upgrade, which changes how it works, kept for the run. Shards are the regular upgrades: they stack, 1 per merc level, each raising one spell a rank (1 to 10, capped at 1 + level / 2). Elite upgrades come from the Waystations of phases 2 to 4 and a Mastery road reward. No Auto spend: the player spends by hand. Doc 09's trees become the pool for spells and upgrades; synergies are dropped.
 - Road rewards and merc lives (maintainer, 2026-12-01), as Aghanim's Labyrinth.
   - **Rewards:** a fight's chest is Gold, Items or Lives. Cards, Materials and Respite are no longer rewards: players are not drawn to Cards or Materials, and a well-built healer fills Respite's place.
-  - **Lives:** at rating 1 every merc starts the run with 3 lives. Higher ratings start with fewer (doc 18 sets the steps).
+  - **Lives:** at rating 1 every merc starts the run with 3 lives. Higher ratings start with fewer.
   - **Lives reward:** a Lives chest gives 4 lives, and the player chooses which mercs get them.
   - **On death:** a merc with a life spends one and stands up after 10 seconds. A merc with none stays down until the area is cleared.
+  - **No permanent merc death:** a merc with no lives stands up when the area is cleared. This replaces "Mercs die permanently" (doc 01). The run still ends when the bearer dies.
+  - **Starting lives by rating:** 0 gives 4. 1 and 2 give 3. 3 and 4 give 2. 5 to 7 give 1. 8 gives 0.
 - Three phases, act 3 style (maintainer, 2026-12-01). Replaces "Four phases and run length" where they differ: four phases made the run too long.
   - **Run length:** 45 to 60 minutes. 8 areas a phase.
   - **Phases:** 1, the outskirts and the approach, ends at a boss from its pool. 2, the exterior of the capital, ends at a boss from its pool. 3, the interior of the capital and the palace, as Aghanim's act 3: a Waystation, fight areas, a Camp, then the Creditor's tomb. The Creditor is phase 3's boss; phase 3's old boss pool loses its place.
