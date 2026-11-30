@@ -71,7 +71,7 @@ import {
 import { DEFAULT_TOGGLES, Stance, setToggles } from '../../src/sim/ai/orders';
 import { SimEvents } from '../../src/sim/events';
 import { gainShare, topUp } from '../../src/sim/progress';
-import { closeArea, takeKillShare } from '../../src/game/spawn-steps/xp';
+import { areaDrained, closeArea, takeKillShare } from '../../src/game/spawn-steps/xp';
 import { fellTurned } from '../../src/sim/control';
 import Sim, { TICK } from '../../src/sim/sim';
 import { restoreAll } from '../../src/sim/strip';
@@ -1043,6 +1043,8 @@ export function simulateRun(options: RunOptions): RunResult {
       }
       result.fightTime += t;
       current = null;
+      // A failed Escort still levels the party when every monster the area rolled died
+      const drained = areaDrained(stage);
       // Given up or cleared, the area pays no more kills
       closeArea(stage);
       sim.spared = false;
@@ -1078,9 +1080,9 @@ export function simulateRun(options: RunOptions): RunResult {
         objective: node.objective ?? 'hunt',
         cleared: done ? 'played' : 'cap',
       });
-      // A cleared area gives each living merc a level; a capped one or a failed
-      // Escort is not cleared, as in the game (src/game/game/fight.ts).
-      levelUp(done && objective?.failed !== true ? living() : []);
+      // A cleared area gives each living merc a level; a capped one does not. A
+      // failed Escort gives one only when the kills filled the area (fight.ts).
+      levelUp(done && (objective?.failed !== true || drained) ? living() : []);
       if (done && objective?.failed !== true) {
         // The road reward's Respite mends the party, and the chest holds
         // potions and gold

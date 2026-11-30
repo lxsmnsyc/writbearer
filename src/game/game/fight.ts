@@ -6,7 +6,7 @@ import type { Item } from '../../sim/item';
 import type { Stage } from '../../gen/stage';
 import { typicalLevel } from '../../gen/layers';
 import { topUp } from '../../sim/progress';
-import { closeArea } from '../spawn-steps/xp';
+import { areaDrained, closeArea } from '../spawn-steps/xp';
 import {
   CHALLENGE_NAME,
   MUTATOR_NAME,
@@ -107,15 +107,18 @@ export function checkObjective(g: GameState): void {
     g.shake = Math.max(g.shake, 3);
     g.say('It was no camp. They close in from every side!');
   }
+  // After a failed Escort the kills keep paying; the last one tops the party up.
+  if (o?.failed && g.bearer.alive && areaDrained(g.stage)) {
+    levelMercs(g);
+  }
   if (!o || !g.bearer.alive || !done) {
     return;
   }
   g.views.snap(g.sim);
   if (o.failed) {
-    // A failed Escort opens the way on, and pays nothing.
+    // A failed Escort opens the way on, with no chest and no offers. Its kills
+    // still pay, and the last one fills the level (above).
     g.bonusMet = g.bonus ? false : null;
-    // No level for a failed Escort. To give one, call levelMercs(g) here.
-    closeArea(g.stage);
     reportArea(g, o.kind, false);
     g.say('Too many refugees were lost. The way on is open, but nothing is owed.');
     return;

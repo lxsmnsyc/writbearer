@@ -12,6 +12,8 @@ import type { SpawnContext } from '../area-spawn';
 interface AreaXp {
   total: number;
   given: number;
+  // The weight of the monsters killed so far, whatever the cap let them give
+  taken: number;
   // Set once the area is cleared or given up: later kills pay nothing
   closed: boolean;
   // Seconds of the sim when the area was first seen: its packs spawn then
@@ -78,7 +80,7 @@ export default function step(unit: Unit, ctx: SpawnContext, sim: Sim): void {
   }
   let area = areas.get(stage);
   if (!area) {
-    area = { total: crowdsOf(stage), given: 0, closed: false, at: sim.time };
+    area = { total: crowdsOf(stage), given: 0, taken: 0, closed: false, at: sim.time };
     areas.set(stage, area);
   }
   const weight = weightOf(unit, ctx);
@@ -104,8 +106,10 @@ export function takeKillShare(unit: Unit): number {
   if (area.closed || weight <= 0 || area.total <= 0) {
     return 0;
   }
+  area.taken += weight;
   const share = Math.min(weight / area.total, 1, KILLS_MOST - area.given);
   if (share <= 0) {
+    owners.delete(unit);
     return 0;
   }
   area.given += share;
@@ -119,4 +123,10 @@ export function closeArea(stage: Stage): void {
   if (area) {
     area.closed = true;
   }
+}
+
+/** Whether every monster the area rolled is dead and the area is still open. */
+export function areaDrained(stage: Stage): boolean {
+  const area = areas.get(stage);
+  return area !== undefined && !area.closed && area.total > 0 && area.taken >= area.total - 1e-6;
 }

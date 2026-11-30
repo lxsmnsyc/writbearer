@@ -1,7 +1,7 @@
 ---
 id: escort-xp
 title: A failed Escort keeps paying kill experience
-status: todo
+status: done
 priority: must
 type: fix
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 64000
 owns:
   - src/game/spawn-steps/xp.ts
   - test/sim/area-xp.test.ts

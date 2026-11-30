@@ -201,15 +201,35 @@ describe('experience per area', () => {
     expect(first.mercs[0].xp).toBe(0);
   });
 
-  it('gives a failed Escort no level and forfeits its partial kills', () => {
+  it('keeps paying kills after a failed Escort, and fills exactly one level', () => {
     const { sim, g, mercs } = area();
     const [a, b] = monsters(sim);
     slay(sim, a);
+    const before = mercs[0].xp;
     Object.assign(g.objective ?? {}, { failed: true });
     checkObjective(g);
     expect(mercs[0].level).toBe(7);
+    expect(mercs[0].xp).toBe(before);
     slay(sim, b);
     expect(mercs[0].level).toBe(7);
+    expect(mercs[0].xp).toBeGreaterThan(before);
+    for (const m of monsters(sim).filter((u) => u.alive)) {
+      slay(sim, m);
+    }
+    checkObjective(g);
+    expect(mercs[0].level).toBe(8);
+    expect(mercs[0].xp).toBe(0);
+  });
+
+  it('gives a failed Escort no offers and no chest', () => {
+    const { sim, g } = area();
+    Object.assign(g.objective ?? {}, { failed: true });
+    for (const m of monsters(sim)) {
+      slay(sim, m);
+    }
+    checkObjective(g);
+    expect(g.offers).toEqual([]);
+    expect(g.prize).toBeNull();
   });
 
   it('gives nothing for a called monster', () => {
