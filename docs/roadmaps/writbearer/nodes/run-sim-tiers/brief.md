@@ -1,7 +1,7 @@
 ---
 id: run-sim-tiers
 title: Run the simulation on the upgrade tiers and drop the v2 helpers
-status: todo
+status: active
 priority: must
 type: feature
 outline: false
