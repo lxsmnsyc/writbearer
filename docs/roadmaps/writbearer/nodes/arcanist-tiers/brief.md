@@ -66,3 +66,6 @@ Replace the Arcanist's 12 elite upgrades with its 12 legendaries (3 per spell) a
 - Where tier-lines lists a number that exists in no code for this job, add it in the job module as a named constant.
 - Import `castLinked`, `isLinkedCast` and `countOf` from `src/sim/links.ts` (contract builds v4). Importing `src/sim/builds.ts` from a job module is an import cycle.
 - The shared asserts in `test/content/jobs.test.ts` and `test/sim/builds.test.ts` handle every job on the tiers. Do not edit them beyond your job's line. You may edit `test/sim/spell-impact.test.ts` for this job's cases only.
+- Two lines that grow the same number must add, not override each other: read the total in one place (for example `0.5*countOf(u,'a') + countOf(u,'b')`), not one wrapper per line.
+- `isLinkedCast(u, spell)` is true for every link into that spell. To mark a legendary's own repeats, use a module-level `WeakSet<Unit>` or a depth counter.
+- The engine has ground walls (`Nav.block` in `src/sim/nav.ts`, zones with `blocks: true`) and zone looks in `src/render/zones.ts`. Reuse an existing zone `kind` so a zone is visible.
