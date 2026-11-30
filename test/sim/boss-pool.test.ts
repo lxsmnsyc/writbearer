@@ -85,9 +85,9 @@ describe('boss pools', () => {
 
   it('spawns the layer boss with no id, and a named one by id', () => {
     const sim = new Sim(1);
-    expect(spawnBoss(sim, 1, 10, 5, 5).kind).toBe('gatekeeper');
-    expect(spawnBoss(sim, 1, 10, 5, 5, 'abbess').kind).toBe('abbess');
-    expect(spawnBoss(sim, 0, 10, 5, 5, 'drownedReeve').kind).toBe('broodMother');
-    expect(spawnBoss(sim, 2, 10, 5, 5).kind).toBe('hollowedSaint');
+    expect(spawnBoss(sim, 1, 5, 5).kind).toBe('gatekeeper');
+    expect(spawnBoss(sim, 1, 5, 5, 'abbess').kind).toBe('abbess');
+    expect(spawnBoss(sim, 0, 5, 5, 'drownedReeve').kind).toBe('broodMother');
+    expect(spawnBoss(sim, 2, 5, 5).kind).toBe('hollowedSaint');
   });
 });

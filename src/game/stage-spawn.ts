@@ -4,6 +4,7 @@ import { spawnBoss } from '../content/bosses';
 import { MINI_BOSSES, spawnMiniBoss } from '../content/minibosses';
 import { spawnDisguisedAssassin, spawnMonster, spawnRefugee } from '../content/roster';
 import { type Stage, monsterLevel } from '../gen/stage';
+import { phaseOf } from '../gen/layers';
 import type Sim from '../sim/sim';
 import type Unit from '../sim/unit';
 import { spawnTagged } from './area-spawn';
@@ -91,11 +92,11 @@ export function spawnStage(sim: Sim, stage: Stage): Unit | null {
     const spawnOne = i === assassin ? spawnDisguisedAssassin : spawnRefugee;
     spawnOne(sim, monsterLevel(stage.index), r.x, r.z);
   });
-  // A boss stands a level above the layer's last packs would.
+  // A boss has fixed stats; endless scales it by its own phase's multiplier.
   const at = stage.boss;
   return at
     ? spawnTagged('placed', () =>
-        spawnBoss(sim, stage.biome, monsterLevel(stage.index) + 1, at.x, at.z, stage.bossId),
+        spawnBoss(sim, stage.biome, at.x, at.z, stage.bossId, phaseOf(stage.index)),
       )
     : null;
 }

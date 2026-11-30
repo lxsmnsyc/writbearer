@@ -128,3 +128,10 @@ Machine time and reading traces; small code change. M.
 
 - Gate: the maintainer picks numbers from the proposals before tuning starts (cc-tuning).
 - Keep raw outputs in `nodes/fit-story/reports/`, as fit-final did.
+
+## Orchestrator notes (2026-11-30)
+
+- From boss-stats: the Abbess test checks only that three mercs win (her Penitents spawned at level 1). Restore the two-merc check once summons have stats.
+- From boss-stats: a no-Cleric trio needed 4 levels over the Hollowed Saint's set level (1 of 6 wins at level). Check her balance.
+- Endless scales bosses but not their summons.
+- From area-xp: a failed Escort gives no level; the maintainer rules on it.

@@ -1,7 +1,6 @@
 // The end of the run at the Creditor's tomb: the seal breaks, the bearer
 // becomes the Creditor, and the last fight ends sealed or risen.
 import { Side } from '../../sim/types';
-import { monsterLevel } from '../../gen/stage';
 import { reveal } from '../../content/creditor';
 import type GameState from './state';
 import { names } from './areas';
@@ -25,8 +24,7 @@ export function breakSeal(g: GameState): void {
   ) {
     return;
   }
-  const level = monsterLevel(g.stageIndex) + 2;
-  const r = reveal(g.sim, g.bearer, level, g.souls);
+  const r = reveal(g.sim, g.bearer, g.souls);
   g.finale = { creditor: r.creditor, ending: null };
   g.boss = r.creditor;
   g.select(null);

@@ -5,6 +5,7 @@ import BLIGHT from './blight';
 import CREDITOR from './creditor';
 import DROWNED from './drowned';
 import HOLLOWED from './hollowed';
+import BOSS_TEMPLATES from '../bosses/templates';
 import { MONSTER_DEFS } from './defs';
 import { type PairKind, isPairKind } from './defs/kinds';
 
@@ -23,10 +24,10 @@ export const MONSTERS = {
   mite: BLIGHT.mite,
   crawler: BLIGHT.crawler,
   bloat: BLIGHT.bloat,
-  broodMother: BLIGHT.broodMother,
-  gatekeeper: OLD_KING.gatekeeper,
-  abbess: CHURCH.abbess,
-  hollowedSaint: CHURCH.hollowedSaint,
+  broodMother: BOSS_TEMPLATES.broodMother,
+  gatekeeper: BOSS_TEMPLATES.gatekeeper,
+  abbess: BOSS_TEMPLATES.abbess,
+  hollowedSaint: BOSS_TEMPLATES.hollowedSaint,
   creditor: CREDITOR.creditor,
   ossuaryPriest: CHURCH.ossuaryPriest,
   titheTaker: CHURCH.titheTaker,

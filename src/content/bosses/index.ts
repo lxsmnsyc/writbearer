@@ -5,6 +5,7 @@ import ABBESS from './abbess';
 import BROOD_MOTHER from './brood-mother';
 import GATEKEEPER from './gatekeeper';
 import HOLLOWED_SAINT from './hollowed-saint';
+import { bossScale } from './shared';
 import type { BossDef } from './types';
 
 export type { BossDef } from './types';
@@ -62,15 +63,20 @@ export function rollBoss(
   return resolveBoss(rng.pick(endless ? ALL : poolOf(depth)), built);
 }
 
-/** Spawns a boss by id, or the phase's first boss when there is no id. */
+/**
+ * Spawns a boss by id, or the phase's first boss when there is no id. A boss
+ * has no level. `areaPhase` is the phase of the area it stands in, which
+ * only matters in endless: the boss takes its own phase's stats times that
+ * phase's scale.
+ */
 export function spawnBoss(
   sim: Sim,
-  layer: number,
-  level: number,
+  phase: number,
   x: number,
   z: number,
   id?: string,
+  areaPhase = phase,
 ): Unit {
-  const def = BOSSES.get(resolveBoss(id ?? poolOf(layer)[0])) ?? BROOD_MOTHER;
-  return def.spawn(sim, level, x, z);
+  const def = BOSSES.get(resolveBoss(id ?? poolOf(phase)[0])) ?? BROOD_MOTHER;
+  return def.spawn(sim, x, z, bossScale(areaPhase, def.phase));
 }

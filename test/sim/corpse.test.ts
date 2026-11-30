@@ -89,7 +89,7 @@ describe('corpses', () => {
     const rested = fallen(sim);
     const open = fallen(sim);
     layToRest(rested);
-    const r = reveal(sim, bearer, 36, 0);
+    const r = reveal(sim, bearer, 0);
     expect(r.raised).toEqual([open]);
     expect(rested.alive).toBe(false);
   });

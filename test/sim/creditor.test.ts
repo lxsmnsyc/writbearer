@@ -14,7 +14,7 @@ const killed = (sim: Sim, m: Unit, blow: number): void => {
   spawnMonster(sim, 'mite', 1, 29, 23).hit(m, { kind: DamageKind.True, fixed: blow });
 };
 
-// Four level 32 mercs against the level 36 Creditor, `dead` of them lying
+// Four level 28 mercs against the Creditor, `dead` of them lying
 // dead at the reveal. Returns whether the Creditor fell.
 function fight(seed: number, dead: number, souls: number): boolean {
   const sim = new Sim(seed);
@@ -22,7 +22,7 @@ function fight(seed: number, dead: number, souls: number): boolean {
   const bearer = spawnBearer(sim, 15, 12);
   const jobs: Offer['kind'][] = ['vanguard', 'ranger', 'cleric', 'ranger'];
   const mercs = jobs.map((job, i) => {
-    const m = spawnMerc(sim, job, 32, 13 + (i % 2) * 4, 10 + i);
+    const m = spawnMerc(sim, job, 28, 13 + (i % 2) * 4, 10 + i);
     spendAll(m);
     return m;
   });
@@ -30,7 +30,7 @@ function fight(seed: number, dead: number, souls: number): boolean {
     m.hp = 1;
     killed(sim, m, 1);
   }
-  const r = reveal(sim, bearer, 36, souls);
+  const r = reveal(sim, bearer, souls);
   sim.run(300, () => !r.creditor.alive || sim.living(Side.Party).length === 0);
   return !r.creditor.alive;
 }
@@ -41,9 +41,9 @@ describe('the seal breaking', () => {
   it('turns the bearer into the Creditor, stronger for every soul', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 10, 10);
-    const plain = reveal(sim, bearer, 36, 0).creditor;
+    const plain = reveal(sim, bearer, 0).creditor;
     const sim2 = new Sim(1);
-    const fed = reveal(sim2, spawnBearer(sim2, 10, 10), 36, 5).creditor;
+    const fed = reveal(sim2, spawnBearer(sim2, 10, 10), 5).creditor;
     expect(sim.bearer).toBeNull();
     expect(sim.units.has(bearer)).toBe(false);
     expect(plain.side).toBe(Side.Monster);
@@ -66,7 +66,7 @@ describe('the seal breaking', () => {
     killed(sim, torn, 100000);
     coward.morale = 20;
     expect(moraleOf(coward)).toBe(Morale.Low);
-    const r = reveal(sim, bearer, 36, 0);
+    const r = reveal(sim, bearer, 0);
     expect(r.raised).toEqual([dead]);
     expect(dead.alive).toBe(true);
     expect(dead.side).toBe(Side.Monster);
@@ -80,7 +80,7 @@ describe('the seal breaking', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 10, 13, 10);
-    const r = reveal(sim, bearer, 36, 0);
+    const r = reveal(sim, bearer, 0);
     sim.run(1);
     expect(merc.target).toBe(r.creditor);
   });

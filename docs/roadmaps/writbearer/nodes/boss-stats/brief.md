@@ -1,7 +1,7 @@
 ---
 id: boss-stats
 title: Fixed stats for the bosses and the Creditor
-status: active
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 220000
 owns:
   - src/content/bosses/abbess.ts
   - src/content/bosses/brood-mother.ts

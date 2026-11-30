@@ -86,8 +86,6 @@ export interface Levers {
   curve?: number;
   // Monster levels gained per area index (default 1, as `monsterLevel`)
   growth?: number;
-  // The Creditor's level, in place of 2 above the tomb's monster level
-  creditorLevel?: number;
   // The share of today's threat budget growth per area an area keeps: 1 is
   // the game's, 0 holds every area to the first area's budget (default 1)
   threat?: number;
@@ -122,15 +120,9 @@ export function threatScale(index: number, threat = 1): number {
   return (first + (areaBudget(index, false) - first) * threat) / areaBudget(index, false);
 }
 
-/** The Creditor's level after `phases` phases: 2 above the tomb's monsters, as the game has it. */
-export function creditorLevelOf(phases: number, levers: Levers = {}): number {
-  return levers.creditorLevel ?? levelAt(tombIndexOf(phases), levers.growth) + 2;
-}
-
 /** What happened at the Creditor, for a run that reached the tomb. */
 export interface FinalResult {
   beat: boolean;
-  creditorLevel: number;
   // Mean level of the living mercs as the seal breaks, and how many
   mercLevel: number;
   alive: number;
@@ -150,7 +142,6 @@ export interface PhaseResult {
   reachedBoss: boolean;
   beatBoss: boolean;
   bossId: string;
-  bossLevel: number;
   // Mean level of the living mercs as the boss fight begins
   mercLevelAtBoss: number | null;
   // Share of the party's mercs alive as the boss fight begins
@@ -281,11 +272,6 @@ function focusCard(merc: Unit, offer: readonly Upgrade[]): Upgrade {
     }
   }
   return best;
-}
-
-/** A phase's boss level: one above the monsters of its last column. */
-export function bossLevelOf(phase: number, growth = 1): number {
-  return levelAt(phase * AREAS_PER_LAYER + AREAS_PER_LAYER - 1, growth) + 1;
 }
 
 /** Spends every shard, each on the first spell below the rank cap. */
@@ -458,7 +444,6 @@ function playFinal(
   sim: Sim,
   streams: RunStreams,
   phases: number,
-  level: number,
   souls: number,
   pack: Pack,
   mercs: readonly Unit[],
@@ -475,7 +460,7 @@ function playFinal(
     sim.tick();
   }
   const living = mercs.filter((m) => m.alive);
-  const r = reveal(sim, bearer, level, souls);
+  const r = reveal(sim, bearer, souls);
   const c = r.creditor;
   let fight = 0;
   for (; fight < BOSS_CAP && c.alive && sim.living(Side.Party).length > 0; fight += TICK) {
@@ -490,7 +475,6 @@ function playFinal(
   return {
     result: {
       beat: !c.alive,
-      creditorLevel: level,
       mercLevel: living.reduce((n, m) => n + m.level, 0) / Math.max(1, living.length),
       alive: living.length,
       souls,
@@ -572,7 +556,6 @@ export function simulateRun(options: RunOptions): RunResult {
       reachedBoss: false,
       beatBoss: false,
       bossId: atTomb ? 'creditor' : bossId,
-      bossLevel: atTomb ? creditorLevelOf(phases, levers) : bossLevelOf(phase, growth),
       mercLevelAtBoss: null,
       aliveAtBoss: null,
       mercsLost: 0,
@@ -616,7 +599,7 @@ export function simulateRun(options: RunOptions): RunResult {
         result.aliveAtBoss = lv.length / Math.max(1, mercs.length);
       }
       if (isBoss && atTomb) {
-        const f = playFinal(sim, streams, phases, result.bossLevel, souls, pack, mercs);
+        const f = playFinal(sim, streams, phases, souls, pack, mercs);
         final = f.result;
         result.fightTime += f.t;
         options.trace?.(
@@ -742,7 +725,6 @@ export interface PhaseRow {
   // the share of the party alive
   meanMercLevel: number | null;
   meanAliveAtBoss: number | null;
-  bossLevel: number;
   // Means over the runs that entered the phase, null if none did
   meanMercsLost: number | null;
   meanBearerLow: number | null;
@@ -769,7 +751,6 @@ export interface Report {
 
 /** The Creditor fight over a run set. */
 export interface FinalRow {
-  creditorLevel: number;
   // Runs that reached the tomb, and that sealed the Creditor
   reached: number;
   beat: number;
@@ -821,10 +802,6 @@ export function report(
         atBoss.flatMap((p) => (p.mercLevelAtBoss === null ? [] : [p.mercLevelAtBoss])),
       ),
       meanAliveAtBoss: mean(atBoss.flatMap((p) => (p.aliveAtBoss === null ? [] : [p.aliveAtBoss]))),
-      bossLevel:
-        levers.final === true && phase === last
-          ? creditorLevelOf(phases, levers)
-          : bossLevelOf(phase, levers.growth),
       meanMercsLost: mean(here.map((p) => p.mercsLost)),
       meanBearerLow: mean(here.map((p) => p.bearerLow)),
       meanFightTime: mean(here.map((p) => p.fightTime)),
@@ -834,7 +811,6 @@ export function report(
   const final: FinalRow | null =
     levers.final === true
       ? {
-          creditorLevel: creditorLevelOf(phases, levers),
           reached: finals.length,
           beat: finals.filter((f) => f.beat).length,
           meanMercLevel: mean(finals.map((f) => f.mercLevel)),
@@ -905,12 +881,12 @@ export function formatReport(title: string, r: Report): string {
     '',
     `${r.runs} runs, ${r.won} won. Ends: bearer died ${r.ends.bearer}, party died ${r.ends.party}, boss outlasted ${r.ends['boss-time']}.`,
     '',
-    '| Phase | Enter | Reach boss | Beat boss | Living merc level at boss | Mercs alive at boss | Boss level | Mercs lost | Bearer low | Fight time (s) |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Phase | Enter | Reach boss | Beat boss | Living merc level at boss | Mercs alive at boss | Mercs lost | Bearer low | Fight time (s) |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const row of r.rows) {
     lines.push(
-      `| ${row.phase} | ${pct(row.entered, r.runs)} | ${pct(row.reached, r.runs)} | ${pct(row.beat, r.runs)} | ${fixed(row.meanMercLevel)} | ${pct(row.meanAliveAtBoss, 1)} | ${row.bossLevel} | ${fixed(row.meanMercsLost, 2)} | ${pct(row.meanBearerLow, 1)} | ${fixed(row.meanFightTime, 0)} |`,
+      `| ${row.phase} | ${pct(row.entered, r.runs)} | ${pct(row.reached, r.runs)} | ${pct(row.beat, r.runs)} | ${fixed(row.meanMercLevel)} | ${pct(row.meanAliveAtBoss, 1)} | ${fixed(row.meanMercsLost, 2)} | ${pct(row.meanBearerLow, 1)} | ${fixed(row.meanFightTime, 0)} |`,
     );
   }
   const cleared = Object.entries(r.objectives)
@@ -923,7 +899,7 @@ export function formatReport(title: string, r: Report): string {
   if (f) {
     lines.push(
       '',
-      `Creditor (level ${f.creditorLevel}): reached ${pct(f.reached, r.runs)}, beaten ${pct(f.beat, r.runs)} (${f.beat} of ${f.reached} that reached it). At the seal: living merc level ${fixed(f.meanMercLevel)}, mercs alive ${fixed(f.meanAlive)}, souls ${fixed(f.meanSouls)}, raised ${fixed(f.meanRaised)}, fight ${fixed(f.meanTime, 0)} s.`,
+      `Creditor: reached ${pct(f.reached, r.runs)}, beaten ${pct(f.beat, r.runs)} (${f.beat} of ${f.reached} that reached it). At the seal: living merc level ${fixed(f.meanMercLevel)}, mercs alive ${fixed(f.meanAlive)}, souls ${fixed(f.meanSouls)}, raised ${fixed(f.meanRaised)}, fight ${fixed(f.meanTime, 0)} s.`,
     );
   }
   lines.push(
