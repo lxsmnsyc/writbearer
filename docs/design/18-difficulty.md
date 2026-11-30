@@ -1,14 +1,14 @@
 # Difficulty
 
-Draft for the maintainer's review. It designs three decisions of 2026-11-30 from `docs/roadmaps/writbearer/GOAL.md`, under "Four phases and run length". They are the monster pair of each area theme, the difficulty rating from 0 to 8, and one level per fight area. It also says what scales monsters by depth, since monsters have no level. four-phases and the run sim's follow-up are refined after review.
+Draft for the maintainer's review. It designs three decisions of 2026-11-30 from `docs/roadmaps/writbearer/GOAL.md`, under "Four phases and run length". They are the monster pair of each encounter, the difficulty rating from 0 to 8, and one level per fight area. It also says how strong monsters are, since monsters have no level and there is no depth scale. four-phases and the run sim's follow-up are refined after review.
 
 ## Summary
 
-- **Pairs:** each of the 20 area themes of [phases](17-phases.md#area-themes) fields one large monster and one small monster. Seven of the 20 large monsters are new. See [monster pairs](#monster-pairs).
+- **Pairs:** each of the 32 encounters of [phases](17-phases.md#encounters) fields one large monster and one small monster. The 64 monsters are all different. 32 are in the game or designed in doc 13, and 32 are new. See [monster pairs](#monster-pairs).
 - **Area effects:** 12 effects on every enemy of an area, and 4 more on its large monsters only. Ratings 2 to 8 roll 1 to 4 of them on every fight area. See [area effects](#area-effects).
 - **Rating:** 0 is easy, 1 is the base game, and each step from 2 to 8 adds a change every run meets. Ratings 0 and 1 start open. Beating the Creditor at rating N opens N+1. See [the rating](#the-rating).
 - **Experience:** every fight area gives each living merc exactly one level, from its kills and the rest on clearing it. A typical run enters the bosses at levels 10, 16 and 22, and the tomb at 28. See [experience per area](#experience-per-area).
-- **Monster strength:** monsters have no level. A depth scale by phase and column multiplies their health, attack, accuracy, evasion and soft defense, so fights match the typical merc level. Bosses and the Creditor have fixed scales. See [monster strength](#monster-strength).
+- **Monster strength:** monsters have no level and no depth scale. Each monster's stats are written for its phase, inside the phase's stat band. Within a phase only the threat budget rises. Bosses and the Creditor have fixed stats. Endless multiplies a repeated phase's stats by one number. See [monster strength](#monster-strength).
 
 ## How the Labyrinth does it
 
@@ -24,105 +24,118 @@ This game keeps the pairs, the effects and the ladder. It leaves out lives, gold
 
 ## Monster pairs
 
-Each themed area fields one pair. The large monster stands close to a mini-boss and leads. The small monster is the swarm, the large one's summons and the area's waves. A theme's look and layout stay as doc 17 has them.
+Each encounter fields one pair. The large monster stands close to a mini-boss and leads. The small monster is the swarm, the large one's summons and the area's waves. An encounter's name, look and layout are in [doc 17](17-phases.md#encounters).
 
 ### Sizes
 
-- **Large:** a monster's size is part of its kind. A large monster has 150% more health, 25% more attack and 10 more armor than a plain monster at the same depth. It is drawn 1.5 times larger. It costs 8 threat.
-- **Mini-boss for scale:** a mini-boss has 250% more health, 40% more attack and 20 more armor (`src/content/minibosses.ts`). A large monster sits between a plain monster and a mini-boss.
-- **Small:** a small monster keeps its stats and threat as `THREAT` in `src/gen/stage/packs.ts` has them.
-- **Captain:** every large monster is its pack's captain. While it lives and is aware, it calls 2 of its theme's small monsters every 12 seconds, up to 6 alive at once. This is the existing captain rule (`appointCaptains`), made fixed for large monsters.
+- **Large:** a large monster's stats come from its phase's large band in [stat bands](#stat-bands). It is drawn 1.5 times larger. It costs 8 threat.
+- **Signature:** each large monster has one signature ability, named in its row. It is what the encounter asks the party to answer.
+- **Small:** a small monster's stats come from its phase's small band. It has at most one simple trait, and some only attack. Its threat is 1 for a swarm kind such as the Mite, 3 for a soldier kind, and 2 for the rest. Built monsters keep their `THREAT` in `src/gen/stage/packs.ts`.
+- **Captain:** every large monster is its pack's captain. While it lives and is aware, it calls 2 of its encounter's small monsters every 12 seconds, up to 6 alive at once. This is the existing captain rule (`appointCaptains`), made fixed for large monsters.
+- **Mini-boss for scale:** a mini-boss has 250% more health, 40% more attack and 20 more armor than its base monster (`src/content/minibosses.ts`). A large monster's band sits between the small band and that.
 
 ### Phase 1 pairs
 
-| Theme | Large | Small | Why |
+| Encounter | Large | Small | Why |
 |---|---|---|---|
-| Burned Village | Gibbet Keeper (new) | Husk | An executioner of the guard calls the hanged townsfolk up from the gallows. |
-| Blighted Wood | Rotwood (new) | Mite | A walking dead tree drops Mites when struck. |
-| Drowned Fen | Drowned Wailer (designed, not built) | Bloat | A drowned giant draws the Bloats out of the water. |
+| Burned Village | Gibbet Keeper (designed) | Husk | An executioner of the guard calls the hanged townsfolk up from the gallows. |
+| Blighted Wood | Rotwood (designed) | Mite | A walking dead tree drops Mites when struck. |
+| Drowned Fen | Drowned Wailer (designed) | Bloat | A drowned giant draws the Bloats out of the water. |
 | Pilgrim Road | Cantor | Penitent Slinger | The Church's first keepers sing while pilgrims sling stones from the roadside. |
-| The Rim | Chain Warden (designed, not built) | Hollow soldier | The guard holds the edge, and the Warden hooks the bearer toward its squad. |
+| The Rim | Chain Warden (designed) | Hollow soldier | The guard holds the edge, and the Warden hooks the bearer toward its squad. |
+| Carrion Field | Grave Gorger (new) | Carrion Moth (designed) | A Blight beast feeds on the old war's dead while the moths swarm the lantern. |
+| Tithe Barn | Tithe Bailiff (new) | Tithe-Taker | The Church's bailiff guards the tithe, and its takers run for the party's pack. |
+| Mill Weir | Drowned Miller (new) | Weir Leech (new) | A drowned miller rolls its stone down the race, and leeches fill the water. |
 
 ### Phase 2 pairs
 
-| Theme | Large | Small | Why |
+| Encounter | Large | Small | Why |
 |---|---|---|---|
 | Cliff Terraces | Hollow Shieldbearer | Hollow Archer | Archers shoot from behind the tower shield. |
-| Chasm Bridges | Rift Vulture (designed, not built) | Crawler | Crawlers swarm the bridges while the vulture dives. |
-| Siege Lines | Siege Captain (new) | Hollow soldier | The captain's banner holds the soldiers on the line. |
-| Necropolis | Ossuary Priest | Husk | The priest raises the dead as Husks. |
-| Blight Seam | Blight Mound (new) | Mite | A heap of Blight in the rock buds Mites. |
+| Chasm Bridges | Rift Vulture (designed) | Crawler | Crawlers swarm the bridges while the vulture dives. |
+| Siege Lines | Siege Captain (designed) | Hollow Pikeman (new) | The captain's banner holds the pikes on the line. |
+| Necropolis | Ossuary Priest | Bone Thrall (new) | The priest raises the dead as Thralls. |
+| Blight Seam | Blight Mound (designed) | Seam Grub (new) | A heap of Blight in the rock buds grubs. |
+| Ember Kilns | Kiln Brute (new) | Ember Husk (new) | The guard's forge-hand throws slag among the burned stokers. |
+| Signal Towers | Beacon Keeper (new) | Hollow Runner (new) | The keeper's beacon wakes the line, and runners carry the word. |
+| Plague Pits | Pyre Monk (new) | Gravedigger (new) | The Church burns the capital's dead outside its walls. |
 
 ### Phase 3 pairs
 
-| Theme | Large | Small | Why |
+| Encounter | Large | Small | Why |
 |---|---|---|---|
-| Flooded Cellars | Drowned Bell | Husk | The bell rings Dread over the drowned. |
+| Flooded Cellars | Drowned Bell | Bilge Rat (new) | The bell rings Dread through the cellars, and rats swarm the water. |
 | Cloister | Flagellant | Penitent | The whipping monk leads the flock. |
-| Sunken Streets | Confessor | Tithe-Taker | The Confessor chains a merc's weapon while thieves run for the pack. |
-| Barracks | Hollow Halberdier (new) | Hollow soldier | The guard's drill hall, with a halberd that sweeps the front. |
+| Sunken Streets | Confessor | Chain Acolyte (new) | The Confessor chains a merc's weapon while its acolytes close in. |
+| Barracks | Hollow Halberdier (designed) | Hollow Crossbowman (new) | The guard's drill hall, with a halberd that sweeps the front and bolts from the back. |
 | Hollowed Warrens | Whisperer | the Hollowed | The Whisperer drives the Hollowed with Dread. |
+| Cistern | Drowned Diver (new) | Cistern Eel (new) | The diver rises under the party, and eels shock whoever wades. |
+| Scriptorium | Inquisitor (new) | Scribe (new) | The Church's judge brands a merc while its scribes throw ink. |
+| Hollowed Market | Hollowed Butcher (new) | Hollowed Urchin (new) | The first Hollowed hunt the streets among the stalls. |
 
 ### Phase 4 pairs
 
-| Theme | Large | Small | Why |
+| Encounter | Large | Small | Why |
 |---|---|---|---|
-| Palace Plazas | Hollowed Noble (new) | the Hollowed | A mad courtier holds court over the Hollowed in the plazas. |
-| Throne Halls | Gilded Effigy | Hollow soldier | The Old King's statues wake among his last guard. |
-| Cathedral of the Seal | Censer-Bearer (new) | Penitent | The censer's smoke hides the Church's last stand. |
-| Dark Gardens | Skulker | Crown-Moth (designed, not built) | The moths put out the light, and the Skulker strikes in the dark. |
-| Royal Crypts | Revenant Knight | Husk | Dead captains in full plate keep the crypts' dead. |
+| Palace Plazas | Hollowed Noble (designed) | Hollowed Courtier (new) | A mad courtier holds court over the Hollowed in the plazas. |
+| Throne Halls | Gilded Effigy | Royal Guardsman (new) | The Old King's statues wake among his last guard. |
+| Cathedral of the Seal | Censer-Bearer (designed) | Seal Zealot (new) | The censer's smoke hides the Church's last stand. |
+| Dark Gardens | Skulker | Crown-Moth (designed) | The moths put out the light, and the Skulker strikes in the dark. |
+| Royal Crypts | Revenant Knight | Crypt Shade (new) | Dead captains in full plate keep the crypts' shades. |
+| Royal Kennels | Kennel Beast (new) | Hollowed Hound (new) | The Old King's hounds, Hollowed with their masters. |
+| Armory | Royal Armorer (new) | Hollow Squire (new) | The armorer tempers the guard's plate as its squires fight. |
+| Reliquary | Reliquary Bearer (new) | Chorister (new) | The Church carries its relics to the seal while its choir sings. |
 
-- **Distinct large monsters:** each of the 20 large monsters leads one theme only.
-- **Repeated small monsters:** a small monster may serve several themes, as the Labyrinth reuses its small creeps. Within a phase, the 5 small monsters are different, except the Hollowed in phase 4 while Crown-Moths are not built.
+- **Exclusive:** each of the 64 monsters belongs to one encounter and appears in no other encounter, wave, mob or mutator pack.
+- **Where each comes from:** 20 are in the game. 12 are designed in doc 13 but not built: the Drowned Wailer, Chain Warden, Rift Vulture, Carrion Moth and Crown-Moth, and the 7 of this doc's first draft. 32 are new.
+- **New monsters:** one row each in [the bestiary](13-bestiary.md#monsters-for-the-pairs), with faction, encounter, what it does, element and answer, and an art row on an existing rig.
 
-### New monsters
+### Changes to monsters already designed
 
-One line each. [The bestiary](13-bestiary.md#monsters-for-the-pairs) holds them with faction, element and answer.
-
-- **Gibbet Keeper:** a hooded executioner with a great axe. Its chop lands along a 3 tile line shown first, and it calls Husks up from the gallows.
-- **Rotwood:** a dead tree walking under the Blight. Roots burst along a line toward the bearer, shown first, and hold whoever they catch for 2 seconds. Mites drop from it when struck.
-- **Blight Mound:** a heap of Blight grown into the rock. It does not move, spits Venom at 6 tiles, and buds a Mite every 4 seconds.
-- **Siege Captain:** plants a war banner as it wakes. Soldiers within 5 tiles of the banner deal 20% more damage. The banner breaks as a horn post does.
-- **Hollow Halberdier:** a tall soldier whose halberd sweeps a half circle 2.5 tiles deep, shown first, and knocks back whoever it hits.
-- **Censer-Bearer:** swings a great censer. Its smoke fills 3 tiles around it and moves with it. Shots and spells from outside the smoke cannot target those inside.
-- **Hollowed Noble:** a mad courtier in rotten finery. Each Hollowed that dies within 6 tiles of it gives it 10% more attack, for the rest of the area.
-
-### Designed monsters made large
-
-- **Drowned Wailer, Chain Warden, Rift Vulture:** doc 13 designs them. They become large monsters with the rules above.
-- **Cantor, Hollow Shieldbearer, Ossuary Priest, Drowned Bell, Flagellant, Confessor, Whisperer, Gilded Effigy, Skulker, Revenant Knight:** in the game today. They become large monsters.
+- **Blight Mound:** buds a Seam Grub every 4 seconds, not a Mite.
+- **Siege Captain:** its banner raises the damage of any monster within 5 tiles, its Pikemen in practice.
+- **Hollowed Noble:** gains attack when its Courtiers die near it, not the Hollowed.
+- **Ossuary Priest:** raises the party's kills as Bone Thralls, not Husks.
+- **Moved:** the Tithe-Taker goes from the Undercroft to the Tithe Barn in phase 1. The Hollow soldier serves only the Rim. The Husk serves only the Burned Village.
 
 ### Monsters left out of the pairs
 
-- **Horn-Bearer:** stays in the Alarmed mutator, which gives every pack one, and in the Horn of the Road mini-boss.
-- **Carrion Moth:** no theme fields it. It stays in the Moth-Queen mini-boss and the Lantern-Eater's field.
+These leave the area pool. They keep their other uses.
+
+- **Horn-Bearer and horn posts:** stay in the Alarmed mutator and the Horn of the Road mini-boss. A Siege Lines area's horn posts are props unless Alarmed rolls.
+- **Bosses:** the 12 bosses and the Creditor. Their own summons, such as the Brood Mother's mites and the `Gatekeeper`'s soldiers, are part of the boss's kit.
+- **Mini-bosses:** they are built on pair monsters and keep their own rules. See [mini-bosses](#mini-bosses).
 
 ### Before a pair is built
 
-A theme with a monster not yet in the game fields doc 17's enemy group instead, as `FACTIONS` does today. It switches to its pair once both monsters are built. Until then, a built monster of the group stands in as the large one and gets the large rules.
+An encounter whose two monsters are not both built fields stand-ins. A built monster of the same faction takes the missing slot: a large stand-in gets the large rules and its phase's large band. Stand-ins are the one exception to the exclusive rule, and they end when the pair is built. four-phases lists them in its outcome.
 
 ### How an area forms from its pair
 
-- **Packs:** a large pack is 1 large monster with 2 to 4 of its small monsters. A swarm is small monsters only, in the size the small kind has today. That is 6 to 12 Mites or Husks, 3 to 5 Hollow soldiers, and 4 to 8 of the rest.
-- **Threat:** the area's budget (`areaBudget`) buys packs as now. A large pack costs 8 for the large monster plus its small ones. Fight areas get 2 large monsters in columns 1 and 2, 3 in columns 3 to 5, and 4 in columns 6 and 7. The rest of the budget buys swarms.
-- **The lair:** the farthest large pack. From column 4, its large monster is an elite, as `ELITE_FROM` has it.
-- **The Church's site and the watch:** their packs become swarms of the theme's small monster.
+- **Packs:** a large pack is 1 large monster with 2 to 4 of its small monsters. A swarm is small monsters only. Its size follows the small monster's threat: 6 to 12 at threat 1, 4 to 8 at threat 2, 3 to 5 at threat 3.
+- **Threat:** the area's budget buys packs, as [threat budget](#threat-budget) sets it. A large pack costs 8 for the large monster plus its small ones. Fight areas get 2 large monsters in columns 1 and 2, 3 in columns 3 to 5, and 4 in columns 6 and 7. The rest of the budget buys swarms.
+- **The lair:** the farthest large pack. From column 4 of every phase, its large monster is an elite, as `ELITE_FROM` has it.
+- **The Church's site and the watch:** their packs become swarms of the encounter's small monster.
 - **Waves and mobs:** a Horde's, Ritual's or Ambush's wave is a swarm of small monsters. Every second wave is led by a large monster. Hunt and Escort mobs are small monsters only.
 - **Elites:** only large monsters roll elite affixes. The pack shares the first affix at half strength, as today. Elite counts stay 1, 2, 2 and 3 by phase.
-- **Mini-bosses:** an Elite area fields none. A mini-boss appears only in its other use in [the bestiary](13-bestiary.md#mini-bosses). That is an ordinary Hunt, Escort, Vault or Collapse a quarter of the time, from phase 2. It takes its area's depth scale.
-- **Boss fields:** the two packs that stray on the near side are swarms of a small monster. It is the one of the theme whose look the boss field takes.
+- **Boss fields:** the two packs that stray on the near side are swarms of one small monster: the one of the encounter whose look the boss field takes.
+
+### Mini-bosses
+
+- **Where:** an Elite area fields none. A mini-boss appears only in its other use in [the bestiary](13-bestiary.md#mini-bosses): an ordinary Hunt, Escort, Vault or Collapse, a quarter of the time.
+- **Which encounter:** a mini-boss appears only in the encounter whose pair holds its base monster. The Shield-Oath stands only in the Cliff Terraces, the Hooked Gaoler only in the Rim. This keeps the exclusive rule, and drops the old "from phase 2" gate. See [open choices](#open-choices).
+- **Stats:** its base monster's stats, with its bonus on top.
 
 ### Elite areas
 
-- **Same pair:** an Elite area fields its theme's pair. Its budget is 1.4 times a Fight's, as now.
+- **Same pair:** an Elite area fields its encounter's pair. Its budget is 1.4 times a Fight's, as now.
 - **One more large pack:** it holds 1 large monster more than a Fight area of its column.
 - **No mini-boss:** its harder monsters are the challenge. Its large monsters roll elite affixes as every area's do. Its farthest boss spot takes an elite large monster, so the area still ends on its hardest fight.
 - **Effects:** from rating 2, it rolls 1 area effect more than the rating gives a Fight area, as the Labyrinth's Elite rooms do.
 
 ### The Labyrinth objective
 
-- It fields no monsters, so the pair is unused. The theme gives only its look.
+- It fields no monsters, so the pair is unused. The encounter gives only its look.
 - Its traps follow the rating's trap damage. It rolls no area effects.
 - An Elite Labyrinth keeps its 3 extra traps.
 
@@ -164,7 +177,7 @@ An area effect works on every enemy of the area, or on its large monsters only. 
 - **Repeat rule:** an area never holds the same effect twice. Within a phase, effects are dealt from a shuffled deck of all 16, so no effect repeats until every effect has been dealt once. The deck is shuffled again when it runs out.
 - **Boss pool:** a boss rolls from Brutal, Quick, Armored, Warded, Enraged, Vampiric, Unshaken and Mending. The others need small monsters or a large one.
 - **Mutator clash:** an effect that repeats a rolled mutator is dealt again. Quick is not dealt with Frenzy.
-- **Stream:** effects roll with the layer map, from the `map` stream, after the theme roll. The layer map's rooms, kinds and themes do not move between ratings, so one seed shows one map at every rating, plus the rating's changes.
+- **Stream:** effects roll with the layer map, from the `map` stream, after the encounter roll. The layer map's rooms, kinds and encounters do not move between ratings, so one seed shows one map at every rating, plus the rating's changes.
 
 ### What the player sees
 
@@ -200,10 +213,10 @@ The player picks a rating from 0 to 8 before the run. Each rating keeps every ch
 ### Details
 
 - **Traps:** the damage covers every trap: the Labyrinth objective's and the Vault's ring. Boss and monster warnings do not change.
-- **Extra Elite:** rolled after the themes, from the `map` stream. It turns one Fight room of columns 3 to 6 into an Elite, never on a road to or from another Elite. The room keeps its theme and objective.
+- **Extra Elite:** rolled after the encounters, from the `map` stream. It turns one Fight room of columns 3 to 6 into an Elite, never on a road to or from another Elite. The room keeps its encounter and objective.
 - **Camps heal half:** applies to the Camp's fire and the fire after an Ambush. Blossoms, potions and Towns do not change.
 - **Rating 0 scope:** the 25% applies to every enemy: monsters, mini-bosses, bosses and the Creditor. Experience does not change.
-- **Order:** every rating change multiplies on top of the [depth scale](#depth-scale). Rating 0's cut, area effects and the director's scale all apply to the scaled stats.
+- **Order:** every rating change multiplies a monster's written stats. Rating 0's cut, area effects and the director's scale all apply on top of them.
 - **Director:** see [the level director](15-director.md#difficulty-rating). At rating 8 the director's scale floor is 1 for every fight and for the Labyrinth's traps.
 
 ### Opening ratings
@@ -229,7 +242,7 @@ Clearing a fight area gives each living merc exactly one level. Kills fill that 
 
 ### The split
 
-- **Weights:** each monster rolled when the area is built has a weight. A small monster weighs 1. A large monster weighs 5. An elite adds 5. A boss weighs 30. A mini-boss in an ordinary fight weighs as an elite large monster, 10. Weights never depend on depth.
+- **Weights:** each monster rolled when the area is built has a weight. A small monster weighs 1. A large monster weighs 5. An elite adds 5. A boss weighs 30. A mini-boss in an ordinary fight weighs as an elite large monster, 10. Weights never depend on the phase or column.
 - **Counted:** packs, swarms, the lair, site keepers, quarry, mini-bosses, escorts and bosses. Every wave and mob rolled with the area counts at full size.
 - **Not counted:** monsters made during the fight give nothing. These are a large monster's calls, summons, raised dead and horn calls. The part of a wave the director leaves out gives nothing either.
 - **Share:** a monster's share is its weight over the total weight of the area. When it dies, every living merc gains that share of its own next level. Each merc fills its bar at the same rate whatever its level.
@@ -275,79 +288,94 @@ If the maintainer picks 10 areas a phase: 7 fight areas and the boss a phase. Ty
 
 ## Monster strength
 
-Monsters have no level. Their strength comes from depth, the phase and column of their area, and from the rating. Experience never reads it.
+Monsters have no level, and no scale reads the column. Each monster's stats are written once, in its template, for the phase its encounter belongs to. A monster meets the party at the same strength in column 1 and in column 7 of its phase. Experience never reads a monster's stats.
 
-### Depth scale
+### Stat bands
 
-A monster is built at level 1 from its template. Its area's depth scale then multiplies five stats, the ones level used to raise in `src/sim/stats.ts`:
+Each phase has one band for small monsters and one for large monsters. A monster's written stats fall inside its band. The bands are set for the phase's typical merc levels. These are 5 to 10, 11 to 16, 17 to 22 and 23 to 28 in phases 1 to 4.
 
-- **Health:** max HP.
-- **Attack:** weapon attack and spell attack, both ends of each range. Level did not raise attack before. The scale adds it so a hit takes the same share of a merc's health at every depth.
-- **Hit and guard:** accuracy, evasion and soft defense.
+| Phase | Size | Health | Attack per hit | Armor | Accuracy | Evasion |
+|---|---|---|---|---|---|---|
+| 1 | Small | 40 to 220 | 12 to 44 | 0 to 30 | 10 to 18 | 3 to 12 |
+| 1 | Large | 500 to 900 | 40 to 64 | 30 to 60 | 14 to 18 | 3 to 8 |
+| 2 | Small | 60 to 330 | 16 to 60 | 10 to 50 | 16 to 24 | 9 to 18 |
+| 2 | Large | 750 to 1350 | 55 to 86 | 50 to 80 | 20 to 24 | 9 to 14 |
+| 3 | Small | 80 to 440 | 20 to 75 | 20 to 70 | 22 to 30 | 15 to 24 |
+| 3 | Large | 1000 to 1800 | 68 to 108 | 70 to 100 | 26 to 30 | 15 to 20 |
+| 4 | Small | 100 to 550 | 25 to 90 | 30 to 90 | 28 to 36 | 21 to 30 |
+| 4 | Large | 1250 to 2250 | 82 to 130 | 90 to 120 | 32 to 36 | 21 to 26 |
 
-The scale counts steps of depth. A step is one level of the typical merc.
+- **Attack per hit:** the weapon hit after the monster's own stats, before armor. Spells and signature abilities set their own damage in the same share of a merc's health.
+- **Health:** phases 2, 3 and 4 hold 1.5, 2 and 2.5 times phase 1's band. Mercs gain spell ranks and gear as well as levels, so their damage grows faster than their health.
+- **Attack:** phases 2, 3 and 4 hold about 1.35, 1.7 and 2.05 times phase 1's band. A Sellsword's max health grows by about 24 a level, from about 380 at level 5 to about 1000 at level 28. A hit takes about the same share of a merc's health in every phase: 10% to 13% from the top of the small and large bands.
+- **Accuracy and evasion:** each phase adds 6, one per typical merc level. A merc's accuracy and evasion grow by 1 a level. From `hitChance = 80 + accuracy − evasion`, monsters hit about 75% to 85% of the time and are hit 85% to 95%.
+- **Armor:** 30 armor takes 6% of a physical hit, 120 takes 22% (`hardDefense`, `ARMOR_SCALE` 4000).
+- **Today, for reference:** a Hollow soldier at monster level 5 has 226 health, attack 37 to 43, 30 armor, accuracy 13, evasion 9. That sits in phase 1's small band.
+- **Elites and mini-bosses:** their affixes and bonus multiply on top of the written stats. So do the rating and the director.
 
-- **Steps, phases 1 to 3:** column `c` of phase `p` is step `6 × (p − 1) + min(c − 1, 5)`. Column 7 has column 6's step. The boss is 1 step past column 7.
-- **Steps, phase 4:** column `c` is step `18 + (c − 2)` for columns 2 to 6. The tomb's monsters are step 23.
-- **Health:** `1 + 0.10 × step`. This is the growth level gave a monster's health before, about 9% to 10% of its base a level.
-- **Attack:** `1 + 0.07 × step`. A merc's max health grows by about 7% of its level 5 value a level, such as the Sellsword's 24 a level on 336.
-- **Hit and guard:** `1 + 0.06 × step`. A merc's accuracy and evasion grow by 1 a level from about 17 at level 5.
+### Threat budget
 
-| Phase | Stat | Col 1 | Col 2 | Col 3 | Col 4 | Col 5 | Col 6 | Col 7 | Boss |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | Health | 1.00 | 1.10 | 1.20 | 1.30 | 1.40 | 1.50 | 1.50 | 1.60 |
-| 1 | Attack | 1.00 | 1.07 | 1.14 | 1.21 | 1.28 | 1.35 | 1.35 | 1.42 |
-| 1 | Hit and guard | 1.00 | 1.06 | 1.12 | 1.18 | 1.24 | 1.30 | 1.30 | 1.36 |
-| 2 | Health | 1.60 | 1.70 | 1.80 | 1.90 | 2.00 | 2.10 | 2.10 | 2.20 |
-| 2 | Attack | 1.42 | 1.49 | 1.56 | 1.63 | 1.70 | 1.77 | 1.77 | 1.84 |
-| 2 | Hit and guard | 1.36 | 1.42 | 1.48 | 1.54 | 1.60 | 1.66 | 1.66 | 1.72 |
-| 3 | Health | 2.20 | 2.30 | 2.40 | 2.50 | 2.60 | 2.70 | 2.70 | 2.80 |
-| 3 | Attack | 1.84 | 1.91 | 1.98 | 2.05 | 2.12 | 2.19 | 2.19 | 2.26 |
-| 3 | Hit and guard | 1.72 | 1.78 | 1.84 | 1.90 | 1.96 | 2.02 | 2.02 | 2.08 |
-| 4 | Health | Waystation | 2.80 | 2.90 | 3.00 | 3.10 | 3.20 | Camp | Tomb 3.30, the Creditor 3.50 |
-| 4 | Attack | Waystation | 2.26 | 2.33 | 2.40 | 2.47 | 2.54 | Camp | Tomb 2.61, the Creditor 2.75 |
-| 4 | Hit and guard | Waystation | 2.08 | 2.14 | 2.20 | 2.26 | 2.32 | Camp | Tomb 2.38, the Creditor 2.50 |
+Within a phase, only the threat budget rises. Each fight area's budget is `areaBudget` in `src/gen/stage/packs.ts`: `24 + 6 × index`, times 1.4 in an Elite area, with `index` the area's column in its phase less 1. Column 1 buys 24 threat, column 7 buys 60. Phase 4's fight areas run from column 2, 30, to column 6, 54.
 
-- **Target:** each scale is set for the typical merc level at that point. That is 5 at the start, 10, 16 and 22 at the bosses of phases 1 to 3, and 28 at the tomb. See [levels over a run](#levels-over-a-run).
-- **Same matchup as before:** the steps follow the monster levels of the first draft. Those sat 3 under the typical mercs, the gap the director scores as even. Health, hit and guard grow as level made them grow. Attack is new.
-- **Today:** monsters run levels 2 to 9 in phase 1 and the boss is 10. The tomb's monsters are 34 and the Creditor 36. fit-final measured mercs at 7.0 to 7.2 against the phase 1 boss.
-- **On top:** a large monster's size, an elite's affixes and a mini-boss's bonus multiply on top of its area's scale. So do the rating and the director.
-- **Endless:** each phase adds 6 steps, as phases 2 and 3 do.
+- **Why it works:** a party gains 6 levels in a phase. The first fight of a phase meets the phase's monsters at the party's weakest, in the smallest budget. The last fights meet more of the same monsters with 5 more levels.
+- **Between phases:** the budget starts again at 24, and the stat bands step up. The first area after a boss is lighter than the last area before it, in the place of the Waystation's rest.
+- **Large count:** the large monsters per column, in [how an area forms](#how-an-area-forms-from-its-pair), come out of this budget.
 
 ### Bosses
 
-- **Fixed scale:** each phase's boss has one fixed scale, the Boss column above. Every boss of a phase's pool of four gets the same scale. It is set for four typical mercs, at level 10 in phase 1, 16 in phase 2 and 22 in phase 3.
-- **The path does not move it:** a party that took more fights meets the same boss and is stronger for it.
+Each boss has fixed stats, written for its phase. The path does not move them: a party that took more fights meets the same boss and is stronger for it.
+
+| Boss of | Set for | Health | Attack per hit | Armor | Accuracy | Evasion |
+|---|---|---|---|---|---|---|
+| Phase 1 | Four level-10 mercs | 3000 to 5000 | 45 to 65 | 20 to 70 | 20 | 12 |
+| Phase 2 | Four level-16 mercs | 5000 to 7500 | 60 to 85 | 40 to 100 | 26 | 18 |
+| Phase 3 | Four level-22 mercs | 7000 to 10000 | 75 to 105 | 60 to 130 | 32 | 24 |
+
+- **Within the band:** each boss of a pool gets its own numbers. A boss that fights with a flock, or splits its health, such as the Abbess or the Drowned Choir, sits at the low end of health. A boss with heavy armor, such as the `Gatekeeper`, sits at the low end of health and the high end of armor.
+- **Big moves:** the moves of `src/content/boss-moves.ts` keep their own damage, written for the same phase.
+- **Today, for reference:** the Brood Mother at monster level 10 has about 4400 health.
 
 ### The Creditor
 
-- **Fixed scale:** health 3.50, attack 2.75, hit and guard 2.50. That is step 25, 2 steps past the tomb's monsters.
-- **Balance:** the Creditor is balanced for four level-28 mercs, the typical party at the tomb. With correct picks, such a party beats it. `src/game/game/tomb.ts` sets its scale from this section, not as 2 levels above the tomb's monsters.
-- **Sim check:** the follow-up sim checks that a typical party at level 28 beats it. fit-final's target is a win in at least half of the runs that reach it. If not, the Creditor's scale moves, not the mercs' levels. fit-final found that parties reaching the Creditor mostly beat it even 12 levels under it, since its souls, raised mercs and shrines carry the fight.
+- **Fixed stats:** health 12000, attack 80 to 95 a hit (Occult), 60 armor, accuracy 40, evasion 32. Its skill, souls and raised mercs keep their own rules.
+- **Balance:** the Creditor is balanced for four level-28 mercs, the typical party at the tomb. With correct picks, such a party beats it. `src/game/game/tomb.ts` reads these stats, not 2 levels above the tomb's monsters.
+- **The tomb's other foes:** they take phase 4's bands.
+- **Sim check:** the follow-up sim checks that a typical party at level 28 beats it. fit-final's target is a win in at least half of the runs that reach it. If not, the Creditor's stats move, not the mercs' levels. fit-final found that parties reaching the Creditor mostly beat it even 12 levels under it, since its souls, raised mercs and shrines carry the fight.
 - **Sim faults first:** fit-final found the sim party wearing down in phase 2 and the bearer dying in a third of losses. Those are sim faults to fix before any number here is tuned.
+
+### Endless
+
+Endless is the only place monsters scale. From phase 5, phase `n` repeats phase `r = ((n − 1) mod 4) + 1`: its encounters, its pairs and its written stats. One multiplier per repeated phase then multiplies health, attack, armor, accuracy and evasion.
+
+- **Multiplier:** `m = (L(n) + 9) / (L(r) + 9)`, with `L(p) = 4 + 6 × p` the typical merc level at the end of phase `p`. A merc's max health and evasion grow about as `level + 9`. So `m` keeps the share of health a hit takes and the hit chance about where they were.
+- **Values:** phase 5 is 2.26, phase 6 1.96, phase 7 1.77, phase 8 1.65, phase 9 3.53, phase 10 2.92.
+- **Bosses:** endless rolls its boss from all 12, as now. A boss takes its own phase's stats times `(L(n) + 9) / (L(own phase) + 9)`.
+- **Budget:** each phase's budget starts again at 24, as in the story.
 
 ### In the code
 
-- **Spawn:** `spawnMonster` in `src/content/spawn.ts` takes a depth scale instead of a level. It builds the monster at level 1 and multiplies `maxHp`, `atkMin`, `atkMax`, `matkMin`, `matkMax`, `accuracy`, `evasion` and `softDef`.
-- **Depth:** `monsterLevel(index)` in `src/gen/stage` gives way to a scale read from the phase and column.
-- **Templates:** a monster's `hpPerLevel` is no longer read.
+- **Templates:** each monster's template holds its stats for its phase. `hpPerLevel` and the level parts of `deriveStats` are not read for monsters. A build node may keep `level` at 1 and write the stats straight, or store them as finished numbers.
+- **Spawn:** `spawnMonster` in `src/content/spawn.ts` takes no level. It takes the endless multiplier, 1 in a story run.
+- **Gone:** `monsterLevel(index)` in `src/gen/stage/packs.ts`. `areaBudget` takes the column in the phase. `src/game/game/smith.ts` needs an item level from the phase and column instead.
 
 ### What the player sees
 
 - **No level:** a monster shows no level, on the field, in its tooltip or in the compendium. No threat marker takes its place. A large monster's size and an elite's affix names already show which foes are harder.
-- **Depth:** the phase and column set a monster's scale, so the map already says how deep an area is. The signpost shows no scale.
+- **Strength:** the phase sets a monster's stats, and the map shows the phase. The signpost shows the encounter's name, which names the pair.
 - **The bar:** each merc's experience bar fills with the area's kills and tops up on clearing it. A merc's level is the count of fight areas cleared, plus 5.
 
 ## What the docs change
 
-- [Phases](17-phases.md#area-themes): each phase's theme table points at its pairs here.
-- [The bestiary](13-bestiary.md#monsters-for-the-pairs): the 7 new monsters and the large size. [Its mini-bosses](13-bestiary.md#mini-bosses) gain a line: Elite areas field none.
+- [Phases](17-phases.md#encounters): 8 encounters per phase, each with its pair, and the roll that keeps an encounter off a walked path twice.
+- [The bestiary](13-bestiary.md#monsters-for-the-pairs): the 32 new monsters, their art and the large size. [Its mini-bosses](13-bestiary.md#mini-bosses) gain a line: Elite areas field none.
 - [The level director](15-director.md#difficulty-rating): the rating 8 floor, and the strength signal without monster levels.
 - [Overview](01-overview.md#difficulty-rating): the rating and which ratings are open.
 
 ## Settled
 
-- **Monster levels:** none. The depth scale replaces them (maintainer, 2026-11-30).
+- **Monster levels:** none (maintainer, 2026-11-30).
+- **Pairs are exclusive:** 32 encounters, 64 monsters, no monster in two encounters. Stats are written per phase, and there is no depth scale (maintainer, 2026-11-30).
+- **Encounter variety:** encounters roll per area, and the roll never depends on the pool's size (maintainer, 2026-11-30).
 - **Elite areas:** no mini-boss and no champion. The extra large pack, elite affixes and the extra area effect are the challenge (maintainer, 2026-11-30).
 - **Penitent Slinger:** the Pilgrim Road's small monster. The Cloister keeps the Penitent.
 - **Traps at 100% from rating 7:** settled. From rating 7 a full-health merc dies to one trap hit. This replaces the 2026-11-29 "40%, no instant kill" rule for ratings 7 and 8 only (maintainer, 2026-11-30).
@@ -355,12 +383,15 @@ The scale counts steps of depth. A step is one level of the typical merc.
 
 ## Open choices
 
-- **Depth scale numbers:** 10% health, 7% attack and 6% hit and guard a step are first guesses. The follow-up sim tunes them.
-- **Large monster numbers:** 150% more health, 25% more attack, 10 more armor and 8 threat are first guesses.
+- **Stat bands:** every number in [stat bands](#stat-bands), the boss bands and the Creditor's stats are first guesses. The follow-up sim tunes them.
+- **The 32 new monsters and 12 new encounters:** first guesses for the maintainer to cut, rename or redraw.
+- **The dip after a boss:** the budget starts again at 24 each phase. The other choice is to start each phase where the last one ended less one or two columns.
+- **Mini-bosses:** they stand only in their base monster's encounter, which drops the "from phase 2" gate. The other choice is to keep each mini-boss in its old layer's phase with its base monster as a stand-in there.
+- **Large monster numbers:** 8 threat and the captain's call of 2 every 12 seconds are first guesses.
 - **Weights:** small 1, large 5, elite +5, boss 30.
 - **Elite area effects:** an Elite area rolls one more effect only from rating 2. At ratings 0 and 1 it has its mutator and no effect.
 - **Hired mercs:** join at the lowest living merc's level. The other choice is the typical level for the column.
 - **The Creditor's effect at rating 7:** "bosses" here includes the Creditor.
 - **Links with a locked rating:** start at the highest open rating. The other choice is to let a link start any rating, which opens the ladder to anyone with a link.
 - **No rewards by rating:** the Labyrinth's gold cut at Sorcerer is left out.
-- **Draw order:** the extra Elite of rating 3 and the area effects draw after the theme roll. A seed keeps its map across ratings. Old saves keep their maps, since rating 1 adds no draw.
+- **Draw order:** the extra Elite of rating 3 and the area effects draw after the encounter roll. A seed keeps its map across ratings. Old saves keep their maps, since rating 1 adds no draw.

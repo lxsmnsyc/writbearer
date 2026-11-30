@@ -1,19 +1,19 @@
 # Phases
 
-Draft for the maintainer's review. The four phases of the story run, the area themes in each, and which boss stands at the end of each phase. It follows the decision "Four phases and run length" in `docs/roadmaps/writbearer/GOAL.md` (2026-11-30). The four-phases node builds it after review.
+Draft for the maintainer's review. The four phases of the story run, the encounters in each, and which boss stands at the end of each phase. It follows the decision "Four phases and run length" in `docs/roadmaps/writbearer/GOAL.md` (2026-11-30). The four-phases node builds it after review.
 
 ## Summary
 
-| Phase | Setting | Ground | Themes | Boss pool |
+| Phase | Setting | Ground | Encounters | Boss pool |
 |---|---|---|---|---|
-| 1 | The outskirts and the approach: the surface, up to the rim of the Hollow. | Earth | 5 | Brood Mother, Drowned Reeve, Lantern-Eater, Abbess |
-| 2 | The exterior of the capital: the chasm walls and the ground outside the city walls. | Rock | 5 | `Gatekeeper`, Siege Crew, Bridge-Warden, Ossuary Bishop |
-| 3 | The interior of the capital: the streets and cellars inside the walls. | Flagstone | 5 | Drowned Choir, Hollowed Saint, Usurper, Faceless Regent |
-| 4 | The center of the capital: the palace and the cathedral over the tomb. | Flagstone | 5 | None. The phase ends at the Creditor's tomb. |
+| 1 | The outskirts and the approach: the surface, up to the rim of the Hollow. | Earth | 8 | Brood Mother, Drowned Reeve, Lantern-Eater, Abbess |
+| 2 | The exterior of the capital: the chasm walls and the ground outside the city walls. | Rock | 8 | `Gatekeeper`, Siege Crew, Bridge-Warden, Ossuary Bishop |
+| 3 | The interior of the capital: the streets and cellars inside the walls. | Flagstone | 8 | Drowned Choir, Hollowed Saint, Usurper, Faceless Regent |
+| 4 | The center of the capital: the palace and the cathedral over the tomb. | Flagstone | 8 | None. The phase ends at the Creditor's tomb. |
 
 - **Run length:** 60 to 90 minutes, so 15 to 22 minutes a phase. See [run length](01-overview.md#run-length).
 - **Areas:** this doc designs for 8 areas a phase, the layer map's 8 columns. fit-final may set 10. See [at 10 areas](#at-10-areas) and [phase 4 and the tomb](#phase-4-and-the-tomb).
-- **Old layers:** the Marches, the Rift Road, the Drowned Undercroft and the Sunken Crown are no longer phases. Their monsters, bosses and looks are the material the area themes draw on.
+- **Old layers:** the Marches, the Rift Road, the Drowned Undercroft and the Sunken Crown are no longer phases. Their monsters, bosses and looks are the material the encounters draw on.
 
 ## How the Labyrinth does it
 
@@ -28,9 +28,9 @@ This game maps those parts as follows.
 
 | Labyrinth | This game |
 |---|---|
-| Room | Area theme: an enemy group, a terrain look and a layout. |
-| Act | Phase, with its own pool of themes. |
-| Depth bands | A theme may open only from a given column. |
+| Room | Encounter: a name, a monster pair, a terrain look and a layout. |
+| Act | Phase, with its own pool of encounters. |
+| Depth bands | An encounter may open only from a given column. |
 | Boss statue at the act's start | The boss's name on the layer map, as now. |
 | Rest room | The Waystation at the top of phases 2 to 4. |
 
@@ -72,15 +72,16 @@ The palace and the cathedral stand over the Creditor's tomb. Here the Hollowed r
 - **Factions:** the Hollowed and the Old King's guard first. The Church at the cathedral.
 - **Elite affixes:** 3.
 
-## Area themes
+## Encounters
 
-Each Fight, Elite or Ambush area has a theme. The theme sets three things:
+Each Fight, Elite or Ambush area is an encounter, as each room is in the Labyrinth. An encounter sets four things:
 
-- **Enemy group:** which packs the area's threat budget buys from. A theme lists monsters by name. `src/gen/stage/packs.ts` keys each `FACTIONS` row by theme instead of by layer. Each monster's depth gate (`from`) stays.
+- **Name:** shown on the map and the signpost.
+- **Pair:** one large monster and one small one, in [monster pairs](18-difficulty.md#monster-pairs). A monster belongs to one encounter and appears in no other. `src/gen/stage/packs.ts` keys each `FACTIONS` row by encounter instead of by layer. The monsters' own `from` gates go: the encounter's opening column is the only gate.
 - **Look:** the ground kind, the patch counts and the props.
-- **Layout:** a ground plan from `src/gen/fields.ts`. A Labyrinth objective always uses the maze of `src/gen/stage/maze.ts`, with the theme's look.
+- **Layout:** a ground plan from `src/gen/fields.ts`. A Labyrinth objective always uses the maze of `src/gen/stage/maze.ts`, with the encounter's look.
 
-Monsters marked "not built" are designed in [the bestiary](13-bestiary.md#new-monsters) but not in the game yet. Until a monster is built, the theme leaves it out. Mites, Husks, Crawlers, Hollow soldiers, Penitents, Cantors and the Hollowed are the base monsters of [enemies](07-citizen-npcs-enemies.md#enemies).
+Each phase has 8 encounters, 32 in all. The first 5 of each phase are the themes approved on 2026-11-30, with their names, looks and layouts. The last 3 are new. The pool is meant to grow, as the Labyrinth's does. An encounter whose monsters are not all built fields stand-ins. See [before a pair is built](18-difficulty.md#before-a-pair-is-built).
 
 Objectives by phase:
 
@@ -93,91 +94,107 @@ Objectives by phase:
 
 This keeps the old limits: Escort in the Marches and the Rift Road, Collapse on the Rift Road, Ritual from the Undercroft down.
 
-### Phase 1 themes
+### Phase 1 encounters
 
-| Theme | Opens | Enemy group | Look | Layout | Objectives |
+| Encounter | Opens | Pair (large, small) | Look | Layout | Objectives |
 |---|---|---|---|---|---|
-| Burned Village | Column 2 | Husks in swarms, Husks with Mites, a Hollow soldier with Husks from column 3. | Earth. Burned house walls, rubble, gibbets. 1 water. | Ruins (new) | Hunt, Horde, Escort, Ambush, Labyrinth |
-| Blighted Wood | Column 2 | Mites, Crawlers with Mites, Bloats. Carrion Moths (not built). | Earth. Dense dead trees. 2 blossoms. | Grove, dense | Hunt, Horde, Vault, Ambush |
-| Drowned Fen | Column 2 | Husks, Bloats with Husks. Drowned Wailers (not built). | Earth. 3 to 4 water, dead reeds as dead trees. | Grove, sparse | Hunt, Escort, Vault |
-| Pilgrim Road | Column 2 | Penitents with a Husk, Penitent Slingers, a Cantor with Penitents from column 5. | Earth. Wayside altars, candles, banners, pikes along the road. | Grove, sparse | Hunt, Horde, Escort, Vault, Labyrinth |
-| The Rim | Column 4 | Hollow soldiers in threes, Crawlers, Bloats. The Hollowed from column 6. | Earth at the edge of the chasm. Chasm cells, few trees. | Bridges | Hunt, Horde, Ambush |
+| Burned Village | Column 2 | Gibbet Keeper, Husk | Earth. Burned house walls, rubble, gibbets. 1 water. | Ruins (new) | Hunt, Horde, Escort, Ambush, Labyrinth |
+| Blighted Wood | Column 2 | Rotwood, Mite | Earth. Dense dead trees. 2 blossoms. | Grove, dense | Hunt, Horde, Vault, Ambush |
+| Drowned Fen | Column 2 | Drowned Wailer, Bloat | Earth. 3 to 4 water, dead reeds as dead trees. | Grove, sparse | Hunt, Escort, Vault |
+| Pilgrim Road | Column 2 | Cantor, Penitent Slinger | Earth. Wayside altars, candles, banners, pikes along the road. | Grove, sparse | Hunt, Horde, Escort, Vault, Labyrinth |
+| The Rim | Column 4 | Chain Warden, Hollow soldier | Earth at the edge of the chasm. Chasm cells, few trees. | Bridges | Hunt, Horde, Ambush |
+| Carrion Field | Column 2 | Grave Gorger, Carrion Moth | Earth. An old battlefield of the Old King's war: broken carts and pikes as rubble, few dead trees. 1 blossom. | Grove, sparse | Hunt, Horde, Vault, Ambush |
+| Tithe Barn | Column 2 | Tithe Bailiff, Tithe-Taker | Earth. The Church's barns and granaries as house walls, hay as rubble, eye banners. | Ruins (new) | Hunt, Horde, Escort, Vault, Labyrinth |
+| Mill Weir | Column 3 | Drowned Miller, Weir Leech | Earth. A flooded mill race: 3 water in a line, the mill's walls, dead reeds as dead trees. | Grove, sparse | Hunt, Escort, Vault, Ambush |
 
 - **Boss fields:** the Brood Mother and the Lantern-Eater fight in the Blighted Wood's look. The Drowned Reeve fights in the Drowned Fen's. The Abbess fights in the Pilgrim Road's, at a roofless abbey.
 - **The Rim** is the first view down into the Hollow, so it opens late in the phase.
-- **Pairs:** each theme fields one large and one small monster, in [phase 1 pairs](18-difficulty.md#phase-1-pairs). The Pilgrim Road's pair is the Cantor and the Penitent Slinger. The enemy group above is what the theme fields until its pair is built.
+- **New:** the Carrion Field gives the Blight a second encounter, the Tithe Barn the Church, and the Mill Weir the drowned.
 
-### Phase 2 themes
+### Phase 2 encounters
 
-| Theme | Opens | Enemy group | Look | Layout | Objectives |
+| Encounter | Opens | Pair (large, small) | Look | Layout | Objectives |
 |---|---|---|---|---|---|
-| Cliff Terraces | Column 2 | Hollow soldiers with Husks, Hollow soldiers with Hollow Archers, Shieldbearers with an Archer. | Rock. Stone pillars. 2 to 3 embers as the guard's watch fires. | Cavern | Hunt, Horde, Escort, Collapse |
-| Chasm Bridges | Column 2 | Hollow Archers in pairs, Crawler swarms. Rift Vultures (not built). | Rock islands over the chasm. | Bridges | Hunt, Escort, Collapse |
-| Siege Lines | Column 3 | Hollow soldiers in threes, Horn-Bearers with horn posts, Shieldbearers. Chain Wardens (not built). | Rock and earth. Palisades of pikes, horn posts, rubble. | Ruins (new) | Hunt, Horde, Vault, Ambush, Labyrinth, Escort |
-| Necropolis | Column 2 | Ossuary Priests with Penitents and a Husk, Husk swarms, Penitents with Hollow soldiers. | Flagstone. Tomb walls in rows, candles, altars. | Halls | Hunt, Horde, Vault, Labyrinth |
-| Blight Seam | Column 4 | Crawlers with Mites and Bloats, Mite swarms, Hollow soldiers with Husks. | Rock. Ragged walls, few pillars, 1 ember. | Cavern | Hunt, Horde, Vault, Ambush |
+| Cliff Terraces | Column 2 | Hollow Shieldbearer, Hollow Archer | Rock. Stone pillars. 2 to 3 embers as the guard's watch fires. | Cavern | Hunt, Horde, Escort, Collapse |
+| Chasm Bridges | Column 2 | Rift Vulture, Crawler | Rock islands over the chasm. | Bridges | Hunt, Escort, Collapse |
+| Siege Lines | Column 3 | Siege Captain, Hollow Pikeman | Rock and earth. Palisades of pikes, horn posts, rubble. | Ruins (new) | Hunt, Horde, Vault, Ambush, Labyrinth, Escort |
+| Necropolis | Column 2 | Ossuary Priest, Bone Thrall | Flagstone. Tomb walls in rows, candles, altars. | Halls | Hunt, Horde, Vault, Labyrinth |
+| Blight Seam | Column 4 | Blight Mound, Seam Grub | Rock. Ragged walls, few pillars, 1 ember. | Cavern | Hunt, Horde, Vault, Ambush |
+| Ember Kilns | Column 2 | Kiln Brute, Ember Husk | Rock. The guard's forges in the chasm wall: 3 to 4 embers, stone pillars, slag as rubble. | Cavern | Hunt, Horde, Vault, Collapse |
+| Signal Towers | Column 3 | Beacon Keeper, Hollow Runner | Rock ledges with watch towers: braziers on pillars, the guard's banners. 1 ember. | Bridges | Hunt, Escort, Ambush, Labyrinth |
+| Plague Pits | Column 3 | Pyre Monk, Gravedigger | Rock and earth outside the walls. Burial pits as chasm cells, altars, candles, 2 embers as pyres. | Ruins (new) | Hunt, Horde, Vault, Ambush |
 
 - **Boss fields:** the `Gatekeeper` and the Siege Crew fight in the Siege Lines' look, before the city gate. The Bridge-Warden fights on his bridge, in the Chasm Bridges' look. The Ossuary Bishop fights in the Necropolis.
 - **The Signet** of the Old King is found here. See [regalia](#regalia).
-- **Pairs:** see [phase 2 pairs](18-difficulty.md#phase-2-pairs).
+- **New:** the Ember Kilns and the Signal Towers are the guard's. The Plague Pits are the Church's, where the capital burns its dead outside the walls.
 
-### Phase 3 themes
+### Phase 3 encounters
 
-| Theme | Opens | Enemy group | Look | Layout | Objectives |
+| Encounter | Opens | Pair (large, small) | Look | Layout | Objectives |
 |---|---|---|---|---|---|
-| Flooded Cellars | Column 2 | Husk swarms, a Drowned Bell with Husks and Penitents, Cantors with Penitents. | Flagstone. 3 to 4 water. Broken barrels as rubble. | Cavern | Hunt, Horde, Vault, Ritual |
-| Cloister | Column 2 | Penitents with Penitent Slingers, Confessors, Flagellants, Tithe-Takers. | Flagstone. Altars on blood sigils, candles, eye banners. | Halls | Hunt, Horde, Ritual, Labyrinth |
-| Sunken Streets | Column 2 | Penitents with the Hollowed, Tithe-Takers with Penitents. Skulkers with the Hollowed from column 4. | Flagstone. Broad streets between broken houses. 2 water. | Ruins (new) | Hunt, Horde, Vault, Ambush |
-| Barracks | Column 3 | Hollow soldiers with Archers, Shieldbearers, Revenant Knights with Hollow soldiers. | Flagstone. Pillared halls, weapon racks as rubble. | Halls | Hunt, Horde, Vault, Labyrinth |
-| Hollowed Warrens | Column 4 | The Hollowed in strong packs, the Hollowed with Husks, Whisperers with the Hollowed. | Flagstone and rubble. Few braziers, so less light. | Cavern | Hunt, Ambush, Ritual |
+| Flooded Cellars | Column 2 | Drowned Bell, Bilge Rat | Flagstone. 3 to 4 water. Broken barrels as rubble. | Cavern | Hunt, Horde, Vault, Ritual |
+| Cloister | Column 2 | Flagellant, Penitent | Flagstone. Altars on blood sigils, candles, eye banners. | Halls | Hunt, Horde, Ritual, Labyrinth |
+| Sunken Streets | Column 2 | Confessor, Chain Acolyte | Flagstone. Broad streets between broken houses. 2 water. | Ruins (new) | Hunt, Horde, Vault, Ambush |
+| Barracks | Column 3 | Hollow Halberdier, Hollow Crossbowman | Flagstone. Pillared halls, weapon racks as rubble. | Halls | Hunt, Horde, Vault, Labyrinth |
+| Hollowed Warrens | Column 4 | Whisperer, the Hollowed | Flagstone and rubble. Few braziers, so less light. | Cavern | Hunt, Ambush, Ritual |
+| Cistern | Column 2 | Drowned Diver, Cistern Eel | Flagstone. 4 to 5 water between rows of pillars. | Halls | Hunt, Vault, Ambush, Ritual |
+| Scriptorium | Column 2 | Inquisitor, Scribe | Flagstone. Desks and shelves as rubble, candles, eye banners. | Halls | Hunt, Horde, Labyrinth, Ritual |
+| Hollowed Market | Column 3 | Hollowed Butcher, Hollowed Urchin | Flagstone. Stalls as house walls, 1 water. Few braziers. | Ruins (new) | Hunt, Horde, Vault, Ambush |
 
 - **Boss fields:** the Drowned Choir fights on islands in the Flooded Cellars' look. The Hollowed Saint and the Faceless Regent fight in the Hollowed Warrens'. The Usurper fights in the Barracks', in the guard's old hall.
 - **The Scepter** of the Old King is found here. See [regalia](#regalia).
-- **Pairs:** see [phase 3 pairs](18-difficulty.md#phase-3-pairs).
+- **New:** the Cistern is the drowned's and the Scriptorium the Church's. In the Hollowed Market the Hollowed first hunt the streets, from column 3.
 
-### Phase 4 themes
+### Phase 4 encounters
 
-| Theme | Opens | Enemy group | Look | Layout | Objectives |
+| Encounter | Opens | Pair (large, small) | Look | Layout | Objectives |
 |---|---|---|---|---|---|
-| Palace Plazas | Column 2 | Gilded Effigies with Hollow Archers, Hollow soldiers with Archers, the Hollowed with Penitents. | Flagstone. Wide plazas, fallen statues as rubble. 1 to 2 embers. | Ruins (new), open | Hunt, Horde, Vault, Ambush |
-| Throne Halls | Column 2 | Revenant Knights with Hollow soldiers, Shieldbearers, Whisperers with the Hollowed. | Flagstone. Pillared halls, banners of the Old King. | Halls | Hunt, Vault, Labyrinth |
-| Cathedral of the Seal | Column 2 | Cantors with Hollow soldiers, Ossuary Priests, Flagellants, Penitents with the Hollowed. | Flagstone. Altars, candles, eye banners, blood sigils. | Halls | Hunt, Horde, Ritual |
-| Dark Gardens | Column 3 | Skulkers with the Hollowed, the Hollowed with Husks. Crown-Moths (not built). | Flagstone paths, dead trees, 2 water. Few braziers. | Grove | Hunt, Horde, Ambush |
-| Royal Crypts | Column 5 | Revenant Knights, Whisperers with the Hollowed, the Hollowed in strong packs. | Flagstone. Tomb walls, sarcophagi as rubble, candles. | Halls | Hunt, Vault, Labyrinth, Ritual |
+| Palace Plazas | Column 2 | Hollowed Noble, Hollowed Courtier | Flagstone. Wide plazas, fallen statues as rubble. 1 to 2 embers. | Ruins (new), open | Hunt, Horde, Vault, Ambush |
+| Throne Halls | Column 2 | Gilded Effigy, Royal Guardsman | Flagstone. Pillared halls, banners of the Old King. | Halls | Hunt, Vault, Labyrinth |
+| Cathedral of the Seal | Column 2 | Censer-Bearer, Seal Zealot | Flagstone. Altars, candles, eye banners, blood sigils. | Halls | Hunt, Horde, Ritual |
+| Dark Gardens | Column 3 | Skulker, Crown-Moth | Flagstone paths, dead trees, 2 water. Few braziers. | Grove | Hunt, Horde, Ambush |
+| Royal Crypts | Column 5 | Revenant Knight, Crypt Shade | Flagstone. Tomb walls, sarcophagi as rubble, candles. | Halls | Hunt, Vault, Labyrinth, Ritual |
+| Royal Kennels | Column 2 | Kennel Beast, Hollowed Hound | Flagstone yards. Kennel walls, straw as rubble, dead trees. | Ruins (new) | Hunt, Horde, Ambush |
+| Armory | Column 3 | Royal Armorer, Hollow Squire | Flagstone. Pillared halls, weapon racks as rubble, 2 embers as forges. | Halls | Hunt, Horde, Vault, Labyrinth |
+| Reliquary | Column 4 | Reliquary Bearer, Chorister | Flagstone. Shelves of relics, altars on blood sigils, candles. | Halls | Hunt, Vault, Ritual, Labyrinth |
 
 - **The Royal Crypts** are the way down to the tomb, so they open late.
 - **The Crown** of the Old King is found here. See [regalia](#regalia).
-- **Pairs:** see [phase 4 pairs](18-difficulty.md#phase-4-pairs).
+- **New:** the Royal Kennels are the Hollowed's, the Armory the guard's, and the Reliquary the Church's last relics before the seal.
 
 ### Other areas
 
-- **Camps, Events and Towns** take no theme. They use the phase's ground and its plainest look: the phase's first theme with no enemies.
+- **Camps, Events and Towns** take no encounter. They use the phase's ground and its plainest look: the look of the phase's first encounter, with no enemies.
 - **Waystations** stand at the top of phases 2 to 4. Phase 1 begins at the Guild House.
 - **Towns** stay in phases 1 and 2 only.
 - **Events** keep their layer limits, read as phases (layer 1 is phase 1).
 
-## Choosing an area's theme
+## Choosing an area's encounter
 
-Themes are rolled with the layer map, from the `map` stream, after its last existing draw (`rollMutators`). The draws before it do not move, so every saved and shared seed keeps its map (`src/gen/CLAUDE.md`).
+Encounters are rolled with the layer map, from the `map` stream, after its last existing draw (`rollMutators`). The draws before it do not move, so every saved and shared seed keeps its map (`src/gen/CLAUDE.md`).
 
-The objective roll stays where it is. The theme roll comes after it and picks only from the themes that suit the area's objective.
+The objective roll stays where it is. The encounter roll comes after it and picks only from the encounters that suit the area's objective.
 
 For each column, from the first to the last, and for each Fight, Elite or Ambush room in it:
 
-1. Start from the phase's themes that are open at this column and suit the room's objective.
-2. Remove the themes of every room that leads into this one. No road joins two areas of the same theme.
-3. Remove the themes already given to other rooms that the same rooms lead into. The two roads out of an area show two different themes, so a fork is a choice.
-4. Remove any theme that already shows twice on some path into this room. Each room keeps, per theme, the most times that theme shows on any path into it.
-5. Pick one of what is left, each with the same weight.
-6. If nothing is left, put back what step 4 removed, then step 3, then step 2, and pick again.
+1. Start from the phase's pool: every encounter open at this column that suits the room's objective.
+2. Remove every encounter already given to a room on any path into this one. No walked path meets an encounter twice.
+3. Remove every encounter already given to another room of this column. A column's choices never show the same encounter twice.
+4. Pick one of what is left, each with the same weight.
+5. If nothing is left, put back what step 3 removed and pick again. If still nothing is left, put back what step 2 removed, the encounter seen longest ago on the path first.
 
-Each objective is suited by at least 2 themes in every phase where it is allowed, so step 2 alone never empties the list. Hunt and Horde are suited by 3 to 5 themes, so most rooms never reach step 6. The map and the signpost show the theme's name next to the objective, as the Labyrinth's outposts show a room's name.
+- **Twice on a map:** an encounter may stand twice on one phase's map, in two columns no path joins.
+- **Openers:** column 1 and 2 rooms roll like any other, so no phase always opens on the same encounter.
+- **A growing pool:** the rule never counts the pool. A new encounter is one more entry in its phase's list, with an opening column and its objectives. The roll takes it as it is. A larger pool only makes step 5 rarer.
+- **Pool of 8:** a path in phases 1 to 3 crosses at most 7 fight areas. Every encounter suits Hunt, so step 2 alone never empties a pool of 8 for it. A rare objective with 3 or 4 encounters may reach step 5 late in a phase.
+- **Seeds:** a new encounter changes the rolls of seeds made before it. Four-phases records the pool's order in its outcome, as it does for boss pools.
+
+The map and the signpost show the encounter's name next to the objective, as the Labyrinth's outposts show a room's name.
 
 ### At 10 areas
 
-- **Count rule:** stays at 2 per path. A 10-column path holds 8 themed areas at most, and 5 themes at 2 each cover 10.
-- **Opening columns:** each theme's column moves to round(column × 10 / 8). Column 4 becomes 5, column 5 becomes 6.
-- **Monster gates:** the `from` values of `FACTIONS` scale the same way.
+- **Repeat rule:** a 10-column path holds up to 9 fight areas, one more than the pool. Step 5 puts back the encounter seen longest ago, so a long path meets one encounter twice, far apart.
+- **Opening columns:** each encounter's column moves to round(column × 10 / 8). Column 4 becomes 5, column 5 becomes 6.
 
 ## Bosses
 
@@ -198,7 +215,7 @@ Each of phases 1 to 3 rolls its boss from a pool of 4, from the `map` stream, as
 | The Usurper | 3 | A Hollowed noble who holds the guard's hall. He copies skills and takes minds, a hard test for a deep phase. |
 | The Faceless Regent | 3 | Fights in the dark warrens, where light decides the fight. |
 
-- **Field look:** each boss field takes the look of the theme named in its phase's section.
+- **Field look:** each boss field takes the look of the encounter named in its phase's section.
 - **Built today:** the Brood Mother, the `Gatekeeper`, the Abbess and the Hollowed Saint. `resolveBoss` falls back to the first built boss of a pool. Each phase pool holds at least one built boss: two in phase 1, the `Gatekeeper` in phase 2, the Hollowed Saint in phase 3.
 - **Pools in code:** `POOLS` in `src/content/bosses/index.ts` becomes three pools of 4. The order of ids inside a pool decides old seeds' rolls, so four-phases records the change in its outcome.
 - **Endless:** rolls from all 12, as now.
@@ -210,17 +227,17 @@ Phase 4 begins at the last Waystation and ends at the tomb. It has no boss, so i
 | Column | What stands there |
 |---|---|
 | 1 | The last Waystation: the paymaster, the vault, the consumables stall. The last chance to pay wages. |
-| 2 to 6 | Themed areas: Palace Plazas, Throne Halls, Cathedral of the Seal, Dark Gardens. The Royal Crypts from column 5. |
+| 2 to 6 | Fight areas, each rolled from phase 4's 8 encounters. The Reliquary opens from column 4, the Royal Crypts from column 5. |
 | 7 | A Camp, as before every boss. The bearer's dreams of the tomb are clearest here. |
 | 8 | The Creditor's tomb, the closed chamber of [the final fight](10-lore.md#the-final-fight). |
 
 - **The way in:** the last area of column 7 has a stair down, between two braziers, as a boss field's way down. It is open from the start.
-- **Why no boss:** the Creditor is the phase's boss. The party's fight in phase 4 is the way through its 5 themed areas, with 3 affixes on every elite.
-- **At 10 areas:** columns 2 to 8 are themed areas, column 9 is the Camp, column 10 is the tomb.
+- **Why no boss:** the Creditor is the phase's boss. The party's fight in phase 4 is the way through its 5 fight areas, with 3 affixes on every elite.
+- **At 10 areas:** columns 2 to 8 are fight areas, column 9 is the Camp, column 10 is the tomb.
 
 ## Regalia
 
-The Old King's regalia stays in phases 2, 3 and 4, as [lore](10-lore.md#the-old-king) has it. Each piece now has a theme it favors.
+The Old King's regalia stays in phases 2, 3 and 4, as [lore](10-lore.md#the-old-king) has it. Each piece now has an encounter it favors.
 
 | Piece | Phase | Where |
 |---|---|---|
@@ -241,17 +258,16 @@ Docs 11, 13 and 14 name the old layers. Read them as phases, in order, unless th
 
 - **Elite affixes:** 1, 2, 2 and 3, by phase.
 - **Mini-bosses:** each phase uses the four of its old layer. Elite areas field no mini-boss; see [difficulty](18-difficulty.md#elite-areas). Mini-bosses appear only in ordinary areas, as doc 13 says.
-- **Ground patches:** the counts of `GROUND` in `src/gen/stage/ground.ts` are the phase defaults. A theme may set its own, as its row says.
+- **Ground patches:** the counts of `GROUND` in `src/gen/stage/ground.ts` are the phase defaults. An encounter may set its own, as its row says.
 
 ## New in this doc
 
-- **Ruins layout:** a new ground plan for `src/gen/fields.ts`. Loose shells of house walls, two to four tiles a side, each with one or two gaps, on open ground with streets between. Used by the Burned Village, the Siege Lines, the Sunken Streets and the Palace Plazas.
-- **Area themes:** 20 themes, 5 per phase, as data.
-- **No new monsters.** Every monster and boss named here is in [the bestiary](13-bestiary.md) or the base enemies of doc 07.
-- **Pairs (doc 18):** [difficulty](18-difficulty.md#monster-pairs) gives each theme a pair and adds 7 monsters for them. The line above holds for this doc's enemy groups.
+- **Ruins layout:** a new ground plan for `src/gen/fields.ts`. Loose shells of house walls, two to four tiles a side, each with one or two gaps, on open ground with streets between. Used by 8 encounters: the Burned Village, Tithe Barn, Siege Lines, Plague Pits, Sunken Streets, Hollowed Market, Palace Plazas and Royal Kennels.
+- **Encounters:** 32, 8 per phase, as data. 12 are new, 3 a phase.
+- **Monsters:** each encounter's pair is in [difficulty](18-difficulty.md#monster-pairs): 64 monsters, 32 of them new. [The bestiary](13-bestiary.md#monsters-for-the-pairs) holds the new ones.
 
 ## Open choices
 
 - Is the Abbess right for phase 1? Her Litany and flock are a harder test than the other phase 1 bosses. The other choice is to leave her in phase 3, which then rolls from 5, and give phase 1 a pool of 3.
-- Should a theme's name show on the map and the signpost, or only its look once the party is in it?
+- Should an encounter's name show on the map and the signpost, or only its look once the party is in it?
 - The Necropolis could suit Ritual too, which would open Ritual one phase early.

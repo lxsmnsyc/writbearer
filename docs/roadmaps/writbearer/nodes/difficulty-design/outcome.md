@@ -2,41 +2,39 @@
 
 ## Built
 
-- `docs/design/18-difficulty.md`: monster pairs for all 20 themes, 16 area effects (12 on every enemy, 4 on large monsters), the rating table 0 to 8 with opening rules, experience per fight area, and monster strength by a depth scale (fix round, 2026-11-30: monsters have no level).
-- `docs/design/17-phases.md`: a "Pairs" line under each phase's theme table (phase 1's names the Pilgrim Road pair), and a note under "New in this doc" that doc 18 adds 7 monsters.
-- `docs/design/13-bestiary.md`: a "Monsters for the pairs" section with the large size rules, the Pilgrim Road pair, the 7 new monsters and their art. One line in "Mini-bosses": Elite areas field none, and a mini-boss takes its area's depth scale.
-- `docs/design/15-director.md`: a "Difficulty rating" section with the rating 8 floor and the strength signal against the typical merc level.
-- `docs/design/01-overview.md`: a "Difficulty rating" section under "Between runs".
+- `docs/design/18-difficulty.md`: monster pairs for all 32 encounters (64 distinct monsters), 16 area effects (12 on every enemy, 4 on large monsters), the rating table 0 to 8 with opening rules, experience per fight area, and monster strength by stat bands per phase (second fix round, 2026-11-30: no depth scale).
+- `docs/design/17-phases.md`: "Area themes" becomes "Encounters". 8 encounters a phase: the 5 approved themes with their names, looks and layouts, and 3 new ones. Each row names its pair. The roll keeps an encounter off a walked path twice and off one column twice, and never counts the pool.
+- `docs/design/13-bestiary.md`: "Monsters for the pairs" rewritten: large and small rules, 39 rows in "New monsters" (7 from the first draft, 32 new), each with an art row on an existing rig. The mini-boss line names the base monster's encounter and stats.
+- `docs/design/15-director.md`: the strength signal line no longer names the depth scale.
 
 ## Decisions taken in doc 18
 
-- **Pairs:** 20 distinct large monsters. New: Gibbet Keeper, Rotwood, Blight Mound, Siege Captain, Hollow Halberdier, Censer-Bearer, Hollowed Noble.
-- **Large monsters:** 150% more health, 25% more attack, 10 more armor, 8 threat, always a captain that calls 2 small monsters every 12 seconds.
-- **Pilgrim Road:** Cantor and Penitent Slinger. The Cloister keeps Flagellant and Penitent.
-- **Experience:** weights small 1, large 5, elite +5, boss 30. A mini-boss of an ordinary fight weighs as an elite large monster, 10. No weight reads depth or level. Each living merc gets the full share, and the rest of the level on clear.
-- **Levels, typical path:** 10, 16 and 22 at the bosses, 28 at the tomb. Most: 12, 20, 28 and 34.
-- **Depth scale:** step `6 × (p − 1) + min(c − 1, 5)` in phases 1 to 3, `18 + (c − 2)` in phase 4. Health `1 + 0.10 × step`, attack `1 + 0.07 × step`, accuracy, evasion and soft defense `1 + 0.06 × step`. Bosses fixed at steps 6, 12, 18. Tomb monsters step 23.
-- **The Creditor:** fixed at step 25 (health 3.50, attack 2.75, hit and guard 2.50), balanced for four level-28 mercs. If the sim says otherwise, its scale moves.
-- **Elite areas:** no mini-boss and no champion. The farthest boss spot takes an elite large monster.
-- **Player view:** no monster level and no threat marker.
+- **Encounters added:** phase 1 Carrion Field, Tithe Barn, Mill Weir. Phase 2 Ember Kilns, Signal Towers, Plague Pits. Phase 3 Cistern, Scriptorium, Hollowed Market. Phase 4 Royal Kennels, Armory, Reliquary.
+- **Pairs:** 20 built monsters, 12 designed in doc 13 and 32 new. The Tithe-Taker moves to phase 1. The Hollow soldier serves only the Rim, the Husk only the Burned Village.
+- **Left out:** Horn-Bearer and horn posts (Alarmed mutator, Horn of the Road), bosses, the Creditor, mini-bosses.
+- **Stat bands:** health 40 to 220 small and 500 to 900 large in phase 1, times 1.5, 2 and 2.5 in phases 2 to 4. Attack times about 1.35, 1.7 and 2.05. Accuracy and evasion +6 a phase. Armor +20 a phase.
+- **Budget:** `areaBudget` takes the column within the phase, 24 to 60. It restarts each phase.
+- **Bosses:** health 3000 to 5000, 5000 to 7500 and 7000 to 10000 by phase. The Creditor: 12000 health, attack 80 to 95, 60 armor, accuracy 40, evasion 32.
+- **Endless:** phase n repeats phase ((n − 1) mod 4) + 1, times `(L(n) + 9) / (L(r) + 9)` with `L(p) = 4 + 6p`.
+- **Mini-bosses:** stand only in the encounter of their base monster (open choice).
 
 ## Deviations
 
-- None from the brief. Rewards by rating: none, stated in the doc.
+- None from the fix round's brief.
 
 ## Stubs left
 
-- None. The doc's "Open choices" lists 9 choices for the maintainer.
+- None. "Open choices" in doc 18 lists 12 choices.
 
 ## Gotchas
 
-- `src/game/game/tomb.ts` sets the Creditor at `monsterLevel + 2`. Doc 18 gives it a fixed scale.
-- `spawnMonster` takes a level today. Doc 18 builds monsters at level 1 and multiplies by the depth scale. Monster attack did not grow with level before, so the attack scale is new difficulty.
-- `src/game/game/smith.ts` reads `monsterLevel` for the craft item level. Doc 18 does not cover it. The build node must keep an item level by depth.
-- `docs/design/17-phases.md` "Mini-bosses" (phase-themes text) still says an Elite area picks a mini-boss. `docs/design/13-bestiary.md` line 136 still says a mini-boss is a level above its area. Both are approved text this node did not rewrite. Doc 13 gains a line that overrides them.
-- `START_LEVEL + floor(stageIndex / 2)` for hires (`areas.ts`, `encounter.ts`) changes to the lowest living merc's level.
-- Area effects and rating 3's extra Elite must draw after the theme roll in the `map` stream (`src/gen/CLAUDE.md`).
-- Rating 7 traps at 100% and the saved rating are settled by the maintainer (2026-11-30). Doc 18 lists them under "Settled".
+- `src/game/game/tomb.ts` sets the Creditor at `monsterLevel + 2`. Doc 18 gives it fixed stats.
+- `spawnMonster` takes a level today. Doc 18 writes stats per phase and passes only the endless multiplier.
+- `src/game/game/smith.ts` reads `monsterLevel` for the craft item level. It needs an item level from phase and column.
+- `ELITE_FROM` and `areaBudget` read the global area index today. Doc 18 reads the column within the phase.
+- The Ossuary Priest's raise, the Siege Captain's banner, the Blight Mound and the Hollowed Noble change to name their own small monster.
+- Boss summons (Brood Mother's mites, `Gatekeeper`'s soldiers) stay as part of the boss.
+- Area effects and rating 3's extra Elite draw after the encounter roll in the `map` stream (`src/gen/CLAUDE.md`).
 
 ## Proposed learnings
 
@@ -44,11 +42,11 @@
 
 ## Verification
 
-- `check_prose.py docs/design/18-difficulty.md`: 0 errors, 1 warning (a long line of numbers, from the first round).
-- The checker on docs 13, 15, 17 and 01: no errors on added lines. Docs 13 and 01 have older errors ("magic", "Gatekeeper", "journey", "unlocks") on lines this node did not touch.
+- `check_prose.py docs/design/17-phases.md docs/design/18-difficulty.md`: 0 errors, 10 warnings (long sentences and semicolons; the semicolon on doc 17 line 260 is from before).
+- Docs 13 and 15: no errors on lines this round wrote. Doc 13 keeps old errors ("magic", "Gatekeeper").
 - No code changed, so no test run.
 
 ## Size
 
-- Estimated M, actual M.
+- Estimated M, actual M (L for the second fix round alone).
 - Risk estimated low, measured low.

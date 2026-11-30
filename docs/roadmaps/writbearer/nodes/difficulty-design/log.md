@@ -19,3 +19,14 @@
 - Traps at 100% from rating 7 and the saved rating moved to a new "Settled" section.
 - Docs 13 and 15: lines from the first round that named monster levels now name depth. Doc 13 mini-bosses gain one line.
 - `check_prose.py` on doc 18: 0 errors, 1 warning on a line from the first round.
+
+## Fix round 2, 2026-11-30
+
+- Branch `feat/difficulty-design` reset to `batch/writbearer` at 372ce92 (the coordinator's GOAL.md update: "Pairs are exclusive" with 8 encounters a phase, "Encounter variety").
+- Doc 17: "Area themes" renamed "Encounters". 12 new encounters, 3 a phase. The roll: no encounter twice on any path into a room, none twice in a column, fallback puts back the column rule then the path rule. It never counts the pool.
+- Doc 18: 32 pairs, 64 monsters. Every built monster but the Horn-Bearer is used, plus the 12 designed. 32 new.
+- Depth scale removed. Stat bands per phase from merc growth: Sellsword health about 24 a level, accuracy and evasion 1 a level, `hitChance = 80 + accuracy − evasion`, armor through `hardDefense` with `ARMOR_SCALE` 4000.
+- Budget: `areaBudget` restarts each phase, column-based.
+- Endless multiplier `(L(n) + 9) / (L(r) + 9)`, which tracks a merc's health and evasion.
+- Doc 13 "Monsters for the pairs" rewritten. Doc 15 strength signal line fixed.
+- `check_prose.py` on docs 17 and 18: 0 errors.
