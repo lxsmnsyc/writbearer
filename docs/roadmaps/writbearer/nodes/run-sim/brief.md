@@ -1,7 +1,7 @@
 ---
 id: run-sim
 title: Naive whole-run simulation for difficulty
-status: active
+status: done
 priority: must
 type: feature
 outline: false
@@ -15,7 +15,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-29
-spent:
+spent: 215100
 owns:
   - tools/run-sim.ts
   - test/support/run-sim.ts
