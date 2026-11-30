@@ -71,7 +71,7 @@ export default class Unit {
   // The blow that killed it, and whether it tore the body apart
   lastBlow: { value: number; flags: number } | null = null;
   torn = false;
-  // How much more gold it drops when killed, such as 1.5 after a Pocket Change kill
+  // How much more gold it drops when killed. Nothing sets it above 1 now.
   bounty = 1;
   // Counts that last the run and are saved with a merc, by key, such as the
   // phases a Sellsword survived (src/content/jobs/sellsword/upgrades.ts)
