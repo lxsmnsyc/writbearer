@@ -64,3 +64,5 @@ Replace the Cleric's 12 elite upgrades with its 12 legendaries (3 per spell) and
 - Do not edit another job's module or the shared rules in `src/sim/builds.ts`. If the contract lacks something, write `contracts/builds.change-request.md`.
 - Read `nodes/tier-lines/outcome.md`. Lines marked with a legendary's name, such as "(Oathbound)", take `requires` (or the name ut-rules chose) set to that legendary. Lines stack with no cap, so cap every share, chance and threshold line at 100%, and every cooldown or mana line above 0.
 - Where tier-lines lists a number that exists in no code for this job, add it in the job module as a named constant.
+- Import `castLinked`, `isLinkedCast` and `countOf` from `src/sim/links.ts` (contract builds v4). Importing `src/sim/builds.ts` from a job module is an import cycle.
+- The shared asserts in `test/content/jobs.test.ts` and `test/sim/builds.test.ts` handle every job on the tiers. Do not edit them beyond your job's line. You may edit `test/sim/spell-impact.test.ts` for this job's cases only.
