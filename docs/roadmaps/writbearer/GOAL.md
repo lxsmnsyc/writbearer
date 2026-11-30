@@ -89,7 +89,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
   - **Phases:** 1, the outskirts and the approach, ends at a boss from its pool. 2, the exterior of the capital, ends at a boss from its pool. 3, the interior of the capital and the palace, as Aghanim's act 3: a Waystation, fight areas, a Camp, then the Creditor's tomb. The Creditor is phase 3's boss; phase 3's old boss pool loses its place.
   - **Open choices of the draft (maintainer, 2026-12-01):** no shop sells a legendary, so a story run gives 3 (the start and the bosses of phases 1 and 2). The old phase 3 bosses join the pools where they fit, with that phase's stats: the Drowned Choir (Church, island fight) goes to phase 1 and the Usurper (the Old King's crown) to phase 2. The Hollowed Saint and the Faceless Regent are Hollowed, who appear only inside the walls, so they stay endless-only until a phase fits them. Encounter names show on the map and signpost. Left to the orchestrator and taken as: the trap field rolls only in stone encounters; the rating's trap damage covers every trap, the trap field included; Labyrinth bonus gold +50% for no merc down and +25% for no trap hit; the Abbess stays in phase 1; the Necropolis does not take Ritual.
   - **Camps and Towns are Events (maintainer, 2026-12-01):** they stand between columns as Event kinds, not as map areas. The Ambush objective goes: it had no goal of its own.
-  - **No elite affixes (maintainer, 2026-12-01):** monsters roll no affixes, as in Aghanim's Labyrinth. An Elite area is harder through its extra area effect and its elite large monster. Rating 6's "1 more affix" needs another change.
+  - **No elite affixes (maintainer, 2026-12-01):** monsters roll no affixes, as in Aghanim's Labyrinth. An Elite area is harder through its extra area effect and its elite large monster. Rating 6's new change is under "Rating 6".
   - **5 areas a phase (orchestrator, asked to decide, 2026-12-01):** each phase is 4 fight columns and a boss column, as Aghanim's acts (4 depths, then the boss). Phase 3 is 4 fight columns and the tomb. This replaces 8 areas a phase and the phase 3 column layout below. Reason: with Camps, Towns and Events between columns, 8 areas meant 7 fights a phase, about 20 fights and 70 minutes a run. 5 areas gives 12 fights, 2 bosses and the Creditor, about 45 to 55 minutes, and 14 levels a run.
   - **Rest before the end (maintainer, 2026-12-01):** a Camp Event always stands between the last fight column of phase 3 and the tomb. The bosses of phases 1 and 2 come straight after their last fight, as in Aghanim's acts 1 and 2.
   - **Rating 6 (maintainer, 2026-12-01):** Elite areas roll 1 more area effect than Fight areas at the same rating, on top of the Elite's usual extra one.
@@ -142,7 +142,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 ## Open questions
 
-- Areas per phase: 8 (maintainer, 2026-11-30, with docs 17 and 18).
+- Areas per phase: 5, superseding 8 (see "5 areas a phase", 2026-12-01).
 - Endless legendary limit: which reading of "no legendary past the third" holds? (a) A spell holding all 3 of its legendaries leaves the legendary offers. (b) A merc gets no legendary after its third.
 - Shards per merc level, or a party pool? Per merc level for now. Revisit if levels move to stage clears (one level per cleared stage). Blocks nothing.
 - Recruiting after the Guild House (taverns in phases 1 and 2, as doc 05 says) or Guild-only, as now? Blocks ie-party only.
