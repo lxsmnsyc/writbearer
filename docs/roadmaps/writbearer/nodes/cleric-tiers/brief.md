@@ -69,3 +69,4 @@ Replace the Cleric's 12 elite upgrades with its 12 legendaries (3 per spell) and
 - Two lines that grow the same number must add, not override each other: read the total in one place (for example `0.5*countOf(u,'a') + countOf(u,'b')`), not one wrapper per line.
 - `isLinkedCast(u, spell)` is true for every link into that spell. To mark a legendary's own repeats, use a module-level `WeakSet<Unit>` or a depth counter.
 - The engine has ground walls (`Nav.block` in `src/sim/nav.ts`, zones with `blocks: true`) and zone looks in `src/render/zones.ts`. Reuse an existing zone `kind` so a zone is visible.
+- Add one test per spell holding all 3 of its legendaries, checking each still acts. Two effects that watch the same event must not consume it from each other.
