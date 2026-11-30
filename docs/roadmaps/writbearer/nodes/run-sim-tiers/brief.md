@@ -30,6 +30,8 @@ shared:
   - src/content/jobs/warden/upgrades.ts
   - src/render/zones.ts
   - src/ui/icons.ts
+  - src/sim/statuses.ts
+  - src/sim/control.ts
 reserves: []
 provides: []
 depends_on:
@@ -78,7 +80,7 @@ Switch run-sim to the upgrade tiers, rerun its report, and delete the one-upgrad
 - [ ] `pickUpgrades` uses `offerTier` and `pickUpgrade`: a common on a Fight area clear, an elite on an Elite area and the Labyrinth, a legendary on the phase 1 and 2 bosses and at the run start. Each living merc picks at random from its 3 cards. A second mode favors the spell holding the most legendaries, as the intended play. Report both.
 - [ ] Review nits from run-sim: label merc level at boss as "living mercs" and also report the share alive; extract `bossLevelOf(phase)`; reject non-integer `--seeds`, `--phases` and `--areas`.
 - [ ] Delete the v2 helpers if `grep -rn` finds no caller in `src/`, `test/` or `tools/` beyond their own tests. Remove those tests.
-- [ ] Delete the no-op Ambush exports `seesAmbushes`, `springAmbush` and `ambushersArrive` that warden-tiers left in the Warden module, and their callers in `src/game/game/route.ts` and `src/game/objective.ts`, with the Never Surprised comments there. Delete the stale keys of removed Ranger elites in `src/ui/icons.ts` (`pinDown`, `eagleEye`, `killshot`, `rearguard`, `spikeField`, `killingGround`, `arcVolley`, `thunderhead`) and the unused `trapField`, `rampart` and `spikeField` looks in `src/render/zones.ts` if no job uses them.
+- [ ] Delete the no-op Ambush exports `seesAmbushes`, `springAmbush` and `ambushersArrive` that warden-tiers left in the Warden module, and their callers in `src/game/game/route.ts` and `src/game/objective.ts`, with the Never Surprised comments there. Delete the stale keys of removed Ranger elites in `src/ui/icons.ts` (`pinDown`, `eagleEye`, `killshot`, `rearguard`, `spikeField`, `killingGround`, `arcVolley`, `thunderhead`) and of removed Cleric elites (`renew`, `cleanse`, `resurrection`, `martyr`, `wallOfFaith`, `veil`, `holyLight`, `turnUndead`, `consecrate`, `purge`, if no job uses them), the unused `RENEWED` status in `src/sim/statuses.ts`, the stale "Cleanse lifts it" comment in `src/sim/control.ts:89`, and the unused `trapField`, `rampart` and `spikeField` looks in `src/render/zones.ts` if no job uses them.
 - [ ] Rerun 32 seeds of the `bosses.test.ts` parties at 3 phases of 6, 8 and 10 areas, both pick modes. Put the tables in the outcome next to the first report's numbers.
 
 ## Acceptance
