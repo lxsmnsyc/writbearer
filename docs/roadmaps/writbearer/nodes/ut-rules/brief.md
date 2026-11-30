@@ -1,7 +1,7 @@
 ---
 id: ut-rules
 title: Upgrade tiers: stacking lines, legendaries and pooled offers
-status: active
+status: done
 priority: must
 type: feature
 outline: false
@@ -15,7 +15,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 247378
 owns:
   - src/sim/builds.ts
   - test/sim/builds.test.ts

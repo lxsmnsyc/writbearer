@@ -1,7 +1,16 @@
 import { For, type JSX, Show, createSignal } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { JOBS, type SpellIcon, isJobKind } from '../content/jobs';
-import { MAX_RANK, cannotRaise, raise, rankCap, spellOf, upgradeOf } from '../sim/builds';
+import {
+  type Held,
+  MAX_RANK,
+  cannotRaise,
+  heldOn,
+  raise,
+  rankCap,
+  spellOf,
+  tierOf,
+} from '../sim/builds';
 import { SkillMode } from '../sim/skill';
 import { bonusRank, effectiveRank } from '../sim/unit/casting';
 import type Unit from '../sim/unit';
@@ -48,7 +57,8 @@ interface Props {
 
 /**
  * A merc's 4 spells, in the order it casts them: rank and cap, a + to spend
- * a shard, the elite upgrade each holds, and the order for each.
+ * a shard, the lines and legendaries each holds with their counts, and the
+ * order for each.
  */
 export default function SpellPanel(props: Props): JSX.Element {
   const [message, setMessage] = createSignal<string | null>(null);
@@ -79,8 +89,7 @@ export default function SpellPanel(props: Props): JSX.Element {
         <For each={props.unit.spells}>
           {(base, i) => {
             const spell = (): typeof base => (v() ? spellOf(props.unit, base) : base);
-            const upgrade = (): ReturnType<typeof upgradeOf> =>
-              v() ? upgradeOf(props.unit, base.id) : undefined;
+            const held = (): Held[] => (v() ? heldOn(props.unit, base.id) : []);
             const why = (): string | null => (v() ? cannotRaise(props.unit, base.id) : null);
             return (
               <li class="well flex items-center gap-3 p-2">
@@ -107,20 +116,32 @@ export default function SpellPanel(props: Props): JSX.Element {
                     </span>
                   </div>
                   <Show
-                    when={upgrade()}
-                    fallback={
-                      <p class="mb-1 text-[11px] text-neutral-600">No elite upgrade yet.</p>
-                    }
+                    when={held().length > 0}
+                    fallback={<p class="mb-1 text-[11px] text-neutral-600">No upgrades yet.</p>}
                   >
-                    {(u) => (
-                      <Tip text={u().describe(rank(base.id))}>
-                        {(anchor) => (
-                          <p {...anchor} class="mb-1 truncate text-[11px] text-accent">
-                            {u().name}
-                          </p>
+                    <ul class="mb-1 flex flex-wrap gap-x-2 text-[11px]">
+                      <For each={held()}>
+                        {(line) => (
+                          <Tip text={line.upgrade.describe(rank(base.id), line.count)}>
+                            {(anchor) => (
+                              <li
+                                {...anchor}
+                                class="truncate"
+                                classList={{
+                                  'font-semibold text-amber-300':
+                                    tierOf(line.upgrade) === 'legendary',
+                                  'text-accent': tierOf(line.upgrade) === 'elite',
+                                  'text-neutral-300': tierOf(line.upgrade) === 'common',
+                                }}
+                              >
+                                {line.upgrade.name}
+                                {line.count > 1 ? ` ×${line.count}` : ''}
+                              </li>
+                            )}
+                          </Tip>
                         )}
-                      </Tip>
-                    )}
+                      </For>
+                    </ul>
                   </Show>
                   <Segmented
                     label={`Use ${base.name}`}

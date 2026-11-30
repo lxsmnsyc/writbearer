@@ -277,7 +277,7 @@ Option B's spells and shards, plus a tree of 6 to 9 passives bought with a secon
 | Part | A. Real trees | B. Four spells with upgrades |
 |---|---|---|
 | Rules | `TreeNode` gains `requires` and `synergies`. `cannotLearn` checks them and the rank cap (`src/content/trees.ts`). | New `Spell` and `Upgrade` types. `Unit` gains `upgrades` and `shards` (`src/sim/unit.ts`). `rankOf` in `src/content/skills.ts` stays. |
-| Effect of an upgrade | Not needed. | An upgrade is a patch over the spell: new `describe`, `wants`, `release`, or a `Passive` it starts. The spell is `{ ...base, ...patch }`. |
+| Effect of an upgrade | Not needed. | An upgrade is a patch over the spell: new `describe`, `wants`, `release`, or a `Passive` it starts. The spell folds over every held line: commons and elites by count, then legendaries (`contracts/builds.md` v3). |
 | Synergy | A helper that each skill's formula calls, as `faultEarth` does now. | Not needed. Upgrades take this role. |
 | UI | `src/ui/skill-tree.tsx` (267 lines) adds cross-branch lines or tooltips, and shows the cap. | `skill-tree.tsx` is replaced by a 4-row panel: rank, cap, +, the upgrade, the order. A new offer screen for 3 cards. |
 | Rewards | None. | A new `Reward` kind, `mastery`, in `src/gen/graph.ts`, with its name, icon and chest in `Game.spoilsOf` (`src/game/game.ts`). An offer at each Waystation. |

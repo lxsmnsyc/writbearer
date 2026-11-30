@@ -153,8 +153,9 @@ export default class Unit {
   spells: Skill[] = [];
   // Shards not yet spent: each raises one spell a rank
   shards = 0;
-  // The elite upgrade each spell holds: spell id to upgrade id
-  readonly upgrades = new Map<string, string>();
+  // The upgrades each spell holds: spell id to upgrade ids, in the order
+  // picked, a common or elite repeated once per pick (src/sim/builds.ts)
+  readonly upgrades = new Map<string, string[]>();
   // Experience toward the next level, and points not yet spent
   xp = 0;
   skillPoints = 0;

@@ -421,7 +421,7 @@ const MARKED_BONUS = 1.1;
 // The first living merc with Marked for Death, so two do not stack.
 function firstHunter(sim: Sim, side: Side): Unit | null {
   for (const u of sim.living(side)) {
-    if (u.upgrades.get(PURSUE.id) === 'markedForDeath') {
+    if (u.upgrades.get(PURSUE.id)?.includes('markedForDeath') === true) {
       return u;
     }
   }
