@@ -1,7 +1,7 @@
 ---
 id: fit-final
 title: Is the party fit for the Creditor, and what makes it fit
-status: todo
+status: active
 priority: must
 type: feature
 outline: false

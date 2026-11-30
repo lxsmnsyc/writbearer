@@ -1,7 +1,7 @@
 ---
 id: phase-themes
 title: Design the three phases and their area themes
-status: todo
+status: active
 priority: must
 type: docs
 outline: false
