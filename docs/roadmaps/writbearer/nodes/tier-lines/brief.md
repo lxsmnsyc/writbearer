@@ -15,7 +15,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 125637
 owns:
   - docs/design/16-builds.md
   - docs/roadmaps/writbearer/nodes/tier-lines/
