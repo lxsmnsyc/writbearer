@@ -1,7 +1,7 @@
 ---
 id: phases-core
 title: Four phases of 8 columns, boss pools by phase, phase 4 to the tomb
-status: todo
+status: active
 priority: must
 type: feature
 story:

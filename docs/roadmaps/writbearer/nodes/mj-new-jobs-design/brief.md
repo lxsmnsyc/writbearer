@@ -16,7 +16,7 @@ fulfilled_by:
 gate: true
 added: 2026-10-27
 owns:
-  - docs/design/17-more-jobs.md
+  - docs/design/19-more-jobs.md
 shared:
   - docs/design/README.md
 reserves: []
@@ -34,7 +34,7 @@ depends_on:
 
 ## Goal
 
-Under the build model a job is 4 spells, 1 innate passive and 12 elite upgrades, which is much less to build than a tree of 15. Use that to widen the roster beyond the 13 jobs in docs 09 and 12: propose new jobs in `docs/design/17-more-jobs.md`, each drawn in full in the shape of doc 16.
+Under the build model a job is 4 spells, 1 innate passive and 12 elite upgrades, which is much less to build than a tree of 15. Use that to widen the roster beyond the 13 jobs in docs 09 and 12: propose new jobs in `docs/design/19-more-jobs.md`, each drawn in full in the shape of doc 16.
 
 ## Context
 

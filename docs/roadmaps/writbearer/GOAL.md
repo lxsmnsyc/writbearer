@@ -122,7 +122,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 ## Open questions
 
-- Areas per phase: open until fit-final reports (see "Four phases and run length").
+- Areas per phase: 8 (maintainer, 2026-11-30, with docs 17 and 18).
 - Endless legendary limit: which reading of "no legendary past the third" holds? (a) A spell holding all 3 of its legendaries leaves the legendary offers. (b) A merc gets no legendary after its third.
 - Shards per merc level, or a party pool? Per merc level for now. Revisit if levels move to stage clears (one level per cleared stage). Blocks nothing.
 - Recruiting after the Guild House (taverns in phases 1 and 2, as doc 05 says) or Guild-only, as now? Blocks ie-party only.
@@ -135,5 +135,6 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 - mj-new-jobs-design: the user picks which new jobs enter the plan.
 - phase-themes: approved by the maintainer as written (2026-11-30), `docs/design/17-phases.md`. Its two open choices stay open: theme names on the map and signposts, and Ritual in the Necropolis.
 - difficulty-design: approved by the maintainer as written (2026-11-30), `docs/design/18-difficulty.md` with the revised `docs/design/17-phases.md`. Open choices take the doc's defaults: the threat budget restarts each phase, and mini-bosses stand only in their base monster's encounter. Stats and new monsters are first guesses for the sim to tune.
+- Wave start (maintainer, 2026-11-30, "begin"): the encounter and rating contracts are approved with their readings (encounters open from column 2 or earlier are open from column 1; Silence rooms pick from every encounter open at their column; trap damage below 40% scales by `trapShare / 0.4`). Areas per phase stay 8. The map and signpost show the encounter name, as doc 18 says.
 - fit-final: the maintainer picks areas per phase or a scaling change from its report before four-phases is refined.
 - Every milestone end: review the refined briefs of the next milestone before its first wave.

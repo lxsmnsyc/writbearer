@@ -3,7 +3,7 @@ name: rating
 version: 1
 status: draft
 audience: public
-approved:
+approved: 2026-11-30
 defined_by: rating-rules
 ---
 

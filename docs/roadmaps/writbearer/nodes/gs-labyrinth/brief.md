@@ -14,9 +14,13 @@ depends_on: []
 
 ## Goal
 
-Flamethrowers, pressure plates, arrow launchers and gas vents; shortcut levers; Ruins, Catacomb and Hedge maze kinds by layer; walls that block light with wall lanterns; director pacing of gap width.
+Flamethrowers, pressure plates, arrow launchers and gas vents; shortcut levers; Rubble, Catacomb and Hedge maze kinds by layer; walls that block light with wall lanterns; director pacing of gap width.
 
 ## Context
 
 - Source: `docs/design/14-gauntlets.md#the-labyrinth, 15-director.md#the-labyrinth-reworked`
 - Items: `../../COVERAGE.md`, entries with target `gs-labyrinth`.
+
+## Orchestrator changes (2026-11-30)
+
+- The maze kind once called Ruins is now Rubble, since doc 17 names a stage layout Ruins.

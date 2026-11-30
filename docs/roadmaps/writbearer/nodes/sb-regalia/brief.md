@@ -23,3 +23,7 @@ Signet, Scepter and Crown as heavy pack items in phases 2 to 4, the Old King's g
 
 - Source: `docs/design/10-lore.md#the-old-king, 14-gauntlets.md#rewards-shown-on-the-road`
 - Items: `../../COVERAGE.md`, entries with target `sb-regalia`.
+
+## Orchestrator changes (2026-11-30)
+
+- Each regalia piece is tied to an encounter (doc 17, "Regalia").

@@ -1,7 +1,7 @@
 ---
 id: monster-registry
 title: One module per new monster, registered in one place
-status: todo
+status: active
 priority: must
 type: refactor
 story:

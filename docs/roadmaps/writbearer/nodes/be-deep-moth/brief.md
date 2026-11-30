@@ -36,6 +36,10 @@ shared:
 reserves: []
 provides: []
 depends_on:
+  - on: monster-registry
+    kind: contract
+    via: monster-def
+    why: registers the Crown-Moth in group moth through the monster-def contract
   - on: split-roster
     kind: hard
     why: monsters go in faction modules under src/content/monsters/ and set up through SPAWN_STEPS
@@ -89,3 +93,9 @@ S: one monster on two finished mechanics and one light hook; the per-monster ent
 - Shared files are append-only. Other `be-deep-*` nodes add monsters in the same waves. Add entries at the end of each list or map and packs after the last layer 3 entry; do not reorder or reformat.
 - `test/sim/compendium.test.ts` checks a literal count ("1 of 17"). Replace it with a count built from `MONSTER_ORDER.length` if no earlier node did.
 - New `FACTIONS` entries change seeded pack rolls in layer 3. Run the whole suite; if a seeded test changes only because of a pack roll, say so in the outcome.
+
+## Orchestrator changes (2026-11-30)
+
+- Drop the "packs in layer 3" step. The Dark Gardens encounter fields the Crown-Moth (encounter-roll, pair-packs).
+- Register it through the monster-def contract in group `moth`, with stats from doc 18's phase 4 small band.
+- Do not edit `packs.ts`, `table.ts`, `cards.ts`, `bestiary.ts`, `compendium.ts`, `icons.ts` or `rig.ts` directly; the monster-def contract covers them.

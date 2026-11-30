@@ -1,7 +1,7 @@
 ---
 id: split-spawn
 title: Split the pack code and route every monster spawn through area steps
-status: todo
+status: active
 priority: must
 type: refactor
 story:

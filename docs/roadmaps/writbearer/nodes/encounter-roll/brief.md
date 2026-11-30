@@ -1,7 +1,7 @@
 ---
 id: encounter-roll
 title: The 32 encounters as data, rolled per area with no repeats on a path
-status: todo
+status: active
 priority: must
 type: feature
 story:
