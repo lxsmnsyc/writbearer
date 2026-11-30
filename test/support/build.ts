@@ -52,3 +52,26 @@ export function teach(m: Unit, thing: Skill | Passive, rank = 1): void {
     m.skills.push(thing);
   }
 }
+
+/**
+ * Upgrade lines of all three tiers for each spell, two of each, all built:
+ * a test job's pool for the offers.
+ */
+export function tierLines(spells: readonly Skill[]): Upgrade[] {
+  const lines: Upgrade[] = [];
+  for (const spell of spells) {
+    for (const tier of ['common', 'elite', 'legendary'] as const) {
+      for (const n of [1, 2]) {
+        lines.push({
+          id: `${spell.id}-${tier}-${n}`,
+          spell: spell.id,
+          tier,
+          name: `${spell.id} ${tier} ${n}`,
+          describe: () => 'A test upgrade.',
+          patch: { cost: 0 },
+        });
+      }
+    }
+  }
+  return lines;
+}

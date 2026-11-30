@@ -9,7 +9,7 @@ import type { Due } from './wages';
 import type { Compendium } from './compendium';
 import type { AreaScore, Phase } from './director';
 import type { RunSave } from './save';
-import type { UpgradeOffer } from './mastery';
+import type { UpgradeOffer } from './offers';
 import GameState from './game/state';
 import type { BonusStatus, ComingGroup, GameHooks, GameOptions } from './game/types';
 import * as run from './game/run';
@@ -322,7 +322,7 @@ export default class Game {
     return smith.sell(this.s, uid);
   }
 
-  /** The elite upgrade offer open now, which pauses the game until a card is taken. */
+  /** The upgrade offer open now, which pauses the game until a card is taken. */
   get offer(): UpgradeOffer | null {
     return this.s.offers[0] ?? null;
   }

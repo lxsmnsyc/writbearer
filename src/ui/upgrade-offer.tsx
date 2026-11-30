@@ -1,7 +1,7 @@
 import { For, type JSX, Show, createSignal } from 'solid-js';
 import type Game from '../game/game';
-import { SHARD_CARD, type UpgradeOffer as UpgradeOfferData } from '../game/mastery';
-import { type Upgrade, buildFor, upgradeById } from '../sim/builds';
+import type { UpgradeOffer as UpgradeOfferData } from '../game/offers';
+import { type Tier, type Upgrade, buildFor, countOf, upgradeById } from '../sim/builds';
 import type { Skill } from '../sim/skill';
 import { effectiveRank } from '../sim/unit/casting';
 import type Unit from '../sim/unit';
@@ -14,9 +14,22 @@ interface Props {
   version: number;
 }
 
+const TIER_LABEL: Record<Tier, string> = {
+  common: 'Common upgrade',
+  elite: 'Elite upgrade',
+  legendary: 'Legendary upgrade',
+};
+
+// The name's color: legendaries in amber, elites in the accent, commons in gray
+const TIER_CLASS: Record<Tier, string> = {
+  common: 'text-neutral-300',
+  elite: 'text-accent',
+  legendary: 'text-amber-400',
+};
+
 /**
- * Elite upgrade offer: 3 cards, the player takes 1. The game is paused until
- * a card is taken, so the panel has no close button.
+ * Upgrade offer for one merc: 3 cards, the player takes 1. The game is
+ * paused until a card is taken, so the panel has no close button.
  */
 export default function UpgradeOffer(props: Props): JSX.Element {
   const [message, setMessage] = createSignal<string | null>(null);
@@ -24,66 +37,65 @@ export default function UpgradeOffer(props: Props): JSX.Element {
 
   return (
     <Show when={offer()} keyed>
-      {(open) => (
-        <Panel
-          label="Elite upgrade"
-          title={open.title}
-          icon="mastery"
-          place="center"
-          class="w-[640px]"
-        >
-          <Show when={open.bonus}>
-            <p class="mb-3 text-xs text-neutral-400">Bonus met: the merc you pick gains a shard.</p>
-          </Show>
-          <ul class="grid grid-cols-3 gap-3">
-            <For each={open.cards}>
-              {(card, i) => {
-                const merc = (): Unit => props.game.mercsOf()[card.merc];
-                const upgrade = (): Upgrade | undefined =>
-                  card.upgrade === null ? undefined : upgradeById(card.upgrade);
-                const spell = (): Skill | undefined =>
-                  buildFor(merc().kind)?.spells.find((s) => s.id === upgrade()?.spell);
-                return (
-                  <li>
-                    <button
-                      type="button"
-                      aria-label={`Take ${upgrade()?.name ?? `${SHARD_CARD} shards`} for ${merc().name}`}
-                      class="well flex h-full w-full flex-col gap-2 p-3 text-left transition hover:bg-white/10"
-                      onClick={() => {
-                        setMessage(props.game.pickCard(i()));
-                      }}
-                    >
-                      <span class="flex items-center gap-2 text-neutral-200">
-                        <Icon name={iconOr(merc().kind, 'vanguard')} class="size-6" />
-                        <span class="min-w-0 truncate text-sm">{merc().name}</span>
-                      </span>
-                      <Show
-                        when={upgrade()}
-                        fallback={
-                          <span class="text-sm font-semibold text-accent">
-                            +{SHARD_CARD} shards
-                          </span>
-                        }
+      {(open) => {
+        const merc = (): Unit => props.game.mercsOf()[open.merc];
+        return (
+          <Panel
+            label={TIER_LABEL[open.tier]}
+            title={open.title}
+            icon="mastery"
+            place="center"
+            class="w-[640px]"
+          >
+            <ul class="grid grid-cols-3 gap-3">
+              <For each={open.cards}>
+                {(id, i) => {
+                  const upgrade = (): Upgrade | undefined => upgradeById(id);
+                  const spell = (): Skill | undefined =>
+                    buildFor(merc().kind)?.spells.find((s) => s.id === upgrade()?.spell);
+                  return (
+                    <li>
+                      <button
+                        type="button"
+                        aria-label={`Take ${upgrade()?.name ?? id} for ${merc().name}`}
+                        class="well flex h-full w-full flex-col gap-2 p-3 text-left transition hover:bg-white/10"
+                        onClick={() => {
+                          setMessage(props.game.pickCard(i()));
+                        }}
                       >
-                        {(u) => (
-                          <>
-                            <span class="text-sm font-semibold text-accent">{u().name}</span>
-                            <span class="text-[11px] text-neutral-500">{spell()?.name}</span>
-                            <span class="text-xs text-neutral-300">
-                              {u().describe(effectiveRank(merc(), u().spell))}
-                            </span>
-                          </>
-                        )}
-                      </Show>
-                    </button>
-                  </li>
-                );
-              }}
-            </For>
-          </ul>
-          <Notice text={message()} />
-        </Panel>
-      )}
+                        <span class="flex items-center gap-2 text-neutral-200">
+                          <Icon name={iconOr(merc().kind, 'vanguard')} class="size-6" />
+                          <span class="min-w-0 truncate text-sm">{merc().name}</span>
+                        </span>
+                        <Show when={upgrade()}>
+                          {(u) => (
+                            <>
+                              <span class={`text-sm font-semibold ${TIER_CLASS[open.tier]}`}>
+                                {u().name}
+                                <Show when={countOf(merc(), u().id) > 0}>
+                                  {` (now ×${countOf(merc(), u().id)})`}
+                                </Show>
+                              </span>
+                              <span class="text-[11px] text-neutral-500">{spell()?.name}</span>
+                              <span class="text-xs text-neutral-300">
+                                {u().describe(
+                                  effectiveRank(merc(), u().spell),
+                                  countOf(merc(), u().id) + 1,
+                                )}
+                              </span>
+                            </>
+                          )}
+                        </Show>
+                      </button>
+                    </li>
+                  );
+                }}
+              </For>
+            </ul>
+            <Notice text={message()} />
+          </Panel>
+        );
+      }}
     </Show>
   );
 }

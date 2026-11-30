@@ -10,9 +10,9 @@ These match `docs/roadmaps/writbearer/GOAL.md`. Where a later section disagrees,
 
 - Each job has 4 spells, known from level 1, and 1 innate passive with no rank and no choice.
 - Spells are listed in cast order. The AI casts the first spell whose rule wants to fire. The last spell is the always-ready filler.
-- Each spell holds at most 1 elite upgrade, which changes how the spell works. It is kept for the run.
+- A spell holds upgrade lines of three tiers, kept for the run: commons and elites stack, and up to 3 legendaries change how the spell works.
 - Shards are the regular upgrades. They stack. A merc gets 1 shard per level past the first, and each shard raises one spell by one rank. Ranks run from 1 to 10, capped at 1 + floor(level / 2).
-- Elite upgrades come from the Waystations of phases 2 to 4 and from a Mastery road reward.
+- Upgrades come from clearing: a cleared Fight area gives each living merc a common offer, an Elite area and the Labyrinth an elite one, the run's start and the bosses of phases 1 and 2 a legendary one. Waystations and the Mastery road reward give none.
 - There is no Auto spend. The player spends shards by hand.
 - Doc 09's trees are the pool for spells and upgrades. Synergies are dropped.
 - Per-rank gains are half of today's, so rank 10 is about today's rank 5.
@@ -280,7 +280,7 @@ Option B's spells and shards, plus a tree of 6 to 9 passives bought with a secon
 | Effect of an upgrade | Not needed. | An upgrade is a patch over the spell: new `describe`, `wants`, `release`, or a `Passive` it starts. The spell folds over every held line: commons and elites by count, then legendaries (`contracts/builds.md` v3). |
 | Synergy | A helper that each skill's formula calls, as `faultEarth` does now. | Not needed. Upgrades take this role. |
 | UI | `src/ui/skill-tree.tsx` (267 lines) adds cross-branch lines or tooltips, and shows the cap. | `skill-tree.tsx` is replaced by a 4-row panel: rank, cap, +, the upgrade, the order. A new offer screen for 3 cards. |
-| Rewards | None. | A new `Reward` kind, `mastery`, in `src/gen/graph.ts`, with its name, icon and chest in `Game.spoilsOf` (`src/game/game.ts`). An offer at each Waystation. |
+| Rewards | None. | None. Offers come on cleared areas, bosses and the run start (`src/game/offers.ts`). |
 | Saves | None. `ranks: [id, rank][]` is unchanged (`src/game/save.ts`). | An optional `upgrades: string[]` and `shards` per merc. Ranks of nodes that are no longer spells are refunded as shards on load. `SAVE_VERSION` stays 3. |
 | Recruits | Unchanged: `skillPoints = level − 1` in `spawnMerc` (`src/content/roster.ts`). | Shards = level − 1, unspent. No upgrades in the story, since hiring is only at the Guild House. Endless recruits from phase p arrive with p − 1 upgrades picked at random. |
 | Trainer | Resets every point for gold. Still to build (mj-trainer-synergies). | Resets shards for gold. Upgrades stay. Simpler to build. |
@@ -659,8 +659,8 @@ The first burns a wide area and risks its allies. The second freezes, shatters a
 The player builds 4 mercs at once. Each rule below keeps that from becoming a chore. Most apply to both options.
 
 - **No Auto spend** (decided). The player spends shards by hand. Shards still show on the party card.
-- **One offer, one pick.** A Mastery chest shows 3 cards, each for a different merc. The player picks 1 card. That is one choice, not four.
-- **Offers at a stop.** The Waystation offers come while the game is paused and the paymaster is open, where the player already makes choices.
+- **One offer, one pick.** An offer shows 3 cards for one merc. The player picks 1 card, and the next living merc's offer follows.
+- **Offers at a clear.** The offers come while the game is paused, right after an area is cleared and before its chest drops.
 - **Fewer rows.** 4 spells give 4 per-skill orders instead of up to 8.
 - Stat points (3 per level) are not part of this decision. They add 240 choices per party per run.
 
@@ -690,13 +690,13 @@ If the cost is too high now, option A with the numbers above fixes the "every me
 | Upgrades per spell | 3 |
 | Upgrades a spell holds | 1, for the rest of the run |
 | Offer | 3 cards, pick 1 |
-| Waystation offer | At the Waystations of phases 2 to 4: each living merc picks 1 of 3 from its own spells. 3 picks per merc. |
-| Mastery reward | A new road reward. 1 pick of 3 cards, each for a different living merc. |
+| Clear offer | On a cleared area, the boss of phases 1 and 2 and the run's start: each living merc picks 1 of 3 from its own spells (common, elite or legendary by source). |
+| Mastery reward | Dropped. An Elite area doubles its road reward instead. |
 | Full slots | A merc with 4 upgrades gets a card for +2 shards instead. |
 | Trainer | Resets shards for half the merc's wage (`wageFor` in `src/content/recruits.ts`). Upgrades are not reset. |
 | Recruits | Shards = level − 1, unspent. Endless recruits from phase p arrive with p − 1 random upgrades. |
 
-With 3 Waystation picks, a merc needs one Mastery pick to fill its 4th slot. A party of 4 needs 4 Mastery picks to fill every slot, and each pick fills one. So a party often ends with an empty slot unless it takes Mastery roads over Gold or Arms. That is the intended pressure on the choice of road.
+Every cleared area gives every living merc a pick, so builds grow with the run and not with the choice of road.
 
 ## What it replaces in doc 09
 
@@ -718,5 +718,5 @@ Under option A:
 - Can a spell hold 2 upgrades? No, 1.
 - Shards per merc level, or a party pool? Per merc level. Revisit if levels move to stage clears (GOAL.md, open questions).
 - One innate passive per job? Yes.
-- Upgrade sources? The Waystations of phases 2 to 4 and a Mastery road reward.
+- Upgrade sources? Cleared areas, the bosses of phases 1 and 2 and the run's start (upgrade tiers).
 - Auto spend? None.

@@ -185,7 +185,7 @@ describe('callers with a sim', () => {
     sim.on(SimEvents.CheckItemRoll, ValuePriority.Additive, () => {
       fired++;
     });
-    const g = { sim, mercs: () => [] };
+    const g = { sim, mercs: () => [], stage: { kind: 'combat' } };
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
     spoilsOf(g as unknown as GameState, 'arms', new RNG(1), 6, false);
     expect(fired).toBeGreaterThan(1);

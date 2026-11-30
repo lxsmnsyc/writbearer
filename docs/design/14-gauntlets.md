@@ -9,7 +9,7 @@ Draft. Improvements to the fight areas: the Hunt, the Horde and the Labyrinth, a
 - **Areas of one kind play alike.** Two Hunts differ only in where the packs stand.
 - **The Horde gives no warning.** Waves walk in from the edges with no sign of where or what.
 - **The Labyrinth is only walking.** Its packs sit in dead ends, so the shortest route skips most of them.
-- **Elite areas are only harder.** They have more threat and an elite, and nothing else changes.
+- **Elite areas are harder and pay more.** They have more threat and an elite. They pay double the road reward and give each merc an elite upgrade offer.
 
 ## Changes to every gauntlet
 
@@ -29,6 +29,8 @@ As Hades's doors. Each signpost shows the objective and the reward.
 - The reward is rolled from the `map` stream, so the map and the signposts agree.
 - The layer map shows each area's reward icon beside its objective.
 - No two roads from one fork offer the same reward.
+- An Elite area pays its reward twice: twice the gold, or two chests' worth of items.
+- Every cleared area also gives each living merc an upgrade offer, outside the reward: a common, or an elite in an Elite area and the Labyrinth. See [builds](16-builds.md).
 
 In the game so far (`src/gen/graph.ts`, `Game.spoilsOf`):
 
@@ -107,7 +109,8 @@ Elite gauntlets end on a mini-boss. Ordinary gauntlets have one about one time i
 
 - Elite affixes on every elite. See [elite affixes](13-bestiary.md#elite-affixes).
 - One mutator, and a mini-boss.
-- The reward is always at least Rare.
+- The reward is always at least Rare, and doubled.
+- Each living merc picks an elite upgrade on clearing it.
 
 ## The Hunt
 

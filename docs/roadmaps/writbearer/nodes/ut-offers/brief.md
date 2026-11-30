@@ -1,7 +1,7 @@
 ---
 id: ut-offers
 title: Upgrade tiers: offers on clear, boss and run start
-status: active
+status: done
 priority: must
 type: feature
 outline: false
@@ -15,7 +15,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 480110
 owns:
   - src/game/mastery.ts
   - src/game/offers.ts

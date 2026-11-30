@@ -27,7 +27,7 @@ import type MutatorRun from '../mutators';
 import type Director from '../director';
 import type Flow from '../../sim/flow';
 import { START_LEVEL } from '../stage';
-import type { UpgradeOffer } from '../mastery';
+import type { UpgradeOffer } from '../offers';
 import type { GameHooks, GameOptions } from './types';
 
 // The most mercs in the party, living or dead.
@@ -129,8 +129,8 @@ export default class GameState {
   readonly vault = new Vault();
   payroll: Payroll | null = null;
   stationOpen = false;
-  // Elite upgrade offers waiting to be picked, the first open; and the layer
-  // whose Waystation has drawn its own (-1 if none yet)
+  // Upgrade offers waiting to be picked, the first open; and the stage index
+  // whose boss has paid its legendary (-1 if none yet)
   offers: UpgradeOffer[] = [];
   offeredAt = -1;
   stationMet = false;

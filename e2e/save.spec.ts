@@ -32,6 +32,16 @@ test('a run is saved as it enters the first area, and can be continued after a r
   const exits = ((await canvas.getAttribute('data-exits')) ?? '').split(';');
   const [sx, sy] = exits[0].split(',').map(Number);
   await page.mouse.click(box.x + sx * box.width, box.y + sy * box.height);
+  // The run start offers each merc a legendary, if its job has any. The game
+  // waits for each offer. Take the first card of each that appears.
+  const offer = page.getByRole('complementary', { name: 'Legendary upgrade' });
+  await offer
+    .first()
+    .waitFor({ timeout: 3000 })
+    .catch(() => {});
+  while (await offer.isVisible()) {
+    await offer.getByRole('button').first().click();
+  }
   await expect
     .poll(async () => (await canvas.getAttribute('data-recruits')) ?? '', { timeout: 30000 })
     .toBe('');

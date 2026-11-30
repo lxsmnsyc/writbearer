@@ -30,6 +30,7 @@ import { aheadOf, biome, buildStage, fightsAhead, goTo, here, rollMap, sidesAhea
 import { beginEvent } from './encounter';
 import { restoreAll } from '../../sim/strip';
 import { persist } from './saving';
+import { OFFER_STREAM, queueOffers } from '../offers';
 
 // Each Waystation lays out from its own stream, apart from the areas'.
 const WAYSTATION_STREAM = 1000;
@@ -120,8 +121,10 @@ export function leave(g: GameState, exit: number): void {
 function joinArea(g: GameState, exit: number): void {
   const way = g.stage.exits[exit];
   if (g.stage.kind === 'guild') {
-    // From the Guild House, the road leads into the first phase.
+    // From the Guild House, the road leads into the first phase. The run
+    // opens with a legendary for each merc, before the first area.
     goTo(g, 0, exit);
+    queueOffers(g, 'legendary', OFFER_STREAM.start);
   } else if (g.stage.station) {
     // The unpaid lose heart as the party takes the road on.
     const unpaid = g.payroll?.settle(g.sim) ?? [];

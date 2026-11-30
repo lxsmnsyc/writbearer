@@ -1,0 +1,239 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { JOBS } from '../../src/content/jobs';
+import { spawnMerc } from '../../src/content/roster';
+import RNG from '../../src/core/rng';
+import { RunStreams } from '../../src/core/seed';
+import { AREAS_PER_LAYER } from '../../src/gen/layers';
+import { generateLayerMap } from '../../src/gen/graph';
+import { checkBoss, checkObjective } from '../../src/game/game/fight';
+import { spoilsOf } from '../../src/game/game/rewards';
+import { pickCard } from '../../src/game/game/station';
+import type GameState from '../../src/game/game/state';
+import {
+  OFFER_STREAM,
+  type UpgradeOffer,
+  clearTier,
+  loadOffers,
+  offersFor,
+  queueOffers,
+} from '../../src/game/offers';
+import { TIER_CARDS, type Tier, countOf, tierOf, upgradeById } from '../../src/sim/builds';
+import Sim from '../../src/sim/sim';
+import type Unit from '../../src/sim/unit';
+import { tierLines } from '../support/build';
+
+// The Vanguard's own upgrades, put back after each test
+const REAL = JOBS.vanguard.upgrades;
+
+// Vanguards with lines of all three tiers standing in for the job's
+function party(n: number): Unit[] {
+  JOBS.vanguard.upgrades = tierLines(JOBS.vanguard.spells);
+  const sim = new Sim(1);
+  return Array.from({ length: n }, () => spawnMerc(sim, 'vanguard', 5, 0, 0));
+}
+
+// Just what queueOffers, checkBoss and pickCard read and change
+function stand(mercs: Unit[], stageIndex = 0, kind = 'boss'): GameState {
+  const g = {
+    offers: [] as UpgradeOffer[],
+    offeredAt: -1,
+    stageIndex,
+    streams: new RunStreams('OFFERS'),
+    saving: false,
+    over: false,
+    boss: { alive: false },
+    bearer: { alive: true },
+    node: { column: 0, row: 0 },
+    map: { columns: [[{ kind }]] },
+    mercs: () => mercs,
+    say: () => {},
+    itemsChanged: () => {},
+  };
+  return g as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
+}
+
+// A stand-in that also holds what checkObjective, layChest and reportArea read
+function field(mercs: Unit[], kind: string): GameState {
+  const g = stand(mercs, 0, 'combat');
+  Object.assign(g, {
+    objective: {
+      done: false,
+      failed: false,
+      kind: 'hunt',
+      hidden: () => false,
+      update: () => true,
+    },
+    bonus: null,
+    bonusMet: null,
+    prize: 'gold',
+    shake: 0,
+    views: { snap: () => {} },
+    director: { endArea: () => {} },
+    pack: { items: [] },
+    sim: { living: () => [], obstacles: [], setWorld: () => {}, floor: null },
+    stage: { kind, reward: { x: 1, z: 1 }, props: [] },
+    scatter: () => {},
+  });
+  return g;
+}
+
+const tiers = (g: GameState): Tier[] => g.offers.map((o) => o.tier);
+
+describe('upgrade offers', () => {
+  afterEach(() => {
+    JOBS.vanguard.upgrades = REAL;
+  });
+
+  it('offers each living merc 3 commons for a cleared Fight area', () => {
+    const mercs = party(3);
+    mercs[1].alive = false;
+    const offers = offersFor(mercs, clearTier('combat', 'hunt'), new RNG(7));
+    expect(offers.map((o) => o.merc)).toEqual([0, 2]);
+    for (const offer of offers) {
+      expect(offer.tier).toBe('common');
+      expect(offer.cards).toHaveLength(TIER_CARDS);
+      for (const id of offer.cards) {
+        expect(tierOf(upgradeById(id)!)).toBe('common');
+      }
+    }
+  });
+
+  it('gives an Elite area and a Labyrinth elites, a Vault a common', () => {
+    expect(clearTier('elite', 'hunt')).toBe('elite');
+    expect(clearTier('combat', 'maze')).toBe('elite');
+    expect(clearTier('combat', 'vault')).toBe('common');
+    const [offer] = offersFor(party(1), 'elite', new RNG(1));
+    expect(offer.cards.every((id) => tierOf(upgradeById(id)!) === 'elite')).toBe(true);
+  });
+
+  it('draws the same offers for the same seed', () => {
+    expect(offersFor(party(2), 'common', new RNG(3))).toEqual(
+      offersFor(party(2), 'common', new RNG(3)),
+    );
+  });
+
+  it('offers a legendary at the run start, for each living merc', () => {
+    const mercs = party(2);
+    mercs[0].alive = false;
+    const g = stand(mercs);
+    queueOffers(g, 'legendary', OFFER_STREAM.start);
+    expect(g.offers).toHaveLength(1);
+    expect(g.offers[0].merc).toBe(1);
+    expect(g.offers[0].cards.every((id) => tierOf(upgradeById(id)!) === 'legendary')).toBe(true);
+  });
+
+  it('offers legendaries for the boss of phases 1 and 2, and none after', () => {
+    for (const layer of [0, 1]) {
+      const g = stand(party(2), layer * AREAS_PER_LAYER + AREAS_PER_LAYER - 1);
+      checkBoss(g);
+      expect(tiers(g)).toEqual(['legendary', 'legendary']);
+      // Checking again pays nothing more
+      checkBoss(g);
+      expect(g.offers).toHaveLength(2);
+    }
+    for (const layer of [2, 3]) {
+      const g = stand(party(2), layer * AREAS_PER_LAYER + AREAS_PER_LAYER - 1);
+      checkBoss(g);
+      expect(g.offers).toHaveLength(0);
+    }
+  });
+
+  it('waits for the boss to fall, and gives nothing for an ordinary area', () => {
+    const alive = stand(party(1));
+    alive.boss = { alive: true } as unknown as GameState['boss']; // oxlint-disable-line typescript/no-unsafe-type-assertion
+    checkBoss(alive);
+    expect(alive.offers).toHaveLength(0);
+    const plain = stand(party(1), 0, 'combat');
+    checkBoss(plain);
+    expect(plain.offers).toHaveLength(0);
+  });
+
+  it('gives a dead merc no offer, and refuses a card for one who died since', () => {
+    const mercs = party(1);
+    const g = stand(mercs);
+    queueOffers(g, 'common', OFFER_STREAM.clear);
+    mercs[0].alive = false;
+    expect(pickCard(g, 0)).toBe('That merc is gone.');
+    expect(offersFor(mercs, 'common', new RNG(1))).toEqual([]);
+  });
+
+  it('sets the picked upgrade on the merc, and the offers go one after another', () => {
+    const mercs = party(2);
+    const g = stand(mercs);
+    queueOffers(g, 'common', OFFER_STREAM.clear);
+    const first = g.offers[0].cards[0];
+    expect(pickCard(g, 0)).toBeNull();
+    expect(g.offers).toHaveLength(1);
+    expect(countOf(mercs[0], first)).toBe(1);
+    expect(mercs[1].upgrades.size).toBe(0);
+    expect(pickCard(g, 0)).toBeNull();
+    expect(g.offers).toHaveLength(0);
+  });
+
+  it('keeps an open queue through a save and load', () => {
+    const mercs = party(2);
+    const g = stand(mercs);
+    queueOffers(g, 'elite', OFFER_STREAM.clear);
+    const loaded = loadOffers(structuredClone(g.offers), mercs);
+    expect(loaded).toEqual(g.offers);
+    // A card gone since, and an offer of the old shape, are dropped
+    const old = [{ title: 'x', cards: [{ merc: 0, upgrade: 'no-such' }] }];
+    expect(loadOffers(old as unknown as UpgradeOffer[], mercs)).toEqual([]); // oxlint-disable-line typescript/no-unsafe-type-assertion
+    const gone = [{ ...g.offers[0], cards: ['no-such'] }];
+    expect(loadOffers(gone, mercs)).toEqual([]);
+  });
+
+  it('offers the Vanguard’s own built commons', () => {
+    JOBS.vanguard.upgrades = REAL;
+    const mercs = [spawnMerc(new Sim(1), 'vanguard', 5, 0, 0)];
+    const offers = offersFor(mercs, 'elite', new RNG(4));
+    for (const offer of offers) {
+      expect(offer.cards.length).toBeGreaterThan(0);
+    }
+  });
+
+  describe('clearing an area', () => {
+    it('offers a common for a Fight area and an elite for an Elite area, then lays the chest', () => {
+      for (const [kind, tier] of [
+        ['combat', 'common'],
+        ['elite', 'elite'],
+      ] as const) {
+        const g = field(party(2), kind);
+        checkObjective(g);
+        expect(tiers(g)).toEqual([tier, tier]);
+        expect(g.stage.props.some((p) => p.kind === 'chest')).toBe(true);
+      }
+    });
+
+    it('pays an Elite area’s gold twice', () => {
+      // The chest's gold pile is the second item
+      const gold = (kind: string): number => {
+        const g = { sim: new Sim(1), mercs: () => [], stage: { kind } };
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+        return spoilsOf(g as unknown as GameState, 'gold', new RNG(5), 6, false)[1].quantity;
+      };
+      expect(gold('elite')).toBe(gold('combat') * 2);
+    });
+
+    it('draws no new offers when a loaded area is cleared again', () => {
+      const mercs = party(2);
+      const g = field(mercs, 'combat');
+      checkObjective(g);
+      const first = structuredClone(g.offers);
+      // The entrance save holds no offers, so a load starts with none
+      g.offers = loadOffers([], mercs);
+      expect(g.offers).toEqual([]);
+      g.objective = field(mercs, 'combat').objective;
+      checkObjective(g);
+      expect(g.offers).toEqual(first);
+    });
+  });
+
+  it('puts no Mastery reward on any road over 200 seeds', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      for (const node of generateLayerMap(new RNG(seed)).columns.flat()) {
+        expect(node.reward).not.toBe('mastery');
+      }
+    }
+  });
+});

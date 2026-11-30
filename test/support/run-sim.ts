@@ -19,12 +19,18 @@ import { type JobKind, isJobKind } from '../../src/content/jobs';
 import { type MiniBossId, miniBossesOf } from '../../src/content/minibosses';
 import { spawnBearer, spawnMerc } from '../../src/content/roster';
 import ObjectiveRun from '../../src/game/objective';
-import { SHARD_CARD, offersAt } from '../../src/game/mastery';
+import { bossGives, clearTier } from '../../src/game/offers';
 import { START_LEVEL, carryParty, enterStage, wakeBoss } from '../../src/game/stage';
 import { type LayerMap, type MapNode, type Objective, generateLayerMap } from '../../src/gen/graph';
 import { AREAS_PER_LAYER, LAYERS } from '../../src/gen/layers';
 import { type AreaPlan, type Stage, generateStage, monsterLevel } from '../../src/gen/stage';
-import { applyUpgrade, buildFor, cannotRaise, offerUpgrades, raise } from '../../src/sim/builds';
+import {
+  type Tier as UpgradeTier,
+  cannotRaise,
+  offerTier,
+  pickUpgrade,
+  raise,
+} from '../../src/sim/builds';
 import { SimEvents } from '../../src/sim/events';
 import { gainXp, killXp } from '../../src/sim/progress';
 import Sim, { TICK } from '../../src/sim/sim';
@@ -76,12 +82,6 @@ export interface RunResult {
   endAt: { phase: number; objective: Objective | 'boss' } | null;
 }
 
-/**
- * When an upgrade is given: on each cleared area, Elite or boss, by a
- * Mastery reward, and at a Waystation. The upgrade tiers will replace this.
- */
-export type Tier = 'area' | 'elite' | 'boss' | 'mastery' | 'waystation';
-
 // How long a fight area or a boss fight may last before the sim gives up
 const AREA_CAP = 180;
 const BOSS_CAP = 300;
@@ -89,9 +89,8 @@ const BOSS_CAP = 300;
 const PATH_STREAM = 9000;
 const UPGRADE_STREAM = 9100;
 const MINI_STREAM = 9200;
-// Cards in a Waystation offer, and the chance an ordinary fight from the
-// Rift Road down holds a mini-boss, as the game has them
-const OFFER_CARDS = 3;
+// The chance an ordinary fight from the Rift Road down holds a mini-boss,
+// as the game has it
 const MINI_BOSS_CHANCE = 0.25;
 // How far from the boss the bearer keeps, as bosses.test.ts does
 const BOSS_DISTANCE = 5;
@@ -101,23 +100,14 @@ const THREAT_REACH = 7;
 const DRINK_BELOW = 0.4;
 
 /**
- * Gives a merc an upgrade at one moment of the run, as the current model
- * does: a Waystation offers 3 of its open upgrades and a Mastery card 1, and
- * one is taken at random; a merc with none open gets shards. Other moments
- * give nothing yet. Every call into the upgrade rules stays in here.
+ * Gives a merc an upgrade of a tier: it takes a random card of the 3 the game
+ * offers. A merc with no card to take gets nothing. Every call into the
+ * upgrade rules stays in here.
  */
-export function pickUpgrades(merc: Unit, tier: Tier, rng: RNG): void {
-  if (tier !== 'waystation' && tier !== 'mastery') {
-    return;
-  }
-  const build = buildFor(merc.kind);
-  const offer = build
-    ? offerUpgrades(merc, build.upgrades, rng, tier === 'waystation' ? OFFER_CARDS : 1)
-    : [];
+export function pickUpgrades(merc: Unit, tier: UpgradeTier, rng: RNG): void {
+  const offer = offerTier(merc, tier, rng);
   if (offer.length > 0) {
-    applyUpgrade(merc, rng.pick(offer));
-  } else {
-    merc.shards += SHARD_CARD;
+    pickUpgrade(merc, rng.pick(offer));
   }
   spendShards(merc);
 }
@@ -342,10 +332,10 @@ export function simulateRun(options: RunOptions): RunResult {
     };
     results.push(result);
     const aliveBefore = living().length;
-    // The Waystation before phases 2 to 4 offers each living merc upgrades.
-    if (offersAt(phase)) {
+    // The run's start gives each living merc a legendary.
+    if (phase === 0) {
       for (const m of living()) {
-        pickUpgrades(m, 'waystation', upgradeRng);
+        pickUpgrades(m, 'legendary', upgradeRng);
       }
     }
     for (const [a, node] of path.entries()) {
@@ -373,7 +363,7 @@ export function simulateRun(options: RunOptions): RunResult {
       if (node.objective === 'maze') {
         result.objectives.push({ objective: 'maze', cleared: 'skipped' });
         for (const m of living()) {
-          pickUpgrades(m, 'area', upgradeRng);
+          pickUpgrades(m, 'elite', upgradeRng);
         }
         continue;
       }
@@ -443,8 +433,8 @@ export function simulateRun(options: RunOptions): RunResult {
         }
         result.beatBoss = true;
         result.objectives.push({ objective: 'boss', cleared: 'played' });
-        for (const m of living()) {
-          pickUpgrades(m, 'boss', upgradeRng);
+        for (const m of bossGives(index) ? living() : []) {
+          pickUpgrades(m, 'legendary', upgradeRng);
         }
         continue;
       }
@@ -453,12 +443,7 @@ export function simulateRun(options: RunOptions): RunResult {
         cleared: done ? 'played' : 'cap',
       });
       for (const m of living()) {
-        pickUpgrades(m, node.kind === 'elite' ? 'elite' : 'area', upgradeRng);
-      }
-      // A Mastery road pays one living merc, drawn at random.
-      const lv = living();
-      if (node.reward === 'mastery' && lv.length > 0) {
-        pickUpgrades(upgradeRng.pick(lv), 'mastery', upgradeRng);
+        pickUpgrades(m, clearTier(node.kind, node.objective ?? 'hunt'), upgradeRng);
       }
     }
     result.mercsLost = aliveBefore - living().length;
