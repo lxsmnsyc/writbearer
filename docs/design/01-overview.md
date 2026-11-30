@@ -39,7 +39,7 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 - Each phase is a layer of the Hollow with its own biome. See [lore](10-lore.md#why-the-citizen-keeps-going-deeper).
 - Each phase rolls one or two modifiers: night, rain, plague, war zone, faction control.
 - Each phase starts at a Waystation, where the party's vault opens. See [items](06-items-inventory.md#vault).
-- Each phase ends with a boss in a closed arena.
+- Phases 1 and 2 end with a boss in a closed arena. Phase 3 ends at the Creditor's tomb.
 - After the boss, the party descends to the next layer. This is the only loading screen inside a run.
 
 ### Stage node types
@@ -65,12 +65,12 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 
 ## Run length
 
-Target: 60 to 90 minutes for a full run. A roguelike run, not a Diablo 2 run of days. Endless mode is the long play. See [phases](17-phases.md) for the four phases and their area themes.
+Draft 2026-12-01, for review. Target: 45 to 60 minutes for a full run. A roguelike run, not a Diablo 2 run of days. Endless mode is the long play. See [phases](17-phases.md) for the three phases and their area themes.
 
 | Part | Count | Time |
 |---|---|---|
-| Phases | 4. Phases 1 to 3 end at a boss. Phase 4 ends at the Creditor's tomb. | |
-| Nodes visited per phase | 8. fit-final may set 10. | 15 to 22 minutes per phase |
+| Phases | 3. Phases 1 and 2 end at a boss. Phase 3 ends at the Creditor's tomb. | |
+| Nodes visited per phase | 8. fit-final may set 10. | 15 to 20 minutes per phase |
 | Combat stage | 60% of nodes | 1.5 to 3 minutes each |
 | Other nodes | 40% of nodes | about 1 minute each, with menus |
 
@@ -80,7 +80,7 @@ Target: 60 to 90 minutes for a full run. A roguelike run, not a Diablo 2 run of 
 
 - A separate mode, chosen from the main menu. It is not part of the story and has no ending.
 - It uses the same structure as story mode: phases made of stage graphs.
-- Its phases are numbered, not named. They are not the four layers of the Hollow.
+- Its phases are numbered, not named. They are not the layers of the Hollow.
 - Each phase rolls a biome from the full pool, plus modifiers.
 - Phases never end. Enemy tiers and modifiers keep rising until the citizen dies.
 - There is no Writ, no Creditor and no final fight.
