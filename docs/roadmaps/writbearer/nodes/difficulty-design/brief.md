@@ -15,7 +15,7 @@ exclusive: []
 fulfilled_by:
 gate: true
 added: 2026-11-30
-spent: 286645
+spent: 456894
 owns:
   - docs/design/18-difficulty.md
   - docs/roadmaps/writbearer/nodes/difficulty-design/
