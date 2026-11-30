@@ -86,6 +86,9 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
   - **Fit for the final boss:** a run simulation decides whether the party reaches the Creditor levelled enough to beat it. If not, areas per phase or merc scaling (experience, monster levels) change until it is, within the run length. fit-final measures and proposes; the maintainer picks.
   - **Fit target (maintainer, 2026-11-30):** every run must be beatable with correct decisions. A seed the sim's best picks cannot beat is a bug in the game or the sim, not bad luck.
   - **Bearer in the sim (maintainer, 2026-11-30):** the bearer gets no scaling of its own. A run where the bearer dies means the sim's mercs failed to protect it, and the sim must be fixed.
+  - **Monster pairs (maintainer, 2026-11-30):** each area's theme fields one pair: a large monster (close to a mini-boss) and a small one (summons, the usual spawns), as in Aghanim's Labyrinth.
+  - **Difficulty rating (maintainer, 2026-11-30):** a player-chosen rating from 0 to 8, with only the first unlocked at the start. Rules to draw on Aghanim's Labyrinth ascension levels. Design in a new doc before any build.
+  - **Experience per area (maintainer, 2026-11-30):** clearing an area grants one level, so an area with only traps still levels the party. The area's level requirement is split over its monsters, with a bigger share for the large ones, so killing every monster also fills exactly one level.
 - Upgrade tiers (maintainer, 2026-11-29), as Aghanim's Labyrinth's Scepter Shards. Replaces the elite upgrades, their sources and the one-upgrade-per-spell rule of build model B. Spells, innates and shards stay.
   - **Level:** each merc level gives 1 shard, +1 rank to a spell the player picks, as now.
   - **Common:** a small scaling line on one spell, such as more damage or a shorter cooldown.
