@@ -135,3 +135,5 @@ Machine time and reading traces; small code change. M.
 - From boss-stats: a no-Cleric trio needed 4 levels over the Hollowed Saint's set level (1 of 6 wins at level). Check her balance.
 - Endless scales bosses but not their summons.
 - From area-xp: a failed Escort gives no level; the maintainer rules on it.
+- The run sim stops fighting when an Escort fails (escort-xp outcome), so a failed Escort levels the party only if the kills before the failure drained the area. Play on after the failure, as a player would, before judging a seed.
+- Replay rule (maintainer, 2026-12-01, `GOAL.md`): a lost seed is replayed from the area it failed in, with the party as it entered, under other choices (target priority, spacing around the bearer, upgrade picks). It counts as unbeatable only if every variation loses. Report which seeds needed a replay and which choice won.
