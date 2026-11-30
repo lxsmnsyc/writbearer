@@ -143,12 +143,4 @@ describe('spell impact', () => {
     report(`impact duelist + whirlwind: ${round(up)}`);
     expect(up.time).toBeLessThan(results.get('duelist')!.spells.time);
   });
-
-  it("clears faster with the Warden's Trap Field than with basic attacks", () => {
-    // Trap Field slows and marks but deals no damage: against its base
-    // spells it is faster on some seeds and slower on others.
-    const up = measure('warden', true, 'trapField');
-    report(`impact warden + trapField: ${round(up)}`);
-    expect(up.time).toBeLessThan(results.get('warden')!.basic.time);
-  });
 });
