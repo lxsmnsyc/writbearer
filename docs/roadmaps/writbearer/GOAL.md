@@ -87,6 +87,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 - Three phases, act 3 style (maintainer, 2026-12-01). Replaces "Four phases and run length" where they differ: four phases made the run too long.
   - **Run length:** 45 to 60 minutes. 8 areas a phase.
   - **Phases:** 1, the outskirts and the approach, ends at a boss from its pool. 2, the exterior of the capital, ends at a boss from its pool. 3, the interior of the capital and the palace, as Aghanim's act 3: a Waystation, fight areas, a Camp, then the Creditor's tomb. The Creditor is phase 3's boss; phase 3's old boss pool loses its place.
+  - **Phase 3 columns:** the Waystation stands before column 1, as in phase 2, and is not one of the 8 areas. Fight areas in columns 1 to 6, the Camp in column 7, the tomb in column 8 (maintainer, 2026-12-01).
   - **Encounters:** phase 3 rolls from 16 encounters, the old phase 3 and phase 4 pools together. Nothing is cut. The roll never reads pool size.
   - **Labyrinth:** a kind of map area of its own, as Aghanim's Trap rooms, not an objective any encounter rolls. It stands only in dedicated columns of each phase. Every path through a phase can reach one; taking it stays optional. It always gives the elite-tier offer and the area's level.
   - **Events:** as Aghanim's event rooms. In dedicated columns, a fight area may lead into an Event: that area then has one exit, to the Event, and the Event holds the road choice the area would have shown. No Event is guaranteed. Events keep their per-phase lists.
