@@ -1,7 +1,7 @@
 ---
 id: arcanist-tiers
 title: Arcanist: 12 legendaries and its common and elite lines
-status: todo
+status: active
 priority: must
 type: feature
 outline: false
@@ -70,3 +70,4 @@ Replace the Arcanist's 12 elite upgrades with its 12 legendaries (3 per spell) a
 - `isLinkedCast(u, spell)` is true for every link into that spell. To mark a legendary's own repeats, use a module-level `WeakSet<Unit>` or a depth counter.
 - The engine has ground walls (`Nav.block` in `src/sim/nav.ts`, zones with `blocks: true`) and zone looks in `src/render/zones.ts`. Reuse an existing zone `kind` so a zone is visible.
 - Add one test per spell holding all 3 of its legendaries, checking each still acts. Two effects that watch the same event must not consume it from each other.
+- Upgrade ids are unique across every job. Prefix each new line and legendary id with `ar` (for example `arKeenEdge`).
