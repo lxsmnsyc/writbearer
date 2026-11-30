@@ -47,7 +47,7 @@ describe('the level director', () => {
   it('keeps intensity up while a monster is engaging the member', () => {
     const { sim, director, merc } = field();
     hurt(merc, 0.3);
-    const m = spawnMonster(sim, 'husk', 5, 30, 30);
+    const m = spawnMonster(sim, 'husk', 30, 30);
     m.aware = true;
     m.target = merc;
     const high = director.intensityOf(merc);
@@ -61,7 +61,7 @@ describe('the level director', () => {
     hurt(other, 2);
     expect(director.intensityOf(bearer)).toBeGreaterThan(0.3);
     const before = director.intensityOf(merc);
-    const m = spawnMonster(sim, 'husk', 5, 13, 10);
+    const m = spawnMonster(sim, 'husk', 13, 10);
     hurt(m, 2);
     expect(director.intensityOf(merc)).toBeGreaterThan(before);
   });
@@ -79,7 +79,7 @@ describe('the level director', () => {
     const { sim, director, merc } = field();
     expect(director.phase).toBe('buildUp');
     hurt(merc, PEAK / 1.2 + 0.05);
-    const m = spawnMonster(sim, 'husk', 5, 30, 30);
+    const m = spawnMonster(sim, 'husk', 30, 30);
     m.aware = true;
     m.target = merc;
     run(director, DT);
@@ -98,7 +98,7 @@ describe('the level director', () => {
   it('ends a relax early once the bearer has moved on far enough', () => {
     const { sim, director, bearer, merc } = field();
     hurt(merc, 0.75);
-    const m = spawnMonster(sim, 'husk', 5, 50, 50);
+    const m = spawnMonster(sim, 'husk', 50, 50);
     m.aware = true;
     m.target = merc;
     run(director, 5.2);

@@ -24,12 +24,12 @@ const PACK: Placement[] = [
   ['crawler', 13.5, 2],
 ];
 
-// Crawlers in front to lure the mercs away, and a Penitent coming from
-// behind for the bearer.
+// Mites in front to lure the mercs away, and a Hollow soldier coming from
+// behind for the bearer: phase 1 monsters, for level 5 mercs.
 const AMBUSH: Placement[] = [
-  ['crawler', 6, 0.6],
-  ['crawler', 6.2, -0.6],
-  ['penitent', -8, 0.5],
+  ['mite', 6, 0.6],
+  ['mite', 6.2, -0.6],
+  ['hollowSoldier', -8, 0.5],
 ];
 
 // The bearer and two mercs at the origin, facing the pack.
@@ -47,7 +47,7 @@ function fight(
           spawnMerc(sim, 'vanguard', 5, 0.8, 0.6, options.toggles),
           spawnMerc(sim, 'ranger', 5, -0.6, -0.6, options.toggles),
         ];
-  const monsters = pack.map(([kind, x, z]) => spawnMonster(sim, kind, 4, x, z));
+  const monsters = pack.map(([kind, x, z]) => spawnMonster(sim, kind, x, z));
   return { sim, bearer, mercs, monsters };
 }
 

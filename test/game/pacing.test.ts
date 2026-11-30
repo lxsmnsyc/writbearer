@@ -29,7 +29,7 @@ function horde(): { sim: Sim; stage: Stage; run: ObjectiveRun } {
 
 function play(sim: Sim, run: ObjectiveRun, seconds: number, pace: Pace): void {
   for (let t = 0; t < seconds; t += DT) {
-    run.update(sim, DT, 12, pace);
+    run.update(sim, DT, pace);
     updateWarnings(sim, DT);
   }
 }

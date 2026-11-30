@@ -75,7 +75,7 @@ function wardenWith(
 
 // A still, awake monster
 function foe(sim: Sim, x: number, z: number, hp = 100000): Unit {
-  const m = spawnMonster(sim, 'hollowSoldier', 3, x, z);
+  const m = spawnMonster(sim, 'hollowSoldier', x, z);
   m.aware = true;
   m.kit.moveSpeed = 0;
   m.kit.interval = 99;
@@ -128,7 +128,7 @@ function setWire(sim: Sim, warden: Unit): Unit {
 
 // A hollow archer shooting at the bearer, so Cover has cause
 function shooter(sim: Sim, bearer: Unit): Unit {
-  const archer = spawnMonster(sim, 'hollowArcher', 5, 9, 0);
+  const archer = spawnMonster(sim, 'hollowArcher', 9, 0);
   archer.kit.moveSpeed = 0;
   archer.aware = true;
   archer.target = bearer;

@@ -27,7 +27,7 @@ describe('sight', () => {
       const sim = floor(wall);
       spawnBearer(sim, 7, 5);
       const merc = spawnMerc(sim, 'vanguard', 5, 8, 5);
-      const mite = spawnMonster(sim, 'mite', 1, 12, 5);
+      const mite = spawnMonster(sim, 'mite', 12, 5);
       mite.aware = true;
       mite.kit.moveSpeed = 0;
       sim.run(1);
@@ -39,7 +39,7 @@ describe('sight', () => {
     for (const wall of [true, false]) {
       const sim = floor(wall);
       spawnBearer(sim, 8, 5);
-      const mite = spawnMonster(sim, 'mite', 1, 12, 5);
+      const mite = spawnMonster(sim, 'mite', 12, 5);
       sim.run(0.5);
       expect(mite.aware, `wall ${wall}`).toBe(!wall);
     }

@@ -1,6 +1,7 @@
 import type { Patch } from '../gen/stage';
 import type Sim from '../sim/sim';
 import type { Modifier } from '../sim/stats';
+import { Rank } from '../sim/types';
 import type Unit from '../sim/unit';
 import { type Affix, affixesOf, giveAffixes } from './affixes';
 import { type MonsterKind, spawnMonster } from './roster';
@@ -110,7 +111,7 @@ export const MINI_BOSSES: Record<MiniBossId, MiniBoss> = {
 export const miniBossesOf = (layer: number): MiniBoss[] =>
   Object.values(MINI_BOSSES).filter((m) => m.layer === layer % 4);
 
-// A mini-boss is much stronger than an elite.
+// A mini-boss is much stronger than its base monster (doc 18, "Sizes").
 const MINI: Modifier[] = [
   { stat: 'maxHp', percent: 250 },
   { stat: 'atkMin', percent: 40 },
@@ -120,29 +121,26 @@ const MINI: Modifier[] = [
 // How far round it its escort stands
 const ESCORT_RING = 1.4;
 
-/** A mini-boss and its escort, standing at a spot. */
+/**
+ * A mini-boss and its escort, standing at a spot. The mini-boss is its base
+ * monster's written stats with its bonus on top, at the elite rank; the
+ * escort is written stats alone.
+ */
 export function spawnMiniBoss(
   sim: Sim,
   def: MiniBoss,
-  level: number,
   x: number,
   z: number,
 ): { boss: Unit; escort: Unit[] } {
-  const boss = spawnMonster(sim, def.kind, level, x, z, {
-    elite: true,
+  const boss = spawnMonster(sim, def.kind, x, z, {
+    rank: Rank.Elite,
     name: def.name,
     modifiers: MINI,
   });
   boss.named = true;
   const escort = def.escort.map((kind, i) => {
     const a = (i / def.escort.length) * Math.PI * 2;
-    return spawnMonster(
-      sim,
-      kind,
-      level,
-      x + Math.cos(a) * ESCORT_RING,
-      z + Math.sin(a) * ESCORT_RING,
-    );
+    return spawnMonster(sim, kind, x + Math.cos(a) * ESCORT_RING, z + Math.sin(a) * ESCORT_RING);
   });
   giveAffixes(sim, boss, escort, def.affixes);
   if (def.calls) {

@@ -27,10 +27,7 @@ export default class MutatorRun {
   // Husks that rose, which do not rise again
   private readonly risen = new WeakSet<Unit>();
 
-  constructor(
-    private readonly sim: Sim,
-    private readonly level: () => number,
-  ) {
+  constructor(private readonly sim: Sim) {
     sim.on(SimEvents.UnitDamage, DamagePriority.Amplify, (event) => {
       const u = event.source;
       if (
@@ -78,7 +75,7 @@ export default class MutatorRun {
       this.lying.delete(u);
       // The body walks off as a Husk, and nothing is left to raise.
       u.torn = true;
-      const husk = spawnMonster(this.sim, 'husk', this.level(), u.x, u.z);
+      const husk = spawnMonster(this.sim, 'husk', u.x, u.z);
       husk.aware = true;
       this.risen.add(husk);
     }

@@ -52,7 +52,7 @@ describe('Challenge', () => {
     const bearer = spawnBearer(sim, 0, 0);
     const vanguard = spawnMerc(sim, 'vanguard', 5, 1, 0, withSkills({ challenge: SkillMode.Off }));
     // Penitents hunt the bearer.
-    const penitent = spawnMonster(sim, 'penitent', 4, 3, 1.5);
+    const penitent = spawnMonster(sim, 'penitent', 3, 1.5);
     penitent.aware = true;
     expect(vanguard.startCast(CHALLENGE, null)).toBe(true);
     sim.tick();
@@ -73,7 +73,7 @@ describe('Challenge', () => {
         [4, 0.5],
         [4.4, -0.5],
       ]) {
-        spawnMonster(sim, 'penitent', 4, x, z).aware = true;
+        spawnMonster(sim, 'penitent', x, z).aware = true;
       }
       let casts = 0;
       sim.on(SimEvents.UnitSkillRelease, EventPriority.Post, (event) => {
@@ -95,9 +95,9 @@ describe('Piercing Arrow', () => {
   it('hits every monster in its line and none beside it', () => {
     const sim = new Sim(3);
     const ranger = spawnMerc(sim, 'ranger', 5, 0, 0, withSkills({ piercingArrow: SkillMode.Off }));
-    const first = spawnMonster(sim, 'hollowSoldier', 4, 3, 0);
-    const second = spawnMonster(sim, 'hollowSoldier', 4, 5, 0.2);
-    const aside = spawnMonster(sim, 'hollowSoldier', 4, 4, 2);
+    const first = spawnMonster(sim, 'hollowSoldier', 3, 0);
+    const second = spawnMonster(sim, 'hollowSoldier', 5, 0.2);
+    const aside = spawnMonster(sim, 'hollowSoldier', 4, 2);
     const hit = new Set<unknown>();
     sim.on(SimEvents.CheckHit, ValuePriority.Pre, (event) => {
       // Every arrow lands, so the test does not depend on the roll.
@@ -121,7 +121,7 @@ describe('Piercing Arrow', () => {
   it('can be walked out of', () => {
     const sim = new Sim(3);
     const ranger = spawnMerc(sim, 'ranger', 5, 0, 0, withSkills({ piercingArrow: SkillMode.Off }));
-    const target = spawnMonster(sim, 'hollowSoldier', 4, 5, 0);
+    const target = spawnMonster(sim, 'hollowSoldier', 5, 0);
     target.kit.moveSpeed = 0;
     expect(ranger.startCast(PIERCING_ARROW, target)).toBe(true);
     sim.run(PIERCING_ARROW.windup + 0.01);
@@ -136,7 +136,7 @@ describe('arrows', () => {
   it('land after a flight, not on release', () => {
     const sim = new Sim(4);
     const ranger = spawnMerc(sim, 'ranger', 5, 0, 0);
-    const target = spawnMonster(sim, 'crawler', 4, 5, 0);
+    const target = spawnMonster(sim, 'crawler', 5, 0);
     target.kit.moveSpeed = 0;
     let released = -1;
     let landed = -1;

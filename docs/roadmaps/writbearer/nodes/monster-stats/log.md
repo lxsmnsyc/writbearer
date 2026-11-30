@@ -1,0 +1,12 @@
+# Log: monster-stats
+
+- Started from 5ea028e, rebased onto 577c031 (boss-stats) mid-way.
+- Design: a monster spawns at level 0, which leaves `fixedStats` numbers exact in `deriveStats` (hp and mana per level are 0, accuracy, evasion and soft defense add 0). `Unit.phase` holds the phase its stats are written for; null for mercs, the bearer, wards and bosses.
+- Stats: today's derived stats at monster level 5 + 8 x phase (today's level at column 4), clamped into doc 18's band. Large monsters (Cantor, Shieldbearer, Ossuary Priest, Confessor, Flagellant, Drowned Bell, Whisperer, Revenant Knight, Gilded Effigy, Skulker) sit near the low end of the large band, since today's packs still field several of them.
+- Thresholds: `fixedStats` zeroes base stats, so the stat part of a threshold is gone too. `resistLevel` gives each phase a number (13, 22, 30, 39) so 100 + 2 x n is the mean of today's thresholds (vit, dex, wil) for that phase's monsters at its middle column: 126, 144, 160, 178.
+- Bridge (dropped after area-xp landed): `killXp` read monster level, so kill experience would drop to 0. Until area-xp lands, a written-stats monster counts as today's mid-phase level (5, 13, 21, 29). Loot drops in `listeners.ts` read `itemLevel(stageIndex)`, as area-xp's brief also asks.
+- Boss balance tests moved by one seed once bosses lost FIXED_LEVEL 1 (accuracy and evasion 1 lower, thresholds 2 lower). Checked: base 577c031 passes them; with bosses forced back to level 1 only the Brood Mother test still fails, which comes from her mites now at written stats. Tried a phase resist for bosses: it broke the no-Cleric layer 3 test. Loosened the three bounds by one seed with comments.
+- fight.test ambush used level 4 crawlers and a Penitent against level 5 mercs; now phase 1 mites and a Hollow soldier.
+- Run sim, 8 seeds x 4 phases, final: 0 runs won across all 11 parties; base comparison in outcome.
+- Rebased onto b733af2 (area-xp). Took area-xp's progress.ts, listeners.ts and run-sim files, then dropped growth, levelAt, relevel and the objective level there again. Deleted level.ts (this node landed second). Fixed the level argument in area-xp's new tests.
+- Review fix round: endless as flat adds to written stats (place.ts `scaleWritten`), so elite percents multiply; endless by the monster's own phase; `atAreaPhase` and `rescaleToPhase` for Event ambushes, the horn fallback pack and the disguised assassin (which also takes endless); Abbess back in the bosses loop; stale comments; contract changes listed in the outcome.

@@ -206,7 +206,7 @@ describe('rank bonus reaches upgrades and spells', () => {
     const bearer = spawnBearer(sim, 0, 0);
     bearer.kit.moveSpeed = 0;
     const vanguard = spawnMerc(sim, 'vanguard', 10, 4.8, 0);
-    const foe = spawnMonster(sim, 'hollowSoldier', 5, -1, 0);
+    const foe = spawnMonster(sim, 'hollowSoldier', -1, 0);
     foe.target = bearer;
     // Rank 1 reaches 4.5 tiles, rank 3 reaches 5
     expect(INTERCEPT.wants(vanguard, null, sim)).toBe(false);

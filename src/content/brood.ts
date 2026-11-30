@@ -58,7 +58,7 @@ export const LAY_BROOD: Skill = {
       const a = (i / count) * Math.PI * 2 + u.angle;
       const x = u.x + Math.cos(a) * LAY_RADIUS;
       const z = u.z + Math.sin(a) * LAY_RADIUS;
-      const mite = spawnMonster(sim, 'mite', Math.max(1, u.level - 2), x, z);
+      const mite = spawnMonster(sim, 'mite', x, z);
       mite.aware = true;
       if (frenzied.has(u)) {
         mite.hunt = Hunt.Bearer;
@@ -73,8 +73,8 @@ export const LAY_BROOD: Skill = {
  * stands. At half health she frenzies: she and every mite of hers go for
  * the bearer, and her clutches grow.
  */
-export function spawnBroodMother(sim: Sim, level: number, x: number, z: number): Unit {
-  const mother = spawnMonster(sim, 'broodMother', level, x, z);
+export function spawnBroodMother(sim: Sim, x: number, z: number): Unit {
+  const mother = spawnMonster(sim, 'broodMother', x, z);
   mother.skills.push(LAY_BROOD, ACID_SPIT);
   mother.mana = mother.derived.maxMana;
   sim.on(SimEvents.UnitDamage, DamagePriority.Post, (event) => {

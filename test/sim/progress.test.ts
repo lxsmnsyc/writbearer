@@ -3,10 +3,10 @@ import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { CHARGED_ARROW, EAGLE_EYE, SNARE } from '../../src/content/ranger';
 import { INTERCEPT } from '../../src/content/vanguard';
 import { SimEvents } from '../../src/sim/events';
-import { STAT_POINTS, gainXp, killXp, xpToNext } from '../../src/sim/progress';
+import { STAT_POINTS, gainXp, xpToNext } from '../../src/sim/progress';
 import Sim from '../../src/sim/sim';
 import { ROOTED, SUNDERED } from '../../src/sim/statuses';
-import { DamageKind, DamagePriority, Rank, ValuePriority } from '../../src/sim/types';
+import { DamageKind, DamagePriority, ValuePriority } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 import { teach } from '../support/build';
 
@@ -25,16 +25,6 @@ describe('experience', () => {
     expect(ranger.level).toBe(7);
     expect(ranger.shards).toBe(shards + 2);
     expect(ranger.statPoints).toBe(STAT_POINTS * 2);
-  });
-
-  it('gives more for elites and deeper monsters', () => {
-    const sim = new Sim(1);
-    const plain = spawnMonster(sim, 'crawler', 4, 0, 0);
-    const deep = spawnMonster(sim, 'crawler', 8, 0, 0);
-    const elite = spawnMonster(sim, 'crawler', 4, 0, 0, { elite: true });
-    expect(elite.rank).toBe(Rank.Elite);
-    expect(killXp(deep)).toBeGreaterThan(killXp(plain));
-    expect(killXp(elite)).toBeGreaterThan(killXp(deep));
   });
 
   it('raises a stat with a point', () => {
@@ -70,7 +60,7 @@ describe('passives', () => {
   it('Sunder, the innate: melee hits strip armor, stacking, then it grows back', () => {
     const sim = new Sim(1);
     const vanguard = spawnMerc(sim, 'vanguard', 5, 0, 0);
-    const soldier = spawnMonster(sim, 'hollowSoldier', 4, 30, 0);
+    const soldier = spawnMonster(sim, 'hollowSoldier', 30, 0);
     alwaysHit(sim);
     const armor = soldier.derived.armor;
     // True damage skips the hit roll, so both hits land.
@@ -98,7 +88,7 @@ describe('new skills', () => {
     const sim = new Sim(2);
     spawnBearer(sim, 0, 0);
     const ranger = spawnMerc(sim, 'ranger', 5, -1, 0);
-    const penitent = spawnMonster(sim, 'penitent', 4, 6, 0);
+    const penitent = spawnMonster(sim, 'penitent', 6, 0);
     penitent.aware = true;
     sim.tick();
     expect(ranger.startCast(SNARE, null)).toBe(true);
@@ -112,8 +102,8 @@ describe('new skills', () => {
   it('Charged Arrow leaps to a second enemy', () => {
     const sim = new Sim(3);
     const ranger = spawnMerc(sim, 'ranger', 5, 0, 0);
-    const first = spawnMonster(sim, 'hollowSoldier', 4, 5, 0);
-    const second = spawnMonster(sim, 'hollowSoldier', 4, 6.5, 1);
+    const first = spawnMonster(sim, 'hollowSoldier', 5, 0);
+    const second = spawnMonster(sim, 'hollowSoldier', 6.5, 1);
     for (const m of [first, second]) {
       m.kit.moveSpeed = 0;
     }
@@ -135,7 +125,7 @@ describe('new skills', () => {
     const sim = new Sim(4);
     const bearer = spawnBearer(sim, 0, 0);
     const vanguard = spawnMerc(sim, 'vanguard', 5, -4, 0);
-    const penitent = spawnMonster(sim, 'penitent', 4, 3, 0);
+    const penitent = spawnMonster(sim, 'penitent', 3, 0);
     penitent.aware = true;
     penitent.kit.moveSpeed = 0;
     sim.tick();

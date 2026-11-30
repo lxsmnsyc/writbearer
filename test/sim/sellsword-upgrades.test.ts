@@ -75,7 +75,7 @@ function foe(
   z: number,
   kind: Parameters<typeof spawnMonster>[1] = 'hollowSoldier',
 ): Unit {
-  const m = spawnMonster(sim, kind, 3, x, z);
+  const m = spawnMonster(sim, kind, x, z);
   m.aware = true;
   m.kit.moveSpeed = 0;
   m.kit.interval = 99;

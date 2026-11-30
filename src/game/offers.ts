@@ -19,8 +19,8 @@ import type GameState from './game/state';
 /** Area stream ids for each source of offers, apart from the layouts'. */
 export const OFFER_STREAM = { clear: 3000, boss: 4000, start: 5000 };
 
-/** The layers (phases 1 and 2) whose boss gives a legendary in story. */
-export const BOSS_LEGENDARY_LAYERS = 2;
+/** The phases (1 to 3) whose boss gives a legendary in story. */
+export const BOSS_LEGENDARY_LAYERS = 3;
 
 /** One merc's offer: the ids of its cards, and which tier they are. */
 export interface UpgradeOffer {
@@ -81,7 +81,7 @@ export function queueOffers(g: GameState, tier: Tier, stream: number): void {
 export const clearTier = (stageKind: string, objective: Objective): Tier =>
   stageKind === 'elite' || objective === 'maze' ? 'elite' : 'common';
 
-/** The boss of this layer gives a legendary, in story only for the first two phases. */
+/** The boss of this phase gives a legendary, in story only for phases 1 to 3. */
 export const bossGives = (stageIndex: number): boolean =>
   Math.floor(stageIndex / AREAS_PER_LAYER) < BOSS_LEGENDARY_LAYERS;
 

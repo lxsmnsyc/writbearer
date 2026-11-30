@@ -127,14 +127,14 @@ describe('traits', () => {
   it('Brave: dread never takes hold', () => {
     const sim = new Sim(1);
     const brave = spawnMerc(sim, 'vanguard', 5, 0, 0, undefined, { traits: ['brave'] });
-    const hollowed = spawnMonster(sim, 'hollowed', 4, 9, 0);
+    const hollowed = spawnMonster(sim, 'hollowed', 9, 0);
     expect(brave.addStatus(DREAD, hollowed)).toBeNull();
   });
 
   it('Devout: dread builds up at half the rate', () => {
     const sim = new Sim(1);
     const devout = spawnMerc(sim, 'vanguard', 5, 0, 0, undefined, { traits: ['devout'] });
-    const hollowed = spawnMonster(sim, 'hollowed', 4, 9, 0);
+    const hollowed = spawnMonster(sim, 'hollowed', 9, 0);
     devout.buildUp(DREAD, hollowed, 20);
     expect(devout.buildup.get(DREAD.id)).toBe(10);
   });
@@ -142,7 +142,7 @@ describe('traits', () => {
   it('Cowardly: runs from the nearest enemy when near death', () => {
     const sim = new Sim(1);
     const coward = spawnMerc(sim, 'vanguard', 5, 0, 0, undefined, { traits: ['cowardly'] });
-    const crawler = spawnMonster(sim, 'crawler', 4, 1.5, 0);
+    const crawler = spawnMonster(sim, 'crawler', 1.5, 0);
     crawler.aware = true;
     crawler.kit.moveSpeed = 0;
     // No potions, or it drinks its way back above the line.
@@ -165,8 +165,8 @@ describe('traits', () => {
       { ...DEFAULT_TOGGLES, priorities: [Priority.Nearest] },
       { traits: ['gloryseeker'] },
     );
-    spawnMonster(sim, 'crawler', 4, 2, 1).aware = true;
-    const elite = spawnMonster(sim, 'crawler', 4, 5, 1, { elite: true });
+    spawnMonster(sim, 'crawler', 2, 1).aware = true;
+    const elite = spawnMonster(sim, 'crawler', 5, 1, { elite: true });
     elite.aware = true;
     sim.tick();
     expect(merc.target).toBe(elite);
@@ -192,7 +192,7 @@ describe('the Cleric', () => {
     const sim = new Sim(1);
     sim.spared = true;
     const ranger = spawnMerc(sim, 'ranger', 5, 0, 0);
-    const crawler = spawnMonster(sim, 'crawler', 4, 20, 0);
+    const crawler = spawnMonster(sim, 'crawler', 20, 0);
     crawler.hit(ranger, { kind: DamageKind.True, fixed: 10000 });
     expect(ranger.alive).toBe(false);
     expect(ranger.torn).toBe(false);
@@ -201,7 +201,7 @@ describe('the Cleric', () => {
   it('smites the Undead harder', () => {
     const sim = new Sim(1);
     const cleric = spawnMerc(sim, 'cleric', 5, 0, 0);
-    const soldier = spawnMonster(sim, 'hollowSoldier', 4, 3, 0);
+    const soldier = spawnMonster(sim, 'hollowSoldier', 3, 0);
     const ratios: number[] = [];
     sim.on(SimEvents.UnitDamage, DamagePriority.Initial, (event) => {
       if (event.flags & DamageFlags.Skill) {

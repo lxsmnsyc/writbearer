@@ -66,14 +66,14 @@ export interface Reveal {
 }
 
 /**
- * The seal breaks. The bearer becomes the Creditor, as strong as the souls
- * the run fed it. Every merc that lies dead and was not torn apart rises on
+ * The seal breaks. The bearer becomes the Creditor, with its fixed stats
+ * and a share more for each soul the run fed it. Every merc that lies dead and was not torn apart rises on
  * its side; a Cowardly merc with low or broken morale runs. The living
  * fight on, with the orders and gear they were given; orders that guard the
  * bearer have nothing left to guard.
  */
-export function reveal(sim: Sim, bearer: Unit, level: number, souls: number): Reveal {
-  const creditor = spawnMonster(sim, 'creditor', level, bearer.x, bearer.z);
+export function reveal(sim: Sim, bearer: Unit, souls: number): Reveal {
+  const creditor = spawnMonster(sim, 'creditor', bearer.x, bearer.z);
   creditor.angle = bearer.angle;
   const share = souls * SOUL_SHARE;
   creditor.setBonus('souls', [

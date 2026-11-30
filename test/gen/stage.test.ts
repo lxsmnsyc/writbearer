@@ -107,8 +107,8 @@ describe('stage generation', () => {
       expect(s.props.some((p) => p.kind === 'stair')).toBe(down);
       expect(s.props.some((p) => p.kind === 'signpost')).toBe(!down);
     }
-    expect(layerOf(0).name).toBe('The Marches');
-    expect(layerOf(AREAS_PER_LAYER).name).toBe('The Rift Road');
+    expect(layerOf(0).name).toBe('The outskirts and the approach');
+    expect(layerOf(AREAS_PER_LAYER).name).toBe('The exterior of the capital');
   });
 
   it('builds from its own stream only', () => {

@@ -133,6 +133,9 @@ export default class Unit {
   calls: readonly string[] = [];
   // Where a monster last saw whom it was after, to look for it there
   lastSeen: { x: number; z: number } | null = null;
+  // The phase, from 0, a monster's written stats are for. Null for a unit
+  // whose stats come from its level: mercs, the bearer, wards and bosses.
+  phase: number | null = null;
   toggles: Toggles | undefined;
   hunt: Hunt | undefined;
   // Move speed multiplier from what the unit carries, such as the bearer's pack

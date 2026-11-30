@@ -1,8 +1,9 @@
-import { BESTIARY, ELEMENT_NAME, RACE_NAME } from '../content/bestiary';
+import { ELEMENT_NAME, RACE_NAME, bestiaryOf } from '../content/bestiary';
 import { BOSSES } from '../content/bosses/index';
 import { BONUS_CARDS, CARDS, CARD_OF } from '../content/cards';
 import { BASES, BASE_BY_ID } from '../content/items';
-import { MONSTERS, type MonsterKind } from '../content/roster';
+import { PAIR_KINDS } from '../content/monsters/defs/kinds';
+import { MONSTERS, type MonsterKind, isBuilt, templateOf } from '../content/roster';
 import { TRAIT_BY_ID } from '../content/traits';
 import { SETS, type SetDef, type SetPiece } from '../content/sets';
 import { UNIQUES, type UniqueDef } from '../content/uniques';
@@ -115,7 +116,16 @@ function listBosses(): MonsterKind[] {
   return kinds;
 }
 
-export const MONSTER_ORDER: readonly MonsterKind[] = [...KNOWN_ORDER, ...listBosses()];
+// The new monsters, in PAIR_KINDS order, once their defs are registered.
+function listPairs(): MonsterKind[] {
+  return PAIR_KINDS.filter((kind) => isBuilt(kind));
+}
+
+export const MONSTER_ORDER: readonly MonsterKind[] = [
+  ...KNOWN_ORDER,
+  ...listBosses(),
+  ...listPairs(),
+];
 
 const MONSTER_KINDS: ReadonlySet<string> = new Set(MONSTER_ORDER);
 
@@ -303,7 +313,11 @@ export interface Section {
 const HIDDEN = '?';
 
 function monsterEntry(d: CompendiumData, kind: MonsterKind): Entry {
-  const t = MONSTERS[kind];
+  const t = templateOf(kind);
+  const entry = bestiaryOf(kind);
+  if (!t || !entry) {
+    return { name: HIDDEN, known: false, lines: ['Not yet met.'] };
+  }
   const beaten = d.beaten[kind] ?? 0;
   const seen = d.seen.includes(kind) || beaten > 0;
   // The Creditor shows once it has been beaten or has risen.
@@ -325,15 +339,15 @@ function monsterEntry(d: CompendiumData, kind: MonsterKind): Entry {
       ],
     };
   }
-  const race = 'race' in t ? t.race : Race.Human;
-  const element = 'element' in t ? t.element : Element.Neutral;
+  const race = t.race ?? Race.Human;
+  const element = t.element ?? Element.Neutral;
   return {
     name: t.job.name,
     known: true,
     lines: [
       `${RACE_NAME[race]} · ${ELEMENT_NAME[element]} · beaten ${beaten}×`,
-      BESTIARY[kind].how,
-      BESTIARY[kind].who,
+      entry.how,
+      entry.who,
       ...(card ? [`Card: ${card.name}`] : []),
     ],
   };

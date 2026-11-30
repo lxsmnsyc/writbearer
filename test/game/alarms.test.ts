@@ -23,7 +23,7 @@ function field(): Sim {
 }
 
 function post(sim: Sim, x: number, z: number): Unit {
-  const p = spawnMonster(sim, 'hornPost', 5, x, z);
+  const p = spawnMonster(sim, 'hornPost', x, z);
   p.still = true;
   p.aware = true;
   return p;
@@ -67,10 +67,10 @@ describe('a Silence', () => {
     const posts = sim.living(Side.Monster).filter((u) => u.kind === 'hornPost');
     expect(posts).toHaveLength(3);
     expect(posts.every((p) => p.still)).toBe(true);
-    expect(run.update(sim, DT, 12)).toBe(false);
+    expect(run.update(sim, DT)).toBe(false);
     expect(run.status(sim)).toContain('0 of 3');
     posts.forEach(kill);
-    expect(run.update(sim, DT, 12)).toBe(true);
+    expect(run.update(sim, DT)).toBe(true);
   });
 });
 
@@ -99,18 +99,18 @@ describe('a Horn-Bearer', () => {
     const sim = field();
     const near = post(sim, 20, 10);
     post(sim, 35, 35);
-    const herald = spawnMonster(sim, 'hornBearer', 5, 10, 10);
+    const herald = spawnMonster(sim, 'hornBearer', 10, 10);
     const alarms = new Alarms();
-    expect(alarms.update(sim, DT, 5, ['husk', 'husk'], null)).toBe(0);
+    expect(alarms.update(sim, DT, ['husk', 'husk'], null)).toBe(0);
     expect(herald.alarm).toBeNull();
     herald.aware = true;
-    alarms.update(sim, DT, 5, ['husk', 'husk'], null);
+    alarms.update(sim, DT, ['husk', 'husk'], null);
     expect(herald.alarm).toEqual({ x: near.x, z: near.z });
     // It runs there.
     let blown = 0;
     for (let t = 0; t < 10 && blown === 0; t += DT) {
       think(sim, herald, DT);
-      blown += alarms.update(sim, DT, 5, ['husk', 'husk'], null);
+      blown += alarms.update(sim, DT, ['husk', 'husk'], null);
     }
     expect(blown).toBe(1);
     expect(herald.alarm).toBeNull();
@@ -119,7 +119,7 @@ describe('a Horn-Bearer', () => {
     }
     expect(sim.living(Side.Monster).filter((u) => u.kind === 'husk')).toHaveLength(2);
     for (let t = 0; t < 20; t += DT) {
-      expect(alarms.update(sim, DT, 5, ['husk'], null)).toBe(0);
+      expect(alarms.update(sim, DT, ['husk'], null)).toBe(0);
     }
   });
 
@@ -127,16 +127,16 @@ describe('a Horn-Bearer', () => {
     const sim = field();
     const a = post(sim, 15, 10);
     const b = post(sim, 30, 10);
-    const herald = spawnMonster(sim, 'hornBearer', 5, 10, 10);
+    const herald = spawnMonster(sim, 'hornBearer', 10, 10);
     herald.aware = true;
     const alarms = new Alarms();
-    alarms.update(sim, DT, 5, undefined, null);
+    alarms.update(sim, DT, undefined, null);
     expect(herald.alarm).toEqual({ x: a.x, z: a.z });
     kill(a);
-    alarms.update(sim, DT, 5, undefined, null);
+    alarms.update(sim, DT, undefined, null);
     expect(herald.alarm).toEqual({ x: b.x, z: b.z });
     kill(b);
-    alarms.update(sim, DT, 5, undefined, null);
+    alarms.update(sim, DT, undefined, null);
     expect(herald.alarm).toBeNull();
   });
 
@@ -144,14 +144,14 @@ describe('a Horn-Bearer', () => {
     const sim = field();
     const a = post(sim, 12, 10);
     const b = post(sim, 30, 30);
-    const { boss } = spawnMiniBoss(sim, MINI_BOSSES.hornOfTheRoad, 8, 11, 10);
+    const { boss } = spawnMiniBoss(sim, MINI_BOSSES.hornOfTheRoad, 11, 10);
     boss.aware = true;
     const alarms = new Alarms();
-    expect(alarms.update(sim, DT, 5, ['husk'], null)).toBe(1);
-    alarms.update(sim, DT, 5, ['husk'], null);
+    expect(alarms.update(sim, DT, ['husk'], null)).toBe(1);
+    alarms.update(sim, DT, ['husk'], null);
     expect(boss.alarm).toBeNull();
     for (let t = 0; t < 15.1; t += DT) {
-      alarms.update(sim, DT, 5, ['husk'], null);
+      alarms.update(sim, DT, ['husk'], null);
     }
     // It blinks to the next post, shown first, rather than running there.
     expect(boss.alarm).toBeNull();
@@ -166,9 +166,9 @@ describe('a Horn-Bearer', () => {
       ...copyToggles(DEFAULT_TOGGLES),
       priorities: [Priority.Heralds, Priority.Nearest],
     };
-    const close = spawnMonster(sim, 'husk', 5, 12, 10);
+    const close = spawnMonster(sim, 'husk', 12, 10);
     close.aware = true;
-    const herald = spawnMonster(sim, 'hornBearer', 5, 18, 10);
+    const herald = spawnMonster(sim, 'hornBearer', 18, 10);
     herald.aware = true;
     herald.alarm = { x: 30, z: 10 };
     for (let t = 0; t < 0.3; t += DT) {

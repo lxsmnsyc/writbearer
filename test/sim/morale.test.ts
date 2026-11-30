@@ -52,8 +52,8 @@ describe('Discipline', () => {
       const toggles = { ...DEFAULT_TOGGLES, priorities: [Priority.Elites, Priority.Casters] };
       const merc = spawnMerc(sim, 'ranger', 5, 0, 1, toggles);
       merc.discipline = discipline;
-      spawnMonster(sim, 'crawler', 4, 2, 1).aware = true;
-      spawnMonster(sim, 'cantor', 4, 4, 1).aware = true;
+      spawnMonster(sim, 'crawler', 2, 1).aware = true;
+      spawnMonster(sim, 'cantor', 4, 1).aware = true;
       sim.tick();
       return merc.target?.kind;
     };
@@ -69,7 +69,7 @@ describe('Discipline', () => {
         skills: { aimedShot: SkillMode.Elites },
       });
       ranger.discipline = discipline;
-      spawnMonster(sim, 'crawler', 4, 4, 0).aware = true;
+      spawnMonster(sim, 'crawler', 4, 0).aware = true;
       sim.tick();
       return ranger.cast?.skill === AIMED_SHOT;
     };
@@ -85,7 +85,7 @@ describe('morale', () => {
     const loyal = spawnMerc(sim, 'vanguard', 5, 0, 1, undefined, { traits: ['loyal'] });
     const b = spawnMerc(sim, 'ranger', 5, 0, 2);
     const before = { a: a.morale, loyal: loyal.morale };
-    spawnMonster(sim, 'mite', 1, 9, 9).hit(b, { kind: DamageKind.True, fixed: 99999 });
+    spawnMonster(sim, 'mite', 9, 9).hit(b, { kind: DamageKind.True, fixed: 99999 });
     expect(a.morale).toBe(before.a - 10);
     expect(loyal.morale).toBe(before.loyal - 5);
   });
@@ -93,10 +93,10 @@ describe('morale', () => {
   it('rises when an elite falls, and drops when Dread takes hold', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'vanguard', 5, 0, 0);
-    const elite = spawnMonster(sim, 'crawler', 4, 9, 9, { elite: true });
+    const elite = spawnMonster(sim, 'crawler', 9, 9, { elite: true });
     merc.hit(elite, { kind: DamageKind.True, fixed: 99999 });
     expect(merc.morale).toBe(MORALE_START + 4);
-    merc.addStatus(DREAD, spawnMonster(sim, 'hollowed', 4, 9, 0));
+    merc.addStatus(DREAD, spawnMonster(sim, 'hollowed', 9, 0));
     expect(merc.morale).toBe(MORALE_START + 4 - 8);
   });
 

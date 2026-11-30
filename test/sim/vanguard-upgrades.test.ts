@@ -89,7 +89,7 @@ function damageTo(sim: Sim, by: Unit, on: Unit): number[] {
 
 // A still, awake monster
 function foe(sim: Sim, x: number, z: number, elite = false): Unit {
-  const m = spawnMonster(sim, 'hollowSoldier', 10, x, z, { elite });
+  const m = spawnMonster(sim, 'hollowSoldier', x, z, { elite });
   m.aware = true;
   m.kit.moveSpeed = 0;
   m.kit.interval = 99;
@@ -136,8 +136,8 @@ describe('the Vanguard spells', () => {
   it('Shield Wall stops blows from the front, not from behind, and holds it still', () => {
     const { sim, vanguard } = vanguardWith(null, { x: 10, z: 0 });
     vanguard.angle = 0;
-    const front = spawnMonster(sim, 'hollowSoldier', 5, 11, 0);
-    const behind = spawnMonster(sim, 'hollowSoldier', 5, 9, 0);
+    const front = spawnMonster(sim, 'hollowSoldier', 11, 0);
+    const behind = spawnMonster(sim, 'hollowSoldier', 9, 0);
     cast(sim, vanguard, 'shieldWall');
     expect(vanguard.statuses.has(SHIELD_WALL.id)).toBe(true);
     const hp = vanguard.hp;
@@ -411,7 +411,10 @@ describe('the common and elite lines', () => {
     expect(base).toBeGreaterThan(0);
     expect(taken(['vgWardedFace'])).toBeLessThan(base);
     // Both lines in one cut: 5 + 10 points, not a second cut on the first
-    expect(taken(['vgWardedFace', 'vgSealedFace'])).toBeCloseTo(base * (1 - 2 * 0.15), 0);
+    // The cut rounds down once, so allow 1 off
+    expect(
+      Math.abs(taken(['vgWardedFace', 'vgSealedFace']) - base * (1 - 2 * 0.15)),
+    ).toBeLessThanOrEqual(1);
     expect(
       taken(['vgSealedFace', 'vgSealedFace', 'vgSealedFace', 'vgSealedFace', 'vgSealedFace']),
     ).toBe(0);

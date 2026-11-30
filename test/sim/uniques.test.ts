@@ -62,7 +62,7 @@ describe('unique effects', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 0, 0);
     const merc = spawnMerc(sim, 'vanguard', 10, 1, 0);
-    const crawler = spawnMonster(sim, 'crawler', 4, 2, 0);
+    const crawler = spawnMonster(sim, 'crawler', 2, 0);
     wear(merc, 'lastContract');
     crawler.hit(bearer, { kind: DamageKind.True, fixed: 100000 });
     expect(bearer.alive).toBe(true);
@@ -78,7 +78,7 @@ describe('unique effects', () => {
   it('Thornhide: melee attackers take part of their blow back', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'vanguard', 10, 0, 0);
-    const soldier = spawnMonster(sim, 'hollowSoldier', 4, 1, 0);
+    const soldier = spawnMonster(sim, 'hollowSoldier', 1, 0);
     wear(merc, 'thornhide');
     sim.on(SimEvents.CheckHit, ValuePriority.Post, (event) => {
       event.hit = true;
@@ -106,7 +106,7 @@ describe('unique effects', () => {
   it('Mire Treads: cannot be rooted', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'vanguard', 10, 0, 0);
-    const crawler = spawnMonster(sim, 'crawler', 4, 5, 0);
+    const crawler = spawnMonster(sim, 'crawler', 5, 0);
     wear(merc, 'mireTreads');
     expect(merc.addStatus(ROOTED, crawler)).toBeNull();
   });
@@ -114,7 +114,7 @@ describe('unique effects', () => {
   it('The Hollow Crown: Dread builds up twice as fast', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'vanguard', 40, 0, 0);
-    const hollowed = spawnMonster(sim, 'hollowed', 4, 9, 0);
+    const hollowed = spawnMonster(sim, 'hollowed', 9, 0);
     wear(merc, 'hollowCrown');
     merc.buildUp(DREAD, hollowed, 5);
     expect(merc.buildup.get(DREAD.id)).toBe(10);
@@ -123,7 +123,7 @@ describe('unique effects', () => {
   it('Penitent’s Lash: each blow it lands costs its wielder health', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'ranger', 10, 0, 0);
-    const husk = spawnMonster(sim, 'husk', 4, 1, 0);
+    const husk = spawnMonster(sim, 'husk', 1, 0);
     wear(merc, 'penitentsLash');
     const hp = merc.hp;
     merc.hit(husk, { kind: DamageKind.True, fixed: 5, flags: DamageFlags.BasicAttack });

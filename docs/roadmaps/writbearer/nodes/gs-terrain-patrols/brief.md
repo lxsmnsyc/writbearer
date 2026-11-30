@@ -26,6 +26,9 @@ shared:
 reserves: []
 provides: []
 depends_on:
+  - on: split-spawn
+    kind: hard
+    why: packs.ts is split; the placePacks edit goes to its new module
   - on: targeting-rules
     kind: hard
     why: adds a branch to thinkMonster, the function that node rewrites

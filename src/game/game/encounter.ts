@@ -1,13 +1,12 @@
 // An area's Event: rolling what waits there, opening it when the bearer
 // walks up, and making its choices.
-import { monsterLevel } from '../../gen/stage';
+import { itemLevel } from '../../gen/layers';
 import type { Frame } from '../../render/renderer';
 import { JOBS } from '../../content/jobs';
-import { START_LEVEL } from '../stage';
 import type GameState from './state';
 import { LEAVE_REACH, MEET_REACH, PARTY_SIZE } from './state';
 import type { EventView } from './types';
-import { join } from './recruits';
+import { hiredLevel, join } from './recruits';
 
 // Rolls what waits at this area's Event, if it has one.
 export function beginEvent(g: GameState): void {
@@ -22,8 +21,8 @@ export function beginEvent(g: GameState): void {
     rng: pending.rng,
     sim: g.sim,
     pack: g.pack,
-    level: monsterLevel(g.stageIndex),
-    mercLevel: START_LEVEL + Math.floor(g.stageIndex / 2),
+    level: itemLevel(g.stageIndex),
+    mercLevel: hiredLevel(g),
     at,
     give: (items) => {
       g.scatter(items, { x: at.x + 1, z: at.z });

@@ -28,19 +28,20 @@ describe('mini-bosses', () => {
 
   it('come named, stronger than an elite, with their affixes and escort', () => {
     const sim = arena();
-    const { boss, escort } = spawnMiniBoss(sim, MINI_BOSSES.bellRinger, 6, 10, 10);
-    const elite = spawnMonster(sim, 'penitent', 6, 20, 20, { elite: true });
+    const { boss, escort } = spawnMiniBoss(sim, MINI_BOSSES.bellRinger, 10, 10);
+    const elite = spawnMonster(sim, 'penitent', 20, 20, { elite: true });
     expect(boss.named).toBe(true);
     expect(boss.name).toBe('The Bell-Ringer');
     expect(boss.rank).toBe(Rank.Elite);
-    expect(boss.derived.maxHp).toBeGreaterThan(elite.derived.maxHp * 1.5);
+    // Doc 18: a mini-boss has 250% more health than its base, an elite 150%
+    expect(boss.derived.maxHp).toBeGreaterThan(elite.derived.maxHp * 1.3);
     expect(escort).toHaveLength(3);
     expect(affixesOf(sim).of(boss)).toEqual(['herald', 'might']);
   });
 
   it('The First Keeper’s Ward refills only while its Cantors live', () => {
     const sim = arena();
-    const { boss, escort } = spawnMiniBoss(sim, MINI_BOSSES.firstKeeper, 6, 10, 10);
+    const { boss, escort } = spawnMiniBoss(sim, MINI_BOSSES.firstKeeper, 10, 10);
     const run = affixesOf(sim);
     const most = run.wardOf(boss).most;
     boss.hit(boss, {
@@ -59,13 +60,13 @@ describe('mini-bosses', () => {
 
   it('The Last Herald calls the dead to its side, as a captain does', () => {
     const sim = arena();
-    const { boss } = spawnMiniBoss(sim, MINI_BOSSES.lastHerald, 20, 10, 10);
+    const { boss } = spawnMiniBoss(sim, MINI_BOSSES.lastHerald, 10, 10);
     expect(boss.calls).toEqual(['hollowed', 'hollowed']);
   });
 
   it('The Drowned Cantor floods the floor round it while it sings, and the water drains once it dies', () => {
     const sim = arena();
-    const { boss } = spawnMiniBoss(sim, MINI_BOSSES.drownedCantor, 14, 20, 20);
+    const { boss } = spawnMiniBoss(sim, MINI_BOSSES.drownedCantor, 20, 20);
     const floods = new Floods();
     const patches: Patch[] = [];
     for (let t = 0; t < 10; t += 0.05) {

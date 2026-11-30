@@ -42,8 +42,8 @@ describe('a turned monster that dies', () => {
     sim.setWorld([{ x0: 0, z0: 0, x1: 40, z1: 40 }]);
     const bearer = spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 10, 11, 10);
-    const turned = spawnMonster(sim, 'mite', 1, 12, 10);
-    const plain = spawnMonster(sim, 'mite', 1, 14, 10);
+    const turned = spawnMonster(sim, 'mite', 12, 10);
+    const plain = spawnMonster(sim, 'mite', 14, 10);
     const { g, dropped } = run(sim, bearer);
     turn(sim, turned, 5, bearer);
     const xp = merc.xp;

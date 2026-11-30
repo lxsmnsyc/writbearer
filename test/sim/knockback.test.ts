@@ -15,12 +15,12 @@ function setup(): { sim: Sim; pusher: Unit; bearer: Unit } {
   const sim = new Sim(3);
   sim.nav = new Nav(20, 20, []);
   const bearer = spawnBearer(sim, 1, 1);
-  const pusher = spawnMonster(sim, 'hollowSoldier', 10, 5, 10);
+  const pusher = spawnMonster(sim, 'hollowSoldier', 5, 10);
   return { sim, pusher, bearer };
 }
 
 function foe(sim: Sim, x: number, z: number): Unit {
-  const m = spawnMonster(sim, 'hollowSoldier', 10, x, z);
+  const m = spawnMonster(sim, 'hollowSoldier', x, z);
   m.kit.moveSpeed = 0;
   return m;
 }

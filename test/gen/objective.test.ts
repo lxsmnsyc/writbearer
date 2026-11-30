@@ -71,12 +71,12 @@ describe('a Hunt', () => {
       const marked = [...sim.units].filter((u) => u.marked);
       expect(marked).toHaveLength(want);
       const run = new ObjectiveRun('hunt', stage);
-      expect(run.update(sim, 0.05, 6)).toBe(false);
+      expect(run.update(sim, 0.05)).toBe(false);
       expect(run.status(sim)).toBe(`Slay the marked: 0 of ${want}`);
       killAll(marked.slice(1));
-      expect(run.update(sim, 0.05, 6)).toBe(false);
+      expect(run.update(sim, 0.05)).toBe(false);
       killAll(marked);
-      expect(run.update(sim, 0.05, 6)).toBe(true);
+      expect(run.update(sim, 0.05)).toBe(true);
       expect(run.done).toBe(true);
       expect(stage.reward).toBeDefined();
     }
@@ -85,11 +85,11 @@ describe('a Hunt', () => {
   it('marks a quarry that runs, badly hurt, to wake the nearest pack', () => {
     const sim = new Sim(1);
     sim.setFloor(40, 20);
-    const quarry = spawnMonster(sim, 'hollowSoldier', 4, 5, 10);
+    const quarry = spawnMonster(sim, 'hollowSoldier', 5, 10);
     quarry.marked = true;
     quarry.aware = true;
-    const near = spawnMonster(sim, 'husk', 4, 20, 10);
-    const far = spawnMonster(sim, 'husk', 4, 36, 10);
+    const near = spawnMonster(sim, 'husk', 20, 10);
+    const far = spawnMonster(sim, 'husk', 36, 10);
     quarry.hp = Math.floor(quarry.derived.maxHp * 0.4);
     sim.run(20, () => near.aware);
     expect(near.aware).toBe(true);
@@ -117,14 +117,14 @@ describe('a Horde', () => {
     const run = new ObjectiveRun('horde', stage);
     const monsters = (): Unit[] => sim.living(Side.Monster);
     for (let i = 0; i < 200; i++) {
-      run.update(sim, 0.05, 7);
+      run.update(sim, 0.05);
       updateWarnings(sim, 0.05);
     }
     expect(monsters()).toHaveLength(0);
     bearer.x += 8;
     let beaten = 0;
     for (let t = 0; t < 2000 && !run.done; t++) {
-      run.update(sim, 0.05, 7);
+      run.update(sim, 0.05);
       updateWarnings(sim, 0.05);
       if (monsters().length > 0) {
         expect(monsters().every((m) => m.aware)).toBe(true);
@@ -147,7 +147,7 @@ describe('a Horde', () => {
     const run = new ObjectiveRun('horde', stage);
     bearer.x += 8;
     for (let t = 0; t < 20 * 25; t++) {
-      run.update(sim, 0.05, 7);
+      run.update(sim, 0.05);
       updateWarnings(sim, 0.05);
     }
     const waves = stage.waves!;
@@ -170,7 +170,7 @@ describe('a Horde', () => {
     let warnedAt = -1;
     let cameAt = -1;
     for (let t = 0; t < 60 * 20 && cameAt < 0; t++) {
-      run.update(sim, 0.05, 7);
+      run.update(sim, 0.05);
       updateWarnings(sim, 0.05);
       if (warnedAt < 0 && sim.warnings.length > 0) {
         warnedAt = t;
@@ -252,9 +252,9 @@ describe('a Labyrinth', () => {
     const sim = new Sim(1);
     const bearer = spawnParty(sim, stage, []);
     const run = new ObjectiveRun('maze', stage);
-    expect(run.update(sim, 0.05, 7)).toBe(false);
+    expect(run.update(sim, 0.05)).toBe(false);
     bearer.x = stage.goal!.x0 + 0.5;
-    expect(run.update(sim, 0.05, 7)).toBe(true);
+    expect(run.update(sim, 0.05)).toBe(true);
   });
 
   it('springs its traps on their beat: a warning first, then a blow to all on it', () => {
@@ -265,7 +265,7 @@ describe('a Labyrinth', () => {
     const bearer = spawnParty(sim, stage, []);
     bearer.x = spikes.x;
     bearer.z = spikes.z;
-    const mite = spawnMonster(sim, 'mite', 3, spikes.x + 0.5, spikes.z);
+    const mite = spawnMonster(sim, 'mite', spikes.x + 0.5, spikes.z);
     const traps = new Hazards(stage);
     const hp = bearer.hp;
     for (let t = 0; t < 61 && sim.warnings.length === 0; t++) {
@@ -359,8 +359,8 @@ describe('a deep Labyrinth', () => {
 describe('a warning on the ground', () => {
   it('strikes only what is inside its shape, and lifts if its source dies', () => {
     const sim = new Sim(1);
-    const a = spawnMonster(sim, 'mite', 3, 5, 0);
-    const b = spawnMonster(sim, 'mite', 3, 0, 5);
+    const a = spawnMonster(sim, 'mite', 5, 0);
+    const b = spawnMonster(sim, 'mite', 0, 5);
     const struck: Unit[] = [];
     const base = {
       x: 0,
@@ -374,7 +374,7 @@ describe('a warning on the ground', () => {
     warn(sim, { ...base, shape: { kind: 'line', x2: 0, z2: 8, width: 1 } });
     updateWarnings(sim, 0.2);
     expect(struck).toEqual([a, b]);
-    const boss = spawnMonster(sim, 'husk', 3, 0, 0);
+    const boss = spawnMonster(sim, 'husk', 0, 0);
     struck.length = 0;
     warn(sim, { ...base, source: boss, shape: { kind: 'circle', r: 10 } });
     boss.alive = false;

@@ -1,0 +1,8 @@
+p4-rest --phases 4 --final --pick focus --parties four --rest
+p4-threat0.5 --phases 4 --final --pick focus --parties four --threat 0.5
+p4-threat0 --phases 4 --final --pick focus --parties four --threat 0
+p4-rest-xp1.5 --phases 4 --final --pick focus --parties four --rest --xp 1.5
+p4-rest-xp2 --phases 4 --final --pick focus --parties four --rest --xp 2
+p4-threat0.5-xp2 --phases 4 --final --pick focus --parties four --threat 0.5 --xp 2
+p4-rest-threat0.5 --phases 4 --final --pick focus --parties four --rest --threat 0.5
+p4-rest-random --phases 4 --final --pick random --parties four --rest

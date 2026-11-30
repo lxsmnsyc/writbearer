@@ -25,7 +25,7 @@ function world(): Sim {
 
 // A monster that stands where it is, awake
 function post(sim: Sim, kind: MonsterKind, x: number, z: number): Unit {
-  const m = spawnMonster(sim, kind, 4, x, z);
+  const m = spawnMonster(sim, kind, x, z);
   m.aware = true;
   m.still = true;
   return m;
@@ -115,7 +115,7 @@ describe('the Skulker', () => {
     const sim = world();
     spawnBearer(sim, 50, 30);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const skulker = spawnMonster(sim, 'skulker', 4, 14, 10);
+    const skulker = spawnMonster(sim, 'skulker', 14, 10);
     expect(isSkulker(skulker)).toBe(true);
     expect(skulker.hidden).toBe(true);
     expect(canTarget(merc, skulker)).toBe(false);
@@ -124,7 +124,7 @@ describe('the Skulker', () => {
   it('shows itself at 2 tiles from the bearer, hits it, and hides again', () => {
     const sim = world();
     const bearer = spawnBearer(sim, 30, 20);
-    const skulker = spawnMonster(sim, 'skulker', 4, 22, 20);
+    const skulker = spawnMonster(sim, 'skulker', 22, 20);
     skulker.aware = true;
     let at = -1;
     sim.on(SimEvents.UnitRevealed, 0, (event) => {
@@ -152,7 +152,7 @@ describe('the Skulker', () => {
     const sim = world();
     spawnBearer(sim, 50, 30);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const skulker = spawnMonster(sim, 'skulker', 4, 40, 10);
+    const skulker = spawnMonster(sim, 'skulker', 40, 10);
     merc.hit(skulker, { kind: DamageKind.True, fixed: 1 });
     expect(skulker.hidden).toBe(false);
     expect(canTarget(merc, skulker)).toBe(true);
@@ -164,10 +164,7 @@ describe('the Skulker', () => {
     spawnMerc(sim, 'vanguard', 5, 31, 20);
     spawnMerc(sim, 'ranger', 5, 29, 21);
     spawnMerc(sim, 'cleric', 5, 29, 19);
-    const skulkers = [
-      spawnMonster(sim, 'skulker', 4, 15, 15),
-      spawnMonster(sim, 'skulker', 4, 15, 25),
-    ];
+    const skulkers = [spawnMonster(sim, 'skulker', 15, 15), spawnMonster(sim, 'skulker', 15, 25)];
     for (const s of skulkers) {
       s.aware = true;
     }
@@ -185,7 +182,7 @@ describe('the dread monsters', () => {
     '%s spawns and has a card, a bestiary entry, a slot and a figure',
     (kind) => {
       const sim = world();
-      const unit = spawnMonster(sim, kind, 4, 10, 10);
+      const unit = spawnMonster(sim, kind, 10, 10);
       expect(unit.kind).toBe(kind);
       expect(CARD_BY_MONSTER[kind]).toBeDefined();
       expect(BESTIARY[kind].who.length).toBeGreaterThan(0);

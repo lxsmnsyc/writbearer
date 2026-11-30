@@ -1,4 +1,5 @@
 import { MONSTERS, type MonsterKind, spawnMonster } from '../content/roster';
+import { type Pack, THREAT } from '../gen/stage';
 import type Sim from '../sim/sim';
 import { Side } from '../sim/types';
 import type Unit from '../sim/unit';
@@ -20,6 +21,21 @@ const BEHIND = 4;
 const ARRIVE = { r: 1.6, windup: 1.2 };
 // How far apart the followers come, as a ring
 const SPREAD = 0.8;
+
+// How many a captain calls each time: three, one more each layer down
+const FOLLOWERS = 3;
+
+// The followers a captain calls: the cheapest of its pack, as many as it
+// calls at once.
+export function followersOf(pack: Pack, layer: number): string[] {
+  const rest = pack.kinds.filter((_, i) => i !== pack.captain);
+  const cheap = [...rest].sort((a, b) => THREAT[a] - THREAT[b]);
+  const pool = cheap.slice(0, Math.ceil(cheap.length / 2));
+  if (pool.length === 0) {
+    return [];
+  }
+  return Array.from({ length: FOLLOWERS + layer }, (_, i) => pool[i % pool.length]);
+}
 
 const isMonsterKind = (k: string): k is MonsterKind => k in MONSTERS;
 
@@ -69,13 +85,7 @@ function call(sim: Sim, captain: Unit): void {
       captain.calls.filter(isMonsterKind).forEach((kind, i) => {
         const a = (i / captain.calls.length) * Math.PI * 2;
         const r = i === 0 ? 0 : SPREAD;
-        const m = spawnMonster(
-          sim,
-          kind,
-          captain.level,
-          at.x + Math.cos(a) * r,
-          at.z + Math.sin(a) * r,
-        );
+        const m = spawnMonster(sim, kind, at.x + Math.cos(a) * r, at.z + Math.sin(a) * r);
         m.aware = true;
       });
     },

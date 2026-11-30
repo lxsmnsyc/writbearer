@@ -93,7 +93,7 @@ function clericWith(
 
 // A still, aware enemy, undead by default
 function foe(sim: Sim, x: number, z: number, kind: MonsterKind = 'hollowSoldier'): Unit {
-  const e = spawnMonster(sim, kind, 5, x, z);
+  const e = spawnMonster(sim, kind, x, z);
   still(e);
   e.kit.interval = 0;
   e.aware = true;
@@ -153,7 +153,7 @@ describe('the Cleric upgrades', () => {
 describe('the Cleric', () => {
   it('Ward absorbs magic on whoever an enemy is after', () => {
     const { sim, cleric, bearer } = clericWith(null);
-    const cantor = spawnMonster(sim, 'cantor', 5, 3, 0);
+    const cantor = spawnMonster(sim, 'cantor', 3, 0);
     cantor.aware = true;
     cantor.target = bearer;
     setRank(cleric, 'ward', 2);
@@ -185,7 +185,7 @@ describe('the Cleric', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 0, 0);
     const cleric = spawnMerc(sim, 'cleric', 10, 1, 1);
-    const soldier = spawnMonster(sim, 'hollowSoldier', 5, 3, 0);
+    const soldier = spawnMonster(sim, 'hollowSoldier', 3, 0);
     soldier.aware = true;
     still(soldier);
     sim.run(4);
@@ -197,7 +197,7 @@ describe('the Cleric', () => {
 
   it('Sear holds only on the dead and the Occult, and seared targets take more', () => {
     const { sim, cleric } = clericWith(null);
-    const living = spawnMonster(sim, 'crawler', 5, 3, 2);
+    const living = spawnMonster(sim, 'crawler', 3, 2);
     living.buildUp(SEAR, cleric, 500);
     expect(living.statuses.has(SEAR.id)).toBe(false);
   });
@@ -792,8 +792,8 @@ describe('Duel', () => {
     duelist.skills.length = 0;
     duelist.kit.interval = 0;
     still(duelist);
-    const boss = spawnMonster(sim, 'hollowSoldier', 5, 1.5, 0, { elite: true });
-    const other = spawnMonster(sim, 'hollowSoldier', 5, 1.5, 1);
+    const boss = spawnMonster(sim, 'hollowSoldier', 1.5, 0, { elite: true });
+    const other = spawnMonster(sim, 'hollowSoldier', 1.5, 1);
     boss.aware = true;
     boss.target = bearer;
     still(boss, other);

@@ -7,7 +7,7 @@ Draft. New monsters, mini-bosses and bosses, so that no two runs meet the same H
 - Each layer fields at least six kinds of monster, from at least two factions.
 - Every enemy type in the enemies table has at least one monster. Today only the plain, weak, healer and assassin types do.
 - Each monster asks the player to change a toggle, a stance, a merc or gear. A monster that asks nothing is cut.
-- A run meets one boss per layer, rolled from a pool of three. With four layers, that gives 81 boss orders.
+- A run meets one boss in each of phases 1 to 3, rolled from a pool of four. That gives 64 boss orders. Phase 4 ends at the Creditor and has no other boss. See [phases](17-phases.md#bosses).
 - Mini-bosses lead the gauntlets, so a fight area can end on a named enemy instead of a pack.
 - Names are titles, as the lore asks. No personal names.
 
@@ -137,6 +137,7 @@ In the game so far (`src/content/minibosses.ts`):
 - Gimmicks: the Bell-Ringer's Herald wakes the next pack every ten seconds. The First Keeper's Ward refills only while its Cantors live. The Shield-Oath is a Shieldbearer with two Shieldbearers and two soldiers, all Bound. The Drowned Cantor raises a pool of water every 6 seconds near it, up to four, which drain when it dies. The Last Herald calls two Hollowed at a time, as a captain does. The Horn of the Road blows a horn post, then blinks to another, shown on the ground for 0.8 seconds first, and blows it 15 seconds later; two posts stand in any fight it is in. Its Teleport brings it beside the bearer when no post is left. The Bone Quartermaster is a Hollow Archer with Multishot and Stoneskin, with two archers and two soldiers; its volleys are not yet shown on the ground first.
 - Where: every Elite fight holds one, but a Labyrinth, an Ambush or a Ritual. From the Rift Road down, an ordinary Hunt, Escort, Vault or Collapse holds one a quarter of the time, from the `director` stream. An Elite fight's stands at its farthest boss spot, so the fight ends on it; an ordinary one's at one of its boss spots. An Elite Hunt's first quarry is it, an Elite Horde's last wave is led by it, and a Vault's key is on it.
 - Not yet: their compendium entries and cards.
+- Elite areas (doc 18, 2026-11-30): an Elite area fields no mini-boss. Mini-bosses keep only the ordinary quarter of Hunts, Escorts, Vaults and Collapses from phase 2. Monsters have no level, so a mini-boss takes its base monster's stats with its bonus on top. It stands only in its base monster's encounter. See [difficulty](18-difficulty.md#mini-bosses).
 
 | Layer | Mini-boss | Affixes | Gimmick |
 |---|---|---|---|
@@ -159,7 +160,15 @@ In the game so far (`src/content/minibosses.ts`):
 
 ## Bosses
 
-Each layer rolls its boss from a pool of three, from the `map` stream. The layer map shows the boss's name from the start, so the player can prepare for it. Endless mode rolls from all twelve.
+Each of phases 1 to 3 rolls its boss from a pool of four, from the `map` stream. The layer map shows the boss's name from the start, so the player can prepare for it. Phase 4 has no boss before the Creditor. Endless mode rolls from all twelve. [Phases](17-phases.md#bosses) says why each boss fits its phase.
+
+| Phase | Boss pool |
+|---|---|
+| 1 | The Brood Mother, the Drowned Reeve, the Lantern-Eater, the Abbess |
+| 2 | The Gatekeeper, the Siege Crew, the Bridge-Warden, the Ossuary Bishop |
+| 3 | The Drowned Choir, the Hollowed Saint, the Usurper, the Faceless Regent |
+
+The tables below group the bosses by the old layer they were designed for. The pools above decide where each one fights.
 
 Every boss follows the rules the current four follow:
 
@@ -203,7 +212,7 @@ Every boss follows the rules the current four follow:
 
 ### What the engine needs
 
-- **Rolled bosses:** a boss pool per layer, picked from the `map` stream and shown on the map.
+- **Rolled bosses:** a boss pool per phase, 1 to 3, picked from the `map` stream and shown on the map.
 - **Field changes:** rising water, falling floor sections and darkness, as zones and warnings that change over a fight.
 - **Linked units:** health shared between units, and units that must die together.
 - **Mind control:** a merc fighting for the other side for a while. The Creditor's final fight already turns mercs.
@@ -233,3 +242,106 @@ Each new monster needs a figure. The rig already draws paper figures on a skelet
 | Bloat, Carrion Moth | Crawler | A swollen body, wings |
 | Drowned Wailer, Revenant Knight | Husk, Hollow soldier | Drawn pale and see-through |
 | Gilded Effigy | Hollow soldier | Drawn in gold, with a crown |
+
+## Monsters for the pairs
+
+Each encounter fields one pair: a large monster and a small one. Each phase has 8 encounters, so 64 monsters in all, and no monster serves two encounters. See [difficulty](18-difficulty.md#monster-pairs) for the pairs and how areas form from them, and [phases](17-phases.md#encounters) for the encounters.
+
+### Large and small
+
+- **Stats:** monsters have no level. Each monster's stats are written for its phase, inside its phase's band in [stat bands](18-difficulty.md#stat-bands). A large monster is drawn 1.5 times larger and costs 8 threat.
+- **Large:** one signature ability each. It calls 2 of its encounter's small monsters every 12 seconds while aware, up to 6 alive at once.
+- **Small:** at most one simple trait. Some only attack.
+- **Elites:** only large monsters roll elite affixes. At rating 6 and up, elites and mini-bosses roll 1 more affix. See [the rating](18-difficulty.md#the-rating).
+- **Built and designed:** 20 monsters in the game and 12 designed above serve as pairs. The Tithe-Taker moves to phase 1's Tithe Barn. The Blight Mound buds Seam Grubs, the Siege Captain's banner helps any monster near it, the Hollowed Noble grows on its Courtiers' deaths, and the Ossuary Priest raises Bone Thralls.
+- **Left out:** the Horn-Bearer and horn posts stay in the Alarmed mutator and the Horn of the Road. Bosses and mini-bosses keep their own uses.
+
+### New monsters
+
+The first 7 come from the first draft of [difficulty](18-difficulty.md). The other 32 are new for the 8 encounters a phase.
+
+| Monster | Faction | Encounter | Size | What it does | Element | What answers it |
+|---|---|---|---|---|---|---|
+| Gibbet Keeper | Old King's guard | Burned Village | Large | A hooded executioner with a great axe. Its chop lands along a 3 tile line, shown first. It calls Husks up from the gallows. | Neutral | Stepping off the line, killing it before its Husks pile up. |
+| Rotwood | Blight | Blighted Wood | Large | A dead tree walking under the Blight. Roots burst along a line toward the bearer, shown first, and hold whoever they catch for 2 seconds. Mites drop from it when struck. | Venom | Fire, ranged mercs, keeping the bearer off its lines. |
+| Blight Mound | Blight | Blight Seam | Large | A heap of Blight grown into the rock. It does not move. It spits Venom at 6 tiles and buds a Seam Grub every 4 seconds. | Venom | Breaking it first, area damage for the grubs. |
+| Siege Captain | Old King's guard | Siege Lines | Large | Plants a war banner as it wakes. Monsters within 5 tiles of the banner deal 20% more damage. The banner breaks as a horn post does. | Neutral | Breaking the banner, pulling the Pikemen away from it. |
+| Hollow Halberdier | Old King's guard | Barracks | Large | A tall soldier whose halberd sweeps a half circle 2.5 tiles deep, shown first, and knocks back whoever it hits. | Neutral | Flanking, ranged mercs, Fall back. |
+| Censer-Bearer | Church | Cathedral of the Seal | Large | Swings a great censer. Its smoke fills 3 tiles around it and moves with it. Shots and spells from outside the smoke cannot target those inside. | Radiant | Melee mercs in the smoke, killing it first. |
+| Hollowed Noble | Hollowed | Palace Plazas | Large | A mad courtier in rotten finery. Each Courtier that dies within 6 tiles of it gives it 10% more attack, for the rest of the area. | Occult | Killing it first, or pulling the Courtiers away from it. |
+| Grave Gorger | Blight | Carrion Field | Large | A Blight beast swollen on the war dead. Every 8 seconds it eats a body within 3 tiles and heals 15% of its health. | Venom | Tearing bodies apart, Consecrate, Pyre, burst damage. |
+| Tithe Bailiff | Church | Tithe Barn | Large | The Church's bailiff with a ledger and a cudgel. Every 10 seconds it marks a merc, shown over it. The marked merc deals 30% less damage until it hits the Bailiff. | Radiant | The marked merc hitting it, ranged mercs. |
+| Drowned Miller | Drowned | Mill Weir | Large | Rolls its millstone along a 6 tile line, shown first. The stone knocks back whoever it hits. | Spectral | Stepping off the line, elemental gear. |
+| Weir Leech | Drowned | Mill Weir | Small | Its bite slows a merc by 20% for 2 seconds. | Venom | Cleanse, area damage. |
+| Hollow Pikeman | Old King's guard | Siege Lines | Small | Only attacks, with a pike that reaches 2 tiles. | Neutral | Armor, a Vanguard in front. |
+| Bone Thrall | Church | Necropolis | Small | A skeleton of the necropolis. Only attacks. | Neutral | Area damage, Consecrate. |
+| Seam Grub | Blight | Blight Seam | Small | A pale grub of the rock. Only attacks. | Venom | Area damage. |
+| Kiln Brute | Old King's guard | Ember Kilns | Large | Hurls a pot of slag at a 2 tile circle, shown first. The circle burns for 5 seconds. | Fire | Frost gear, not standing in it. |
+| Ember Husk | Old King's guard | Ember Kilns | Small | A stoker burned at the kilns. Its hits Burn. | Fire | Frost gear, Cleanse. |
+| Beacon Keeper | Old King's guard | Signal Towers | Large | Lights a beacon as it wakes. Every 10 seconds while the beacon burns, the nearest unaware pack wakes and marches in. The beacon breaks as a horn post does. | Neutral | Breaking the beacon, the Heralds priority. |
+| Hollow Runner | Old King's guard | Signal Towers | Small | Moves 50% faster than a soldier and goes for the bearer. Only attacks. | Neutral | Snare, Pin Down, Guard stance. |
+| Pyre Monk | Church | Plague Pits | Large | Every 6 seconds it lights a body within 6 tiles. The body burns in a 2 tile circle for 5 seconds. | Fire | Tearing bodies apart, keeping off the bodies. |
+| Gravedigger | Church | Plague Pits | Small | Digs the pits with a shovel. Only attacks. | Neutral | Area damage. |
+| Bilge Rat | Drowned | Flooded Cellars | Small | Swarms through the water. Only attacks. | Venom | Area damage. |
+| Chain Acolyte | Church | Sunken Streets | Small | A novice of the Confessors with a short chain. Only attacks. | Radiant | Area damage, a Vanguard in front. |
+| Hollow Crossbowman | Old King's guard | Barracks | Small | Its bolt flies along a line, shown first, and hits every merc on it. | Neutral | Stepping off the line, Rampart. |
+| Drowned Diver | Drowned | Cistern | Large | Sinks into water and rises under a merc 2 seconds later, shown as a ring first. It knocks the merc down. | Spectral | Dry ground, leaving the ring, elemental gear. |
+| Cistern Eel | Drowned | Cistern | Small | Its bite Shocks. | Storm | Staying out of the water, Storm resist. |
+| Inquisitor | Church | Scriptorium | Large | Every 10 seconds it brands a merc, shown over it. For 6 seconds the branded merc takes 30% more damage. | Radiant | Cleanse, pulling the branded merc back, killing it first. |
+| Scribe | Church | Scriptorium | Small | Throws ink. Its hits Blind for 1 second. | Radiant | Cleanse, area damage. |
+| Hollowed Butcher | Hollowed | Hollowed Market | Large | Throws a cleaver along a 5 tile line, shown first. Whoever it hits bleeds. | Occult | Stepping off the line, Cleanse. |
+| Hollowed Urchin | Hollowed | Hollowed Market | Small | Small and quick, and goes for the bearer. Only attacks. | Occult | Guard stance, area damage. |
+| Hollowed Courtier | Hollowed | Palace Plazas | Small | A Hollowed of the court. Only attacks. | Occult | Area damage. |
+| Royal Guardsman | Old King's guard | Throne Halls | Small | A guard of the throne in a plumed helm. Only attacks. | Neutral | Armor breaking, area damage. |
+| Seal Zealot | Church | Cathedral of the Seal | Small | Runs at the bearer. Only attacks. | Radiant | Guard stance, Intercept. |
+| Crypt Shade | Old King's guard | Royal Crypts | Small | A dead guard so faded it is Spectral. Neutral hits lose a third. | Spectral | Elemental gear, Radiant. |
+| Kennel Beast | Hollowed | Royal Kennels | Large | Leaps at the bearer from up to 6 tiles. It lands in a 1.5 tile circle shown first. | Occult | Moving the bearer, Guard stance, Intercept. |
+| Hollowed Hound | Hollowed | Royal Kennels | Small | Quick. Only attacks. | Occult | Snare, area damage. |
+| Royal Armorer | Old King's guard | Armory | Large | Every 8 seconds it gives the nearest monster 20 more armor, up to 60 a monster. | Neutral | Killing it first, spells, Sunder. |
+| Hollow Squire | Old King's guard | Armory | Small | Carries spare blades. Only attacks. | Neutral | Area damage. |
+| Reliquary Bearer | Church | Reliquary | Large | While it lives, monsters within 6 tiles cannot fall below 1 health. | Radiant | Killing it first, pulling monsters away from it. |
+| Chorister | Church | Reliquary | Small | Every 3 seconds it heals the nearest monster 3% of its health. | Radiant | The Casters priority, area damage. |
+
+### Art for the pairs
+
+| Monster | Built on | Added shape |
+|---|---|---|
+| Gibbet Keeper | Hollow soldier | A hood and a great axe |
+| Rotwood | Dead tree | Legs of roots |
+| Blight Mound | Crawler | A swollen heap with no legs |
+| Siege Captain | Hollow soldier | A tall banner |
+| Hollow Halberdier | Hollow soldier | A halberd taller than it |
+| Censer-Bearer | Penitent | A censer on a long chain |
+| Hollowed Noble | the Hollowed | A high collar and a long coat |
+| Grave Gorger | Crawler | A swollen belly and tusks |
+| Tithe Bailiff | Penitent | A ledger and a cudgel |
+| Drowned Miller | Husk | A millstone on its back |
+| Weir Leech | Crawler | A long flat body, no legs |
+| Hollow Pikeman | Hollow soldier | A pike twice its height |
+| Bone Thrall | Husk | Drawn as bare bones |
+| Seam Grub | Mite | A pale, ringed body |
+| Kiln Brute | Hollow soldier | A leather apron and a slag pot |
+| Ember Husk | Husk | Drawn charred, with embers |
+| Beacon Keeper | Hollow soldier | A torch on a pole |
+| Hollow Runner | Hollow soldier | No armor, a short spear |
+| Pyre Monk | Cantor | A hood and a torch |
+| Gravedigger | Penitent | A shovel |
+| Bilge Rat | Mite | A long tail |
+| Chain Acolyte | Penitent | A short chain |
+| Hollow Crossbowman | Hollow soldier | A crossbow |
+| Drowned Diver | Husk | A diving helm |
+| Cistern Eel | Crawler | A long body with no legs, drawn pale |
+| Inquisitor | Cantor | A tall hat and a brand iron |
+| Scribe | Penitent | A quill and an ink pot |
+| Hollowed Butcher | the Hollowed | An apron and a cleaver |
+| Hollowed Urchin | the Hollowed | Drawn small |
+| Hollowed Courtier | the Hollowed | A ruff |
+| Royal Guardsman | Hollow soldier | A plumed helm |
+| Seal Zealot | Penitent | A seal on a cord |
+| Crypt Shade | Husk | Drawn pale and see-through |
+| Kennel Beast | Crawler | Drawn large, with a collar |
+| Hollowed Hound | Crawler | A collar |
+| Royal Armorer | Hollow soldier | A hammer and an anvil on its back |
+| Hollow Squire | Hollow soldier | A bundle of blades |
+| Reliquary Bearer | Cantor | A reliquary box on its back |
+| Chorister | Penitent | A candle |

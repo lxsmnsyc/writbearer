@@ -77,11 +77,24 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 - The Guild House offers five recruits at the start of a run, drawn by slot; the player hires up to four (roster-balance).
 - Superseded in part by the upgrade tiers decision below (2026-11-29). Build model B of `docs/design/16-builds.md` (build-variety, 2026-10-27), as in Aghanim's Labyrinth: each job has 4 spells known from level 1 and 1 innate passive. Each spell holds one elite upgrade, which changes how it works, kept for the run. Shards are the regular upgrades: they stack, 1 per merc level, each raising one spell a rank (1 to 10, capped at 1 + level / 2). Elite upgrades come from the Waystations of phases 2 to 4 and a Mastery road reward. No Auto spend: the player spends by hand. Doc 09's trees become the pool for spells and upgrades; synergies are dropped.
-- Three phases (maintainer, 2026-11-30):
-  - **Fit for the final boss:** a run simulation decides whether the party reaches the Creditor levelled enough to beat it. If not, the phase structure (areas per phase) or merc scaling (experience, monster levels) changes until it is. fit-final measures and proposes; the maintainer picks.
+- Four phases and run length (maintainer, 2026-11-30). Replaces the 3-phase decision of 2026-11-29.
+  - **Run length:** a roguelike run of 60 to 90 minutes, not a Diablo 2 run of days. Endless mode is the long play.
+  - **Phases:** 1, the outskirts and the approach. 2, the exterior of the capital. 3, the interior of the capital. 4, the main setting, which ends at the Creditor. The four old layers (the Marches, the Rift Road, the Drowned Undercroft, the Sunken Crown) become material for area themes, not phases.
+  - **Legendaries:** a story run gives 4: 1 at the start and 1 each for the bosses of phases 1 to 3, so a build like 3-0-1-0 is possible. This replaces the Story count of 3.
   - **Themes, as Aghanim's Labyrinth:** each area has a theme that decides its enemy group, its terrain look and its layout. Each phase has an overarching theme that its area themes belong to.
-  - **The phases:** 1, the exterior of the capital. 2, the interior of the capital. 3, the main setting, which ends at the Creditor. The four old layers (the Marches, the Rift Road, the Drowned Undercroft, the Sunken Crown) become material for area themes, not phases.
-  - **Bosses:** all 12 stay. Each goes to the phase it fits, 1 or 2. Phase 3 has only the Creditor, its dedicated final boss.
+  - **Bosses:** all 12 stay. Each goes to the phase it fits, 1 to 3. Phase 4 has only the Creditor.
+  - **Fit for the final boss:** a run simulation decides whether the party reaches the Creditor levelled enough to beat it. If not, areas per phase or merc scaling (experience, monster levels) change until it is, within the run length. fit-final measures and proposes; the maintainer picks.
+  - **Fit target (maintainer, 2026-11-30):** every run must be beatable with correct decisions. A seed the sim's best picks cannot beat is a bug in the game or the sim, not bad luck.
+  - **Bearer in the sim (maintainer, 2026-11-30):** the bearer gets no scaling of its own. A run where the bearer dies means the sim's mercs failed to protect it, and the sim must be fixed.
+  - **Monster pairs (maintainer, 2026-11-30):** each area's theme fields one pair: a large monster (close to a mini-boss) and a small one (summons, the usual spawns), as in Aghanim's Labyrinth.
+  - **Pairs are exclusive (maintainer, 2026-11-30):** a theme is an encounter, as in Aghanim's Labyrinth. Each phase has 8 encounters, so 32 encounters and 64 monsters. A monster belongs to exactly one encounter's pair and appears nowhere else. Each monster's stats are written for its phase. There is no depth scale; within a phase only the threat budget rises.
+  - **Encounter variety (maintainer, 2026-11-30):** encounters roll per area, so no phase always opens on the same one. The long-term goal is to grow each phase's encounter pool, as Aghanim's Labyrinth does. Design the roll so more encounters can be added without changing it.
+  - **Difficulty rating (maintainer, 2026-11-30):** a player-chosen rating from 0 to 8, Rating 1 is the default and is unlocked at the start. Rating 0 is an easy mode. Each rating keeps every change of the ratings below it, and each step must add a change no player can skip (a trap change alone does not count). Rules draw on Aghanim's Labyrinth ascension levels. Design in a new doc before any build.
+  - **Experience per area (maintainer, 2026-11-30):** clearing an area grants one level, so an area with only traps still levels the party. Only fight areas grant a level: Camps, Events and Towns do not. The area's level requirement is split over its monsters, with a bigger share for the large ones, so killing every monster also fills exactly one level.
+  - **No monster levels (maintainer, 2026-11-30):** monsters have no level. Their strength comes from depth (phase and column) and the rating, and experience never depends on a monster's level. Doc 18's monster level table is replaced.
+  - **Traps at rating 7 (maintainer, 2026-11-30):** traps deal 100% of max HP from rating 7. This replaces the 2026-11-29 "40%, no instant kill" rule for ratings 7 and 8 only.
+  - **Elite areas without mini-bosses (maintainer, 2026-11-30):** an Elite area fields no mini-boss. Its harder monsters (elite affixes, the extra large pack and area effect) are the challenge.
+  - **Saved rating (maintainer, 2026-11-30):** keeping the highest open rating between runs is not meta progression, since it gives no power.
 - Upgrade tiers (maintainer, 2026-11-29), as Aghanim's Labyrinth's Scepter Shards. Replaces the elite upgrades, their sources and the one-upgrade-per-spell rule of build model B. Spells, innates and shards stay.
   - **Level:** each merc level gives 1 shard, +1 rank to a spell the player picks, as now.
   - **Common:** a small scaling line on one spell, such as more damage or a shorter cooldown.
@@ -91,13 +104,13 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
   - **Picks:** every living merc picks its own, at every tier. Each offer is 3 cards, pick 1.
   - **Pool:** every common and elite offer holds at least 1 card for a spell that has a legendary. Each spell with a legendary pulls equally. Legendaries stack on one spell, and building one spell is the intended play. Spreading them weakens the pool's pull.
   - **Scaling:** commons and elites stack with no cap. In endless, no legendary is offered past the third (see open questions).
-  - **Story count:** a standard run offers 3 legendaries: 1 at the run's start, and 1 each for the bosses of phases 1 and 2. Later bosses give none in story (2026-11-29).
+  - **Story count:** superseded by "Four phases and run length": 4 legendaries, from the start and the bosses of phases 1 to 3.
   - **Labyrinth objective:** its traps deal 40% of max health, up from 12% and 22%, so two hits put down a merc or the bearer. The warnings stay, so the trap level is a test of reading them. Not an instant kill, as in the Labyrinth: a merc's death is permanent and the bearer's ends the run (orchestrator's call, 2026-11-29).
   - **Waystation:** it is the Labyrinth's Rest room, not an event room. It keeps the paymaster and the party vault, and gains a consumables stall and maybe an item seller. It offers no upgrades (2026-11-29).
   - **Road rewards:** they match the Labyrinth's room rewards (Gold, Items, Life), which are separate from the shard. The Mastery road reward is dropped, since the Labyrinth's room rewards hold no upgrade. Signposts still show each area's objective and reward. An Elite area doubles its road reward and gives an elite instead of a common, as the Labyrinth's Elite Challenge rooms do (2026-11-29).
   - **Balance:** a naive run simulation (a whole run headless, picks made automatically, wins and deaths per phase over many seeds) gauges difficulty first. Per-rank gains and tier sizes are tuned from it.
   - **Legendaries approved (2026-11-30):** 3 per spell, in `docs/design/16-builds.md#legendaries`. The base spells stay as doc 16 has them. Each no-damage spell has one damage legendary. The maintainer judges the rest in play.
-  - **Nodes (2026-11-30):** ut-rules (the rules, `contracts/builds.md` v3), ut-offers (offers on clear, boss and run start; Mastery and Waystation offers removed), trap-damage, ws-stall, tier-lines (the common and elite lines in doc 16), one `<job>-tiers` node per job, and three-phases (outline until run-sim reports). run-sim's `pickUpgrades` switches to `offerTier` once ut-rules lands.
+  - **Nodes (2026-11-30):** ut-rules (the rules, `contracts/builds.md` v3), ut-offers (offers on clear, boss and run start; Mastery and Waystation offers removed), trap-damage, ws-stall, tier-lines (the common and elite lines in doc 16), one `<job>-tiers` node per job, and four-phases (outline; renamed from three-phases on 2026-11-30). run-sim's `pickUpgrades` switches to `offerTier` once ut-rules lands.
   - **Lines unreviewed:** the maintainer does not review the common and elite lines before play (2026-11-30). They judge them in a run.
   - **Gate reopened:** the seven jobs' skill sets did not pass the maintainer's review. builds-design reopens. The legendaries are redrawn and the maintainer reviews the skills again before more job work.
 - builds-design gate approved (2026-10-27): the seven jobs of doc 16, with mana costs, cooldowns and 20 new upgrades. Hazard Pay, Paid in Full, Haggler, Backstab and Night Eyes are dropped. If the Arcanist's element choice proves hard, split Fire and Frost into separate jobs or rework the elemental damage calculation.
@@ -109,7 +122,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 ## Open questions
 
-- Run length: story becomes 3 phases (maintainer, 2026-11-29). Areas per phase stay open until fit-final reports (see the decision "Three phases").
+- Areas per phase: 8 (maintainer, 2026-11-30, with docs 17 and 18).
 - Endless legendary limit: which reading of "no legendary past the third" holds? (a) A spell holding all 3 of its legendaries leaves the legendary offers. (b) A merc gets no legendary after its third.
 - Shards per merc level, or a party pool? Per merc level for now. Revisit if levels move to stage clears (one level per cleared stage). Blocks nothing.
 - Recruiting after the Guild House (taverns in phases 1 and 2, as doc 05 says) or Guild-only, as now? Blocks ie-party only.
@@ -120,4 +133,8 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 - job-registry: review the job-def contract before the job nodes fan out.
 - roster-balance: play a run with the new offers before closing starting-jobs.
 - mj-new-jobs-design: the user picks which new jobs enter the plan.
+- phase-themes: approved by the maintainer as written (2026-11-30), `docs/design/17-phases.md`. Its two open choices stay open: theme names on the map and signposts, and Ritual in the Necropolis.
+- difficulty-design: approved by the maintainer as written (2026-11-30), `docs/design/18-difficulty.md` with the revised `docs/design/17-phases.md`. Open choices take the doc's defaults: the threat budget restarts each phase, and mini-bosses stand only in their base monster's encounter. Stats and new monsters are first guesses for the sim to tune.
+- Wave start (maintainer, 2026-11-30, "begin"): the encounter and rating contracts are approved with their readings (encounters open from column 2 or earlier are open from column 1; Silence rooms pick from every encounter open at their column; trap damage below 40% scales by `trapShare / 0.4`). Areas per phase stay 8. The map and signpost show the encounter name, as doc 18 says.
+- fit-final: the maintainer picks areas per phase or a scaling change from its report before four-phases is refined.
 - Every milestone end: review the refined briefs of the next milestone before its first wave.

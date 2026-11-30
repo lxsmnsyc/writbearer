@@ -48,6 +48,8 @@ function stand(mercs: Unit[], stageIndex = 0, kind = 'boss'): GameState {
     mercs: () => mercs,
     say: () => {},
     itemsChanged: () => {},
+    effects: { levelUp: () => {} },
+    hooks: {},
   };
   return g as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
 }
@@ -122,8 +124,8 @@ describe('upgrade offers', () => {
     expect(g.offers[0].cards.every((id) => tierOf(upgradeById(id)!) === 'legendary')).toBe(true);
   });
 
-  it('offers legendaries for the boss of phases 1 and 2, and none after', () => {
-    for (const layer of [0, 1]) {
+  it('offers legendaries for the boss of phases 1 to 3, and none after', () => {
+    for (const layer of [0, 1, 2]) {
       const g = stand(party(2), layer * AREAS_PER_LAYER + AREAS_PER_LAYER - 1);
       checkBoss(g);
       expect(tiers(g)).toEqual(['legendary', 'legendary']);
@@ -131,7 +133,7 @@ describe('upgrade offers', () => {
       checkBoss(g);
       expect(g.offers).toHaveLength(2);
     }
-    for (const layer of [2, 3]) {
+    for (const layer of [3]) {
       const g = stand(party(2), layer * AREAS_PER_LAYER + AREAS_PER_LAYER - 1);
       checkBoss(g);
       expect(g.offers).toHaveLength(0);

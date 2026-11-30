@@ -5,14 +5,8 @@ import RNG from '../../core/rng';
 import Sim from '../../sim/sim';
 import { Effects } from '../../render/effects';
 import { Views } from '../../render/view';
-import {
-  generateGuild,
-  generateStage,
-  generateTomb,
-  monsterLevel,
-  withFightsAhead,
-} from '../../gen/stage';
-import { AREAS_PER_LAYER, LAYERS } from '../../gen/layers';
+import { generateGuild, generateStage, generateTomb, withFightsAhead } from '../../gen/stage';
+import { AREAS_PER_LAYER, PHASES } from '../../gen/layers';
 import { EVENT_BY_ID } from '../../content/events';
 import { BASE_BY_ID, STARTER_PACK } from '../../content/items';
 import { potionStack } from '../../gen/loot';
@@ -26,13 +20,22 @@ import Director from '../director';
 import { loadOffers } from '../offers';
 import type GameState from './state';
 import { START_GOLD } from './state';
-import { aheadOf, buildStage, fightsAhead, goTo, rollMap, sidesAhead } from './route';
+import { aheadOf, buildStage, columnAt, fightsAhead, goTo, rollMap, sidesAhead } from './route';
 import { GUILD_STREAM, TOMB_STREAM, buildWaystation, enter } from './areas';
 import watchSim from './listeners';
+
+// The tomb is the last area of the last phase.
+const TOMB_INDEX = PHASES.length * AREAS_PER_LAYER - 1;
 
 // Lays out the saved area again, as it stood when the party entered it.
 function resumeArea(g: GameState, save: RunSave): void {
   g.node = save.node && { ...save.node };
+  // A save from the old fourth layer holds a column past the last phase's
+  // shorter map: it resumes in the map's last area, and its own stage plays on.
+  if (g.node) {
+    g.node.column = Math.min(g.node.column, g.map.columns.length - 1);
+    g.node.row = Math.min(g.node.row, g.map.columns[g.node.column].length - 1);
+  }
   g.path = save.path.map((p) => ({ ...p }));
   g.stage = structuredClone(save.stage);
   for (const id of save.eventsSeen) {
@@ -75,7 +78,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   for (const id of save?.miniBosses ?? []) {
     g.metMiniBosses.add(id);
   }
-  g.mutators = new MutatorRun(g.sim, () => monsterLevel(g.stageIndex));
+  g.mutators = new MutatorRun(g.sim);
   g.stageIndex = save?.stageIndex ?? Math.max(0, (g.options.area ?? 1) - 1);
   g.payroll = null;
   g.mapOpen = false;
@@ -87,17 +90,17 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   if (save) {
     resumeArea(g, save);
   } else if (g.options.tomb) {
-    g.stageIndex = LAYERS.length * AREAS_PER_LAYER;
+    g.stageIndex = TOMB_INDEX;
     g.node = null;
     g.stage = generateTomb(g.streams.area(1, Stream.Layout, TOMB_STREAM), g.stageIndex);
   } else if (g.options.town) {
-    goTo(g, g.stageIndex % AREAS_PER_LAYER, 0);
+    goTo(g, columnAt(g), 0);
     g.stage = generateStage(g.streams.area(1, Stream.Layout, g.stageIndex), g.stageIndex, {
       kind: 'town',
       ahead: ['combat'],
     });
   } else if (g.options.event) {
-    goTo(g, g.stageIndex % AREAS_PER_LAYER, 0);
+    goTo(g, columnAt(g), 0);
     g.stage = buildStage(g, 'event');
   } else if (g.options.station) {
     g.stageIndex -= g.stageIndex % AREAS_PER_LAYER;
@@ -112,7 +115,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
     );
     withFightsAhead(g.stage, fightsAhead(g, null));
   } else {
-    goTo(g, g.stageIndex % AREAS_PER_LAYER, 0);
+    goTo(g, columnAt(g), 0);
     g.stage = buildStage(g);
   }
   g.views = new Views();

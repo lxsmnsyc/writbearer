@@ -13,8 +13,8 @@ describe('Penitent Cantor', () => {
   it('sings its hymn when an ally is wounded, and mends it', () => {
     const sim = new Sim(1);
     spawnBearer(sim, 0, 0);
-    const cantor = spawnMonster(sim, 'cantor', 4, 20, 0);
-    const penitent = spawnMonster(sim, 'penitent', 4, 21, 0);
+    const cantor = spawnMonster(sim, 'cantor', 20, 0);
+    const penitent = spawnMonster(sim, 'penitent', 21, 0);
     cantor.aware = true;
     penitent.hp = 20;
     sim.run(HYMN.windup + 0.2);
@@ -27,7 +27,7 @@ describe('Penitent Cantor', () => {
       ...DEFAULT_TOGGLES,
       skills: { challenge: SkillMode.Off, shieldBash: SkillMode.Off },
     });
-    const cantor = spawnMonster(sim, 'cantor', 4, 1, 0);
+    const cantor = spawnMonster(sim, 'cantor', 1, 0);
     cantor.hp = 20;
     sim.on(SimEvents.CheckHit, ValuePriority.Pre, (event) => {
       event.hitChance = 1000;
@@ -46,8 +46,8 @@ describe('Penitent Cantor', () => {
     const sim = new Sim(2);
     const bearer = spawnBearer(sim, 0, 0);
     spawnMerc(sim, 'vanguard', 5, 1, 0, { ...DEFAULT_TOGGLES, stance: Stance.Hold });
-    const cantor = spawnMonster(sim, 'cantor', 4, 5, 0);
-    const penitent = spawnMonster(sim, 'penitent', 4, 5, 1);
+    const cantor = spawnMonster(sim, 'cantor', 5, 0);
+    const penitent = spawnMonster(sim, 'penitent', 5, 1);
     cantor.aware = true;
     penitent.aware = true;
     sim.run(3);
@@ -62,8 +62,8 @@ describe('Penitent Cantor', () => {
       priorities: [Priority.Casters, Priority.Nearest],
       skills: { piercingArrow: SkillMode.Off },
     });
-    spawnMonster(sim, 'penitent', 4, 3, 1).aware = true;
-    const cantor = spawnMonster(sim, 'cantor', 4, 5, 3);
+    spawnMonster(sim, 'penitent', 3, 1).aware = true;
+    const cantor = spawnMonster(sim, 'cantor', 5, 3);
     cantor.aware = true;
     sim.tick();
     expect(ranger.target).toBe(cantor);
@@ -79,7 +79,7 @@ describe('the Hollowed', () => {
       stance: Stance.Hold,
       skills: { challenge: SkillMode.Off, shieldBash: SkillMode.Off },
     });
-    const hollowed = spawnMonster(sim, 'hollowed', 4, 3, 0);
+    const hollowed = spawnMonster(sim, 'hollowed', 3, 0);
     hollowed.aware = true;
     let first: unknown = null;
     sim.on(SimEvents.UnitDamage, DamagePriority.Post, (event) => {
@@ -94,7 +94,7 @@ describe('the Hollowed', () => {
   it('fills mercs with dread, and they run from it', () => {
     const sim = new Sim(5);
     const ranger = spawnMerc(sim, 'ranger', 5, 0, 0);
-    const hollowed = spawnMonster(sim, 'hollowed', 4, 1, 0);
+    const hollowed = spawnMonster(sim, 'hollowed', 1, 0);
     hollowed.kit.moveSpeed = 0;
     hollowed.kit.interval = 0;
     ranger.ward = 30;
@@ -109,7 +109,7 @@ describe('the Hollowed', () => {
   it('never makes the bearer run: the Writ drives it on', () => {
     const sim = new Sim(5);
     const bearer = spawnBearer(sim, 0, 0);
-    const hollowed = spawnMonster(sim, 'hollowed', 4, 1, 0);
+    const hollowed = spawnMonster(sim, 'hollowed', 1, 0);
     bearer.buildUp(DREAD, hollowed, 100000);
     expect(bearer.statuses.has(DREAD.id)).toBe(false);
   });
@@ -118,8 +118,8 @@ describe('the Hollowed', () => {
 describe('elites', () => {
   it('have far more health than the plain kind', () => {
     const sim = new Sim(6);
-    const plain = spawnMonster(sim, 'hollowSoldier', 4, 0, 0);
-    const elite = spawnMonster(sim, 'hollowSoldier', 4, 5, 0, { elite: true });
+    const plain = spawnMonster(sim, 'hollowSoldier', 0, 0);
+    const elite = spawnMonster(sim, 'hollowSoldier', 5, 0, { elite: true });
     expect(elite.rank).toBe(Rank.Elite);
     expect(elite.derived.maxHp).toBeGreaterThanOrEqual(plain.derived.maxHp * 2.4);
   });
@@ -134,8 +134,8 @@ describe('noticing the party', () => {
       stance: Stance.Hold,
     });
     // Crawlers notice at 5: the bearer at 4.5, but a merc only at 3.75.
-    const byBearer = spawnMonster(sim, 'crawler', 4, 4.5, 0);
-    const byMerc = spawnMonster(sim, 'crawler', 4, 24.5, 0);
+    const byBearer = spawnMonster(sim, 'crawler', 4.5, 0);
+    const byMerc = spawnMonster(sim, 'crawler', 24.5, 0);
     for (const m of [byBearer, byMerc]) {
       m.kit.moveSpeed = 0;
     }

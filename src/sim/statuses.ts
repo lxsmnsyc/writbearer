@@ -1,5 +1,6 @@
 import { statusElement } from './defense-element';
 import { type CheckHitEvent, SimEvents, type UnitDamageEvent, type UnitHealEvent } from './events';
+import resistLevel from './resist';
 import { UNMOORED } from './spectral';
 import type { BaseStat } from './stats';
 import type { ActiveStatus, StatusDef } from './status';
@@ -21,7 +22,7 @@ const BASE_THRESHOLD = 100;
 const threshold =
   (stat: BaseStat) =>
   (u: Unit): number =>
-    Math.round(BASE_THRESHOLD * (1 + (u.base[stat] * 3) / 100) + u.level * 2);
+    Math.round(BASE_THRESHOLD * (1 + (u.base[stat] * 3) / 100) + resistLevel(u) * 2);
 
 // Damage over time, as a share of the target's max health each second. It
 // skips defense and comes from the status's source, so kills are credited.

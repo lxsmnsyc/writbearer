@@ -1,0 +1,10 @@
+# Log: sim-fidelity
+
+- Started from `batch/writbearer` at 5ea028e. phases-core had landed: story phase 4 is the Waystation (24), areas 25 to 30 on a 6-column map with no boss, tomb at 31.
+- Baseline first: the old sim at HEAD, 32 seeds, the 4 four-merc parties, focus picks, `--final` (`reports/before-32.md`, kept raw). 47 of 128 runs end with the bearer dead, 81 with the party dead, none win.
+- Switched the sim to the game's phase 4 walk: `generateLayerMap(..., tomb = true)`, 6 columns, indexes from 25, `tombIndexOf(4)` is 31, Towns in phases 1 and 2 as `route.ts` rolls them. The Creditor is `monsterLevel(31) + 2` = 35.
+- Healing the game has, copied or called: Camp (mend), Respite road reward (`payReward`, `sim.spared` too), blossoms (the game's `Footing`, walked to when the party is below 65%), potions from `rollDrops` and the chest (`rollPotion`, `rollGold`), the starter pack and drops handed to mercs' belts with `packToBelt` (one healing potion kept for the bearer), Town Temple and Market through `raise`, `raiseCost` and `buy` from `src/game/town.ts`.
+- Not modelled: the director's relief blossoms (the sim has no director), the bonus challenge (so no Respite revive), Waystation stall, Events, equipment. The sim imports no `src/game/game/*` file; `TOWN_PHASES` and the tomb's column counts are copied with a comment.
+- Protection: the mercs go on `Stance.Advance` through `setToggles` (the game's own order). Mercs already pick monsters attacking the bearer first. The bearer keeps 4 tiles behind the mercs' middle while a monster is up within 14, steps away from monsters going for it within 6 tiles, and walks to a blossom when hurt.
+- Tried and dropped: the old rule (behind the nearest merc, 1.5 tiles) gave 22 bearer deaths of 32 on the first party once potions and phase 2 were in; stance Advance alone was not enough. Fleeing was the big change: 11 of 16 bearer deaths down to 6 over 2 phases of 16 seeds (BEHIND 4, STRAY 6, guard range 14, flee at 6).
+- Sim run time: 8 seeds of 4 phases take 8 s idle, 30 to 270 s per 32-seed party when the machine is loaded.

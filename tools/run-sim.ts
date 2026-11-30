@@ -8,7 +8,20 @@
 //                  the parties of test/sim/bosses.test.ts.
 //   --pick MODE    how a merc picks its card: random (default), or focus on
 //                  the spell holding the most legendaries
-//   --trace        print a line for each fight area as it ends
+//   --parties SET  without --party: boss (the bosses.test.ts parties),
+//                  four (4-merc parties, as the Guild hires 4) or all (default)
+//   --trace        print a block for each lost seed: the area, the killer,
+//                  how the party came in, the potions left and the faults
+//   --follow       print a line for each fight area as it ends
+//
+// Sim-only overrides, none of them a game number:
+//
+//   --final        the last phase ends in the tomb at the Creditor, and
+//                  every pool boss gives a legendary
+//   --threat T     the share of today's threat budget growth per area each
+//                  area keeps, through the director's scale (default 1)
+//   --rest         heal the living to full before every area, an upper
+//                  bound on the Life rewards, potions and Towns left out
 //
 // The sim's code uses const enums and imports without extensions, which Node
 // cannot run as it is, so it is loaded through Vite's module runner.
@@ -30,6 +43,20 @@ const BOSS_TEST_PARTIES = [
   'vanguard,arcanist,cleric',
 ];
 
+// Parties of 4, a guard, a striker and a support and one more, as the Guild
+// House draws them
+const FOUR_PARTIES = [
+  'vanguard,ranger,cleric,arcanist',
+  'vanguard,sellsword,cleric,ranger',
+  'warden,duelist,cleric,arcanist',
+  'vanguard,warden,ranger,cleric',
+];
+const PARTY_SETS: Record<string, string[]> = {
+  boss: BOSS_TEST_PARTIES,
+  four: FOUR_PARTIES,
+  all: [...BOSS_TEST_PARTIES, ...FOUR_PARTIES],
+};
+
 const { values } = parseArgs({
   // pnpm passes a lone `--` through to the script
   args: process.argv.slice(2).filter((a) => a !== '--'),
@@ -39,7 +66,12 @@ const { values } = parseArgs({
     areas: { type: 'string', default: '8' },
     party: { type: 'string', multiple: true },
     pick: { type: 'string', default: 'random' },
+    parties: { type: 'string', default: 'all' },
     trace: { type: 'boolean', default: false },
+    follow: { type: 'boolean', default: false },
+    final: { type: 'boolean', default: false },
+    threat: { type: 'string', default: '1' },
+    rest: { type: 'boolean', default: false },
   },
 });
 
@@ -63,6 +95,19 @@ if (pick !== 'random' && pick !== 'focus') {
   throw new Error(`--pick must be random or focus, not ${pick}.`);
 }
 
+const levers = {
+  final: values.final,
+  threat: Number(values.threat),
+  rest: values.rest,
+};
+if (!(levers.threat >= 0)) {
+  throw new Error(`--threat must be a number from 0, not ${values.threat}.`);
+}
+const set = PARTY_SETS[values.parties];
+if (!set) {
+  throw new Error(`--parties must be boss, four or all, not ${values.parties}.`);
+}
+
 const entry = fileURLToPath(new URL('../test/support/run-sim.ts', import.meta.url));
 // Job modules bring their own spell icons. The sim never draws them, so
 // they resolve to the tests' stand-in, as vitest.config.ts does.
@@ -77,12 +122,24 @@ function print(line: string): void {
   process.stdout.write(`${line}\n`);
 }
 
-const parties = values.party ?? BOSS_TEST_PARTIES;
-print(`Run sim: ${seeds} seeds, ${phases} phases of ${areas} areas, ${pick} picks\n`);
+const parties = values.party ?? set;
+const final = levers.final ? ', ending at the Creditor' : '';
+print(
+  `Run sim: ${seeds} seeds, ${phases} phases of ${areas} areas${final}, ${pick} picks, threat ${levers.threat}${levers.rest ? ', rest before every area' : ''}\n`,
+);
 for (const party of parties) {
   const jobs = sim.parseParty(party);
   const started = performance.now();
-  const report = sim.runSet(jobs, seeds, phases, areas, values.trace ? print : undefined, pick);
+  const report = sim.runSet(
+    jobs,
+    seeds,
+    phases,
+    areas,
+    values.follow ? print : undefined,
+    pick,
+    levers,
+    values.trace ? print : undefined,
+  );
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   print(`${sim.formatReport(jobs.join(', '), report)}\n(${seconds} s)\n`);
 }

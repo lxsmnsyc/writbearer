@@ -1,0 +1,10 @@
+p4-xp3 --phases 4 --final --pick focus --parties four --xp 3
+p4-xp4 --phases 4 --final --pick focus --parties four --xp 4
+p4-curve1.2 --phases 4 --final --pick focus --parties four --curve 1.2
+p4-curve1.0 --phases 4 --final --pick focus --parties four --curve 1.0
+p4-growth0.25 --phases 4 --final --pick focus --parties four --growth 0.25
+p4-xp2-growth0.75 --phases 4 --final --pick focus --parties four --xp 2 --growth 0.75
+p4-xp2-growth0.5 --phases 4 --final --pick focus --parties four --xp 2 --growth 0.5
+p4-xp2-curve1.3 --phases 4 --final --pick focus --parties four --xp 2 --curve 1.3
+p4-xp2-areas12 --phases 4 --final --pick focus --parties four --xp 2 --areas 12
+p3-focus-cred36 --phases 3 --final --pick focus --parties four --creditor 36

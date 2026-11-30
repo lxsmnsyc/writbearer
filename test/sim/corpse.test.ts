@@ -17,7 +17,7 @@ import type Unit from '../../src/sim/unit';
 function fallen(sim: Sim, blow = 1): Unit {
   const merc = spawnMerc(sim, 'vanguard', 5, 10, 10);
   merc.hp = 1;
-  spawnMonster(sim, 'mite', 1, 11, 10).hit(merc, { kind: DamageKind.True, fixed: blow });
+  spawnMonster(sim, 'mite', 11, 10).hit(merc, { kind: DamageKind.True, fixed: blow });
   return merc;
 }
 
@@ -89,7 +89,7 @@ describe('corpses', () => {
     const rested = fallen(sim);
     const open = fallen(sim);
     layToRest(rested);
-    const r = reveal(sim, bearer, 36, 0);
+    const r = reveal(sim, bearer, 0);
     expect(r.raised).toEqual([open]);
     expect(rested.alive).toBe(false);
   });

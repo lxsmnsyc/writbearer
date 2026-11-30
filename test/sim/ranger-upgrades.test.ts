@@ -84,7 +84,7 @@ function rangerWith(...ids: string[]): { sim: Sim; ranger: Unit; bearer: Unit } 
 
 // A still, awake, tough monster
 function foe(sim: Sim, x: number, z: number, elite = false): Unit {
-  const m = spawnMonster(sim, 'hollowSoldier', 3, x, z, { elite });
+  const m = spawnMonster(sim, 'hollowSoldier', x, z, { elite });
   m.aware = true;
   m.kit.moveSpeed = 0;
   m.kit.interval = 99;

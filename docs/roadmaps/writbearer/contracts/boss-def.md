@@ -1,6 +1,6 @@
 ---
 name: boss-def
-version: 2
+version: 3
 status: frozen
 defined_by: bp-roll
 ---
@@ -57,3 +57,4 @@ The four current bosses registered as defs, unchanged.
 
 - v1: initial.
 - v2 (frozen by bp-roll, PR #34): `template` is `Template` (`MONSTERS[id]`), not a moved `MonsterTemplate`; `card` is `ItemBase`; `bestiary` is `BestiaryEntry`; `field` is left for bp-ground to add; `resolveBoss` and `BOSS_ROLL` exported, `rollBoss` takes an optional `built` set. `src/content/bosses.ts` stays as a barrel. `e2e/map.spec.ts` names the layer-1 boss ("Area 8: The Brood Mother"); a boss node that changes the layer-1 pool's first built boss updates it. Affects bp-ground, bb-*.
+- v3 (2026-11-30, phases-core and boss-stats): pools are by phase, three pools of 4. `layer` becomes `phase: 0|1|2`. `spawn` is `(sim, x, z, scale?)` with no level. `spawnBoss` is `(sim, phase, x, z, id?, areaPhase?)`; endless scales a boss by `bossScale(areaPhase, phase)`. The change request is done.

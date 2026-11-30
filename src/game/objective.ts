@@ -1,6 +1,7 @@
 import { giveAffixes } from '../content/affixes';
 import { MINI_BOSSES, spawnMiniBoss } from '../content/minibosses';
 import { type MonsterKind, spawnMonster } from '../content/roster';
+import { spawnTagged } from './area-spawn';
 import type { Objective } from '../gen/graph';
 import { RITE_REACH, RITE_TIME, type Stage, type Wave, floorOf, rectOf } from '../gen/stage';
 import { raisedBy } from '../sim/raise';
@@ -122,24 +123,24 @@ export default class ObjectiveRun {
    * Plays the objective on for a tick: a Horde's waves come. Returns true on
    * the tick it is done.
    */
-  update(sim: Sim, dt: number, level: number, pace: Pace | null = null): boolean {
+  update(sim: Sim, dt: number, pace: Pace | null = null): boolean {
     this.pace = pace;
     if (this.done) {
       return false;
     }
     if (this.kind === 'horde') {
-      this.horde(sim, dt, level);
+      this.horde(sim, dt);
     }
     if (this.kind === 'ritual') {
-      this.ritual(sim, dt, level);
+      this.ritual(sim, dt);
     }
     if (this.kind === 'collapse') {
       this.collapse(sim, dt);
     }
     if (this.kind === 'ambush') {
-      this.ambush(sim, level);
+      this.ambush(sim);
     }
-    this.mobs(sim, dt, level);
+    this.mobs(sim, dt);
     if (this.kind === 'escort') {
       this.wards ??= sim.living(Side.Ward);
       this.failed = this.wards.filter(stillWard).length < this.needed();
@@ -222,7 +223,7 @@ export default class ObjectiveRun {
 
   // The next mob comes once its time is up, while the director is building
   // up, and from where it chooses. With nowhere to come from, it waits.
-  private mobs(sim: Sim, dt: number, level: number): void {
+  private mobs(sim: Sim, dt: number): void {
     const mob = this.stage.mobs?.at(this.mobNext);
     const pace = this.pace;
     if (!mob || !pace) {
@@ -239,7 +240,7 @@ export default class ObjectiveRun {
     }
     this.mobNext++;
     this.mobClock = 0;
-    this.summon(sim, { kinds: mob.kinds, from, delay: 0, elite: -1 }, level);
+    this.summon(sim, { kinds: mob.kinds, from, delay: 0, elite: -1 });
   }
 
   // The area's horn posts still standing
@@ -254,7 +255,7 @@ export default class ObjectiveRun {
   }
 
   // The bearer comes near the fire or an exit, and the Ambush springs.
-  private ambush(sim: Sim, level: number): void {
+  private ambush(sim: Sim): void {
     const bearer = sim.bearer;
     if (this.started || !bearer?.alive) {
       return;
@@ -267,7 +268,7 @@ export default class ObjectiveRun {
     }
     this.started = true;
     for (const wave of this.stage.waves ?? []) {
-      this.summon(sim, wave, level, AMBUSH_WARNING);
+      this.summon(sim, wave, AMBUSH_WARNING);
     }
   }
 
@@ -334,7 +335,7 @@ export default class ObjectiveRun {
   }
 
   // The bearer stands on the next sigil, and the waves come for it.
-  private ritual(sim: Sim, dt: number, level: number): void {
+  private ritual(sim: Sim, dt: number): void {
     const rites = this.stage.rites ?? [];
     const rite = rites.find((r) => r.broken !== true);
     const bearer = sim.bearer;
@@ -349,7 +350,7 @@ export default class ObjectiveRun {
       const wave = waves.at(i * 2 + k);
       if (wave && before <= at && rite.held > at) {
         const from = this.pace?.spawnAt(wave.from) ?? wave.from;
-        this.summon(sim, { ...wave, from }, level);
+        this.summon(sim, { ...wave, from });
       }
     }
     if (rite.held >= RITE_TIME) {
@@ -357,7 +358,7 @@ export default class ObjectiveRun {
     }
   }
 
-  private horde(sim: Sim, dt: number, level: number): void {
+  private horde(sim: Sim, dt: number): void {
     const bearer = sim.bearer;
     const waves = this.stage.waves ?? [];
     if (!this.started) {
@@ -395,13 +396,13 @@ export default class ObjectiveRun {
       strike: () => undefined,
       source: null,
       done: () => {
-        this.spawn(sim, { ...wave, kinds: sized, from }, level);
+        this.spawn(sim, { ...wave, kinds: sized, from });
       },
     });
   }
 
   // A Ritual's wave: where it comes shows first, then it comes for the bearer.
-  private summon(sim: Sim, wave: Wave, level: number, windup = WAVE_WARNING): void {
+  private summon(sim: Sim, wave: Wave, windup = WAVE_WARNING): void {
     warn(sim, {
       x: wave.from.x,
       z: wave.from.z,
@@ -412,30 +413,30 @@ export default class ObjectiveRun {
       source: null,
       done: () => {
         this.arrived++;
-        this.bring(sim, wave, level);
+        this.bring(sim, wave);
       },
     });
   }
 
-  private spawn(sim: Sim, wave: Wave, level: number): void {
-    this.bring(sim, wave, level);
+  private spawn(sim: Sim, wave: Wave): void {
+    this.bring(sim, wave);
     this.next++;
     this.clock = 0;
     this.warned = false;
   }
 
   // A wave's monsters, already in the fight
-  private bring(sim: Sim, wave: Wave, level: number): void {
+  private bring(sim: Sim, wave: Wave): void {
     const units: Unit[] = [];
     // A mini-boss leads it, with its escort.
     if (wave.mini) {
-      const { boss, escort } = spawnMiniBoss(
-        sim,
-        MINI_BOSSES[wave.mini],
-        level + 1,
-        wave.from.x,
-        wave.from.z,
-      );
+      const def = MINI_BOSSES[wave.mini];
+      let escort: Unit[] = [];
+      const boss = spawnTagged('placed', () => {
+        const made = spawnMiniBoss(sim, def, wave.from.x, wave.from.z);
+        escort = made.escort;
+        return made.boss;
+      });
       for (const u of [boss, ...escort]) {
         u.aware = true;
         const bearer = sim.bearer;
@@ -445,13 +446,10 @@ export default class ObjectiveRun {
     }
     wave.kinds.forEach((kind, i) => {
       const a = (i / wave.kinds.length) * Math.PI * 2;
-      const u = spawnMonster(
-        sim,
-        kind,
-        level,
-        wave.from.x + Math.cos(a) * 1.2,
-        wave.from.z + Math.sin(a) * 1.2,
-        { elite: i === wave.elite },
+      const u = spawnTagged('placed', () =>
+        spawnMonster(sim, kind, wave.from.x + Math.cos(a) * 1.2, wave.from.z + Math.sin(a) * 1.2, {
+          elite: i === wave.elite,
+        }),
       );
       u.aware = true;
       // It rushes the party, as Left 4 Dead's mobs do, though it came where

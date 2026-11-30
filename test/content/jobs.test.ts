@@ -136,7 +136,7 @@ describe('every job', () => {
       const sim = new Sim(1);
       spawnBearer(sim, 0, 0);
       const m = spawnMerc(sim, kind, 5, 1, 0);
-      const husk = spawnMonster(sim, 'husk', 3, 4, 0);
+      const husk = spawnMonster(sim, 'husk', 4, 0);
       husk.aware = true;
       sim.run(60, () => !husk.alive || !m.alive);
       expect(husk.alive, kind).toBe(false);

@@ -8,7 +8,7 @@ import { BESTIARY } from '../bestiary';
 import { CONSECRATE, JUDGEMENT } from '../boss-moves';
 import { CARD_BY_MONSTER } from '../cards';
 import { MONSTERS, spawnMonster } from '../roster';
-import { call } from './shared';
+import { call, scaleBoss } from './shared';
 import type { BossDef } from './types';
 
 const LITANY_RADIUS = 5;
@@ -96,8 +96,9 @@ export const CALL_FLOCK: Skill = {
   },
 };
 
-function spawnAbbess(sim: Sim, level: number, x: number, z: number): Unit {
-  const boss = spawnMonster(sim, 'abbess', level, x, z);
+function spawnAbbess(sim: Sim, x: number, z: number, scale = 1): Unit {
+  const boss = spawnMonster(sim, 'abbess', x, z);
+  scaleBoss(boss, scale);
   boss.skills.push(LITANY, CALL_FLOCK, CONSECRATE, JUDGEMENT);
   boss.mana = boss.derived.maxMana;
   for (const m of call(sim, boss, 'penitent', 2)) {
@@ -109,7 +110,7 @@ function spawnAbbess(sim: Sim, level: number, x: number, z: number): Unit {
 const ABBESS: BossDef = {
   id: 'abbess',
   name: 'The Abbess',
-  layer: 2,
+  phase: 0,
   template: MONSTERS.abbess,
   spawn: spawnAbbess,
   card: CARD_BY_MONSTER.abbess,

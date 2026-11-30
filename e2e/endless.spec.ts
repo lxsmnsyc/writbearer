@@ -15,7 +15,6 @@ test('endless mode is chosen at the start, and its phases are numbered', async (
   await page.keyboard.press('m');
   const map = page.getByRole('complementary', { name: 'Map' });
   await expect(map).toContainText('Phase 1');
-  await expect(map).not.toContainText('The Marches');
 });
 
 test('an endless run goes on past where the story ends', async ({ page }) => {

@@ -32,7 +32,7 @@ function run(sim: Sim, seconds: number): void {
 }
 
 function hiddenMonster(sim: Sim, x: number, z: number): Unit {
-  const m = spawnMonster(sim, 'hollowArcher', 5, x, z);
+  const m = spawnMonster(sim, 'hollowArcher', x, z);
   m.hidden = true;
   m.aware = true;
   return m;
@@ -56,7 +56,7 @@ describe('hidden units', () => {
     const sim = field();
     spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const m = spawnMonster(sim, 'hollowSoldier', 5, 13, 10);
+    const m = spawnMonster(sim, 'hollowSoldier', 13, 10);
     m.hidden = true;
     m.aware = true;
     const seen: Unit[] = [];
@@ -101,7 +101,7 @@ describe('the disguised assassin', () => {
     const sim = field();
     const bearer = spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 5, 8, 10);
-    const a = spawnDisguisedAssassin(sim, 5, 11, 10);
+    const a = spawnDisguisedAssassin(sim, 11, 10);
     spawnRefugee(sim, 5, 12, 10);
     expect(a.side).toBe(Side.Ward);
     expect(a.disguise).toBe('refugee');
@@ -129,7 +129,7 @@ describe('the disguised assassin', () => {
     const sim = field();
     spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 5, 8, 10);
-    const a = spawnDisguisedAssassin(sim, 5, 11, 10);
+    const a = spawnDisguisedAssassin(sim, 11, 10);
     merc.hit(a, { ratio: 100 });
     expect(a.side).toBe(Side.Monster);
   });

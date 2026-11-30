@@ -33,7 +33,7 @@ function field(seed = 1): Sim {
 
 // A test-only flyer: a monster given wings, not in the roster
 function flyer(sim: Sim, x: number, z: number, style: 'dive' | 'hover' = 'dive'): Unit {
-  const m = spawnMonster(sim, 'hollowSoldier', 1, x, z);
+  const m = spawnMonster(sim, 'hollowSoldier', x, z);
   m.aware = true;
   makeFlyer(m, style);
   return m;
@@ -113,14 +113,14 @@ describe('flyers', () => {
     expect(isAloft(f)).toBe(false);
     takeOff(f);
     expect(isAloft(f)).toBe(true);
-    const walker = spawnMonster(sim, 'hollowSoldier', 1, 5, 5);
+    const walker = spawnMonster(sim, 'hollowSoldier', 5, 5);
     ground(walker, 5);
     expect(isAloft(walker)).toBe(false);
   });
 
   it('the spawn step gives a flying template wings', () => {
     const sim = field();
-    const m = spawnMonster(sim, 'mite', 1, 5, 5);
+    const m = spawnMonster(sim, 'mite', 5, 5);
     expect(flies(m)).toBe(false);
     for (const step of SPAWN_STEPS) {
       step(m, { ...MONSTERS.mite, flies: 'hover' }, sim);

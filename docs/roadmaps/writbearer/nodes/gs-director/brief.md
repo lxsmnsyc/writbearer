@@ -20,3 +20,7 @@ Specials (single harassers on their own timers), thinning unseen wanderers durin
 
 - Source: `docs/design/15-director.md#what-it-populates, #key-points, #rules-it-keeps`
 - Items: `../../COVERAGE.md`, entries with target `gs-director`.
+
+## Orchestrator changes (2026-11-30)
+
+- The strength signal now uses `typicalLevel` (area-xp), and the rating 8 floor is built by rating-rules.

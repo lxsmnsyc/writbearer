@@ -16,7 +16,7 @@ import type Unit from '../../src/sim/unit';
 function pair(): { vanguard: Unit; soldier: Unit } {
   const sim = new Sim(1);
   const vanguard = spawnMerc(sim, 'vanguard', 5, 0, 0);
-  const soldier = spawnMonster(sim, 'hollowSoldier', 4, 30, 0);
+  const soldier = spawnMonster(sim, 'hollowSoldier', 30, 0);
   return { vanguard, soldier };
 }
 

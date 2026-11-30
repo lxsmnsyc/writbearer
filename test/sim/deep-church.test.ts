@@ -45,11 +45,11 @@ describe('the Ossuary Priest', () => {
   it('raises a fallen penitent as a husk and keeps behind its allies', () => {
     const sim = world();
     spawnBearer(sim, 50, 30);
-    const priest = spawnMonster(sim, 'ossuaryPriest', 4, 10, 10);
+    const priest = spawnMonster(sim, 'ossuaryPriest', 10, 10);
     priest.aware = true;
     expect(isRaiser(priest)).toBe(true);
     expect(priest.hunt).toBe(Hunt.Support);
-    const body = fall(spawnMonster(sim, 'penitent', 4, 12, 10));
+    const body = fall(spawnMonster(sim, 'penitent', 12, 10));
     for (let t = 0; t < 10; t += DT) {
       sim.tick(DT);
     }
@@ -64,14 +64,14 @@ describe('the Priest’s husk', () => {
   it('matches a spawned husk, so makeHusk cannot drift from spawnMonster', () => {
     const sim = world();
     spawnBearer(sim, 50, 30);
-    const priest = spawnMonster(sim, 'ossuaryPriest', 4, 10, 10);
+    const priest = spawnMonster(sim, 'ossuaryPriest', 10, 10);
     priest.aware = true;
-    fall(spawnMonster(sim, 'penitent', 4, 12, 10));
+    fall(spawnMonster(sim, 'penitent', 12, 10));
     for (let t = 0; t < 10; t += DT) {
       sim.tick(DT);
     }
     const raised = raisedBy(priest)[0];
-    const spawned = spawnMonster(sim, 'husk', raised.level, 30, 30);
+    const spawned = spawnMonster(sim, 'husk', 30, 30);
     expect(raised.kind).toBe(spawned.kind);
     expect(raised.name).toBe(spawned.name);
     expect(raised.side).toBe(spawned.side);
@@ -104,14 +104,14 @@ describe('the Tithe-Taker', () => {
     const sim = world();
     spawnBearer(sim, 10, 10);
     const { taken } = pocketed(sim);
-    const a = spawnMonster(sim, 'titheTaker', 4, 12, 10);
-    const b = spawnMonster(sim, 'titheTaker', 4, 14, 10);
+    const a = spawnMonster(sim, 'titheTaker', 12, 10);
+    const b = spawnMonster(sim, 'titheTaker', 14, 10);
     expect(steal(a, sim)).toBe(true);
     expect(steal(b, sim)).toBe(false);
     expect(taken()).toBe(1);
     // The next area: another may take one
     sim.area++;
-    const c = spawnMonster(sim, 'titheTaker', 4, 16, 10);
+    const c = spawnMonster(sim, 'titheTaker', 16, 10);
     expect(steal(c, sim)).toBe(true);
     expect(taken()).toBe(2);
   });
@@ -127,7 +127,7 @@ describe('the Confessor', () => {
       throw new Error('armingSword');
     }
     merc.equip(EquipSlot.Weapon, plainItem(base));
-    const confessor = spawnMonster(sim, 'confessor', 4, 13, 10);
+    const confessor = spawnMonster(sim, 'confessor', 13, 10);
     strike(confessor, merc);
     expect(isStripped(merc, EquipSlot.Weapon)).toBe(true);
   });
@@ -139,7 +139,7 @@ describe('the Flagellant', () => {
     const sim = world();
     spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const f = spawnMonster(sim, 'flagellant', 4, 13, 10);
+    const f = spawnMonster(sim, 'flagellant', 13, 10);
     f.hp = Math.round(f.derived.maxHp * share);
     let value = 0;
     sim.on(SimEvents.UnitDamage, DamagePriority.Post, (e) => {
@@ -160,7 +160,7 @@ describe('the Flagellant', () => {
 
   it('has no rage at full health', () => {
     const sim = world();
-    const f = spawnMonster(sim, 'flagellant', 4, 13, 10);
+    const f = spawnMonster(sim, 'flagellant', 13, 10);
     expect(rage(f)).toBe(0);
   });
 });
@@ -169,7 +169,7 @@ describe('the keepers in the game', () => {
   it('spawn, with a card, a bestiary entry, a compendium slot and a figure', () => {
     for (const kind of KEEPERS) {
       const sim = world();
-      expect(spawnMonster(sim, kind, 3, 10, 10).kind).toBe(kind);
+      expect(spawnMonster(sim, kind, 10, 10).kind).toBe(kind);
       expect(MONSTERS[kind]).toBeDefined();
       expect(CARD_BY_MONSTER[kind]).toBeDefined();
       expect(BESTIARY[kind].who.length).toBeGreaterThan(0);

@@ -11,7 +11,7 @@ import type Unit from '../../src/sim/unit';
 function pair(near = false): { sim: Sim; vanguard: Unit; soldier: Unit } {
   const sim = new Sim(1);
   const vanguard = spawnMerc(sim, 'vanguard', 5, 0, 0);
-  const soldier = spawnMonster(sim, 'hollowSoldier', 4, near ? 1 : 30, 0);
+  const soldier = spawnMonster(sim, 'hollowSoldier', near ? 1 : 30, 0);
   return { sim, vanguard, soldier };
 }
 

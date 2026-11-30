@@ -65,12 +65,12 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 
 ## Run length
 
-Target: 60 to 75 minutes for a full run.
+Target: 60 to 90 minutes for a full run. A roguelike run, not a Diablo 2 run of days. Endless mode is the long play. See [phases](17-phases.md) for the four phases and their area themes.
 
 | Part | Count | Time |
 |---|---|---|
-| Phases | 4. The last one ends at the capital with the final boss. | |
-| Nodes visited per phase | 8 | 15 to 18 minutes per phase |
+| Phases | 4. Phases 1 to 3 end at a boss. Phase 4 ends at the Creditor's tomb. | |
+| Nodes visited per phase | 8. fit-final may set 10. | 15 to 22 minutes per phase |
 | Combat stage | 60% of nodes | 1.5 to 3 minutes each |
 | Other nodes | 40% of nodes | about 1 minute each, with menus |
 
@@ -137,6 +137,13 @@ The UI hides details the player has not discovered in any run yet.
 
 - Seeds can be shared, so players can compare runs on the same seed.
 - **In the game so far:** the start screen shows the run's seed. A seed typed in starts that run instead, trimmed and upper-cased; New seed draws another; Copy link copies a link that starts the seed in its mode (`?seed=WRIT`, with `&endless` for endless mode), or shows the link where the clipboard is not allowed. The end-of-run screen shows the seed, where the run ended and how many were slain, so players can compare.
+
+### Difficulty rating
+
+- The player picks a rating from 0 to 8 before a run. Rating 1 is the default, and rating 0 is an easy mode. See [difficulty](18-difficulty.md#the-rating).
+- Ratings 0 and 1 are open from the first run. Beating the Creditor at rating N opens N+1.
+- The compendium keeps the highest open rating. A rating gives no power, so it does not break the rule of no meta progression above.
+- A fight area gives each living merc one level when cleared. See [experience per area](18-difficulty.md#experience-per-area).
 
 ## Tone
 

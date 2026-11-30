@@ -74,7 +74,7 @@ describe('the Duelist job', () => {
     const sim = new Sim(5);
     const bearer = spawnBearer(sim, 0, 0);
     const duelist = spawnMerc(sim, 'duelist', 5, 1, 0);
-    const soldiers = [3, 4].map((x) => spawnMonster(sim, 'hollowSoldier', 3, x, 0.5));
+    const soldiers = [3, 4].map((x) => spawnMonster(sim, 'hollowSoldier', x, 0.5));
     for (const s of soldiers) {
       s.aware = true;
     }
@@ -91,8 +91,8 @@ describe('Duel', () => {
     const bearer = spawnBearer(sim, 0, 0);
     const duelist = spawnMerc(sim, 'duelist', 8, 2, 0, toggles());
     const ranger = spawnMerc(sim, 'ranger', 8, 0, 1);
-    const elite = spawnMonster(sim, 'hollowSoldier', 8, 3, 0, { elite: true });
-    const other = spawnMonster(sim, 'hollowSoldier', 8, 3, 2);
+    const elite = spawnMonster(sim, 'hollowSoldier', 3, 0, { elite: true });
+    const other = spawnMonster(sim, 'hollowSoldier', 3, 2);
     elite.aware = true;
     other.aware = true;
     expect(canTarget(ranger, elite)).toBe(true);
@@ -121,7 +121,7 @@ describe('Duel', () => {
     const ranger = spawnMerc(sim, 'ranger', 8, 0, 1);
     const duelist = spawnMerc(sim, 'duelist', 8, 2, 0, toggles());
     duelist.kit.moveSpeed = 0;
-    const elite = spawnMonster(sim, 'hollowSoldier', 8, 3, 0, { elite: true });
+    const elite = spawnMonster(sim, 'hollowSoldier', 3, 0, { elite: true });
     elite.kit.moveSpeed = 0;
     elite.kit.interval = 99;
     duelist.kit.interval = 99;
@@ -152,7 +152,7 @@ describe('Duel', () => {
       const sim = new Sim(3);
       const bearer = spawnBearer(sim, 0, 0);
       spawnMerc(sim, 'duelist', 8, 1, 0, toggles('duel'));
-      spawnMonster(sim, 'hollowSoldier', 6, 2, 0.4, { elite }).aware = true;
+      spawnMonster(sim, 'hollowSoldier', 2, 0.4, { elite }).aware = true;
       let n = 0;
       sim.on(SimEvents.UnitSkillRelease, EventPriority.Post, (event) => {
         if (event.skill === DUEL) {
@@ -172,8 +172,8 @@ describe('Duel', () => {
     spawnBearer(sim, 0, 0);
     const duelist = spawnMerc(sim, 'duelist', 8, 2, 0, toggles());
     const ranger = spawnMerc(sim, 'ranger', 8, 0, 1);
-    const elite = spawnMonster(sim, 'hollowSoldier', 8, 3, 0, { elite: true });
-    const other = spawnMonster(sim, 'hollowSoldier', 8, 3, 2);
+    const elite = spawnMonster(sim, 'hollowSoldier', 3, 0, { elite: true });
+    const other = spawnMonster(sim, 'hollowSoldier', 3, 2);
     duelist.startCast(DUEL, elite);
     sim.run(DUEL.windup + 0.05);
     const hp = other.hp;
@@ -189,8 +189,8 @@ describe('Shadowstep', () => {
     spawnBearer(sim, 0, 0);
     const duelist = spawnMerc(sim, 'duelist', 8, 0, 0, toggles());
     duelist.kit.interval = 99;
-    const soldier = spawnMonster(sim, 'hollowSoldier', 8, 3, 0);
-    const cantor = spawnMonster(sim, 'cantor', 8, 6, 0);
+    const soldier = spawnMonster(sim, 'hollowSoldier', 3, 0);
+    const cantor = spawnMonster(sim, 'cantor', 6, 0);
     soldier.aware = true;
     cantor.aware = true;
     // The cantor faces the Duelist, so behind it is farther east.
@@ -212,7 +212,7 @@ describe('Shadowstep', () => {
       alwaysHit(sim);
       const bearer = spawnBearer(sim, 0, 0);
       spawnMerc(sim, 'duelist', 8, 1, 0, toggles('shadowstep'));
-      spawnMonster(sim, kind, 8, 5, 0).aware = true;
+      spawnMonster(sim, kind, 5, 0).aware = true;
       let n = 0;
       sim.on(SimEvents.UnitSkillRelease, EventPriority.Post, (event) => {
         if (event.skill === SHADOWSTEP) {
@@ -234,7 +234,7 @@ describe('Lunge', () => {
     spawnBearer(sim, 0, 0);
     const duelist = spawnMerc(sim, 'duelist', 8, 0, 0, toggles());
     duelist.kit.interval = 99;
-    const soldier = spawnMonster(sim, 'hollowSoldier', 8, 3.5, 0);
+    const soldier = spawnMonster(sim, 'hollowSoldier', 3.5, 0);
     soldier.kit.moveSpeed = 0;
     soldier.aware = true;
     const hits = record(sim, duelist);
@@ -251,7 +251,7 @@ describe('Lunge', () => {
     alwaysHit(sim);
     spawnBearer(sim, 0, 0);
     const duelist = spawnMerc(sim, 'duelist', 8, 0, 0, toggles());
-    const far = spawnMonster(sim, 'hollowSoldier', 8, 7, 0);
+    const far = spawnMonster(sim, 'hollowSoldier', 7, 0);
     far.aware = true;
     const hits = record(sim, duelist);
     duelist.startCast(LUNGE, far);
@@ -268,7 +268,7 @@ describe('Flurry', () => {
     spawnBearer(sim, 0, 0);
     const duelist = spawnMerc(sim, 'duelist', 8, 0, 0, toggles());
     duelist.kit.interval = 99;
-    const soldier = spawnMonster(sim, 'hollowShieldbearer', 8, 0.8, 0);
+    const soldier = spawnMonster(sim, 'hollowShieldbearer', 0.8, 0);
     soldier.kit.moveSpeed = 0;
     soldier.kit.interval = 99;
     soldier.hp = 100000;
@@ -289,7 +289,7 @@ describe('Flurry', () => {
     alwaysHit(sim);
     const bearer = spawnBearer(sim, 0, 0);
     const duelist = spawnMerc(sim, 'duelist', 8, 1, 0, toggles('flurry'));
-    const mite = spawnMonster(sim, 'hollowSoldier', 1, 2, 0);
+    const mite = spawnMonster(sim, 'hollowSoldier', 2, 0);
     mite.hp = 1;
     mite.aware = true;
     const hits = record(sim, duelist);
@@ -321,7 +321,7 @@ describe('Riposte', () => {
     alwaysHit(sim);
     const duelist = spawnMerc(sim, 'duelist', 10, 0, 0);
     duelist.hp = 1e9;
-    const brute = spawnMonster(sim, 'hollowSoldier', 10, 1, 0);
+    const brute = spawnMonster(sim, 'hollowSoldier', 1, 0);
     brute.hp = 1e9;
     const counters = record(sim, duelist);
     let parried = 0;
@@ -355,7 +355,7 @@ describe('Riposte', () => {
     alwaysHit(sim);
     const duelist = spawnMerc(sim, 'duelist', 10, 0, 0);
     duelist.hp = 1e9;
-    const brute = spawnMonster(sim, 'hollowSoldier', 10, 1, 0);
+    const brute = spawnMonster(sim, 'hollowSoldier', 1, 0);
     brute.hp = 1e9;
     let misses = 0;
     sim.on(SimEvents.UnitMiss, EventPriority.Post, () => {
@@ -368,7 +368,7 @@ describe('Riposte', () => {
     expect(misses).toBe(0);
 
     // Two Duelists: a parried hit is countered once, never parried back.
-    const second = spawnMonster(sim, 'hollowSoldier', 10, 2, 0);
+    const second = spawnMonster(sim, 'hollowSoldier', 2, 0);
     second.hp = 1e9;
     RIPOSTE.setup(second, 1).start();
     let blows = 0;

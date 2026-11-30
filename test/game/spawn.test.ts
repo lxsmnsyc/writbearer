@@ -38,7 +38,7 @@ describe('a body shoved into a wall', () => {
       sim.obstacles.push({ x: 5, z, r: 0.5 });
     }
     sim.setFloor(10, 10);
-    const crawler = spawnMonster(sim, 'crawler', 4, 2, 2);
+    const crawler = spawnMonster(sim, 'crawler', 2, 2);
     crawler.x = 5;
     crawler.z = 2.2;
     sim.tick();

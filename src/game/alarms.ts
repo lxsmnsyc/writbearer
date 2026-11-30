@@ -38,7 +38,6 @@ export default class Alarms {
   update(
     sim: Sim,
     dt: number,
-    level: number,
     pack: readonly MonsterKind[] | undefined,
     pace: Pace | null,
   ): number {
@@ -111,20 +110,25 @@ export default class Alarms {
       } else {
         this.blown.add(u);
       }
-      call(sim, post, level, pack && pack.length > 0 ? pack : FALLBACK_PACK, pace);
+      if (pack && pack.length > 0) {
+        call(sim, post, pack, pace, false);
+      } else {
+        call(sim, post, FALLBACK_PACK, pace, true);
+      }
     }
     return blew;
   }
 }
 
 // A fresh pack marches in, from where the director chooses or near the
-// post, shown on the ground first, and rushes the party.
+// post, shown on the ground first, and rushes the party. The fallback pack
+// is written for phase 1, so it takes the area's phase.
 function call(
   sim: Sim,
   post: Spot,
-  level: number,
   kinds: readonly MonsterKind[],
   pace: Pace | null,
+  fallback: boolean,
 ): void {
   const from = pace?.spawnAt(post) ?? post;
   warn(sim, {
@@ -138,7 +142,9 @@ function call(
     done: () => {
       kinds.forEach((kind, i) => {
         const a = (i / kinds.length) * Math.PI * 2;
-        const m = spawnMonster(sim, kind, level, from.x + Math.cos(a), from.z + Math.sin(a));
+        const m = spawnMonster(sim, kind, from.x + Math.cos(a), from.z + Math.sin(a), {
+          atAreaPhase: fallback,
+        });
         m.aware = true;
         const bearer = sim.bearer;
         m.lastSeen = bearer ? { x: bearer.x, z: bearer.z } : null;

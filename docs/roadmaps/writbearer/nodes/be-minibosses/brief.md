@@ -14,9 +14,15 @@ depends_on:
   - on: bp-link
     kind: hard
     why: the Whispering Choir and Shield-Oath use link groups from that node
-  - on: be-monsters-upper
+  - on: pairs-p1a
     kind: hard
-    why: built on those monsters
+    why: mini-bosses built on the Drowned Wailer and Chain Warden
+  - on: pairs-p1b
+    kind: hard
+    why: mini-bosses built on the Carrion Moth
+  - on: pairs-p2a
+    kind: hard
+    why: mini-bosses built on the Rift Vulture
   - on: be-deep-church
     kind: hard
     why: the Tithe-Collector, Flayed Penitent and Ossuary Warden are built on the Tithe-Taker, Flagellant and Ossuary Priest
@@ -41,3 +47,8 @@ The Bloated Reeve, Moth-Queen, Hooked Gaoler, Tithe-Collector, Flayed Penitent, 
 
 - Source: `docs/design/13-bestiary.md#mini-bosses`
 - Items: `../../COVERAGE.md`, entries with target `be-minibosses`.
+
+## Orchestrator changes (2026-11-30)
+
+- Mini-bosses never appear in Elite areas, and appear only in their base monster's encounter (doc 18, large-monsters node).
+- A mini-boss's stats are its base monster's band stats plus its bonus (monster-stats). No monster levels.

@@ -68,7 +68,7 @@ describe('an Ambush', () => {
     const run = new ObjectiveRun('ambush', s);
     const step = (seconds: number): void => {
       for (let t = 0; t < seconds; t += DT) {
-        run.update(sim, DT, 14);
+        run.update(sim, DT);
         updateWarnings(sim, DT);
       }
     };

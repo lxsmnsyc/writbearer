@@ -1,5 +1,7 @@
 import type { JobKind } from '../content/jobs';
+import { type PairKind, isPairKind } from '../content/monsters/defs/kinds';
 import { LOOKS, isJobLook } from './looks';
+import { MONSTER_LOOKS, type MonsterLook } from './looks/monsters';
 
 // Cut-paper figures on a 3D skeleton.
 // Each figure is a set of joints in its own space, turned to face any angle
@@ -36,6 +38,16 @@ export type Kind =
   | 'whisperer'
   | 'skulker';
 
+/** A kind the rig can draw: a built figure, or a new monster drawn on one (src/render/looks/monsters). */
+export type FigureKind = Kind | PairKind;
+
+// The look of a new monster, if the kind is one
+export const monsterLookOf = (kind: string): MonsterLook | undefined =>
+  isPairKind(kind) ? MONSTER_LOOKS.get(kind) : undefined;
+
+/** The kind a figure is drawn as: its own, or its look's base. */
+export const baseKind = (kind: string): string => monsterLookOf(kind)?.base ?? kind;
+
 const KINDS = new Set<string>([
   'bearer',
   ...Object.keys(LOOKS),
@@ -65,15 +77,15 @@ const KINDS = new Set<string>([
   'skulker',
 ]);
 
-export function isKind(kind: string): kind is Kind {
-  return KINDS.has(kind);
+export function isKind(kind: string): kind is FigureKind {
+  return KINDS.has(kind) || (isPairKind(kind) && MONSTER_LOOKS.has(kind));
 }
 
 // The Hollowed and the Skulker, drawn alike: long arms and claws
-const hollowedLike = (kind: Kind): boolean => kind === 'hollowed' || kind === 'skulker';
+const hollowedLike = (kind: FigureKind): boolean => kind === 'hollowed' || kind === 'skulker';
 
 // The Old King's guard, drawn as Hollow soldiers with their crowns
-const hollowGuard = (kind: Kind): boolean =>
+const hollowGuard = (kind: FigureKind): boolean =>
   kind === 'hollowSoldier' ||
   kind === 'hornBearer' ||
   kind === 'hollowArcher' ||
@@ -82,8 +94,10 @@ const hollowGuard = (kind: Kind): boolean =>
   kind === 'gildedEffigy';
 
 /** Kinds drawn as a Blight crawler, at their own size. */
-export const isCrawler = (kind: string): boolean =>
-  kind === 'crawler' || kind === 'mite' || kind === 'bloat' || kind === 'broodMother';
+export const isCrawler = (kind: string): boolean => {
+  const base = monsterLookOf(kind)?.base ?? kind;
+  return base === 'crawler' || base === 'mite' || base === 'bloat' || base === 'broodMother';
+};
 
 // The kinds that are not merc jobs. Each merc job's figure is in its look.
 type OtherKind = Exclude<Kind, JobKind>;
@@ -121,7 +135,15 @@ const OTHER_HIT: Record<OtherKind, number> = {
  * Where in a kind's drawn attack (0 to 1) the blow lands or the arrow
  * leaves. The view lines the simulation's hit frame up with it.
  */
-export function hitFraction(kind: Kind): number {
+export function hitFraction(kind: FigureKind): number {
+  const monster = monsterLookOf(kind);
+  if (monster) {
+    return monster.hitFraction;
+  }
+  // An unbuilt kind has no figure and is never drawn
+  if (isPairKind(kind)) {
+    return 0.5;
+  }
   return isJobLook(kind) ? LOOKS[kind].hitFraction : OTHER_HIT[kind];
 }
 
@@ -132,7 +154,7 @@ export interface Pt {
 
 // What the rig needs to know about a unit.
 export interface RigUnit {
-  kind: Kind;
+  kind: FigureKind;
   x: number;
   z: number;
   // Facing, in radians, on the floor plane. 0 points along +x.
@@ -241,8 +263,22 @@ const sizeOf = (u: RigUnit): number => {
   if (u.named) {
     grown = 1.45;
   }
-  return (isJobLook(u.kind) ? LOOKS[u.kind].size : OTHER_SIZE[u.kind]) * grown;
+  const monster = monsterLookOf(u.kind);
+  if (monster) {
+    return monster.size * grown;
+  }
+  const kind = u.kind;
+  if (isPairKind(kind)) {
+    return grown;
+  }
+  return (isJobLook(kind) ? LOOKS[kind].size : OTHER_SIZE[kind]) * grown;
 };
+
+// A new monster's unit as its base figure, drawn at its own size. Any other unit is itself.
+function onBase(u: RigUnit): RigUnit {
+  const monster = monsterLookOf(u.kind);
+  return monster ? { ...u, kind: monster.base, size: sizeOf(u) } : u;
+}
 
 // ---------- projection ----------
 export type Iso = (x: number, z: number) => Pt;
@@ -447,7 +483,12 @@ export function handPath(
 }
 
 // The paper color of each figure. Mercs are pale, monsters are dark.
-export function paperColor(kind: Kind, C: Palette): string {
+export function paperColor(figure: string, C: Palette): string {
+  const monster = monsterLookOf(figure);
+  if (monster?.paper) {
+    return C[monster.paper];
+  }
+  const kind = baseKind(figure);
   if (kind === 'bearer') {
     return C.bearer;
   }
@@ -745,8 +786,8 @@ export function drawShadow(ctx: CanvasRenderingContext2D, u: RigUnit, iso: Iso):
   ctx.ellipse(
     base.x,
     base.y,
-    (isCrawler(u.kind) && u.kind !== 'mite' ? 10 : 7) * sizeOf(u) * look.zoom,
-    (isCrawler(u.kind) && u.kind !== 'mite' ? 4 : 2.5) * sizeOf(u) * look.zoom,
+    (isCrawler(u.kind) && baseKind(u.kind) !== 'mite' ? 10 : 7) * sizeOf(u) * look.zoom,
+    (isCrawler(u.kind) && baseKind(u.kind) !== 'mite' ? 4 : 2.5) * sizeOf(u) * look.zoom,
     0,
     0,
     Math.PI * 2,
@@ -756,23 +797,28 @@ export function drawShadow(ctx: CanvasRenderingContext2D, u: RigUnit, iso: Iso):
 
 export function drawUnit(
   ctx: CanvasRenderingContext2D,
-  u: RigUnit,
+  figure: RigUnit,
   iso: Iso,
   C: Palette,
   time: number,
   flash: boolean,
 ): void {
+  // A new monster is drawn as its base figure, then its look adds one shape.
+  const added = monsterLookOf(figure.kind)?.draw;
+  const u = onBase(figure);
   const proj = projector(u, iso);
   drawShadow(ctx, u, iso);
+  const color = flash ? '#ffffff' : paperColor(figure.kind, C);
 
   if (isCrawler(u.kind)) {
-    drawCrawler(ctx, u, proj, C, flash);
+    drawCrawler(ctx, u, proj, C, flash, (parts) => {
+      added?.({ parts, proj, sk: skeleton(u, time), C, color, flash }, figure, time);
+    });
     return;
   }
 
   const sk = skeleton(u, time);
   const gear = animate(u, sk, time);
-  const color = flash ? '#ffffff' : paperColor(u.kind, C);
   const ink = C.ink;
   const parts: Part[] = [];
   const limb = (a: V3, b: V3, wa = 1.4, wb = 0.8, col = color): void => {
@@ -1105,6 +1151,7 @@ export function drawUnit(
       },
     });
   }
+  added?.({ parts, proj, sk, C, color, flash }, figure, time);
   // The Revenant is drawn pale and see-through.
   const ghost = u.kind === 'revenantKnight' && !flash;
   if (ghost) {
@@ -1127,6 +1174,8 @@ function drawCrawler(
   proj: (p: V3) => Projected,
   C: Palette,
   flash: boolean,
+  // Where a new monster's look adds its shape, before the pieces are sorted
+  extra?: (parts: Part[]) => void,
 ): void {
   const color = flash ? '#ffffff' : C.monster;
   const lunge = u.atk >= 0 ? Math.sin(clamp01(u.atk) * Math.PI) * 12 : 0;
@@ -1228,6 +1277,7 @@ function drawCrawler(
       },
     });
   }
+  extra?.(parts);
   parts
     .sort((a, b) => a.depth - b.depth)
     .forEach((p) => {
@@ -1237,10 +1287,11 @@ function drawCrawler(
 
 // Glowing points drawn after the darkness: eyes, growths, the lantern flame.
 export function emissives(
-  u: RigUnit,
+  figure: RigUnit,
   iso: Iso,
   time: number,
 ): { p: Pt; color: 'teal' | 'blood' | 'flame' }[] {
+  const u = onBase(figure);
   const proj = projector(u, iso);
   const out: { p: Pt; color: 'teal' | 'blood' | 'flame' }[] = [];
   // Eyes only show when the face turns toward the camera.
