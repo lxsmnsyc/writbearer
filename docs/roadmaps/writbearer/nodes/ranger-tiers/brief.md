@@ -62,3 +62,5 @@ Replace the Ranger's 12 elite upgrades with its 12 legendaries (3 per spell) and
 
 - `test/content/jobs.test.ts` asserts each job's upgrades are all built, one line per job. Change only the Ranger line.
 - Do not edit another job's module or the shared rules in `src/sim/builds.ts`. If the contract lacks something, write `contracts/builds.change-request.md`.
+- Read `nodes/tier-lines/outcome.md`. Lines marked with a legendary's name, such as "(Oathbound)", take `requires` (or the name ut-rules chose) set to that legendary. Lines stack with no cap, so cap every share, chance and threshold line at 100%, and every cooldown or mana line above 0.
+- Where tier-lines lists a number that exists in no code for this job, add it in the job module as a named constant.

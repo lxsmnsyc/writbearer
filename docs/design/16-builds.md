@@ -29,6 +29,17 @@ Rules every legendary follows:
 - **Damage:** each spell that deals no damage has one damage legendary, marked (damage) below. A merc that builds one spell always ends with damage. A no-damage spell is offered no damage lines until it holds that legendary.
 - **No number-only legendary.** A plain number belongs in the common and elite pools.
 
+Rules every common and elite line follows (first guesses, judged in play, 2026-11-30):
+
+- **Only a number:** a line adds to one number the spell or one of its legendaries already has. It never adds an effect.
+- **Size:** one common adds a share of the number's rank-1 value. The share is 10% for the Vanguard, Warden, Sellsword and Cleric. It is 8% for the Ranger, Duelist and Arcanist, whose damage already leads. An elite adds twice a common. Each job's Lines table repeats its share.
+- **Percent points:** a damage, slow or threshold line adds points. "+15% damage" turns 150% into 165%.
+- **Cooldown and mana:** these lines take their share off what is left, so "-10% cooldown" twice gives 81% of the cooldown. Stacking never reaches 0.
+- **(damage):** the line grows the number of a no-damage spell's damage legendary. It is offered only once the spell holds that legendary.
+- **Legendary name:** a line marked with a legendary's name, such as (Oathbound), grows a number only that legendary has. It is offered only once the spell holds it, as a (damage) line is.
+- **Links:** a spell cast by a link legendary uses its own lines. Hold the Line's Challenge grows with Challenge's lines, not Intercept's.
+- **Rank-1 values** come from the code where it differs from this doc. These are Heal 60 health, Crush 10 mana and 6 s, and Charged Arrow 3.5 s.
+
 ### Vanguard
 
 | Spell | Legendaries |
@@ -37,6 +48,17 @@ Rules every legendary follows:
 | Challenge | **Whole Field:** taunts every enemy within 10 tiles. Taunted enemies deal 25% less damage. **Standard:** also plants a banner 3 tiles from the bearer, toward the largest group of enemies within 10 tiles. It has the Vanguard's health and armor. Enemies within 4 tiles of it stay taunted to it until it breaks. **Broken Ranks** (damage, link): every taunted enemy gets all 5 Sunder stacks and takes 80 + 6r% Earth damage. |
 | Shield Wall | **Phalanx:** every ally within 4 tiles gets the cover, and the formation can advance at half speed. **Reflect** (damage): blocked blows and projectiles go back at their sender for their own damage plus 50 + 5r%. **Counterblow** (link): each blocked melee blow casts Crush on the attacker, once per enemy per wall. |
 | Crush | **Rift:** splits the ground in a 10-tile line, a chasm nothing crosses for 6 s. Enemies on it are Petrified. **Stone Coffin:** a target Crush Petrifies becomes a wall for 8 s, then bursts for 300% of Crush's damage. **Tremor** (link): each Crush repeats on every stunned, rooted or Petrified enemy within 8 tiles. |
+
+#### Lines
+
+One common: about 10% of the rank-1 value. An elite: twice that.
+
+| Spell | Common lines | Elite lines |
+|---|---|---|
+| Intercept | Long Stride: +0.5 tiles of reach. Quick Guard: -10% cooldown. Light Step: -10% mana. Ram: +13% Bulldoze damage (damage). Watchful: +0.6 tiles to the 6-tile watch (Oathbound). | Longer Stride: +1 tile of reach. Quicker Guard: -20% cooldown. Battering Ram: +26% Bulldoze damage (damage). |
+| Challenge | Long Roar: +0.3 s of taunt. Loud Roar: +0.3 tiles of radius. Quick Roar: -10% cooldown. Rank Breaker: +9% Broken Ranks damage (damage). Cowed: +3% to the 25% damage cut (Whole Field). | Longer Roar: +0.6 s of taunt. Louder Roar: +0.6 tiles of radius. Rally Point: +0.8 tiles to the banner's 4-tile hold (Standard). |
+| Shield Wall | Firm Stance: +0.25 s of wall. Warded Face: +5% of non-physical damage stopped from the front, past the half (to 100% at most). Quick Brace: -10% cooldown. Rebound: +6% Reflect damage (damage). Wide Line: +0.4 tiles to the 4-tile cover (Phalanx). | Firmer Stance: +0.5 s of wall. Sealed Face: +10% of non-physical damage stopped from the front. Hard Rebound: +11% Reflect damage (damage). |
+| Crush | Heavy Blow: +15% damage. Stone Weight: +4 Earth buildup. Quick Blow: -10% cooldown. Cheap Blow: -10% mana. Deep Rift: +0.6 s of chasm (Rift). | Heavier Blow: +30% damage. Stone Mass: +8 Earth buildup. Tomb Burst: +60% to the 300% burst (Stone Coffin). |
 
 ### Warden
 
@@ -47,6 +69,17 @@ Rules every legendary follows:
 | Tripwire | **Perimeter:** a 6-tile ring around the party that lasts the whole area. **Reversal** (damage): a triggered trap blasts the whole pack for 120 + 10r%, stuns it 1.5 s, and gives every merc a free hit on it. **Snapline** (link): a triggered trap casts Pursue on that enemy, from any distance. |
 | Pursue | **Hound:** chains through every marked enemy on the field, at 70% damage each. **Pack Hunt:** every melee merc leaps in with the Warden. **Death Warrant** (link): landing on a marked enemy below 20% casts Execute. |
 
+#### Lines
+
+One common: about 10% of the rank-1 value. An elite: twice that.
+
+| Spell | Common lines | Elite lines |
+|---|---|---|
+| Cover | Long Watch: +0.3 s of cover. Quick Cover: -10% cooldown. Light Cover: -10% mana. Grudge: +11% Vendetta damage (damage). Wide Watch: +0.4 tiles to the 4-tile cover (Sanctuary). | Longer Watch: +0.6 s of cover. Quicker Cover: -20% cooldown. Blood Grudge: +22% Vendetta damage (damage). |
+| Execute | Keen Edge: +13% damage. Low Bar: +2% to the kill threshold, Regicide's 35% too. Quick Edge: -10% cooldown. Long Swing: +0.5 tiles to the 5-tile swing (Headsman). Crown Bite: +1% of missing health on a boss (Regicide). | Keener Edge: +26% damage. Lower Bar: +4% to the kill threshold. Wide Rites: +0.8 tiles to the 4-tile mark (Last Rites). |
+| Tripwire | Tight Wire: +3% slow. Long Snag: +0.4 s of slow. Quick Set: -10% cooldown. Blast Charge: +13% Reversal damage (damage). Wide Ring: +0.6 tiles to the 6-tile ring (Perimeter). | Tighter Wire: +6% slow. Longer Snag: +0.8 s of slow. Stunning Blast: +0.3 s to Reversal's stun (damage). |
+| Pursue | Hard Landing: +11% damage. Jarring Leap: +2 stun buildup. Long Leap: +0.6 tiles of reach. Quick Leap: -10% cooldown. Long Scent: +7% to Hound's 70% (Hound). | Harder Landing: +22% damage. Stunning Leap: +4 stun buildup. Last Breath: +4% to the 20% that casts Execute (Death Warrant). |
+
 ### Ranger
 
 | Spell | Legendaries |
@@ -55,6 +88,17 @@ Rules every legendary follows:
 | Lightning Rod | **Thunderstorm:** the field covers the whole area and strikes a random enemy every 0.5 s. **Conductor:** any ally's Storm hit inside the field arcs to every enemy in it. **Grounding** (link): enemies that die in the field leave a snare. |
 | Aimed Shot | **Railshot:** pierces everything in a line to the edge of the screen, walls included. **Opening Volley:** before the party is noticed, fires at every elite and captain in sight. **Rod Bolt** (link): plants a Lightning Rod where the shot ends. |
 | Charged Arrow | **Chain Lightning:** the chain keeps jumping while a new target is within 4 tiles. **Storm of Arrows:** fires one arrow at every enemy in reach. **Overload** (link, Static): a Shocked target explodes for 200% damage and Shock buildup within 3 tiles, which can set off the next Shocked enemy. |
+
+#### Lines
+
+One common: about 8% of the rank-1 value. An elite: twice that.
+
+| Spell | Common lines | Elite lines |
+|---|---|---|
+| Snare | Tight Jaws: +0.15 s of root. Quick Set: -8% cooldown. Long Throw: +0.6 tiles of reach. Barbed Jaws: +7% Minefield damage (damage). Loud Lure: +0.8 tiles to the 10-tile draw (Lure). | Tighter Jaws: +0.3 s of root. Quicker Set: -16% cooldown. Spare Jaws: +1 snare in the ring (damage). |
+| Lightning Rod | Hot Rod: +3% strike damage a second. Long Storm: +0.5 s of field. Wide Rod: +0.2 tiles of radius. Quick Rod: -8% cooldown. Fast Strikes: -8% of the 0.5 s between strikes (Thunderstorm). | Hotter Rod: +6% strike damage a second. Longer Storm: +1 s of field. Wider Rod: +0.4 tiles of radius. |
+| Aimed Shot | True Aim: +17% damage. Steady Hands: -8% windup. Quick Nock: -8% cooldown. Light Draw: -8% mana. | Truer Aim: +34% damage. Steadier Hands: -16% windup. |
+| Charged Arrow | High Charge: +8% damage. Long Arc: +0.25 tiles of chain reach, Chain Lightning's 4 too. Strong Leap: +12% to the chain's 150% share. Quick Draw: -8% cooldown. Big Bang: +16% to the 200% blast (Overload). | Higher Charge: +16% damage. Longer Arc: +0.5 tiles of chain reach. Wide Bang: +0.5 tiles to the 3-tile blast (Overload). |
 
 ### Sellsword
 
@@ -65,6 +109,17 @@ Rules every legendary follows:
 | Hamstring | **Hobble:** slows every enemy within 3 tiles, and a second slow roots. **Tendon Cut:** the slow lasts the rest of the area. **Follow-through** (link): casts Cleave on the target and its neighbors. |
 | Cleave | **Harvest:** a kill casts Cleave again at once. **Golden Edge:** each 100 gold the party carries adds 1% damage to all Sellsword spells. **Opening** (link): a hit on a blinded enemy resets Rush. |
 
+#### Lines
+
+One common: about 10% of the rank-1 value. An elite: twice that.
+
+| Spell | Common lines | Elite lines |
+|---|---|---|
+| Rush | Hard Charge: +10% damage. Shoulder: +4 stun buildup. Long Charge: +0.6 tiles of range. Quick Charge: -10% cooldown. Bloodhound: +0.8 tiles to the 8-tile hunt (Bloodrush). | Harder Charge: +20% damage. Full Shoulder: +9 stun buildup. Longer Charge: +1.2 tiles of range. |
+| Pocket Sand | Fine Grit: +5 blind buildup. Long Throw: +0.3 tiles of cone. Quick Hand: -10% cooldown. Coarse Grit: +2% Grit bleed a second (damage). Cheap Coin: -10% Turncoat price (Turncoat). | Finer Grit: +9 blind buildup. Longer Throw: +0.6 tiles of cone. Sharp Grit: +4% Grit bleed a second (damage). |
+| Hamstring | Deep Cut: +12% damage. Drag: +3% slow. Long Limp: +0.3 s of slow. Quick Cut: -10% cooldown. Wide Hobble: +0.3 tiles to the 3-tile reach (Hobble). | Deeper Cut: +24% damage. Heavy Drag: +6% slow. Longer Limp: +0.6 s of slow. |
+| Cleave | Broad Swing: +11% damage. Wide Arc: +12 degrees of arc. Quick Swing: -10% cooldown. Light Swing: -10% mana. Gilded: +0.1% to Golden Edge's 1% per 100 gold (Golden Edge). | Broader Swing: +22% damage. Wider Arc: +24 degrees of arc. |
+
 ### Duelist
 
 | Spell | Legendaries |
@@ -73,6 +128,17 @@ Rules every legendary follows:
 | Shadowstep | **Murder Chain:** a kill steps to the next caster or healer, with no limit. **Shadow:** leaves a copy that repeats the Duelist's attacks for 5 s. **Cut Through** (link): the arrival Lunges through the line behind the target. |
 | Lunge | **Untouchable:** every evade or parry fires Lunge as a critical. **Disarm:** the target cannot attack for 4 s. **Flurry Step** (link): casts Flurry on arrival. |
 | Flurry | **Blade Storm:** 3 s of spinning on the move, hitting everything within 2 tiles. **Hemorrhage:** bleed stacks with no limit and spreads when the bleeding enemy dies. **Vanishing Edge** (link): the last hit Shadowsteps to the next caster or healer. |
+
+#### Lines
+
+One common: about 8% of the rank-1 value. An elite: twice that.
+
+| Spell | Common lines | Elite lines |
+|---|---|---|
+| Duel | Long Duel: +0.4 s of bind. Long Call: +0.2 tiles of cast range. Quick Challenge: -8% cooldown. Sharp Reply: +10% En Garde counter damage (damage). Big Crowd: +0.6 tiles to the 8-tile watch (Spectacle). | Longer Duel: +0.7 s of bind. Quicker Challenge: -16% cooldown. Sharper Reply: +21% En Garde counter damage (damage). |
+| Shadowstep | Backstab: +11% damage. Far Step: +0.6 tiles of range. Quick Step: -8% cooldown. Long Shadow: +0.4 s of the copy (Shadow). | Deep Backstab: +22% damage. Farther Step: +1.3 tiles of range. Quicker Step: -16% cooldown. |
+| Lunge | Keen Point: +10% damage. Long Reach: +0.3 tiles of range. Quick Thrust: -8% cooldown. Long Disarm: +0.3 s of disarm (Disarm). | Keener Point: +21% damage. Longer Reach: +0.6 tiles of range. |
+| Flurry | Quick Blades: +4% damage per hit. Fast Hands: -8% cooldown. Light Hands: -8% mana. Wide Spin: +0.2 tiles to the 2-tile spin (Blade Storm). Long Spin: +0.25 s to the 3 s spin (Blade Storm). | Quicker Blades: +7% damage per hit. Faster Hands: -16% cooldown. |
 
 ### Arcanist
 
@@ -83,6 +149,17 @@ Rules every legendary follows:
 | Frost Shard | **Shatter:** a Frozen non-boss it hits dies, and 6 shards fly out with Freeze buildup. **Permafrost:** Freeze never wears off while the target keeps being hit. **Twin Bolts** (link): each Frost Shard also fires a Firebolt. |
 | Firebolt | **Contagion:** Burn spreads every second, and burning enemies explode when they die. **Font:** each hit gives 2 mana to every ally. **Ember and Rime** (link): a kill casts Frost Nova around the corpse. |
 
+#### Lines
+
+One common: about 8% of the rank-1 value. An elite: twice that.
+
+| Spell | Common lines | Elite lines |
+|---|---|---|
+| Frost Nova | Bitter Ring: +8% damage. Deep Chill: +3 Chill buildup. Wide Ring: +0.2 tiles of radius. Quick Ring: -8% cooldown. Long Winter: +0.6 s to the 8 s freeze (Glacier). | Bitterer Ring: +16% damage. Deeper Chill: +5 Chill buildup. Ready Armor: -16% of the 8 s wait (Frost Armor). |
+| Fireball | Hot Core: +11% damage. Wide Blast: +0.15 tiles of radius. Quick Cast: -8% cooldown. Thin Cast: -8% mana. Big Rock: +24% to the 300% hit (Meteor). | Hotter Core: +23% damage. Wider Blast: +0.3 tiles of radius. |
+| Frost Shard | Sharp Ice: +9% damage. Quick Shard: -8% cooldown. Thin Shard: -8% mana. Cold Splinters: +3 Chill buildup on each of the 6 shards (Shatter). | Sharper Ice: +17% damage. Quicker Shard: -16% cooldown. |
+| Firebolt | Hot Bolt: +9% damage. Kindling: +2 Burn buildup. Quick Bolt: -8% cooldown. Thin Bolt: -8% mana. | Hotter Bolt: +17% damage. Tinder: +4 Burn buildup. |
+
 ### Cleric
 
 | Spell | Legendaries |
@@ -91,6 +168,17 @@ Rules every legendary follows:
 | Heal | **Resurrection:** can raise a dead merc. **Martyr:** when the Cleric dies, every dead ally in the area rises at 50%, and the Cleric rises 8 s later. **Wrath** (damage, link): each Heal also strikes the nearest enemy of the healed ally for the healed amount as Radiant damage, with Smite's bonus against Undead and Occult. |
 | Sacred Ground | **Hallowed Field** (damage): covers the whole area, heals every ally, and burns every enemy for 20 + 2r% Radiant damage a second, doubled on Undead and Occult. **Sanctuary:** no ally inside can drop below 1 health. **Bulwark of Faith** (link): the Wards of allies inside refill every second. |
 | Smite | **Exorcism:** destroys any non-boss Undead or Occult below 30%, and it explodes against others of its kind. **Judgement:** also strikes every enemy that hurt an ally in the last 3 s. **Holy Ground** (link): a kill lays a small Sacred Ground for 3 s. |
+
+#### Lines
+
+One common: about 10% of the rank-1 value. An elite: twice that.
+
+| Spell | Common lines | Elite lines |
+|---|---|---|
+| Ward | Thick Ward: +4 Ward. Quick Ward: -10% cooldown. Light Ward: -10% mana. Bright Burst: +10% of the absorbed damage to the burst (damage). Wide Host: +5% to each 50% share (Host Ward). | Thicker Ward: +8 Ward. Quicker Ward: -20% cooldown. Brighter Burst: +20% of the absorbed damage to the burst (damage). |
+| Heal | Deep Mend: +6 health. Quick Mend: -10% cooldown. Light Mend: -10% mana. Righteous: +10% of the healed amount to the strike (damage). Strong Rise: +5% to the 50% the dead rise with (Martyr). | Deeper Mend: +12 health. Quicker Mend: -20% cooldown. Wrathful: +20% of the healed amount to the strike (damage). |
+| Sacred Ground | Rich Ground: +1 health a second. Wide Ground: +0.2 tiles of radius. Long Ground: +0.8 s of ground. Quick Ground: -10% cooldown. Holy Fire: +2% Hallowed Field burn a second (damage). | Richer Ground: +2 health a second. Longer Ground: +1.6 s of ground. Holier Fire: +4% Hallowed Field burn a second (damage). |
+| Smite | Bright Strike: +12% damage. Bane: +5% to the half again on the Undead and Occult. Long Reach: +0.5 tiles of reach. Quick Strike: -10% cooldown. Low Bar: +3% to the 30% that destroys (Exorcism). | Brighter Strike: +24% damage. Greater Bane: +10% to the bonus on the Undead and Occult. Holy Trail: +0.6 s to the 3 s ground (Holy Ground). |
 
 ## What is wrong today
 

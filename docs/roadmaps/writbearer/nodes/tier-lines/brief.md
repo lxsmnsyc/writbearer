@@ -1,7 +1,7 @@
 ---
 id: tier-lines
 title: Draw the common and elite lines of the 28 spells
-status: active
+status: done
 priority: must
 type: docs
 outline: false
