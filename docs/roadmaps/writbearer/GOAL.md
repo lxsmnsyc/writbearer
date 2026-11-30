@@ -122,4 +122,6 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 - job-registry: review the job-def contract before the job nodes fan out.
 - roster-balance: play a run with the new offers before closing starting-jobs.
 - mj-new-jobs-design: the user picks which new jobs enter the plan.
+- phase-themes: approved by the maintainer as written (2026-11-30), `docs/design/17-phases.md`. Its two open choices stay open: theme names on the map and signposts, and Ritual in the Necropolis.
+- fit-final: the maintainer picks areas per phase or a scaling change from its report before four-phases is refined.
 - Every milestone end: review the refined briefs of the next milestone before its first wave.
