@@ -1,7 +1,7 @@
 ---
 id: four-phases
 title: Story run of 4 phases
-status: todo
+status: dropped
 priority: must
 type: feature
 outline: true
@@ -17,10 +17,8 @@ gate: false
 added: 2026-11-30
 spent:
 owns:
-  - src/gen/layers.ts
   - docs/roadmaps/writbearer/nodes/four-phases/
-shared:
-  - src/content/bosses/index.ts
+shared: []
 reserves: []
 provides: []
 depends_on:
@@ -34,20 +32,41 @@ depends_on:
 
 # Story run of 4 phases
 
+Dropped 2026-11-30: refined into split-spawn, monster-registry, phases-core, encounter-roll, pair-packs, large-monsters, monster-stats, boss-stats, area-xp, rating-rules, rating-gen, area-effects, rating-ui, encounter-looks, pairs-p1a, pairs-p1b, pairs-p2a, pairs-p2b, pairs-p3a, pairs-p3b, pairs-p4a, pairs-p4b, sim-fidelity and fit-story.
+
 ## Goal
 
-Build the four phases of `docs/design/17-phases.md`: area themes that decide enemies, look and layout, the phase themes, the 12 bosses placed in phases 1 to 3, and phase 4 ending at the Creditor. Story legendaries come from the start and the bosses of phases 1 to 3; ut-offers gives them for phases 1 and 2 only today. Areas per phase and any scaling change come from fit-final and the maintainer's pick.
+Build the four phases of `docs/design/17-phases.md` and the difficulty of `docs/design/18-difficulty.md`.
 
-## Refine when
+## Where docs 17 and 18 went
 
-- phase-themes is approved at its gate, and fit-final's gate has a pick.
-- Then split this into briefs: the theme roll and its data, layouts for new themes, boss pools by phase, the phase 3 legendary, phase 4 and the tomb, and lore or UI that names layers.
+For `COVERAGE.md`.
 
-## Context
-
-- `LAYERS` and `AREAS_PER_LAYER` in `src/gen/layers.ts`. Boss pools in `src/content/bosses/index.ts`. Stage shapes in `src/gen/stage/`.
-- `bossGives` in `src/game/offers.ts` decides which bosses give a legendary.
-
-## Sizing
-
-Likely XL before it is split.
+| Doc item | Node |
+|---|---|
+| 17 Summary: 4 phases of 8 columns, grounds, elite affixes 1, 2, 2, 3 | phases-core (affix counts already built) |
+| 17 Encounters: 32 as data, name, pair, look, layout, objectives, opening column | encounter-roll |
+| 17 Choosing an area's encounter, at 10 areas (opening columns) | encounter-roll (10 areas: not built, 8 kept) |
+| 17 Objectives by phase | already built (`objectivesFor`) |
+| 17 Ruins layout, looks, boss field looks, Camps' and Towns' look | encounter-looks |
+| 17 Bosses: three pools of 4, endless from all 12, fallback | phases-core |
+| 17 Phase 4 and the tomb, 4 legendaries | phases-core |
+| 17 Regalia by encounter | sb-regalia (outline) |
+| 17 Encounter name on map and signpost | not placed: open choice of the phase-themes gate |
+| 18 Pairs, exclusive, stand-ins | encounter-roll (data, stand-ins), pairs-p1a to pairs-p4b, be-deep-moth (Crown-Moth) |
+| 18 Changes to designed monsters (Blight Mound, Siege Captain, Hollowed Noble, Ossuary Priest) | pairs-p2a, pairs-p4a |
+| 18 Sizes: large rules, captain calls | large-monsters (runtime), pair-packs (threat 8) |
+| 18 How an area forms from its pair | pair-packs (packs), large-monsters (waves, mobs) |
+| 18 Mini-bosses by encounter, none in Elite areas | large-monsters |
+| 18 Elite areas | pair-packs (extra large pack), large-monsters (farthest spot), area-effects (one more effect) |
+| 18 Labyrinth objective | area-effects (no effects), rating-rules (traps) |
+| 18 Area effects, roll, display | area-effects (roll, behavior), rating-ui (display) |
+| 18 Ratings 0 to 8 | rating-rules (0, traps, 5, 7 camps, 8), rating-gen (3, 6), area-effects (2, 4, 6, 8 counts, 7 boss effect) |
+| 18 Opening ratings, storage, links, end screen | rating-ui (storage, picker, clamp), rating-rules (link, save) |
+| 18 Experience per area, hired mercs | area-xp |
+| 18 Stat bands, no monster levels, endless | monster-stats |
+| 18 Bosses, the Creditor | boss-stats |
+| 18 Threat budget by column, restart | pair-packs |
+| 18 Item level from phase and column | area-xp (loot, smith, Events) |
+| 15 Rating 8 floor, strength signal | rating-rules, area-xp |
+| 18 Sim check, sim faults first | sim-fidelity, fit-story |
