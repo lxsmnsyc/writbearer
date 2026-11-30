@@ -156,6 +156,8 @@ export default class GameState {
   // layer's, recruits in all of them, no Writ and no Creditor
   endless = false;
   chosenEndless: boolean;
+  // The run's rating, 1 until rating-rules sets it from the run's options
+  rating = 1;
   // A line shown under the hint for a while, such as who left unpaid
   notice: { text: string; until: number } | null = null;
   // This layer's map, the area the party is in (null at a Waystation) and

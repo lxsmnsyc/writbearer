@@ -9,6 +9,7 @@ import {
   type Stage,
   generateStage,
 } from '../../gen/stage';
+import { MAP_ROLLS } from '../../gen/map-rolls';
 import { type Cell, type LayerMap, type MapNode, generateLayerMap, seenAs } from '../../gen/graph';
 import { AREAS_PER_LAYER, PHASES, TOMB_PHASE, phaseOf, repeatOf } from '../../gen/layers';
 import { BOSS_ROLL, rollBoss } from '../../content/bosses/index';
@@ -65,13 +66,13 @@ export function rollMap(g: GameState): void {
   const tomb = inTombPhase(g);
   // Towns stand only in the layers where people still live, and in every
   // endless phase.
-  g.map = generateLayerMap(
-    g.streams.area(1, Stream.Map, layer),
-    layer === 0 ? 1 : 2,
-    g.endless || layer < TOWN_LAYERS,
-    layer,
-    tomb,
-  );
+  const rng = g.streams.area(1, Stream.Map, layer);
+  g.map = generateLayerMap(rng, layer === 0 ? 1 : 2, g.endless || layer < TOWN_LAYERS, layer, tomb);
+  // The rolls after the map's own draws keep every seed's map as it was.
+  const ctx = { phase: biome(g), rating: g.rating, endless: g.endless };
+  for (const roll of MAP_ROLLS) {
+    roll(rng, g.map, ctx);
+  }
   // The last phase has no boss: its map ends on the Camp above the tomb.
   if (!tomb) {
     // The boss is rolled apart from the map's own stream, so no node shifts.
@@ -127,6 +128,9 @@ export function buildStage(g: GameState, kind?: MapNode['kind']): Stage {
     biome: biome(g),
     endless: g.endless,
     boss: node?.kind === 'boss' ? node.boss : undefined,
+    encounter: node?.encounter,
+    effects: node?.effects,
+    rating: g.rating,
   };
   plan.sides = sidesAhead(g);
   // The director sets how much threat a fight holds, by the party's standing.

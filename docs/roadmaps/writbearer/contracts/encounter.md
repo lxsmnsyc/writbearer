@@ -1,7 +1,7 @@
 ---
 name: encounter
 version: 1
-status: draft
+status: frozen
 audience: public
 approved: 2026-11-30
 defined_by: encounter-roll

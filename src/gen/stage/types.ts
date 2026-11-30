@@ -1,4 +1,5 @@
 // The stage and the plan it is built from.
+import type { EncounterId } from '../encounters/types';
 import type { MiniBossId } from '../../content/minibosses';
 import type { MonsterKind } from '../../content/roster';
 import type { Rect, Spot } from '../../sim/nav';
@@ -49,6 +50,10 @@ export interface AreaPlan {
   mutators?: readonly Mutator[];
   // The boss of a layer's last area
   boss?: string;
+  // A fight's encounter and area effects, and the run's rating; 1 if absent
+  encounter?: EncounterId;
+  effects?: readonly string[];
+  rating?: number;
 }
 
 /**
@@ -140,4 +145,7 @@ export interface Stage {
   hornPack?: MonsterKind[];
   // How much of its usual threat it holds, as the level director set it
   scale?: number;
+  // The encounter it was built from, and its area effects. Old saves have neither.
+  encounter?: EncounterId;
+  effects?: readonly string[];
 }

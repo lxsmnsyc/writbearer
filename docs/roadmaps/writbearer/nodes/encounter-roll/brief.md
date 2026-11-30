@@ -1,7 +1,7 @@
 ---
 id: encounter-roll
 title: The 32 encounters as data, rolled per area with no repeats on a path
-status: active
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 470000
 owns:
   - src/gen/encounters/**
   - src/gen/map-rolls/index.ts

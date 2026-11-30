@@ -44,7 +44,14 @@ const PLAIN: AreaPlan = { kind: 'combat', ahead: ['combat'] };
  * everything can be reached, then packs from a threat budget.
  */
 export function generateStage(rng: RNG, index: number, plan: AreaPlan = PLAIN): Stage {
-  return withFightsAhead(buildArea(rng, index, plan), plan.aheadFights);
+  const stage = withFightsAhead(buildArea(rng, index, plan), plan.aheadFights);
+  if (plan.encounter) {
+    stage.encounter = plan.encounter;
+  }
+  if (plan.effects) {
+    stage.effects = plan.effects;
+  }
+  return stage;
 }
 
 function buildArea(rng: RNG, index: number, plan: AreaPlan): Stage {

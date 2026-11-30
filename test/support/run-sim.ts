@@ -51,6 +51,7 @@ import {
   generateLayerMap,
 } from '../../src/gen/graph';
 import { AREAS_PER_LAYER, LAYERS, TOMB_PHASE, itemLevel, typicalLevel } from '../../src/gen/layers';
+import { MAP_ROLLS } from '../../src/gen/map-rolls';
 import {
   type AreaPlan,
   type Stage,
@@ -891,13 +892,11 @@ export function simulateRun(options: RunOptions): RunResult {
     // The story's last phase has no boss: its map ends on a Camp, and the
     // tomb lies below it
     const inTomb = phase === TOMB_PHASE;
-    const map = generateLayerMap(
-      streams.area(1, Stream.Map, phase),
-      phase === 0 ? 1 : 2,
-      phase < TOWN_PHASES,
-      phase,
-      inTomb,
-    );
+    const mapRng = streams.area(1, Stream.Map, phase);
+    const map = generateLayerMap(mapRng, phase === 0 ? 1 : 2, phase < TOWN_PHASES, phase, inTomb);
+    for (const roll of MAP_ROLLS) {
+      roll(mapRng, map, { phase, rating: 1, endless: false });
+    }
     const bossId = inTomb
       ? 'creditor'
       : rollBoss(streams.area(1, Stream.Map, BOSS_ROLL + phase), phase, false);
@@ -989,6 +988,8 @@ export function simulateRun(options: RunOptions): RunResult {
         biome: phase,
         mutators: node.mutators,
         boss: isBoss ? bossId : undefined,
+        encounter: node.encounter,
+        effects: node.effects,
       };
       const area = index + 100 * node.row;
       plan.miniBoss = pickMiniBoss(streams, plan, phase, area, met);

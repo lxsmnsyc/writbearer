@@ -1,4 +1,5 @@
 import type RNG from '../core/rng';
+import type { EncounterId } from './encounters/types';
 import { AREAS_PER_LAYER } from './layers';
 
 /** What waits in an area of a layer's map. */
@@ -101,7 +102,7 @@ export const MUTATORS: readonly Mutator[] = [
 ];
 
 // The fights Alarmed works in: open fields whose packs stand waiting
-const ALARMABLE: ReadonlySet<Objective> = new Set(['hunt', 'escort', 'vault', 'collapse']);
+export const ALARMABLE: ReadonlySet<Objective> = new Set(['hunt', 'escort', 'vault', 'collapse']);
 
 export const MUTATOR_NAME: Record<Mutator, string> = {
   darkness: 'Darkness',
@@ -135,6 +136,10 @@ export interface MapNode {
   reward?: Reward;
   challenge?: Challenge;
   mutators?: Mutator[];
+  // The encounter of a fight, rolled with the map; none for other areas
+  encounter?: EncounterId;
+  // Area effect ids, filled by area-effects
+  effects?: readonly string[];
   // Rows of the next column this area's exits lead to, north first
   next: number[];
   // Where it lies on the layer's plan
@@ -412,6 +417,8 @@ export function seenAs(node: MapNode): MapNode {
     reward: undefined,
     mutators: undefined,
     challenge: undefined,
+    encounter: undefined,
+    effects: undefined,
   };
 }
 
