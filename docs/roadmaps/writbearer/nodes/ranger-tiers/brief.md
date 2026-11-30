@@ -1,7 +1,7 @@
 ---
 id: ranger-tiers
 title: Ranger: 12 legendaries and its common and elite lines
-status: todo
+status: active
 priority: must
 type: feature
 outline: false
