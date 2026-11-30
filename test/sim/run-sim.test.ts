@@ -83,11 +83,11 @@ describe('the run sim', () => {
   });
 
   it('holds an area to a share of the budget growth through the director scale', () => {
-    expect(threatScale(8)).toBe(1);
+    expect(threatScale(6)).toBe(1);
     expect(threatScale(0, 0)).toBe(1);
-    // Today's budget is 24 + 6 per index: 72 at index 8
-    expect(threatScale(8, 0)).toBeCloseTo(24 / 72);
-    expect(threatScale(8, 0.5)).toBeCloseTo(48 / 72);
+    // The budget is 24 + 6 per column of a phase: 60 at column 7
+    expect(threatScale(6, 0)).toBeCloseTo(24 / 60);
+    expect(threatScale(6, 0.5)).toBeCloseTo(42 / 60);
   });
 
   it('ends the last phase at the Creditor with final, the same for the same seed', () => {

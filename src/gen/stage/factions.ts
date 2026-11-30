@@ -1,7 +1,10 @@
 // The factions that field packs, and what keeps a site, a lair and the way to a boss.
-import type { MonsterKind } from '../../content/roster';
+import { type MonsterKind, isBuilt } from '../../content/roster';
 import type RNG from '../../core/rng';
+import { BOSS_LOOK, encounterById, pairOf } from '../encounters';
+import type { EncounterId } from '../encounters';
 import { AREAS_PER_LAYER } from '../layers';
+import { THREAT } from './threat';
 import type { Stage } from './types';
 
 // The packs a stage can field, by how deep it is: weak things near the
@@ -104,7 +107,17 @@ export function packOf(rng: RNG, f: Faction, cap = Infinity): MonsterKind[] {
 
 // A pack straying on the way to a boss: the Brood Mother's mites in
 // the Marches, the layer's own packs below.
-export function approachPack(rng: RNG, layer: number): MonsterKind[] {
+export function approachPack(
+  rng: RNG,
+  layer: number,
+  bossId?: string,
+  crowded = false,
+): MonsterKind[] {
+  // A boss field's strays are swarms of the small monster of its look's encounter.
+  const pair = pairFor(bossId ? BOSS_LOOK[bossId] : undefined);
+  if (pair) {
+    return packOf(rng, swarmFaction(pair, layer, crowded));
+  }
   if (layer === 0) {
     return packOf(rng, FACTIONS[0]);
   }
@@ -139,6 +152,64 @@ export function lairPack(index: number, layer: number): MonsterKind[] {
     : ['hollowSoldier', 'hollowSoldier', 'hollowSoldier', 'husk', 'husk', 'husk', 'husk'];
 }
 
-// The packs a stage's layer fields at its depth.
-export const factionPool = (stage: Stage): Faction[] =>
-  FACTIONS.filter((f) => f.layer === stage.biome && f.from <= stage.index % AREAS_PER_LAYER);
+/** The two monsters an encounter's area fields, built or stood in for. */
+export interface Pair {
+  large: MonsterKind;
+  small: MonsterKind;
+}
+
+/** The pair of an encounter, or none for an area that has no encounter. */
+export function pairFor(id: EncounterId | undefined): Pair | undefined {
+  if (!id) {
+    return undefined;
+  }
+  const { large, small } = pairOf(encounterById(id), isBuilt);
+  // A stand-in is always built, so these hold; the guard narrows the type.
+  return isBuilt(large) && isBuilt(small) ? { large, small } : undefined;
+}
+
+// Swarm sizes by the small monster's threat: more of the weak, fewer of the strong
+const SWARM_BY_THREAT: readonly [number, number][] = [
+  [6, 12],
+  [6, 12],
+  [4, 8],
+  [3, 5],
+];
+// An area with the Crowded effect holds a quarter more in every swarm
+const CROWDED = 1.25;
+
+function sizeOfSwarm(small: MonsterKind, crowded: boolean): [number, number] {
+  const [lo, hi] = SWARM_BY_THREAT[Math.min(Math.max(THREAT[small], 1), 3)];
+  return crowded ? [Math.round(lo * CROWDED), Math.round(hi * CROWDED)] : [lo, hi];
+}
+
+/** A swarm of the small monster, as a faction a pack can be drawn from. */
+export function swarmFaction(pair: Pair, biome: number, crowded = false): Faction {
+  return { layer: biome, from: 0, kinds: [pair.small], size: sizeOfSwarm(pair.small, crowded) };
+}
+
+/** A large pack: 1 large monster and 2 to 4 small, the large first. */
+export function largeFaction(pair: Pair, biome: number): Faction {
+  return {
+    layer: biome,
+    from: 0,
+    kinds: [pair.large, pair.small, pair.small, pair.small, pair.small],
+    size: [3, 5],
+  };
+}
+
+/** Whether the area's effects make its swarms larger. */
+export const isCrowded = (effects?: readonly string[]): boolean =>
+  effects?.includes('crowded') ?? false;
+
+// The packs a stage's layer fields at its depth: its encounter's swarm and
+// large pack, or for an area with no encounter the layer's table.
+export function factionPool(stage: Stage): Faction[] {
+  const pair = pairFor(stage.encounter);
+  if (pair) {
+    const swarm = swarmFaction(pair, stage.biome, isCrowded(stage.effects));
+    // Swarms twice: waves and mobs draw from this pool, and mostly want swarms.
+    return [swarm, swarm, largeFaction(pair, stage.biome)];
+  }
+  return FACTIONS.filter((f) => f.layer === stage.biome && f.from <= stage.index % AREAS_PER_LAYER);
+}

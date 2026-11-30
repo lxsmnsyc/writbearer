@@ -1,5 +1,6 @@
 // An open fight field: the generator's main build, step by step.
 import type RNG from '../../core/rng';
+import Flow from '../../sim/flow';
 import type { Spot } from '../../sim/nav';
 import { type Keep, layOut, planFor } from '../fields';
 import { dealBosses, leadLastWave } from './bosses';
@@ -11,7 +12,7 @@ import { coverOf, decorOf, layPits, lookOf, scatter } from './looks';
 import { markHunt, placeHorns, refugeesAt } from './objectives';
 import { placePacks } from './packs';
 import { adder, tallFor } from './props';
-import { ensureReachable, navFor } from './reach';
+import { ensureReachable, navFor, rectOf } from './reach';
 import { laySpots } from './spots';
 import type { AreaPlan, Stage } from './types';
 import { layVault } from './vault';
@@ -63,6 +64,9 @@ export function generateField(
     roads: [],
     down: false,
     scale: plan.scale,
+    // Packs read these while the area forms
+    encounter: plan.encounter,
+    effects: plan.effects,
   };
   const add = adder(stage, rng);
   placeExits(stage, add, plan.ahead, exitZ, plan.sides, width * 0.78);
@@ -261,7 +265,21 @@ export function generateField(
       cache,
       ...(stage.reward ? [stage.reward] : []),
       ...(stage.rites ?? []),
+      // The director's spots too: pits must not cut one off from the entrance.
+      ...(stage.spots ?? []),
     ]);
   }
+  dropCutOffSpots(stage);
   return stage;
+}
+
+// Props and traps laid after the spots can seal a pocket. A spot the party
+// cannot walk to from the entrance is dropped.
+function dropCutOffSpots(stage: Stage): void {
+  if (!stage.spots) {
+    return;
+  }
+  const nav = navFor(stage);
+  const flow = new Flow(rectOf(stage), stage.entrance, (x, z) => nav.walkable(x, z));
+  stage.spots = stage.spots.filter((p) => Number.isFinite(flow.at(p)));
 }

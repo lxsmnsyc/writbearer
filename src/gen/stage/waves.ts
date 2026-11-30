@@ -5,8 +5,8 @@ import type { MonsterKind } from '../../content/roster';
 import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
 import { AREAS_PER_LAYER } from '../layers';
+import { leadsElite } from './budget';
 import {
-  ELITE_FROM,
   PACK_DISTANCE,
   THREAT,
   areaBudget,
@@ -84,7 +84,7 @@ export function buildWaves(
       }
     }
     const last = w === count - 1;
-    const led = last && (elite || stage.index >= ELITE_FROM);
+    const led = last && leadsElite(stage.index, elite);
     waves.push({
       kinds,
       from: edge(),

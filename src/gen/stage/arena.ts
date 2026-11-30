@@ -107,7 +107,7 @@ export default function generateArena(
   for (const t of [0.3, 0.45]) {
     const x = width * t;
     const z = entrance.z + (t < 0.4 ? -1 : 1) * rng.range(5, 10);
-    stage.packs.push({ kinds: approachPack(rng, biome), x, z, elite: -1 });
+    stage.packs.push({ kinds: approachPack(rng, biome, bossId), x, z, elite: -1 });
   }
   ensureReachable(stage, [boss, exit]);
   return stage;
