@@ -81,7 +81,7 @@ test('a run is saved as it enters the first area, and can be continued after a r
   await page.goto('/');
   const resume = titlePanel(page).getByRole('button', { name: /Continue the last run/ });
   await expect(resume).toContainText('Seed ASHEN');
-  await expect(resume).toContainText('The Marches, area 1');
+  await expect(resume).toContainText('The outskirts and the approach, area 1');
   await resume.click();
   await expect(titlePanel(page)).toBeHidden();
   const party = page.getByRole('navigation', { name: 'Party' });
