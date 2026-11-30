@@ -58,21 +58,23 @@ The Church did not stay pure. Centuries underground, beside the body, wore it do
 
 ## Why the citizen keeps going deeper
 
-The journey goes down. Each phase is a layer of the Hollow.
+The journey goes down, in four phases. Each phase has its own area themes. See [phases](17-phases.md).
 
-| Phase | Layer | Biome |
+| Phase | Setting | Draws on |
 |---|---|---|
-| 1 | The Marches | The surface near the rim: forest roads, burned villages. |
-| 2 | The Rift Road | Paths cut into the chasm walls. |
-| 3 | The Drowned Undercroft | Flooded caverns and old cellars under the city. |
-| 4 | The Sunken Crown | The ruins of the old capital. |
+| 1 | The outskirts and the approach: the surface, up to the rim of the Hollow. | The Marches |
+| 2 | The exterior of the capital: the chasm walls and the necropolis outside the city walls. | The Rift Road |
+| 3 | The interior of the capital: the streets, cellars and cloisters inside the walls. | The Drowned Undercroft, the outer Sunken Crown |
+| 4 | The center of the capital: the palace and the cathedral over the tomb. | The Sunken Crown |
+
+The four old layers are no longer phases. Their monsters, bosses and looks are the material of the area themes.
 
 Reasons to go deeper:
 
 1. **The pull.** The citizen feels drawn downward. Their dreams grow clearer with each layer.
 2. **The Blight.** The Guild says it rises every day and the surface will fall if the Writ does not arrive.
 3. **No way back.** Paths collapse behind the party. Turning back voids the contract, and the mercs leave.
-4. **The Guild's pay.** Wages are paid only at Waystations, the Guild posts at the top of each layer. The vault is the Guild's strongbox there.
+4. **The Guild's pay.** Wages are paid only at Waystations, the Guild posts at the top of phases 2 to 4. The vault is the Guild's strongbox there.
 5. **A promised reward.** The Guild promises each background something: a pardon, a fortune, a title, a cure. Every promise is a lie.
 6. **Earlier bearers.** The party finds their remains on the way down, each holding the same Writ.
 
@@ -96,7 +98,7 @@ Each clue is true from the start. The player only understands them at the end.
 
 ### The reveal
 
-- The last node of the Sunken Crown is the Creditor's tomb.
+- The last node of phase 4 is the Creditor's tomb. See [phases](17-phases.md#phase-4-and-the-tomb).
 - The seal breaks. The citizen becomes the Creditor.
 - From this point the player cannot move or act. The Creditor is run by the AI.
 - The player can still open a merc from its plate or number key to inspect it, as at any time in the game. Nothing else.
@@ -141,9 +143,9 @@ His regalia lies scattered across the Hollow:
 
 | Piece | Where | What it gives in the final fight |
 |---|---|---|
-| The Signet | An event or elite in phase 2 | The ghost appears. At the start of the fight he binds the Creditor for a few seconds. |
-| The Scepter | An event or elite in phase 3 | Every 30 seconds he casts a seal that stuns the Creditor. Mercs deal more damage to it while it is sealed. |
-| The Crown | An elite or hidden node in phase 4 | He frees one merc the Creditor has taken over, returning it to the party's side. |
+| The Signet | An event, or the elite of a Siege Lines area, in phase 2 | The ghost appears. At the start of the fight he binds the Creditor for a few seconds. |
+| The Scepter | An event, or the elite of a Barracks area, in phase 3 | Every 30 seconds he casts a seal that stuns the Creditor. Mercs deal more damage to it while it is sealed. |
+| The Crown | The elite of a Throne Halls area, or a hidden node, in phase 4 | He frees one merc the Creditor has taken over, returning it to the party's side. |
 
 - Each piece is a heavy item in the citizen's pack. Carrying it costs weight for the whole journey.
 - Thieves can steal a piece. The vault keeps it safe only between phases.

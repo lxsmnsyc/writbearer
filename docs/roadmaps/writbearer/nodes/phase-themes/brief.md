@@ -1,7 +1,7 @@
 ---
 id: phase-themes
 title: Design the four phases and their area themes
-status: active
+status: done
 priority: must
 type: docs
 outline: false

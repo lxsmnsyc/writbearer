@@ -7,7 +7,7 @@ Draft. New monsters, mini-bosses and bosses, so that no two runs meet the same H
 - Each layer fields at least six kinds of monster, from at least two factions.
 - Every enemy type in the enemies table has at least one monster. Today only the plain, weak, healer and assassin types do.
 - Each monster asks the player to change a toggle, a stance, a merc or gear. A monster that asks nothing is cut.
-- A run meets one boss per layer, rolled from a pool of three. With four layers, that gives 81 boss orders.
+- A run meets one boss in each of phases 1 to 3, rolled from a pool of four. That gives 64 boss orders. Phase 4 ends at the Creditor and has no other boss. See [phases](17-phases.md#bosses).
 - Mini-bosses lead the gauntlets, so a fight area can end on a named enemy instead of a pack.
 - Names are titles, as the lore asks. No personal names.
 
@@ -159,7 +159,15 @@ In the game so far (`src/content/minibosses.ts`):
 
 ## Bosses
 
-Each layer rolls its boss from a pool of three, from the `map` stream. The layer map shows the boss's name from the start, so the player can prepare for it. Endless mode rolls from all twelve.
+Each of phases 1 to 3 rolls its boss from a pool of four, from the `map` stream. The layer map shows the boss's name from the start, so the player can prepare for it. Phase 4 has no boss before the Creditor. Endless mode rolls from all twelve. [Phases](17-phases.md#bosses) says why each boss fits its phase.
+
+| Phase | Boss pool |
+|---|---|
+| 1 | The Brood Mother, the Drowned Reeve, the Lantern-Eater, the Abbess |
+| 2 | The Gatekeeper, the Siege Crew, the Bridge-Warden, the Ossuary Bishop |
+| 3 | The Drowned Choir, the Hollowed Saint, the Usurper, the Faceless Regent |
+
+The tables below group the bosses by the old layer they were designed for. The pools above decide where each one fights.
 
 Every boss follows the rules the current four follow:
 
@@ -203,7 +211,7 @@ Every boss follows the rules the current four follow:
 
 ### What the engine needs
 
-- **Rolled bosses:** a boss pool per layer, picked from the `map` stream and shown on the map.
+- **Rolled bosses:** a boss pool per phase, 1 to 3, picked from the `map` stream and shown on the map.
 - **Field changes:** rising water, falling floor sections and darkness, as zones and warnings that change over a fight.
 - **Linked units:** health shared between units, and units that must die together.
 - **Mind control:** a merc fighting for the other side for a while. The Creditor's final fight already turns mercs.

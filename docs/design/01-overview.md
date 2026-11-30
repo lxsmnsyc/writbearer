@@ -65,12 +65,12 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 
 ## Run length
 
-Target: 60 to 75 minutes for a full run.
+Target: 60 to 90 minutes for a full run. A roguelike run, not a Diablo 2 run of days. Endless mode is the long play. See [phases](17-phases.md) for the four phases and their area themes.
 
 | Part | Count | Time |
 |---|---|---|
-| Phases | 4. The last one ends at the capital with the final boss. | |
-| Nodes visited per phase | 8 | 15 to 18 minutes per phase |
+| Phases | 4. Phases 1 to 3 end at a boss. Phase 4 ends at the Creditor's tomb. | |
+| Nodes visited per phase | 8. fit-final may set 10. | 15 to 22 minutes per phase |
 | Combat stage | 60% of nodes | 1.5 to 3 minutes each |
 | Other nodes | 40% of nodes | about 1 minute each, with menus |
 
