@@ -13,7 +13,7 @@ import {
   REWARD_NAME,
 } from '../../gen/graph';
 import { MINI_BOSSES } from '../../content/minibosses';
-import { MONSTERS } from '../../content/roster';
+import { templateOf } from '../../content/roster';
 import { type BonusState, SWIFT_TIME } from '../bonus';
 import { type AreaScore, PHASE_NAME, type Phase } from '../director';
 import type GameState from './state';
@@ -66,7 +66,7 @@ export function objectiveStatus(g: GameState): {
     if (group) {
       group.count++;
     } else {
-      coming.push({ kind, name: MONSTERS[kind].job.name, count: 1 });
+      coming.push({ kind, name: templateOf(kind)?.job.name ?? kind, count: 1 });
     }
   }
   const mutators = (here(g)?.mutators ?? []).map((m) => ({

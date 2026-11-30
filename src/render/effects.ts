@@ -7,7 +7,7 @@ import type Unit from '../sim/unit';
 import { EventPriority } from '../core/event-emitter';
 import { type Pt, blob, fillPoly, hex, pt, quad } from './draw';
 import { C } from './palette';
-import { isCrawler, look } from './rig';
+import { baseKind, isCrawler, look, monsterLookOf, paperColor } from './rig';
 import type { Views } from './view';
 
 interface Decal {
@@ -80,6 +80,10 @@ export function bodyColor(u: Unit): string {
   }
   if (u.side === Side.Ward) {
     return C.cloth;
+  }
+  // A new monster is the paper of its look
+  if (monsterLookOf(u.kind)) {
+    return paperColor(u.kind, C);
   }
   if (
     u.kind === 'penitent' ||
@@ -185,7 +189,7 @@ export class Effects {
         this.dismember(u, event.killer);
       } else {
         // The body falls where it stood and bleeds out under itself.
-        this.stain(u.x, u.z, POOL[u.kind] ?? 0.5, C.blood);
+        this.stain(u.x, u.z, POOL[baseKind(u.kind)] ?? 0.5, C.blood);
       }
     });
   }
@@ -258,7 +262,7 @@ export class Effects {
     const dx = killer ? u.x - killer.x : 0;
     const dz = killer ? u.z - killer.z : 0;
     const d = Math.hypot(dx, dz) || 1;
-    this.stain(u.x, u.z, u.kind === 'crawler' ? 0.9 : 0.75, C.blood);
+    this.stain(u.x, u.z, baseKind(u.kind) === 'crawler' ? 0.9 : 0.75, C.blood);
     const color = bodyColor(u);
     const fling = (kind: Piece['kind'], c = color): void => {
       this.pieces.push({

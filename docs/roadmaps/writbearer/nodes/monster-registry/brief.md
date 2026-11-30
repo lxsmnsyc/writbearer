@@ -1,7 +1,7 @@
 ---
 id: monster-registry
 title: One module per new monster, registered in one place
-status: active
+status: done
 priority: must
 type: refactor
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 473848
 owns:
   - src/content/monsters/defs/**
   - src/content/monsters/stats.ts

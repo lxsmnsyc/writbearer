@@ -3,7 +3,7 @@
 import type { JobKind } from './jobs';
 
 export type { Template } from './jobs';
-export { MONSTERS, type MonsterKind } from './monsters/table';
+export { type BuiltKind, isBuilt, MONSTERS, type MonsterKind, templateOf } from './monsters/table';
 
 /** The bearer, or a merc job. */
 export type MercKind = 'bearer' | JobKind;

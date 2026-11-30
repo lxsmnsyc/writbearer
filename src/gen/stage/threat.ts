@@ -1,8 +1,10 @@
 // What each monster costs from an area's threat budget.
-import type { MonsterKind } from '../../content/roster';
+import { MONSTER_DEFS } from '../../content/monsters/defs';
+import { PAIR_KINDS } from '../../content/monsters/defs/kinds';
+import type { BuiltKind, MonsterKind } from '../../content/roster';
 
-// Threat each monster costs from a stage's budget. An elite costs more.
-export const THREAT: Record<MonsterKind, number> = {
+// Threat each built monster costs from a stage's budget. An elite costs more.
+const BUILT_THREAT: Record<BuiltKind, number> = {
   mite: 1,
   husk: 1,
   crawler: 2,
@@ -32,5 +34,23 @@ export const THREAT: Record<MonsterKind, number> = {
   whisperer: 4,
   skulker: 5,
 };
+
+const isComplete = (t: Partial<Record<MonsterKind, number>>): t is Record<MonsterKind, number> =>
+  PAIR_KINDS.every((kind) => t[kind] !== undefined);
+
+// The new monsters' threat comes from their defs. An unbuilt kind costs
+// nothing here, since it is never placed in a pack.
+function threatTable(): Record<MonsterKind, number> {
+  const table: Partial<Record<MonsterKind, number>> = { ...BUILT_THREAT };
+  for (const kind of PAIR_KINDS) {
+    table[kind] = MONSTER_DEFS.get(kind)?.threat ?? 0;
+  }
+  if (!isComplete(table)) {
+    throw new Error('THREAT misses a kind');
+  }
+  return table;
+}
+
+export const THREAT: Record<MonsterKind, number> = threatTable();
 
 export default THREAT;

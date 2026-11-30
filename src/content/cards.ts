@@ -6,7 +6,8 @@ import type { StatusDef } from '../sim/status';
 import { DREAD, POISON } from '../sim/statuses';
 import { DamageFlags, DamagePriority, Element, Race, ValuePriority } from '../sim/types';
 import type Unit from '../sim/unit';
-import type { MonsterKind } from './roster';
+import { MONSTER_DEFS } from './monsters/defs';
+import type { BuiltKind } from './monsters/table';
 
 // Monster cards and gems, from the items design. Each monster kind drops
 // its card; bosses drop trade-off cards. A card or gem goes into a free
@@ -54,7 +55,7 @@ const HEAD = [ItemType.Head];
 const BODY = [ItemType.Body];
 const ACCESSORY = [ItemType.Accessory];
 
-const card = (monster: MonsterKind, name: string, level: number, socket: Socketable): ItemBase => ({
+const card = (monster: BuiltKind, name: string, level: number, socket: Socketable): ItemBase => ({
   id: `${monster}Card`,
   name: `${name} Card`,
   type: ItemType.Card,
@@ -66,7 +67,7 @@ const card = (monster: MonsterKind, name: string, level: number, socket: Socketa
 
 /** Each monster kind's card, by the kind that drops it. */
 // The Creditor drops nothing: the run ends with it.
-export const CARD_BY_MONSTER: Record<Exclude<MonsterKind, 'creditor'>, ItemBase> = {
+export const CARD_BY_MONSTER: Record<Exclude<BuiltKind, 'creditor'>, ItemBase> = {
   mite: card('mite', 'Mite', 1, {
     fits: ACCESSORY,
     describe: '+3 AGI.',
@@ -253,11 +254,18 @@ export const BONUS_CARDS: readonly ItemBase[] = [
   gem('healingCard', 'Healing Card', '+1 to Heal.', [{ spell: 'heal', rank: 1 }]),
 ];
 
+// The cards of the new monsters, by kind, from their defs.
+const DEF_CARDS: readonly ItemBase[] = [...MONSTER_DEFS.values()].map((def) => def.card);
+
 export const CARDS: readonly ItemBase[] = [
   ...Object.values(CARD_BY_MONSTER),
+  ...DEF_CARDS,
   ...GEMS,
   ...BONUS_CARDS,
 ];
 
 /** A monster's card by its kind, for any unit's kind. */
-export const CARD_OF: ReadonlyMap<string, ItemBase> = new Map(Object.entries(CARD_BY_MONSTER));
+export const CARD_OF: ReadonlyMap<string, ItemBase> = new Map([
+  ...Object.entries(CARD_BY_MONSTER),
+  ...[...MONSTER_DEFS.values()].map((def): [string, ItemBase] => [def.kind, def.card]),
+]);

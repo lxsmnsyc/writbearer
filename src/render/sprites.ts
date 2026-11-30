@@ -1,5 +1,4 @@
 import {
-  type Kind,
   type Palette,
   type Part,
   type Projected,
@@ -573,7 +572,7 @@ function sheetOf(l: Look, C: Palette): Sheet {
 }
 
 /** The kinds drawn from sprites: the bearer, the mercs and the refugees. */
-export const isSprited = (kind: Kind): boolean =>
+export const isSprited = (kind: string): boolean =>
   kind === 'bearer' || kind === 'refugee' || isJobLook(kind);
 
 /** What a party figure looks like: its body and what it carries. */

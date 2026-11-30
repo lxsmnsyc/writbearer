@@ -1,7 +1,7 @@
 ---
 name: monster-def
-version: 1
-status: draft
+version: 2
+status: frozen
 audience: internal
 approved:
 defined_by: monster-registry
@@ -99,6 +99,114 @@ monster-registry creates the nine empty group files in both registries. Its cont
 
 `test/content/monster-defs.test.ts`: every def in `MONSTER_DEFS` spawns through `spawnMonster`, has a card, a bestiary entry, a compendium slot and a look; its stats sit in its phase's band for its size; its kind is in PAIR_KINDS.
 
+## Version 2, as shipped
+
+Where this section and the sections above differ, this section holds.
+
+Replaces `contracts/monster-def.md` v1 as shipped. Changes from v1: `isBuilt` lives in `table.ts`; `paper` is `keyof Palette`; `draw` takes `RigParts`; group files default-export arrays; `monsterCard`, `isBuiltKind`, `isPairKind`, `bestiaryOf`, `baseKind` and `monsterLookOf` are new.
+
+```ts
+// src/content/monsters/stats.ts
+export interface PhaseStats {
+  hp: number;
+  attack: [number, number]; // per hit, before armor (doc 18 "Attack per hit")
+  armor: number;
+  accuracy: number;
+  evasion: number;
+  mana?: number;
+}
+// Health and attack equal `s` at any level. Armor, accuracy and evasion are flat
+// modifiers; accuracy and evasion still add the unit's level, and soft defense
+// still grows with it, until monster-stats makes spawn ignore level.
+export function fixedStats(
+  s: PhaseStats,
+  rest: Omit<Template, 'job' | 'base' | 'weapon'> & { name: string; range: Range },
+): Template;
+export type Band = readonly [number, number];
+export interface StatBand { hp: Band; attack: Band; armor: Band; accuracy: Band; evasion: Band }
+export const STAT_BANDS: readonly { small: StatBand; large: StatBand }[]; // by phase 0 to 3
+
+// src/content/monsters/defs/types.ts
+export type Size = 'large' | 'small';
+export interface MonsterDef {
+  kind: PairKind;
+  name: string;
+  phase: 0 | 1 | 2 | 3;
+  size: Size;
+  faction: 'blight' | 'drowned' | 'church' | 'guard' | 'hollowed';
+  template: Template; // built with fixedStats
+  threat: number; // small: 1 swarm kind, 2 the rest, 3 soldier kind; large: 8
+  card: ItemBase; // built with monsterCard
+  bestiary: BestiaryEntry;
+  icon: IconName;
+  steps?: readonly SpawnStep[]; // run after SPAWN_STEPS and AREA_SPAWN_STEPS
+}
+
+// src/content/monsters/defs/kinds.ts
+export const PAIR_KINDS: readonly [/* the 44 ids, by group, as in v1 */];
+export type PairKind = (typeof PAIR_KINDS)[number];
+export const isPairKind: (kind: string) => kind is PairKind;
+
+// src/content/monsters/defs/card.ts (default export; `monsterCard` from defs/index)
+export default function monsterCard(
+  kind: PairKind,
+  name: string,
+  level: number,
+  socket: Socketable,
+): ItemBase; // id `${kind}Card`
+
+// src/content/monsters/defs/{p1a,p1b,p2a,p2b,p3a,p3b,p4a,p4b,moth}.ts
+//   each: export default DEFS: readonly MonsterDef[]
+// src/content/monsters/defs/index.ts
+export const MONSTER_DEFS: ReadonlyMap<PairKind, MonsterDef>;
+
+// src/content/monsters/table.ts (re-exported by roster.ts)
+export type BuiltKind = keyof typeof MONSTERS;
+export type MonsterKind = BuiltKind | PairKind;
+export const isBuiltKind: (kind: string) => kind is BuiltKind;
+export function isBuilt(kind: string): kind is MonsterKind; // in MONSTERS or MONSTER_DEFS
+export function templateOf(kind: MonsterKind): Template | undefined; // undefined for an unbuilt PairKind
+// src/content/bestiary.ts
+export function bestiaryOf(kind: MonsterKind): BestiaryEntry | undefined;
+
+// src/render/looks/monsters/types.ts
+export interface RigParts {
+  parts: Part[]; // push the added shape; `depth` places it before the sort
+  proj: (p: V3) => Projected;
+  sk: Skeleton; // not what a crawler base draws: use proj
+  C: Palette;
+  color: string; // paper color, white while flashing
+  flash: boolean;
+}
+export interface MonsterLook {
+  base: Kind; // a skeleton or crawler figure; not hornPost or drownedBell
+  size: number;
+  hitFraction: number;
+  paper?: keyof Palette; // skeleton bases only
+  draw?: (parts: RigParts, u: RigUnit, time: number) => void;
+}
+// src/render/looks/monsters/{p1a,...,moth}.ts
+//   each: export default LOOKS: readonly (readonly [PairKind, MonsterLook])[]
+// src/render/looks/monsters/index.ts
+export const MONSTER_LOOKS: ReadonlyMap<PairKind, MonsterLook>;
+
+// src/render/rig.ts
+export type FigureKind = Kind | PairKind;
+export const monsterLookOf: (kind: string) => MonsterLook | undefined;
+export const baseKind: (kind: string) => string; // the look's base, or the kind
+```
+
+Behavior:
+
+- `MONSTERS` keeps its keys and order. `templateOf`, `THREAT` (`src/gen/stage/threat.ts`), `CARDS` and `CARD_OF`, `bestiaryOf`, `MONSTER_ORDER` (new kinds last, in PAIR_KINDS order), `iconOr`, and the rig and effects read `MONSTER_DEFS` and `MONSTER_LOOKS` for kinds they do not list. A pairs node adds no line outside its own group files.
+- An unbuilt PairKind has no template, `isBuilt` is false, `spawnMonster` throws for it, and `THREAT` gives 0. `pairOf` gives a stand-in.
+- A def with no look under the same kind throws "No figure for unit kind" when drawn.
+- A look is drawn as its base figure at the look's size, then `draw` runs before the pieces are sorted.
+- Defs import nothing from `src/render`; look files import only types from `../../rig`.
+
+Contract tests: `test/content/monster-defs.test.ts` (every def spawns, has a card, bestiary entry, compendium slot and look, sits in its band for hp, attack and armor) and `test/content/monster-def-example.test.ts` (the worked example).
+
 ## Changes
 
 - v1: initial.
+- v2 (2026-11-30, monster-registry): `isBuilt` lives in `table.ts`; group files are arrays and look tuples; `MonsterLook.paper` is `keyof Palette`; `draw` takes `RigParts`; `monsterCard` added; looks import only types from the rig.

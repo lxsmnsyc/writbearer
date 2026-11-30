@@ -1,7 +1,7 @@
 // The packs placed on a field.
 import type { Affix } from '../../content/affixes';
 import type { MiniBossId } from '../../content/minibosses';
-import { MONSTERS, type MonsterKind } from '../../content/roster';
+import { type MonsterKind, templateOf } from '../../content/roster';
 import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
 import { Range } from '../../sim/types';
@@ -56,7 +56,7 @@ export { monsterLevel } from './level';
 export { THREAT } from './threat';
 
 // Whether a kind of monster shoots
-export const shoots = (kind: MonsterKind): boolean => MONSTERS[kind].job.range === Range.Ranged;
+export const shoots = (kind: MonsterKind): boolean => templateOf(kind)?.job.range === Range.Ranged;
 
 // Packs never stand this close to the entrance, so a stage does not open in a fight.
 export const PACK_DISTANCE = 13;

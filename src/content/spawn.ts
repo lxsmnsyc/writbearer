@@ -12,7 +12,9 @@ import { job, stats } from './jobs/stats';
 import { contextOf } from '../game/area-spawn';
 import { AREA_SPAWN_STEPS } from '../game/spawn-steps';
 import { SPAWN_STEPS } from './monsters/spawn-steps';
-import { MONSTERS, type MonsterKind } from './monsters/table';
+import { MONSTER_DEFS } from './monsters/defs';
+import { isPairKind } from './monsters/defs/kinds';
+import { MONSTERS, type MonsterKind, templateOf } from './monsters/table';
 import { applyTraits } from './traits';
 
 // The bearer cannot fight. Its stats only decide how much it can take.
@@ -166,7 +168,11 @@ export function spawnMonster(
   z: number,
   options: { elite?: boolean; name?: string; modifiers?: readonly Modifier[] } = {},
 ): Unit {
-  const t: Template = MONSTERS[kind];
+  const t = templateOf(kind);
+  // An unbuilt PairKind has no template and never spawns (pairOf gives a stand-in).
+  if (!t) {
+    throw new Error(`No monster built for kind "${kind}"`);
+  }
   // Never inside something solid or shut in among it, where nothing could
   // reach it.
   const at = sim.nav?.free(x, z) ?? { x, z };
@@ -197,6 +203,10 @@ export function spawnMonster(
   const ctx = contextOf(sim);
   for (const step of AREA_SPAWN_STEPS) {
     step(unit, ctx, sim);
+  }
+  // Then the monster's own steps, when it is a registered def.
+  for (const step of (isPairKind(kind) ? MONSTER_DEFS.get(kind)?.steps : undefined) ?? []) {
+    step(unit, t, sim);
   }
   return unit;
 }

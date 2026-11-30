@@ -1,4 +1,6 @@
 import type { ComponentProps, JSX } from 'solid-js';
+import { MONSTER_DEFS } from '../content/monsters/defs';
+import { isPairKind } from '../content/monsters/defs/kinds';
 import GiAnkh from '~icons/game-icons/ankh';
 import GiAnvil from '~icons/game-icons/anvil';
 import GiAnvilImpact from '~icons/game-icons/anvil-impact';
@@ -268,5 +270,9 @@ export type IconName = keyof typeof ICONS;
 export const isIconName = (name: string): name is IconName => Object.hasOwn(ICONS, name);
 
 /** The icon by a name from the game, such as a unit's kind, or a fallback. */
-export const iconOr = (name: string, fallback: IconName): IconName =>
-  isIconName(name) ? name : fallback;
+export const iconOr = (name: string, fallback: IconName): IconName => {
+  if (isIconName(name)) {
+    return name;
+  }
+  return (isPairKind(name) ? MONSTER_DEFS.get(name)?.icon : undefined) ?? fallback;
+};

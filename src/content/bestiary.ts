@@ -1,5 +1,7 @@
 import { Element, Race } from '../sim/types';
-import type { MonsterKind } from './roster';
+import { MONSTER_DEFS } from './monsters/defs';
+import type { BuiltKind, MonsterKind } from './monsters/table';
+import { isBuiltKind } from './monsters/table';
 
 // What the compendium says of each monster once it is beaten: who it was,
 // and how it fights. The lore's truth is in it from the first run, though
@@ -13,7 +15,7 @@ export interface BestiaryEntry {
   how: string;
 }
 
-export const BESTIARY: Record<MonsterKind, BestiaryEntry> = {
+export const BESTIARY: Record<BuiltKind, BestiaryEntry> = {
   mite: {
     who: 'A crawler not yet grown. The Blight lays them where the ground is thin over the Hollow.',
     how: 'Quick and frail, in threes. Its bites build up Poison.',
@@ -123,6 +125,14 @@ export const BESTIARY: Record<MonsterKind, BestiaryEntry> = {
     how: 'Wakes in the bearer’s body. Every merc dead over the run makes it stronger, and the untorn dead rise for it. It drinks the bearer’s potions.',
   },
 };
+
+/** A monster's entry: from BESTIARY, or from its def for a new kind. */
+export function bestiaryOf(kind: MonsterKind): BestiaryEntry | undefined {
+  if (isBuiltKind(kind)) {
+    return BESTIARY[kind];
+  }
+  return MONSTER_DEFS.get(kind)?.bestiary;
+}
 
 export const RACE_NAME: Record<Race, string> = {
   [Race.Human]: 'Human',
