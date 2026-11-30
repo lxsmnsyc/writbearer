@@ -1,7 +1,7 @@
 ---
 id: boss-stats
 title: Fixed stats for the bosses and the Creditor
-status: todo
+status: active
 priority: must
 type: feature
 story:

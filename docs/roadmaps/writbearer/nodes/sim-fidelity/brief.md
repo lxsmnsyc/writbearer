@@ -1,7 +1,7 @@
 ---
 id: sim-fidelity
 title: Run sim that protects the bearer, heals as the game does and traces every loss
-status: todo
+status: active
 priority: must
 type: feature
 story:

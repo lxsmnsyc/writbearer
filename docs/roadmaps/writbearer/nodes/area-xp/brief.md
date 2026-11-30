@@ -1,7 +1,7 @@
 ---
 id: area-xp
 title: One level per fight area, and depth from phase and column
-status: todo
+status: active
 priority: must
 type: feature
 story:
