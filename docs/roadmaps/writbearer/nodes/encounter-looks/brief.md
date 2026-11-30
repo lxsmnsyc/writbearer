@@ -1,7 +1,7 @@
 ---
 id: encounter-looks
 title: Encounter looks and the Ruins layout
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 345000
 owns:
   - src/gen/stage/looks.ts
   - src/gen/ruins.ts

@@ -3,6 +3,7 @@ import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
 import { OUT } from './exits';
 import { KEEP_ENTRANCE, KEEP_EXIT } from './field';
+import { bossLook, coverOf, decorOf, scatter } from './looks';
 import { approachPack } from './packs';
 import { adder, tallFor } from './props';
 import { ensureReachable } from './reach';
@@ -67,7 +68,9 @@ export default function generateArena(
 
   // Sparse cover: something to put between the bearer and a charge, never
   // enough to wall it in.
-  const tall = tallFor(biome);
+  // The boss fights in the look of its encounter, if doc 17 names one.
+  const look = bossLook(bossId);
+  const tall = look ? coverOf(look, biome) : tallFor(biome);
   const clearOf = (x: number, z: number): boolean =>
     Math.hypot(x - entrance.x, z - entrance.z) > KEEP_ENTRANCE &&
     Math.hypot(x - boss.x, z - boss.z) > BOSS_CLEAR &&
@@ -85,6 +88,21 @@ export default function generateArena(
       add('rubble', x, z).r = rng.range(0.35, 0.6);
     }
     solids.push({ x, z });
+  }
+  if (look) {
+    // The encounter's other scenery, in the same open ground
+    const decor = decorOf(look).filter((k) => k !== tall && k !== 'rubble');
+    scatter(add, decor, () => {
+      for (let tries = 0; tries < 30; tries++) {
+        const x = rng.range(3, width - 3);
+        const z = rng.range(3, depth - 3);
+        if (clearOf(x, z) && solids.every((o) => Math.hypot(o.x - x, o.z - z) >= 4)) {
+          solids.push({ x, z });
+          return { x, z };
+        }
+      }
+      return null;
+    });
   }
   for (const t of [0.3, 0.45]) {
     const x = width * t;

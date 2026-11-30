@@ -7,6 +7,7 @@ import { collapseFor } from './collapse';
 import { beyond, placeExits } from './exits';
 import { layGround } from './ground';
 import { layTrapField } from './hazards';
+import { coverOf, decorOf, layPits, lookOf, scatter } from './looks';
 import { markHunt, placeHorns, refugeesAt } from './objectives';
 import { placePacks } from './packs';
 import { adder, tallFor } from './props';
@@ -69,13 +70,15 @@ export function generateField(
 
   // The ground plan: islands of trees, walled chambers or halls, or islands
   // over the chasm. See fields.ts.
-  stage.layout = planFor(rng, biome);
+  // An encounter sets the plan, density and cover; an area with none keeps its layer's.
+  const look = lookOf(plan.encounter);
+  stage.layout = look ? look.layout : planFor(rng, biome);
   const keep: Keep[] = [
     { ...entrance, r: KEEP_ENTRANCE },
     ...stage.exits.map((e) => ({ x: e.x, z: e.z, r: KEEP_EXIT })),
   ];
-  const ground = layOut(rng, stage.layout, size, keep);
-  const tall = tallFor(biome);
+  const ground = layOut(rng, stage.layout, size, keep, look?.density);
+  const tall = look ? coverOf(look, biome) : tallFor(biome);
   for (const t of ground.trees) {
     add(tall, t.x, t.z);
   }
@@ -103,6 +106,11 @@ export function generateField(
     }
     return nav.free((x0 + x1) / 2, depth / 2, size);
   };
+  // Burial pits are chasm cells, laid before the way is checked.
+  if (look?.props.includes('pit')) {
+    layPits(stage, rng, () => spot(6, width - 6, 3, 3));
+    nav = navFor(stage);
+  }
   // The Church's site and the lair stand on opposite halves of the field.
   const half = width / 2;
   const siteFirst = rng.chance(0.5);
@@ -152,9 +160,25 @@ export function generateField(
     stage.recruit = { x: camp.x + 1, z: camp.z };
   }
   // Pikes and gibbets along the way: the Church's offerings.
-  for (let i = 0; i < 6; i++) {
-    const s = spot(8, width - 6, 0.5, 0.5);
-    add(rng.chance(0.6) ? 'pike' : 'gibbet', s.x, s.z);
+  if (look) {
+    // Over a chasm, scenery keeps to the islands, never on a narrow bridge.
+    const chasm = stage.chasm ?? [];
+    const onIsland = (p: Spot): boolean =>
+      chasm.every((c) => Math.hypot(c.x - p.x, c.z - p.z) > 2.5);
+    scatter(add, decorOf(look, stage.layout), () => {
+      for (let tries = 0; tries < 20; tries++) {
+        const p = spot(8, width - 6, 0.5, 0.5);
+        if (onIsland(p)) {
+          return p;
+        }
+      }
+      return null;
+    });
+  } else {
+    for (let i = 0; i < 6; i++) {
+      const s = spot(8, width - 6, 0.5, 0.5);
+      add(rng.chance(0.6) ? 'pike' : 'gibbet', s.x, s.z);
+    }
   }
 
   ensureReachable(stage, [
@@ -172,7 +196,7 @@ export function generateField(
     const path = nav.path(entrance, e).filter((_, k, all) => k % 3 === 0 || k === all.length - 1);
     return [entrance, ...path, e, beyond(e)];
   });
-  layGround(stage, rng, nav, keep);
+  layGround(stage, rng, nav, keep, look);
   stage.spots = laySpots(stage, rng, nav, keep);
   const road = stage.roads[0];
   // A pack watches the narrowest point of the way, halfway along the road.

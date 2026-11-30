@@ -2,7 +2,9 @@
 import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
 import { layerIndexOf } from '../layers';
+import { coverOf, phaseLook } from './looks';
 import { type Ahead, type ExitSide, beyond, onRoads, placeExits } from './exits';
+import type { EncounterLook } from '../encounters/types';
 import { type Add, type PropKind, adder, tallFor } from './props';
 import type { AreaPlan, Stage } from './types';
 
@@ -42,8 +44,15 @@ export function smallField(
 }
 
 // Trees or pillars round a small field's edge, off the roads and its place.
-export function edgeTrees(stage: Stage, add: Add, rng: RNG, place: Spot): void {
-  const tall = tallFor(stage.biome);
+export function edgeTrees(
+  stage: Stage,
+  add: Add,
+  rng: RNG,
+  place: Spot,
+  look?: EncounterLook,
+): void {
+  // Camps, Events and Towns pass their phase's first encounter's look.
+  const tall = look ? coverOf(look, stage.biome) : tallFor(stage.biome);
   for (let i = 0; i < 16; i++) {
     const x = rng.range(1.5, stage.width - 1.5);
     const z = rng.chance(0.5) ? rng.range(1, 3.5) : rng.range(stage.depth - 3.5, stage.depth - 1);
@@ -129,7 +138,7 @@ export function generateTown(
     add('campfire', well.x + 2, well.z + 3.4);
     stage.recruit = { x: well.x + 3, z: well.z + 3.8 };
   }
-  edgeTrees(stage, add, rng, { x: well.x, z: well.z });
+  edgeTrees(stage, add, rng, { x: well.x, z: well.z }, phaseLook(biome));
   return stage;
 }
 
@@ -153,7 +162,7 @@ export function generateCamp(
   if (hires) {
     stage.recruit = { x: fire.x + 1, z: fire.z + 0.6 };
   }
-  edgeTrees(stage, add, rng, fire);
+  edgeTrees(stage, add, rng, fire, phaseLook(biome));
   return stage;
 }
 
@@ -177,6 +186,6 @@ export function generateEvent(
     const a = scene.length > 1 ? (-0.7 + (1.4 * i) / (scene.length - 1)) * Math.PI : 0;
     add(kind, at.x + Math.cos(a) * 2.2, at.z + Math.sin(a) * 2.2);
   });
-  edgeTrees(stage, add, rng, at);
+  edgeTrees(stage, add, rng, at, phaseLook(biome));
   return stage;
 }

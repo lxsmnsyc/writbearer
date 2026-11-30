@@ -1,5 +1,6 @@
 import type RNG from '../core/rng';
 import type { Spot } from '../sim/nav';
+import ruins from './ruins';
 
 // The ground plans of open fight areas, after Aghanim's Labyrinth's rooms:
 // square, crossed from a corner to the far edge, and never cut in two.
@@ -11,10 +12,15 @@ import type { Spot } from '../sim/nav';
 //   wall. The Rift Road.
 // - Bridges: islands over the chasm, joined by narrow bridges, with one more
 //   bridge than needed. The Rift Road.
+// - Ruins: loose shells of house walls on open ground with streets between
+//   them. Eight encounters use it (doc 17).
 // - Halls: rooms in a grid, a doorway between each two, pillars inside. The
 //   Undercroft and the Sunken Crown.
 
-export type Plan = 'grove' | 'cavern' | 'bridges' | 'halls';
+export type Plan = 'grove' | 'cavern' | 'bridges' | 'halls' | 'ruins';
+
+/** How thick a grove grows or how wide Ruins streets run, by encounter. */
+export type Density = 'dense' | 'sparse' | 'open';
 
 /** A circle kept open: the entrance, an exit, a place. */
 export interface Keep extends Spot {
@@ -29,6 +35,8 @@ export interface Layout {
   pillars: Spot[];
   // Floor cells that are chasm: one tile each, at their middles
   chasm: Spot[];
+  // The middle of each gap in a ruined shell, kept open
+  gaps: Spot[];
 }
 
 const BRIDGES_CHANCE = 0.4;
@@ -47,10 +55,18 @@ export function planFor(rng: RNG, biome: number): Plan {
 }
 
 /** Lays out a plan over a `size` by `size` field, keeping the given circles open. */
-export function layOut(rng: RNG, plan: Plan, size: number, keep: readonly Keep[]): Layout {
-  const out: Layout = { trees: [], walls: [], pillars: [], chasm: [] };
+export function layOut(
+  rng: RNG,
+  plan: Plan,
+  size: number,
+  keep: readonly Keep[],
+  density?: Density,
+): Layout {
+  const out: Layout = { trees: [], walls: [], pillars: [], chasm: [], gaps: [] };
   if (plan === 'grove') {
-    grove(rng, size, keep, out);
+    grove(rng, size, keep, out, density);
+  } else if (plan === 'ruins') {
+    ruins(rng, size, keep, out, density === 'open');
   } else if (plan === 'bridges') {
     bridges(rng, size, keep, out);
   } else {
@@ -68,19 +84,29 @@ const GROVE_CELL = 9;
 const GROVE_R: [number, number] = [2.8, 4.8];
 const GROVE_GAP = 3;
 const GROVE_FILL = 0.85;
+// A dense grove fills more cells and keeps fewer lone trees; a sparse one the reverse
+const GROVE_FILL_BY: Record<Density, number> = { dense: 0.97, sparse: 0.5, open: 0.85 };
 const TREE_STEP = 1.3;
 // Lone trees between the clumps, and how far they keep from anything else
 const LONE_TREES = 24;
 const LONE_GAP = 2.5;
 
 // Clumps of trees on a loose grid, apart from each other and the kept ground.
-function grove(rng: RNG, size: number, keep: readonly Keep[], out: Layout): void {
+function grove(
+  rng: RNG,
+  size: number,
+  keep: readonly Keep[],
+  out: Layout,
+  density?: Density,
+): void {
+  const fill = density ? GROVE_FILL_BY[density] : GROVE_FILL;
+  const loneTrees = density === 'dense' ? LONE_TREES / 2 : LONE_TREES;
   const clumps: Keep[] = [];
   const n = Math.floor(size / GROVE_CELL);
   const cell = size / n;
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
-      if (!rng.chance(GROVE_FILL)) {
+      if (!rng.chance(fill)) {
         continue;
       }
       const r = rng.range(...GROVE_R);
@@ -117,7 +143,7 @@ function grove(rng: RNG, size: number, keep: readonly Keep[], out: Layout): void
     }
   }
   let lone = 0;
-  for (let tries = 0; tries < LONE_TREES * 4 && lone < LONE_TREES; tries++) {
+  for (let tries = 0; tries < loneTrees * 4 && lone < loneTrees; tries++) {
     const t = { x: rng.range(2, size - 2), z: rng.range(2, size - 2) };
     const clear =
       !kept(keep, t, 1) &&
