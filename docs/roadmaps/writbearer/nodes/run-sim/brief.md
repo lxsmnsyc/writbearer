@@ -15,7 +15,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-29
-spent: 215100
+spent: 291347
 owns:
   - tools/run-sim.ts
   - test/support/run-sim.ts
