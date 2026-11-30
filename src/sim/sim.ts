@@ -517,7 +517,7 @@ export default class Sim extends EventEngine<SimEventMap> {
   }
 
   // A projectile that flies into a wall of the other side's, such as a
-  // Rampart, stops there.
+  // Rift, stops there.
   private stopAtWalls(p: Projectile): void {
     if (p.done) {
       return;

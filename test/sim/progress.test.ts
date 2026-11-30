@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { CHARGED_ARROW, EAGLE_EYE, SNARE } from '../../src/content/ranger';
-import { INTERCEPT, SHARED_BURDEN, VOW } from '../../src/content/vanguard';
-import { DEFAULT_TOGGLES, Stance, setToggles } from '../../src/sim/ai';
+import { INTERCEPT } from '../../src/content/vanguard';
 import { SimEvents } from '../../src/sim/events';
 import { STAT_POINTS, gainXp, killXp, xpToNext } from '../../src/sim/progress';
 import Sim from '../../src/sim/sim';
@@ -67,25 +66,7 @@ describe('spells', () => {
 });
 
 describe('passives', () => {
-  // Vow, Shared Burden and Eagle Eye are now elite upgrades, built by
-  // vanguard-upgrades and ranger-upgrades.
-  it.skip('Vow: armor near the bearer, set up again at a new rank without stacking', () => {
-    const sim = new Sim(1);
-    const bearer = spawnBearer(sim, 0, 0);
-    const vanguard = spawnMerc(sim, 'vanguard', 5, 1, 0);
-    const base = vanguard.derived.armor;
-    teach(vanguard, VOW, 1);
-    sim.tick();
-    expect(vanguard.derived.armor).toBe(base + 10);
-    teach(vanguard, VOW, 2);
-    sim.tick();
-    expect(vanguard.derived.armor).toBe(base + 20);
-    bearer.x = 20;
-    setToggles(vanguard, { ...DEFAULT_TOGGLES, stance: Stance.Hold });
-    sim.tick();
-    expect(vanguard.derived.armor).toBe(base);
-  });
-
+  // Eagle Eye is now an elite upgrade, built by ranger-upgrades.
   it('Sunder, the innate: melee hits strip armor, stacking, then it grows back', () => {
     const sim = new Sim(1);
     const vanguard = spawnMerc(sim, 'vanguard', 5, 0, 0);
@@ -99,18 +80,6 @@ describe('passives', () => {
     expect(soldier.derived.armor).toBe(armor - 8);
     sim.run(SUNDERED.duration + 0.1);
     expect(soldier.derived.armor).toBe(armor);
-  });
-
-  it.skip('Shared Burden: the Vanguard takes a share of each hit on the bearer', () => {
-    const sim = new Sim(1);
-    const bearer = spawnBearer(sim, 0, 0);
-    const vanguard = spawnMerc(sim, 'vanguard', 5, 20, 0);
-    const crawler = spawnMonster(sim, 'crawler', 4, 40, 0);
-    teach(vanguard, SHARED_BURDEN, 2);
-    const hp = vanguard.hp;
-    crawler.hit(bearer, { kind: DamageKind.True, fixed: 100 });
-    expect(bearer.derived.maxHp - bearer.hp).toBe(90);
-    expect(hp - vanguard.hp).toBe(10);
   });
 
   it.skip('Eagle Eye: more reach, which a new rank does not double', () => {

@@ -34,13 +34,6 @@ export const ZONE_LOOKS: Partial<Record<string, ZoneLook>> = {
     ctx.fillStyle = C.wood;
     ctx.fillRect(x, y - 2, 1, 2);
   },
-  // Stones heaped into a short wall
-  rampart: (ctx, { x, y }) => {
-    ctx.fillStyle = C.stoneA;
-    ctx.fillRect(x - 5, y - 4, 11, 4);
-    ctx.fillStyle = C.stoneLine;
-    ctx.fillRect(x - 5, y - 2, 11, 1);
-  },
   // A slab of ice, standing where the wall is
   iceWall: (ctx, { x, y }) => {
     ctx.fillStyle = C.frost;
@@ -74,5 +67,12 @@ export const ZONE_LOOKS: Partial<Record<string, ZoneLook>> = {
         ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
       }
     }
+  },
+  // The Vanguard's Rift: a dark crack in the ground
+  rift: (ctx, { x, y }) => {
+    ctx.fillStyle = C.stoneLine;
+    ctx.fillRect(x - 5, y - 1, 11, 2);
+    ctx.fillStyle = C.blood;
+    ctx.fillRect(x - 2, y, 5, 1);
   },
 };

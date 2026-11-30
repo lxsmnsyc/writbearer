@@ -1,22 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { JOBS } from '../../src/content/jobs';
-import { beginDuel } from '../../src/content/jobs/duelist/spells';
 import VANGUARD_UPGRADES from '../../src/content/jobs/vanguard/upgrades';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
-import { CHALLENGE, CRUSH, challengeTime } from '../../src/content/vanguard';
+import { rankOf } from '../../src/content/skills';
+import { CRUSH, challengeTime, crushRatio } from '../../src/content/vanguard';
 import { DEFAULT_TOGGLES, type Toggles } from '../../src/sim/ai';
-import { FRIGHTENED } from '../../src/sim/afflict';
-import { type Upgrade, isBuilt, raise } from '../../src/sim/builds';
-import knockback from '../../src/sim/knockback';
+import { type Upgrade, cannotPick, countOf, isBuilt, pickUpgrade } from '../../src/sim/builds';
 import { SimEvents } from '../../src/sim/events';
-import Sim, { ARROW_SPEED } from '../../src/sim/sim';
+import Sim from '../../src/sim/sim';
 import { type Skill, SkillMode } from '../../src/sim/skill';
-import { DREAD, PETRIFY, SHIELD_WALL, STUN, SUNDERED, TAUNTED } from '../../src/sim/statuses';
-import { DamageFlags, DamageKind, DamagePriority, Range, ValuePriority } from '../../src/sim/types';
+import { PETRIFY, SHIELD_WALL, STUN, SUNDERED, TAUNTED } from '../../src/sim/statuses';
+import { DamageKind, DamagePriority, Range, ValuePriority } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
-import { withUpgrade } from '../support/build';
 
-// The Vanguard's spells and its 12 elite upgrades.
+// The Vanguard's spells, its 12 legendaries and its common and elite lines.
 
 const SPELLS = ['intercept', 'challenge', 'shieldWall', 'crush'];
 
@@ -44,9 +41,9 @@ const quiet = (): Toggles => {
   return { ...DEFAULT_TOGGLES, skills };
 };
 
-// A still Vanguard, with a still bearer at the origin and an upgrade when one is named
+// A still Vanguard, with a still bearer at the origin and the named upgrades picked in order
 function vanguardWith(
-  id: string | null,
+  ids: string | string[] | null,
   at = { x: 3, z: 0 },
 ): { sim: Sim; vanguard: Unit; bearer: Unit } {
   const sim = new Sim(3);
@@ -58,8 +55,12 @@ function vanguardWith(
   vanguard.kit.interval = 0;
   vanguard.kit.moveSpeed = 0;
   vanguard.mana = vanguard.derived.maxMana;
-  if (id) {
-    withUpgrade(vanguard, upgrade(id));
+  const list = typeof ids === 'string' ? [ids] : (ids ?? []);
+  for (const id of list) {
+    const why = pickUpgrade(vanguard, upgrade(id));
+    if (why) {
+      throw new Error(`${id}: ${why}`);
+    }
   }
   return { sim, vanguard, bearer };
 }
@@ -75,6 +76,17 @@ function hurtUnits(sim: Sim, by: Unit): Set<Unit> {
   return hurt;
 }
 
+// Final damage `by` deals to `on`, one entry per blow
+function damageTo(sim: Sim, by: Unit, on: Unit): number[] {
+  const out: number[] = [];
+  sim.on(SimEvents.UnitDamage, DamagePriority.Post, (event) => {
+    if (event.source === by && event.target === on) {
+      out.push(event.value);
+    }
+  });
+  return out;
+}
+
 // A still, awake monster
 function foe(sim: Sim, x: number, z: number, elite = false): Unit {
   const m = spawnMonster(sim, 'hollowSoldier', 10, x, z, { elite });
@@ -85,7 +97,7 @@ function foe(sim: Sim, x: number, z: number, elite = false): Unit {
   return m;
 }
 
-// The spell as the unit casts it, with its upgrade
+// The spell as the unit casts it, with its upgrades
 function spell(u: Unit, id: string): Skill {
   const found = u.skills.find((s) => s.id === id);
   if (!found) {
@@ -131,275 +143,430 @@ describe('the Vanguard spells', () => {
     const hp = vanguard.hp;
     front.hit(vanguard, { kind: DamageKind.Physical, fixed: 50 });
     expect(vanguard.hp).toBe(hp);
-    behind.hit(vanguard, { kind: DamageKind.Physical, fixed: 50, flags: DamageFlags.Flank });
+    behind.hit(vanguard, { kind: DamageKind.Physical, fixed: 50, flags: 0x800 });
     expect(vanguard.hp).toBeLessThan(hp);
     expect(vanguard.speed).toBe(0);
   });
 });
 
-describe('the Vanguard upgrades', () => {
-  it('has 12 built upgrades, 3 for each spell', () => {
-    const { upgrades } = JOBS.vanguard;
-    expect(upgrades).toBe(VANGUARD_UPGRADES);
-    expect(upgrades).toHaveLength(12);
+describe('the 12 legendaries', () => {
+  it('has 12 built legendaries, 3 for each spell, and the damage ones flagged', () => {
+    expect(JOBS.vanguard.upgrades).toBe(VANGUARD_UPGRADES);
+    const legendaries = VANGUARD_UPGRADES.filter((u) => u.tier === 'legendary');
+    expect(legendaries).toHaveLength(12);
     for (const spellId of SPELLS) {
-      expect(upgrades.filter((u) => u.spell === spellId)).toHaveLength(3);
+      expect(legendaries.filter((u) => u.spell === spellId)).toHaveLength(3);
     }
-    for (const u of upgrades) {
+    for (const u of VANGUARD_UPGRADES) {
       expect(isBuilt(u), u.id).toBe(true);
-      expect(u.describe(5), u.id).not.toBe('');
+      expect(u.describe(5, 2), u.id).not.toBe('');
     }
+    const damage = legendaries.filter((u) => u.damage).map((u) => u.id);
+    expect(damage).toEqual(['bulldoze', 'brokenRanks', 'shieldReflect']);
   });
 
-  it('Vow gives the Vanguard and the bearer armor on arrival', () => {
-    const { sim, vanguard, bearer } = vanguardWith('vow');
-    threat(sim, bearer);
-    const armor = vanguard.derived.armor;
-    const bearerArmor = bearer.derived.armor;
-    cast(sim, vanguard, 'intercept');
-    expect(vanguard.derived.armor).toBe(armor + 20);
-    expect(bearer.derived.armor).toBe(bearerArmor + 20);
-    sim.run(6.2);
-    expect(vanguard.derived.armor).toBe(armor);
-    expect(bearer.derived.armor).toBe(bearerArmor);
-  });
-
-  it('Shared Burden takes 30% of the hits on the bearer for 5 seconds after the dash', () => {
-    const { sim, vanguard, bearer } = vanguardWith('sharedBurden');
+  it('Oathbound Intercepts by itself when an enemy starts a blow on the bearer, once per 4 s', () => {
+    const { sim, vanguard, bearer } = vanguardWith('oathbound');
     const soldier = threat(sim, bearer);
-    blow(soldier, bearer);
-    const before = vanguard.hp;
-    expect(before).toBe(vanguard.derived.maxHp);
-    cast(sim, vanguard, 'intercept');
-    const bearerHp = bearer.hp;
-    blow(soldier, bearer);
-    expect(bearer.hp).toBe(bearerHp - 70);
-    expect(vanguard.hp).toBe(before - 30);
-    sim.run(5.5);
-    const later = vanguard.hp;
-    blow(soldier, bearer);
-    expect(vanguard.hp).toBe(later);
-  });
-
-  it('Charge stuns and pushes aside the enemies the dash passes through', () => {
-    const { sim, vanguard, bearer } = vanguardWith('charge');
-    threat(sim, bearer);
-    const through = foe(sim, 2, 0.4);
-    const clear = foe(sim, 2, 3);
-    cast(sim, vanguard, 'intercept');
-    expect(through.buildup.get(STUN.id) ?? 0).toBeGreaterThanOrEqual(40);
-    expect(through.z).toBeGreaterThan(0.4 + 1);
-    expect(clear.buildup.has(STUN.id)).toBe(false);
-    expect(clear.z).toBe(3);
-  });
-
-  it('Last Line turns everything near the bearer on the Vanguard, once an area', () => {
-    const { sim, vanguard, bearer } = vanguardWith('lastLine', { x: 4, z: 0 });
-    const soldier = foe(sim, 1, 0);
-    const far = foe(sim, 12, 0);
-    blow(soldier, bearer, Math.ceil(bearer.hp * 0.8));
-    expect(soldier.statuses.get(TAUNTED.id)?.source).toBe(vanguard);
-    expect(far.statuses.has(TAUNTED.id)).toBe(false);
-    soldier.removeStatus(TAUNTED.id);
-    blow(soldier, bearer, 1);
-    expect(soldier.statuses.has(TAUNTED.id)).toBe(false);
-    // Raising Challenge sets the passive up again, but not the area's use
-    vanguard.shards = 1;
-    expect(raise(vanguard, 'challenge')).toBeNull();
-    blow(soldier, bearer, 1);
-    expect(soldier.statuses.has(TAUNTED.id)).toBe(false);
-    // The next area it fires again
-    sim.area++;
-    blow(soldier, bearer, 1);
-    expect(soldier.statuses.get(TAUNTED.id)?.source).toBe(vanguard);
-  });
-
-  it('Banner steadies the party against dread and lifts its heart', () => {
-    const { sim, vanguard } = vanguardWith('banner', { x: 0, z: 5 });
-    const ally = spawnMerc(sim, 'ranger', 10, 1, 5);
-    const husk = spawnMonster(sim, 'husk', 5, 8, 5);
-    ally.buildUp(DREAD, husk, 20);
-    const plain = ally.buildup.get(DREAD.id) ?? 0;
-    ally.buildup.clear();
-    cast(sim, vanguard, 'challenge');
-    expect(sim.zones.filter((z) => z.kind === 'banner')).toHaveLength(1);
-    ally.buildUp(DREAD, husk, 20);
-    expect(ally.buildup.get(DREAD.id) ?? 0).toBeLessThan(plain);
-    const morale = ally.morale;
-    sim.run(2.1);
-    expect(ally.morale).toBeGreaterThan(morale);
-    // Challenge still taunts
-    const soldier = foe(sim, 1, 6);
-    vanguard.skillCooldowns.set('challenge', 0);
-    cast(sim, vanguard, 'challenge');
-    expect(soldier.statuses.has(TAUNTED.id)).toBe(true);
-  });
-
-  it('Shield Bash shoves one enemy, builds stun and taunts only that one', () => {
-    const { sim, vanguard } = vanguardWith('shieldBash', { x: 0, z: 5 });
-    const target = foe(sim, 1, 5);
-    const other = foe(sim, 0, 6.5);
-    const hurt = hurtUnits(sim, vanguard);
-    expect(spell(vanguard, 'challenge').targeting).toBe(CRUSH.targeting);
-    cast(sim, vanguard, 'challenge', target);
-    expect(hurt.has(target)).toBe(true);
-    expect(target.buildup.get(STUN.id) ?? 0).toBeGreaterThan(0);
-    expect(target.statuses.get(TAUNTED.id)?.source).toBe(vanguard);
-    expect(other.statuses.has(TAUNTED.id)).toBe(false);
-  });
-
-  it('Immovable lasts a second longer and keeps stun, Petrify and Dread off during it', () => {
-    const { sim, vanguard } = vanguardWith('immovable');
-    const soldier = foe(sim, 4, 0);
-    expect(vanguard.addStatus(STUN, soldier)).not.toBeNull();
-    vanguard.removeStatus(STUN.id);
-    cast(sim, vanguard, 'shieldWall');
-    const wall = vanguard.statuses.get(SHIELD_WALL.id);
-    // 2 + 0.25 seconds at rank 1, plus 1, less the windup run
-    expect(wall?.remaining).toBeGreaterThan(2.6);
-    expect(vanguard.addStatus(STUN, soldier)).toBeNull();
-    expect(vanguard.addStatus(PETRIFY, soldier)).toBeNull();
-    expect(vanguard.addStatus(DREAD, soldier)).toBeNull();
-    expect(vanguard.addStatus(FRIGHTENED, soldier)).toBeNull();
-    expect(knockback(soldier, vanguard, { x: 2, z: 0 }, 1)).toBe(0);
+    const mana = vanguard.mana;
+    soldier.swing = 0;
+    soldier.swingTarget = bearer;
+    sim.run(0.1);
+    expect(vanguard.x).toBeLessThan(0);
+    // Free: no mana spent
+    expect(vanguard.mana).toBeGreaterThanOrEqual(mana);
+    vanguard.x = 3;
+    sim.run(1);
+    expect(vanguard.x).toBe(3);
     sim.run(4);
-    expect(knockback(soldier, vanguard, { x: 2, z: 0 }, 1)).toBeGreaterThan(0);
-    expect(vanguard.statuses.has(SHIELD_WALL.id)).toBe(false);
-    expect(vanguard.addStatus(STUN, soldier)).not.toBeNull();
+    soldier.swing = 0;
+    soldier.swingTarget = bearer;
+    sim.run(0.1);
+    expect(vanguard.x).toBeLessThan(0);
   });
 
-  it('Rampart plants a wall toward an archer that stops arrows, and the Vanguard can move', () => {
-    const { sim, vanguard } = vanguardWith('rampart', { x: 2, z: 0 });
-    const ally = spawnMerc(sim, 'ranger', 10, 0, 0);
-    const archer = foe(sim, 8, 0);
-    archer.target = ally;
-    // A soldier taken for an archer, for the test, without changing its kind
-    Object.assign(archer, { job: { ...archer.job, range: Range.Ranged } });
-    const rampart = spell(vanguard, 'shieldWall');
-    expect(rampart.wants(vanguard, null, sim)).toBe(true);
-    cast(sim, vanguard, 'shieldWall');
-    expect(sim.zones.filter((z) => z.kind === 'rampart')).toHaveLength(1);
-    expect(vanguard.statuses.has(SHIELD_WALL.id)).toBe(false);
-    sim.fire(archer, ally, { speed: ARROW_SPEED, homing: true, options: {} });
-    const hp = ally.hp;
-    sim.run(1);
-    expect(sim.projectiles).toHaveLength(0);
-    expect(ally.hp).toBe(hp);
-  });
-
-  it('Bastion covers allies close behind it during Shield Wall, not beside it', () => {
-    const { sim, vanguard } = vanguardWith('bastion', { x: 2, z: 0 });
-    const ally = spawnMerc(sim, 'ranger', 10, 0.5, 0);
-    const aside = spawnMerc(sim, 'ranger', 10, 2, 3);
-    const soldier = foe(sim, 5, 0);
-    const physical = (to: Unit): number => {
-      const hp = to.hp;
-      soldier.hit(to, { kind: DamageKind.Physical, range: Range.Ranged, fixed: 50 });
-      return hp - to.hp;
-    };
-    // No wall, no cover
-    expect(physical(ally)).toBeGreaterThan(0);
-    cast(sim, vanguard, 'shieldWall');
-    expect(physical(ally)).toBe(0);
-    expect(physical(aside)).toBeGreaterThan(0);
-    // Too far behind
-    ally.x = -1;
-    expect(physical(ally)).toBeGreaterThan(0);
-  });
-
-  it('Fault Line cracks every enemy in its line with Earth', () => {
-    const { sim, vanguard } = vanguardWith('faultLine', { x: 0, z: 5 });
-    const near = foe(sim, 1.5, 5);
-    const far = foe(sim, 3.5, 5.2);
-    const aside = foe(sim, 2, 7.5);
+  it('Bulldoze hits, pushes away from the bearer and stuns every enemy in the dash', () => {
+    const { sim, vanguard, bearer } = vanguardWith('bulldoze');
+    threat(sim, bearer);
+    const through = foe(sim, 1, 0.3);
+    const clear = foe(sim, 1, 4);
     const hurt = hurtUnits(sim, vanguard);
-    cast(sim, vanguard, 'crush', near);
-    sim.run(1);
+    cast(sim, vanguard, 'intercept');
+    expect(hurt.has(through)).toBe(true);
+    expect(hurt.has(clear)).toBe(false);
+    expect(through.statuses.has(STUN.id)).toBe(true);
+    expect(through.x).toBeGreaterThan(1 + 2);
+  });
+
+  it('Hold the Line casts Challenge on the landing, free', () => {
+    const { sim, vanguard, bearer } = vanguardWith('holdTheLine');
+    const soldier = threat(sim, bearer);
+    const mana = vanguard.mana;
+    cast(sim, vanguard, 'intercept');
+    expect(soldier.statuses.get(TAUNTED.id)?.source).toBe(vanguard);
+    // Only Intercept's 8 mana went
+    expect(mana - vanguard.mana).toBeLessThan(9);
+  });
+
+  it('Whole Field taunts everything within 10 tiles and cuts what the taunted deal by 25%', () => {
+    const { sim, vanguard } = vanguardWith('wholeField');
+    const far = foe(sim, 12, 0);
+    const outside = foe(sim, 20, 0);
+    cast(sim, vanguard, 'challenge');
+    expect(far.statuses.has(TAUNTED.id)).toBe(true);
+    expect(outside.statuses.has(TAUNTED.id)).toBe(false);
+    const seen = damageTo(sim, far, vanguard);
+    blow(far, vanguard, 100);
+    expect(seen).toEqual([75]);
+  });
+
+  it('Standard plants a banner toward the largest group that holds enemies taunted', () => {
+    const { sim, vanguard, bearer } = vanguardWith('standard', { x: 1, z: 0 });
+    const a = foe(sim, 7, 0);
+    foe(sim, 7.5, 0.5);
+    cast(sim, vanguard, 'challenge');
+    const banner = sim.zones.find((z) => z.kind === 'banner');
+    expect(banner).toBeDefined();
+    expect(banner!.x).toBeCloseTo(bearer.x + 3, 0);
+    expect(a.statuses.get(TAUNTED.id)?.source).toBe(vanguard);
+  });
+
+  it('Broken Ranks puts 5 Sunder stacks on every taunted enemy and hits them', () => {
+    const { sim, vanguard } = vanguardWith('brokenRanks', { x: 2, z: 0 });
+    const near = foe(sim, 3, 0);
+    const hurt = hurtUnits(sim, vanguard);
+    cast(sim, vanguard, 'challenge');
+    expect(near.statuses.get(SUNDERED.id)?.stacks).toBe(5);
     expect(hurt.has(near)).toBe(true);
-    expect(hurt.has(far)).toBe(true);
-    expect(hurt.has(aside)).toBe(false);
-    expect(far.buildup.get(PETRIFY.id) ?? (far.statuses.has(PETRIFY.id) ? 1 : 0)).toBeGreaterThan(
-      0,
+  });
+
+  it('Phalanx covers allies behind the wall and lets the formation advance at half speed', () => {
+    const run = (ids: string[]): number => {
+      const { sim, vanguard, bearer } = vanguardWith(ids, { x: 3, z: 0 });
+      const soldier = foe(sim, 6, 0);
+      cast(sim, vanguard, 'shieldWall');
+      const hp = bearer.hp;
+      soldier.hit(bearer, { kind: DamageKind.Physical, range: Range.Melee, flat: 60, ratio: 100 });
+      if (ids.length > 0) {
+        expect(vanguard.statuses.get(SHIELD_WALL.id)?.def.slow).toBe(0.5);
+      }
+      return hp - bearer.hp;
+    };
+    expect(run([])).toBeGreaterThan(0);
+    expect(run(['phalanx'])).toBe(0);
+  });
+
+  it('Reflect sends blocked blows back for their own damage plus 50 + 5r%', () => {
+    const { sim, vanguard } = vanguardWith('shieldReflect', { x: 10, z: 0 });
+    vanguard.angle = 0;
+    const soldier = foe(sim, 11, 0);
+    soldier.hp = 1e6;
+    cast(sim, vanguard, 'shieldWall');
+    const back = damageTo(sim, vanguard, soldier);
+    // The blow as it reaches the wall
+    let before = 0;
+    sim.on(SimEvents.UnitDamage, DamagePriority.Reduce, (event) => {
+      if (event.target === vanguard) {
+        before = event.value;
+      }
+    });
+    soldier.hit(vanguard, { kind: DamageKind.Physical, fixed: 40 });
+    expect(before).toBeGreaterThan(0);
+    expect(back).toHaveLength(1);
+    expect(back[0]).toBe(
+      Math.floor(before * (1 + (50 + 5 * rankOf(vanguard, 'shieldWall')) / 100)),
     );
   });
 
-  it('Earthshaker spreads Earth from a petrified target to those beside it', () => {
-    const { sim, vanguard } = vanguardWith('earthshaker', { x: 0, z: 5 });
-    const stone = foe(sim, 1, 5);
-    const beside = foe(sim, 2.5, 5);
-    const away = foe(sim, 9, 5);
-    stone.addStatus(PETRIFY, vanguard);
-    cast(sim, vanguard, 'crush', stone);
-    expect(beside.buildup.get(PETRIFY.id) ?? 0).toBeGreaterThan(0);
-    expect(away.buildup.has(PETRIFY.id)).toBe(false);
+  it('Counterblow casts Crush on a melee attacker the wall blocks, once per enemy per wall', () => {
+    const { sim, vanguard } = vanguardWith('counterblow', { x: 10, z: 0 });
+    vanguard.angle = 0;
+    const soldier = foe(sim, 11, 0);
+    soldier.hp = 1e6;
+    cast(sim, vanguard, 'shieldWall');
+    const mana = vanguard.mana;
+    const crushes = damageTo(sim, vanguard, soldier);
+    soldier.hit(vanguard, { kind: DamageKind.Physical, range: Range.Melee, flat: 40, ratio: 100 });
+    expect(crushes).toHaveLength(1);
+    soldier.hit(vanguard, { kind: DamageKind.Physical, range: Range.Melee, flat: 40, ratio: 100 });
+    expect(crushes).toHaveLength(1);
+    expect(vanguard.mana).toBe(mana);
   });
 
-  it('Sundering Blow puts all 5 Sunder stacks on the target at once', () => {
-    const plain = vanguardWith(null, { x: 0, z: 5 });
-    const one = foe(plain.sim, 1, 5);
-    cast(plain.sim, plain.vanguard, 'crush', one);
-    expect(one.statuses.get(SUNDERED.id)?.stacks).toBe(1);
-
-    const { sim, vanguard } = vanguardWith('sunderingBlow', { x: 0, z: 5 });
-    const target = foe(sim, 1, 5);
+  it('Rift lays 5 discs of chasm that Petrify the enemies on it', () => {
+    const { sim, vanguard } = vanguardWith('rift', { x: 0, z: 0 });
+    const target = foe(sim, 1, 0);
+    const far = foe(sim, 8, 0);
     cast(sim, vanguard, 'crush', target);
-    expect(target.statuses.get(SUNDERED.id)?.stacks).toBe(5);
+    expect(sim.zones.filter((z) => z.kind === 'rift')).toHaveLength(5);
+    expect(sim.zones.every((z) => z.kind !== 'rift' || z.blocks === true)).toBe(true);
+    sim.run(1.2);
+    expect(far.statuses.has(PETRIFY.id)).toBe(true);
+    sim.run(6);
+    expect(sim.zones.some((z) => z.kind === 'rift')).toBe(false);
+  });
+
+  it('Stone Coffin keeps a Petrified target as a wall for 8 s, then bursts for 300%', () => {
+    const { sim, vanguard } = vanguardWith('stoneCoffin', { x: 0, z: 0 });
+    const target = foe(sim, 1, 0);
+    target.hp = 1e6;
+    target.addStatus(PETRIFY, vanguard, 1);
+    const blows = damageTo(sim, vanguard, target);
+    cast(sim, vanguard, 'crush', target);
+    expect(blows).toHaveLength(1);
+    expect(target.statuses.get(PETRIFY.id)!.remaining).toBeGreaterThan(5);
+    sim.run(8.5);
+    expect(blows).toHaveLength(2);
+    expect(blows[1]).toBeGreaterThan(blows[0] * 2);
+  });
+
+  it('Tremor repeats Crush, free, on every stunned, rooted or Petrified enemy within 8 tiles', () => {
+    const { sim, vanguard } = vanguardWith('tremor', { x: 0, z: 0 });
+    const target = foe(sim, 1, 0);
+    const pinned = foe(sim, 6, 0);
+    const free = foe(sim, 6, 2);
+    pinned.addStatus(STUN, vanguard, 5);
+    const hurt = hurtUnits(sim, vanguard);
+    const mana = vanguard.mana;
+    cast(sim, vanguard, 'crush', target);
+    expect(hurt.has(pinned)).toBe(true);
+    expect(hurt.has(free)).toBe(false);
+    expect(mana - vanguard.mana).toBeLessThanOrEqual(10);
+  });
+
+  it('holds all 3 legendaries of a spell at once', () => {
+    const { vanguard } = vanguardWith(['oathbound', 'bulldoze', 'holdTheLine']);
+    expect(countOf(vanguard, 'bulldoze')).toBe(1);
+    expect(cannotPick(vanguard, upgrade('vgRam'))).toBeNull();
   });
 });
 
-describe('the Vanguard and a Duel', () => {
-  // A Duelist bound with an elite: no one else may pick the elite
-  function dueled(id: string | null): {
-    sim: Sim;
-    vanguard: Unit;
-    elite: Unit;
-    other: Unit;
-  } {
-    const { sim, vanguard } = vanguardWith(id, { x: 0, z: 5 });
-    const duelist = spawnMerc(sim, 'duelist', 10, 8, 8);
-    const elite = foe(sim, 1.5, 5, true);
-    const other = foe(sim, 3.5, 5.2);
-    expect(beginDuel(duelist, elite, 20)).toBe(true);
-    return { sim, vanguard, elite, other };
-  }
-
-  it('Challenge does not taunt an elite dueled by a Duelist', () => {
-    const { sim, vanguard, elite, other } = dueled(null);
-    other.x = 1;
-    other.z = 6;
-    expect(CHALLENGE.wants(vanguard, null, sim)).toBe(false);
-    cast(sim, vanguard, 'challenge');
-    expect(other.statuses.get(TAUNTED.id)?.source).toBe(vanguard);
-    expect(elite.statuses.has(TAUNTED.id)).toBe(false);
+describe('the common and elite lines', () => {
+  it('stacks cooldown and mana lines off what is left, never reaching 0', () => {
+    const { vanguard } = vanguardWith([
+      'vgQuickGuard',
+      'vgQuickGuard',
+      'vgQuickerGuard',
+      'vgLightStep',
+    ]);
+    const s = spell(vanguard, 'intercept');
+    expect(s.cooldown).toBeCloseTo(8 * 0.9 ** 2 * 0.8, 6);
+    expect(s.cost).toBeCloseTo(8 * 0.9, 6);
+    const crush = vanguardWith(['vgQuickBlow', 'vgCheapBlow', 'vgCheapBlow']).vanguard;
+    expect(spell(crush, 'crush').cooldown).toBeCloseTo(6 * 0.9, 6);
+    expect(spell(crush, 'crush').cost).toBeCloseTo(10 * 0.81, 6);
+    const roar = vanguardWith(['vgQuickRoar']).vanguard;
+    expect(spell(roar, 'challenge').cooldown).toBeCloseTo(9 * 0.9, 6);
+    const brace = vanguardWith(['vgQuickBrace']).vanguard;
+    expect(spell(brace, 'shieldWall').cooldown).toBeCloseTo(12 * 0.9, 6);
   });
 
-  it('Fault Line does not reach the dueled elite in its line', () => {
-    const { sim, vanguard, elite, other } = dueled('faultLine');
-    const hurt = hurtUnits(sim, vanguard);
-    cast(sim, vanguard, 'crush', other);
-    sim.run(1);
-    expect(hurt.has(other)).toBe(true);
-    expect(hurt.has(elite)).toBe(false);
+  it('Long Stride and Longer Stride add their reach together', () => {
+    const wants = (ids: string[]): boolean => {
+      const { sim, vanguard, bearer } = vanguardWith(ids);
+      vanguard.x = 4 + 0.5 * rankOf(vanguard, 'intercept') + 1.3;
+      threat(sim, bearer);
+      return spell(vanguard, 'intercept').wants(vanguard, null, sim);
+    };
+    expect(wants([])).toBe(false);
+    expect(wants(['vgLongStride'])).toBe(false);
+    expect(wants(['vgLongerStride'])).toBe(false);
+    expect(wants(['vgLongerStride', 'vgLongStride'])).toBe(true);
   });
 
-  it('Last Line, Shield Bash and Charge leave the dueled elite alone', () => {
-    const last = dueled('lastLine');
-    const bearer = last.sim.bearer;
-    if (!bearer) {
-      throw new Error('no bearer');
+  it('the roar lines add taunt time and radius to Challenge', () => {
+    const taunted = (ids: string[], gap: number): number => {
+      const { sim, vanguard } = vanguardWith(ids, { x: 0, z: 0 });
+      const near = foe(sim, gap, 0);
+      cast(sim, vanguard, 'challenge');
+      return near.statuses.get(TAUNTED.id)?.remaining ?? 0;
+    };
+    // Past the base 3 tiles: only the radius lines reach it
+    expect(taunted([], 3.5)).toBe(0);
+    expect(taunted(['vgLoudRoar', 'vgLouderRoar'], 3.5)).toBeGreaterThan(0);
+    // Inside: the time lines lengthen it
+    expect(taunted(['vgLongRoar', 'vgLongerRoar'], 2)).toBeGreaterThan(taunted([], 2) + 0.8);
+  });
+
+  it('Firm Stance and Firmer Stance add seconds to the wall', () => {
+    const wall = (ids: string[]): number => {
+      const { sim, vanguard } = vanguardWith(ids);
+      cast(sim, vanguard, 'shieldWall');
+      return vanguard.statuses.get(SHIELD_WALL.id)!.remaining;
+    };
+    expect(wall(['vgFirmStance', 'vgFirmStance', 'vgFirmerStance'])).toBeCloseTo(wall([]) + 1, 1);
+  });
+
+  it('Warded Face and Sealed Face stop more of the magic the wall lets through', () => {
+    const taken = (ids: string[]): number => {
+      const { sim, vanguard } = vanguardWith(ids, { x: 10, z: 0 });
+      vanguard.angle = 0;
+      const soldier = foe(sim, 11, 0);
+      cast(sim, vanguard, 'shieldWall');
+      const seen = damageTo(sim, soldier, vanguard);
+      soldier.hit(vanguard, { kind: DamageKind.Magical, flat: 100, ratio: 100 });
+      return seen[0] ?? 0;
+    };
+    const base = taken([]);
+    expect(base).toBeGreaterThan(0);
+    expect(taken(['vgWardedFace'])).toBeLessThan(base);
+    // Both lines in one cut: 5 + 10 points, not a second cut on the first
+    expect(taken(['vgWardedFace', 'vgSealedFace'])).toBeCloseTo(base * (1 - 2 * 0.15), 0);
+    expect(
+      taken(['vgSealedFace', 'vgSealedFace', 'vgSealedFace', 'vgSealedFace', 'vgSealedFace']),
+    ).toBe(0);
+  });
+
+  it('the Crush lines grow its damage and its Earth buildup', () => {
+    const hit = (ids: string[]): { damage: number; earth: number } => {
+      const { sim, vanguard } = vanguardWith(ids, { x: 0, z: 0 });
+      const target = foe(sim, 1, 0);
+      target.hp = 1e6;
+      const seen = damageTo(sim, vanguard, target);
+      cast(sim, vanguard, 'crush', target);
+      return { damage: seen[0], earth: target.buildup.get(PETRIFY.id) ?? 0 };
+    };
+    const base = hit([]);
+    const heavy = hit(['vgHeavyBlow', 'vgHeavierBlow', 'vgStoneWeight', 'vgStoneMass']);
+    expect(heavy.damage).toBeGreaterThan(base.damage);
+    expect(heavy.earth).toBeGreaterThan(base.earth);
+    expect(crushRatio(1)).toBe(150);
+  });
+
+  it('keeps the damage lines and the legendary-only lines out until their legendary', () => {
+    const { vanguard } = vanguardWith(null);
+    expect(cannotPick(vanguard, upgrade('vgRam'))).toBe('Needs Bulldoze first.');
+    expect(cannotPick(vanguard, upgrade('vgWatchful'))).toBe('Needs Oathbound first.');
+    expect(cannotPick(vanguard, upgrade('vgDeepRift'))).toBe('Needs Rift first.');
+    expect(cannotPick(vanguard, upgrade('vgHeavyBlow'))).toBeNull();
+    const held = vanguardWith(['bulldoze', 'shieldReflect', 'brokenRanks', 'oathbound', 'rift']);
+    for (const id of [
+      'vgRam',
+      'vgBatteringRam',
+      'vgRebound',
+      'vgHardRebound',
+      'vgRankBreaker',
+      'vgWatchful',
+      'vgDeepRift',
+    ]) {
+      expect(cannotPick(held.vanguard, upgrade(id)), id).toBeNull();
     }
-    last.elite.x = 1;
-    last.elite.z = 1;
-    blow(last.other, bearer, Math.ceil(bearer.hp * 0.8));
-    expect(last.elite.statuses.has(TAUNTED.id)).toBe(false);
+  });
 
-    const bash = dueled('shieldBash');
-    const sword = spell(bash.vanguard, 'challenge');
-    expect(sword.wants(bash.vanguard, bash.elite, bash.sim)).toBe(false);
-    bash.elite.x = 0.5;
-    bash.elite.z = 5;
-    const hurt = hurtUnits(bash.sim, bash.vanguard);
-    sword.release(bash.vanguard, bash.elite, bash.sim);
-    expect(hurt.has(bash.elite)).toBe(false);
+  it('the lines that grow a legendary number do: Ram, Deep Rift', () => {
+    const bulldozed = (ids: string[]): number => {
+      const { sim, vanguard, bearer } = vanguardWith(['bulldoze', ...ids]);
+      threat(sim, bearer);
+      const through = foe(sim, 1, 0.3);
+      through.hp = 1e6;
+      const seen = damageTo(sim, vanguard, through);
+      cast(sim, vanguard, 'intercept');
+      return seen[0];
+    };
+    expect(bulldozed(['vgRam', 'vgBatteringRam'])).toBeGreaterThan(bulldozed([]));
+    const rift = vanguardWith(['rift', 'vgDeepRift', 'vgDeepRift'], { x: 0, z: 0 });
+    const target = foe(rift.sim, 1, 0);
+    cast(rift.sim, rift.vanguard, 'crush', target);
+    expect(rift.sim.zones.find((z) => z.kind === 'rift')!.life).toBeGreaterThan(7);
+  });
+
+  it("Counterblow's Crush also repeats through Tremor and lays a Rift", () => {
+    const { sim, vanguard } = vanguardWith(['counterblow', 'tremor', 'rift'], { x: 10, z: 0 });
+    vanguard.angle = 0;
+    const soldier = foe(sim, 11, 0);
+    soldier.hp = 1e6;
+    const pinned = foe(sim, 15, 0);
+    pinned.addStatus(STUN, vanguard, 5);
+    cast(sim, vanguard, 'shieldWall');
+    const hurt = hurtUnits(sim, vanguard);
+    soldier.hit(vanguard, { kind: DamageKind.Physical, range: Range.Melee, flat: 40, ratio: 100 });
+    expect(hurt.has(pinned)).toBe(true);
+    expect(sim.zones.filter((z) => z.kind === 'rift')).toHaveLength(5);
+  });
+
+  it('Cowed deepens the damage cut of Whole Field by 3 points', () => {
+    const { sim, vanguard } = vanguardWith(['wholeField', 'vgCowed']);
+    const far = foe(sim, 5, 0);
+    cast(sim, vanguard, 'challenge');
+    const seen = damageTo(sim, far, vanguard);
+    blow(far, vanguard, 100);
+    expect(seen).toEqual([72]);
+  });
+
+  it('Watchful widens the watch of Oathbound by 0.6 tiles', () => {
+    const fires = (ids: string[]): boolean => {
+      const { sim, vanguard, bearer } = vanguardWith(['oathbound', ...ids]);
+      const soldier = threat(sim, bearer);
+      vanguard.x = soldier.x + 6.3;
+      soldier.swing = 0;
+      soldier.swingTarget = bearer;
+      sim.run(0.1);
+      return vanguard.x < 0;
+    };
+    expect(fires([])).toBe(false);
+    expect(fires(['vgWatchful'])).toBe(true);
+  });
+
+  it('Rally Point widens the hold of the banner by 0.8 tiles', () => {
+    const radius = (ids: string[]): number => {
+      const { sim, vanguard } = vanguardWith(['standard', ...ids], { x: 1, z: 0 });
+      foe(sim, 7, 0);
+      cast(sim, vanguard, 'challenge');
+      return sim.zones.find((z) => z.kind === 'banner')!.r;
+    };
+    expect(radius(['vgRallyPoint']) - radius([])).toBeCloseTo(0.8, 6);
+  });
+
+  it('Wide Line lets Phalanx cover an ally 0.4 tiles farther', () => {
+    const lost = (ids: string[]): number => {
+      const { sim, vanguard, bearer } = vanguardWith(['phalanx', ...ids], { x: 4.2, z: 0 });
+      const soldier = foe(sim, 8, 0);
+      cast(sim, vanguard, 'shieldWall');
+      const hp = bearer.hp;
+      soldier.hit(bearer, { kind: DamageKind.Physical, range: Range.Melee, flat: 60, ratio: 100 });
+      return hp - bearer.hp;
+    };
+    expect(lost([])).toBeGreaterThan(0);
+    expect(lost(['vgWideLine'])).toBe(0);
+  });
+
+  it('Rebound and Hard Rebound add to the damage Reflect sends back', () => {
+    const back = (ids: string[]): number => {
+      const { sim, vanguard } = vanguardWith(['shieldReflect', ...ids], { x: 10, z: 0 });
+      vanguard.angle = 0;
+      const soldier = foe(sim, 11, 0);
+      soldier.hp = 1e6;
+      cast(sim, vanguard, 'shieldWall');
+      const sent = damageTo(sim, vanguard, soldier);
+      soldier.hit(vanguard, { kind: DamageKind.Physical, fixed: 40 });
+      return sent[0];
+    };
+    expect(back(['vgRebound', 'vgHardRebound'])).toBeGreaterThan(back([]));
+  });
+
+  it('Rank Breaker adds to the Earth damage of Broken Ranks', () => {
+    const hit = (ids: string[]): number => {
+      const { sim, vanguard } = vanguardWith(['brokenRanks', ...ids], { x: 2, z: 0 });
+      const near = foe(sim, 3, 0);
+      near.hp = 1e6;
+      const seen = damageTo(sim, vanguard, near);
+      cast(sim, vanguard, 'challenge');
+      return seen[0];
+    };
+    expect(hit(['vgRankBreaker', 'vgRankBreaker'])).toBeGreaterThan(hit([]));
+  });
+
+  it('Tomb Burst adds to the burst of Stone Coffin', () => {
+    const burst = (ids: string[]): number => {
+      const { sim, vanguard } = vanguardWith(['stoneCoffin', ...ids], { x: 0, z: 0 });
+      const target = foe(sim, 1, 0);
+      target.hp = 1e6;
+      target.addStatus(PETRIFY, vanguard, 1);
+      const blows = damageTo(sim, vanguard, target);
+      cast(sim, vanguard, 'crush', target);
+      sim.run(8.5);
+      return blows[1];
+    };
+    expect(burst(['vgTombBurst'])).toBeGreaterThan(burst([]));
   });
 });
