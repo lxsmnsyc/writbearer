@@ -1,7 +1,7 @@
 ---
 id: phases-core
 title: Four phases of 8 columns, boss pools by phase, phase 4 to the tomb
-status: active
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 266649
 owns:
   - src/gen/layers.ts
   - src/game/game/areas.ts

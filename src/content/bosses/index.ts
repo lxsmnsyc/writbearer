@@ -15,14 +15,14 @@ export const BOSSES: ReadonlyMap<string, BossDef> = new Map(
 );
 
 /**
- * The designed three bosses of each layer, fixed so a seed keeps its meaning
- * as bosses land. The first of each is built; the rest may not be yet.
+ * The designed four bosses of each of phases 1 to 3 (doc 17 "Bosses"), fixed
+ * so a seed keeps its meaning as bosses land. Phase 4 has none. Each pool
+ * holds at least one built boss; the others fall back to it.
  */
 export const POOLS: readonly (readonly string[])[] = [
-  ['broodMother', 'drownedReeve', 'lanternEater'],
-  ['gatekeeper', 'siegeCrew', 'bridgeWarden'],
-  ['abbess', 'ossuaryBishop', 'drownedChoir'],
-  ['hollowedSaint', 'usurper', 'facelessRegent'],
+  ['broodMother', 'drownedReeve', 'lanternEater', 'abbess'],
+  ['gatekeeper', 'siegeCrew', 'bridgeWarden', 'ossuaryBishop'],
+  ['drownedChoir', 'hollowedSaint', 'usurper', 'facelessRegent'],
 ];
 
 /** The stream area the roll uses: `BOSS_ROLL + depth`. */
@@ -49,7 +49,7 @@ export function resolveBoss(
 }
 
 /**
- * Rolls a layer's boss from its pool of three, or from all twelve in endless.
+ * Rolls a phase's boss from its pool of four, or from all twelve in endless.
  * Pass `streams.area(1, Stream.Map, BOSS_ROLL + depth)`, so no other stream
  * moves.
  */
@@ -62,7 +62,7 @@ export function rollBoss(
   return resolveBoss(rng.pick(endless ? ALL : poolOf(depth)), built);
 }
 
-/** Spawns a boss by id, or the layer's current boss when there is no id. */
+/** Spawns a boss by id, or the phase's first boss when there is no id. */
 export function spawnBoss(
   sim: Sim,
   layer: number,

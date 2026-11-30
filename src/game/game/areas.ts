@@ -14,7 +14,6 @@ import {
   withFightsAhead,
 } from '../../gen/stage';
 import { CHALLENGES, type Objective } from '../../gen/graph';
-import { LAYERS, layerIndexOf } from '../../gen/layers';
 import { rollOffer } from '../../content/recruits';
 import { placeBeyond } from '../../gen/place';
 import Flow from '../../sim/flow';
@@ -26,7 +25,17 @@ import Hazards from '../hazards';
 import Bonus from '../bonus';
 import { START_LEVEL, carryParty, dropStage, enterStage, joinStage } from '../stage';
 import type GameState from './state';
-import { aheadOf, biome, buildStage, fightsAhead, goTo, here, rollMap, sidesAhead } from './route';
+import {
+  aheadOf,
+  biome,
+  buildStage,
+  fightsAhead,
+  goTo,
+  here,
+  inTombPhase,
+  rollMap,
+  sidesAhead,
+} from './route';
 import { beginEvent } from './encounter';
 import { restoreAll } from '../../sim/strip';
 import { persist } from './saving';
@@ -269,12 +278,8 @@ function collapse(g: GameState): void {
 // The bearer took the way down: down to the next layer's Waystation, or
 // the tomb. Party and all, and nothing else.
 function descend(g: GameState, exit: number): void {
-  if (
-    g.stage.exits[exit]?.ahead === 'down' &&
-    !g.endless &&
-    layerIndexOf(g.stageIndex) === LAYERS.length - 1
-  ) {
-    // Below the Sunken Crown lies only the tomb.
+  if (g.stage.exits[exit]?.ahead === 'down' && inTombPhase(g)) {
+    // Below the last phase's Camp lies only the tomb.
     g.stageIndex++;
     g.node = null;
     g.stage = generateTomb(g.streams.area(1, Stream.Layout, TOMB_STREAM), g.stageIndex);

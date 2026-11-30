@@ -192,20 +192,20 @@ interface Plan {
  * every room before it. Rooms lean east, the way the run goes, so the plan
  * rarely boxes itself in; a plan that does is laid again.
  */
-function layPlan(rng: RNG, opening: number): Plan {
+function layPlan(rng: RNG, opening: number, size: number): Plan {
   for (let t = 0; t < PLAN_TRIES; t++) {
-    const plan = tryPlan(rng, opening);
+    const plan = tryPlan(rng, opening, size);
     if (plan) {
       return plan;
     }
   }
   // A straight road east, which always fits
-  const cells = Array.from({ length: AREAS_PER_LAYER }, (_, c) => [{ x: c + 1, y: 0 }]);
+  const cells = Array.from({ length: size }, (_, c) => [{ x: c + 1, y: 0 }]);
   return { cells, next: cells.slice(1).map(() => [[0]]) };
 }
 
-function tryPlan(rng: RNG, opening: number): Plan | null {
-  const last = AREAS_PER_LAYER - 1;
+function tryPlan(rng: RNG, opening: number, size: number): Plan | null {
+  const last = size - 1;
   const taken = new Set([keyOf(PLAN_START), keyOf({ x: -1, y: 0 })]);
   const free = (c: Cell): boolean => !taken.has(keyOf(c));
   const around = (c: Cell): Cell[] =>
@@ -415,6 +415,9 @@ export function seenAs(node: MapNode): MapNode {
   };
 }
 
+// Columns the last phase's map lacks: its Waystation and its tomb.
+const TOMB_SHORT = 2;
+
 // The columns a layer's Town may stand in.
 const TOWN_COLUMNS = [3, 4];
 
@@ -422,11 +425,21 @@ const TOWN_COLUMNS = [3, 4];
  * Rolls a layer's map from the `map` stream. `opening` is how many areas
  * its first column has: 2 below a Waystation, 1 where the run begins. A
  * layer with a `town` has one Town, in its fourth or fifth column. `depth`
- * is the layer, or the endless phase, counting from 0.
+ * is the layer, or the endless phase, counting from 0. With `tomb`, the map
+ * is the story's last phase: 5 fight columns and a Camp, two columns short
+ * of a full phase, since the Waystation and the tomb are columns of their own.
+ * The Camp's one area holds the stair down to the tomb, and there is no boss.
  */
-export function generateLayerMap(rng: RNG, opening = 2, town = false, depth = 0): LayerMap {
-  const last = AREAS_PER_LAYER - 1;
-  const plan = layPlan(rng, opening);
+export function generateLayerMap(
+  rng: RNG,
+  opening = 2,
+  town = false,
+  depth = 0,
+  tomb = false,
+): LayerMap {
+  const size = tomb ? AREAS_PER_LAYER - TOMB_SHORT : AREAS_PER_LAYER;
+  const last = size - 1;
+  const plan = layPlan(rng, opening, size);
   const columns: MapNode[][] = plan.cells.map((cells, c) =>
     cells.map((cell, row) => ({
       row,
@@ -447,15 +460,23 @@ export function generateLayerMap(rng: RNG, opening = 2, town = false, depth = 0)
   if (town) {
     rng.pick(columns[rng.pick(TOWN_COLUMNS)]).kind = 'town';
   }
-  columns[last][0].kind = 'boss';
-  // The party can always rest before the boss.
+  columns[last][0].kind = tomb ? 'camp' : 'boss';
   const beforeBoss = columns[last - 1];
+  if (tomb) {
+    // The last column is the Camp, so none stands before it.
+    for (const node of beforeBoss) {
+      if (node.kind === 'camp') {
+        node.kind = 'combat';
+      }
+    }
+  }
+  // The party can always rest before the boss.
   for (const node of beforeBoss) {
     if (node.kind === 'elite') {
       node.kind = 'combat';
     }
   }
-  if (!beforeBoss.some((n) => n.kind === 'camp')) {
+  if (!tomb && !beforeBoss.some((n) => n.kind === 'camp')) {
     rng.pick(beforeBoss).kind = 'camp';
   }
   beforeBoss.forEach((node, j) => {

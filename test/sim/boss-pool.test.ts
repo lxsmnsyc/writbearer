@@ -14,21 +14,24 @@ const roll = (seed: string, depth: number, endless = false): string =>
   rollBoss(new RunStreams(seed).area(1, Stream.Map, BOSS_ROLL + depth), depth, endless);
 
 describe('boss pools', () => {
-  it('fixes three bosses for each of four layers, twelve in all', () => {
-    expect(POOLS.map((p) => p.length)).toEqual([3, 3, 3, 3]);
+  it('fixes four bosses for each of three phases, twelve in all', () => {
+    expect(POOLS.map((p) => p.length)).toEqual([4, 4, 4]);
     expect(new Set(POOLS.flat()).size).toBe(12);
   });
 
-  it('registers the four current bosses, each first in its own pool', () => {
-    for (const [layer, pool] of POOLS.entries()) {
-      const def = BOSSES.get(pool[0]);
-      expect(def?.layer).toBe(layer);
-      expect(def?.template).toBeDefined();
+  it('holds a built boss in each pool, which unbuilt ones resolve to', () => {
+    for (const pool of POOLS) {
+      const built = pool.filter((id) => BOSSES.has(id));
+      expect(built.length).toBeGreaterThan(0);
+      expect(BOSSES.get(built[0])?.template).toBeDefined();
+      for (const id of pool) {
+        expect(resolveBoss(id)).toBe(BOSSES.has(id) ? id : built[0]);
+      }
     }
   });
 
   it('rolls the same boss for the same seed', () => {
-    for (let depth = 0; depth < 4; depth++) {
+    for (let depth = 0; depth < 3; depth++) {
       expect(roll('seed-a', depth)).toBe(roll('seed-a', depth));
     }
   });
@@ -42,11 +45,11 @@ describe('boss pools', () => {
   });
 
   it('rolls only built bosses of the layer', () => {
-    for (let depth = 0; depth < 4; depth++) {
+    for (let depth = 0; depth < 3; depth++) {
       for (let i = 0; i < 40; i++) {
         const id = roll(`seed-${i}`, depth);
         expect(BOSSES.has(id)).toBe(true);
-        expect(POOLS[depth]).toContain(id);
+        expect(POOLS[depth].map((p) => resolveBoss(p))).toContain(id);
       }
     }
   });
@@ -66,7 +69,7 @@ describe('boss pools', () => {
       const rng = streams.area(1, Stream.Map, BOSS_ROLL + 1);
       seen.add(resolveBoss(rng.pick(POOLS[1]), built));
     }
-    expect(seen.size).toBe(3);
+    expect(seen.size).toBe(4);
   });
 
   it('endless rolls over all twelve, resolved to built bosses', () => {
@@ -85,5 +88,6 @@ describe('boss pools', () => {
     expect(spawnBoss(sim, 1, 10, 5, 5).kind).toBe('gatekeeper');
     expect(spawnBoss(sim, 1, 10, 5, 5, 'abbess').kind).toBe('abbess');
     expect(spawnBoss(sim, 0, 10, 5, 5, 'drownedReeve').kind).toBe('broodMother');
+    expect(spawnBoss(sim, 2, 10, 5, 5).kind).toBe('hollowedSaint');
   });
 });

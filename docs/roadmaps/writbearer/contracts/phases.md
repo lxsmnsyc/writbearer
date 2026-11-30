@@ -1,7 +1,7 @@
 ---
 name: phases
 version: 1
-status: draft
+status: frozen
 audience: internal
 approved:
 defined_by: phases-core

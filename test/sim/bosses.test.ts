@@ -16,6 +16,8 @@ import dodge from '../support/dodge';
 import type Unit from '../../src/sim/unit';
 
 const LEVEL = [9, 18, 26, 34];
+// The boss each old layer stood for, which the phase pools no longer pick by position
+const BOSS = ['broodMother', 'gatekeeper', 'abbess', 'hollowedSaint'];
 
 // A party four levels below a layer's boss, the bearer keeping about five
 // tiles from it. Returns whether the boss died first.
@@ -27,7 +29,7 @@ function fight(seed: number, layer: number, jobs: Offer['kind'][]): boolean {
   jobs.forEach((job, i) => {
     spendAll(spawnMerc(sim, job, LEVEL[layer] - 4, 8, 13 + i * 1.5, toggles));
   });
-  const boss = spawnBoss(sim, layer, LEVEL[layer], 16, 15);
+  const boss = spawnBoss(sim, layer, LEVEL[layer], 16, 15, BOSS[layer]);
   boss.aware = true;
   for (let t = 0; t < 240 && boss.alive && bearer.alive; t += 0.05) {
     // Five tiles back from the boss, out of any warning on the ground
@@ -44,7 +46,8 @@ function fight(seed: number, layer: number, jobs: Offer['kind'][]): boolean {
 const SEEDS = [1, 2, 3, 4, 5, 6];
 
 describe('each layer', () => {
-  it('has its own boss in its last area', () => {
+  // Index 31 is the tomb in a story run now; this covers the fallback for an old save.
+  it('has the first built boss of its pool in its last area', () => {
     const kinds = [0, 1, 2, 3].map((layer) => {
       const index = layer * AREAS_PER_LAYER + AREAS_PER_LAYER - 1;
       const stage = generateStage(new RunStreams('ASHEN').area(1, Stream.Layout, index), index);
@@ -52,7 +55,7 @@ describe('each layer', () => {
       spawnParty(sim, stage, []);
       return enterStage(sim, stage)?.kind;
     });
-    expect(kinds).toEqual(['broodMother', 'gatekeeper', 'abbess', 'hollowedSaint']);
+    expect(kinds).toEqual(['broodMother', 'gatekeeper', 'hollowedSaint', 'hollowedSaint']);
   });
 
   it('boss is beaten by three mercs four levels below it, and not by two', () => {
@@ -135,7 +138,7 @@ describe('the Abbess', () => {
   it('sanctifies her Penitents, who take no harm, but not herself', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 0, 0);
-    const boss = spawnBoss(sim, 2, 26, 10, 10);
+    const boss = spawnBoss(sim, 2, 26, 10, 10, 'abbess');
     const penitents = sim.living(Side.Monster).filter((m) => m.kind === 'penitent');
     expect(penitents).toHaveLength(2);
     boss.aware = true;
@@ -151,7 +154,7 @@ describe('the Abbess', () => {
   it('wastes the Litany if broken off', () => {
     const sim = new Sim(1);
     spawnBearer(sim, 0, 0);
-    const boss = spawnBoss(sim, 2, 26, 10, 10);
+    const boss = spawnBoss(sim, 2, 26, 10, 10, 'abbess');
     boss.aware = true;
     boss.startCast(LITANY, null);
     sim.run(1);
