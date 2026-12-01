@@ -99,7 +99,7 @@ const CHURCH = {
   // merc holds, the weapon first.
   // Phase 3, large: the Sunken Streets.
   confessor: fixedStats(
-    { hp: 1350, attack: [92, 92], armor: 70, accuracy: 36, evasion: 25 },
+    { hp: 1600, attack: [98, 98], armor: 74, accuracy: 38, evasion: 27 },
     {
       name: 'Confessor',
       range: Range.Melee,
