@@ -75,7 +75,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 ## Decisions
 
-- The Guild House offers five recruits at the start of a run, drawn by slot; the player hires up to four (roster-balance).
+- The run starts with mercenary selection at the Guild House: six recruits, drawn by slot; the player picks the party from them (roster-balance; six from 2026-12-01, was five).
 - Superseded in part by the upgrade tiers decision below (2026-11-29). Build model B of `docs/design/16-builds.md` (build-variety, 2026-10-27), as in Aghanim's Labyrinth: each job has 4 spells known from level 1 and 1 innate passive. Each spell holds one elite upgrade, which changes how it works, kept for the run. Shards are the regular upgrades: they stack, 1 per merc level, each raising one spell a rank (1 to 10, capped at 1 + level / 2). Elite upgrades come from the Waystations of phases 2 to 4 and a Mastery road reward. No Auto spend: the player spends by hand. Doc 09's trees become the pool for spells and upgrades; synergies are dropped.
 - Road rewards and merc lives (maintainer, 2026-12-01), as Aghanim's Labyrinth.
   - **Rewards:** a fight's chest is Gold, Items or Lives. Cards, Materials and Respite are no longer rewards: players are not drawn to Cards or Materials, and a well-built healer fills Respite's place.
@@ -85,7 +85,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
   - **No permanent merc death:** a merc with no lives stands up when the area is cleared. This replaces "Mercs die permanently" (doc 01). The run still ends when the bearer dies.
   - **Starting lives by rating:** 0 gives 4. 1 and 2 give 3. 3 and 4 give 2. 5 to 7 give 1. 8 gives 0.
 - Three phases, act 3 style (maintainer, 2026-12-01). Replaces "Four phases and run length" where they differ: four phases made the run too long.
-  - **Run length:** 45 to 60 minutes. 8 areas a phase.
+  - **Run length:** 45 to 60 minutes. 5 areas a phase (see below).
   - **Phases:** 1, the outskirts and the approach, ends at a boss from its pool. 2, the exterior of the capital, ends at a boss from its pool. 3, the interior of the capital and the palace, as Aghanim's act 3: a Waystation, fight areas, a Camp, then the Creditor's tomb. The Creditor is phase 3's boss; phase 3's old boss pool loses its place.
   - **Open choices of the draft (maintainer, 2026-12-01):** no shop sells a legendary, so a story run gives 3 (the start and the bosses of phases 1 and 2). The old phase 3 bosses join the pools where they fit, with that phase's stats: the Drowned Choir (Church, island fight) goes to phase 1 and the Usurper (the Old King's crown) to phase 2. The Hollowed Saint and the Faceless Regent are Hollowed, who appear only inside the walls, so they stay endless-only until a phase fits them. Encounter names show on the map and signpost. Left to the orchestrator and taken as: the trap field rolls only in stone encounters; the rating's trap damage covers every trap, the trap field included; Labyrinth bonus gold +50% for no merc down and +25% for no trap hit; the Abbess stays in phase 1; the Necropolis does not take Ritual.
   - **Camps and Towns are Events (maintainer, 2026-12-01):** they stand between columns as Event kinds, not as map areas. The Ambush objective goes: it had no goal of its own.
@@ -98,6 +98,16 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
     - Mercs start the run at level 1, as in Aghanim's Labyrinth (was `START_LEVEL` 5). Every level-keyed number is retuned to match.
     - One system for monster modifiers: area effects, as Aghanim's room effects (orchestrator's pick, asked to choose). Monster affixes go, mini-boss fixed affixes included; the useful ones join the area effect list. Mini-bosses keep their own skills.
     - Raises go: no Temple raising, no Resurrection item or card. The Cleric's Resurrection and Martyr legendaries need replacements (job design).
+  - **Fourth round (maintainer, 2026-12-01):**
+    - Job design replaces the Cleric's Resurrection and Martyr legendaries.
+    - Mercenary selection: the Guild House shows 6 recruits. The Town loses its tavern.
+    - Wages stay.
+    - A merc down in the tomb stays down and the Creditor collects its soul. It never fights for the Creditor.
+    - Rating 7's boss area effect applies to the Creditor.
+    - A seed link with a locked rating plays at the highest open rating.
+    - Higher ratings pay no more.
+    - The 32 new monsters and 12 new encounters stay. Every fight column, the boss column excluded, opens at least 3 encounters.
+    - Docs 17 and 18 are settled.
     - Every merc fall still feeds the Creditor a soul; the per-soul scaling is retuned so a run with many falls stays winnable.
     - Mid-run hiring goes: the party picked at the Guild House is the run's party.
     - Level scale as Aghanim's Labyrinth (maintainer, 2026-12-01): heroes there start at 1 and reach about 30 for the final boss, so the party is strong enough for the last act. Here every fight area and boss grants 2 levels instead of 1 (orchestrator's pick): 1 at the start, 9 at the phase 1 boss, 19 at the phase 2 boss, 29 at the tomb. Kills fill the area's 2 levels by weight. About 28 shards a run, close to doc 16's 24. The per-area level count is a tuning knob for the fit nodes.
@@ -151,9 +161,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 ## Open questions
 
 - Areas per phase: 5, superseding 8 (see "5 areas a phase", 2026-12-01).
-- Endless legendary limit: which reading of "no legendary past the third" holds? (a) A spell holding all 3 of its legendaries leaves the legendary offers. (b) A merc gets no legendary after its third.
 - Shards per merc level, or a party pool? Per merc level for now. Revisit if levels move to stage clears (one level per cleared stage). Blocks nothing.
-- Recruiting after the Guild House (taverns in phases 1 and 2, as doc 05 says) or Guild-only, as now? Blocks ie-party only.
 
 ## Gates
 

@@ -46,12 +46,11 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 
 - Areas: Fight, Elite, Labyrinth and Boss. A fight's objective is Hunt, Horde, Vault, Escort, Collapse or Ritual.
 - Labyrinth: an area of traps and no monsters, with the elite-tier offer. See [Labyrinth areas](17-phases.md#labyrinth-areas).
-- Events, between two columns and not areas: the 8 story events, Camp (rest, reorganize the party, swap the bench, craft) and Town (merchant, tavern, blacksmith, temple; phases 1 and 2 only). See [Events](17-phases.md#events).
+- Events, between two columns and not areas: the 8 story events, Camp (rest, reorganize the party, swap the bench, craft) and Town (merchant, blacksmith, temple; phases 1 and 2 only). See [Events](17-phases.md#events).
 - Road rewards: Gold, Items or Lives. See [road rewards](17-phases.md#road-rewards).
 - Refugee: an extra NPC to escort for a reward.
 - Shrine: a buff, or a stronger buff with a curse. Shrines are the Creditor's altars. See [lore](10-lore.md#the-creditors-strength).
 - Treasure.
-- Shortcut: a path that skips one or two layers of the stage graph. See [stages](11-stages.md#shortcuts). It conflicts with one level per column, so it is an open choice in [phases](17-phases.md#open-choices).
 
 ### Stages
 

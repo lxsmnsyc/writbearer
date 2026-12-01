@@ -1,6 +1,6 @@
 # Difficulty
 
-Third draft, 2026-12-01. It designs three decisions of 2026-11-30 from `docs/roadmaps/writbearer/GOAL.md`, under "Four phases and run length", revised by "Three phases, act 3 style", "Road rewards and merc lives" and the third round of 2026-12-01. The decisions are the monster pair of each encounter, the difficulty rating from 0 to 8, and the levels of a fight area. It also says how strong monsters are, since monsters have no level and there is no depth scale. Every number here is a first guess that the fit nodes tune. See [first guesses](#first-guesses-tuned-by-fit-nodes).
+Design, settled by the maintainer on 2026-12-01. It designs three decisions of 2026-11-30 from `docs/roadmaps/writbearer/GOAL.md`, under "Four phases and run length", revised by "Three phases, act 3 style", "Road rewards and merc lives" and the third and fourth rounds of 2026-12-01. The decisions are the monster pair of each encounter, the difficulty rating from 0 to 8, and the levels of a fight area. It also says how strong monsters are, since monsters have no level and there is no depth scale. Every number here is a first guess that the fit nodes tune. See [first guesses](#first-guesses-tuned-by-fit-nodes).
 
 ## Summary
 
@@ -183,7 +183,7 @@ An area effect works on every enemy of the area, or on its large monsters only. 
 
 - **Count:** a Fight area rolls 1 effect at ratings 2 and 3, 2 at 4 and 5, 3 at 6 and 7, and 4 at 8.
 - **Elite areas:** an Elite area rolls 1 more than a Fight area from rating 2. From rating 6 it rolls 1 more again. See the table below.
-- **Others:** boss fields roll 1 from rating 7. A Labyrinth area rolls none.
+- **Others:** boss fields roll 1 from rating 7, the Creditor's tomb included. A Labyrinth area rolls none.
 
 | Rating | Fight area | Elite area |
 |---|---|---|
@@ -377,7 +377,7 @@ The phase 1 row keeps the numbers set for four level-9 mercs. The phase 2 row sc
 - **Scaling:** the souls add `60% × (1 − 0.96^souls)` to the Creditor's health and damage. The first soul adds about 2.4%. 10 souls add 20%, 20 add 33%, 40 add 48%, and no run passes 60%. The earlier rule of 6% a soul with no cap put 8 souls at 48%.
 - **Code:** `SOUL_SHARE` in `src/content/creditor.ts` becomes this curve. `reveal` reads `g.souls`, which `src/game/game/listeners.ts` counts.
 - **Sim check:** a run with falls in most fights still beats the Creditor with correct picks. If not, the curve flattens, not the count of falls.
-- **Down at the reveal:** see [open choices](#open-choices).
+- **Down in the tomb:** a merc with no life that falls in the tomb stays down for the rest of the fight. The Creditor collects its soul, as with every fall. It does not rise on the Creditor's side (maintainer, 2026-12-01). Doc 10's servants are not built.
 
 ### In the code
 
@@ -417,18 +417,9 @@ The phase 1 row keeps the numbers set for four level-9 mercs. The phase 2 row sc
 - **The dip after a boss:** the budget starts again at 24 each phase (gate default, 2026-11-30).
 - **Mini-bosses:** they stand only in their base monster's encounter (gate default, 2026-11-30).
 - **Penitent Slinger:** the Pilgrim Road's small monster. The Cloister keeps the Penitent.
+- **Fourth round (maintainer, 2026-12-01):** rating 7's boss area effect applies to the Creditor. A seed link with a rating not yet open plays at the highest open rating. Higher ratings pay no more, so the rating changes only the challenge. The 32 new monsters and 12 new encounters stay. A merc down in the tomb gives its soul and stays down.
 - **Traps at 100% from rating 7:** settled. From rating 7 a full-health merc dies to one trap hit (maintainer, 2026-11-30).
 - **The saved rating:** keeping the highest open rating between runs is not meta progression, since it gives no power (maintainer, 2026-11-30).
-
-## Open choices
-
-Each is a question about rules, structure or feel.
-
-- **The Creditor and rating 7:** does the boss area effect of rating 7 apply to the Creditor? An area effect is a buff on the enemies of an area.
-- **Links with a locked rating:** a shared seed link may carry a rating the player has not opened. The choices are to start at the highest open rating, or to let any link start any rating. A seed link is a URL that starts one fixed map.
-- **Rewards by rating:** should higher ratings pay more, as the Labyrinth cuts gold at its Sorcerer tier? The proposal is no, so the rating changes only the challenge.
-- **New monsters and encounters:** the 32 new monsters and 12 new encounters are for the maintainer to cut, rename or redraw. An encounter is the named set of one area's look, layout and monster pair.
-- **Down at the reveal:** what happens to a merc with no life that is down when the Creditor appears. It can rise on the Creditor's side, as in doc 10. It can also stand up on the party's side. The reveal is the Creditor's first appearance in the tomb.
 
 ## First guesses (tuned by fit nodes)
 

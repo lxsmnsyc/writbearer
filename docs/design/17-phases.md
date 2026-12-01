@@ -1,6 +1,6 @@
 # Phases
 
-Third draft for the maintainer's review, 2026-12-01. It designs the three phases of the story run. It covers the encounters, the Labyrinth areas, the Events, the road rewards, merc lives and the boss at the end of each phase. It follows the decisions "Road rewards and merc lives" and "Three phases, act 3 style" in `docs/roadmaps/writbearer/GOAL.md`, with their third round (2026-12-01). Where they differ, they replace the earlier drafts of this doc and "Four phases and run length" (2026-11-30).
+Design, settled by the maintainer on 2026-12-01. It designs the three phases of the story run. It covers the encounters, the Labyrinth areas, the Events, the road rewards, merc lives and the boss at the end of each phase. It follows the decisions "Road rewards and merc lives" and "Three phases, act 3 style" in `docs/roadmaps/writbearer/GOAL.md`, with their third and fourth rounds (2026-12-01). Where they differ, they replace the earlier drafts of this doc and "Four phases and run length" (2026-11-30).
 
 ## Summary
 
@@ -234,6 +234,7 @@ For each column, from the first to the last, and for each Fight or Elite area in
 - **Openers:** area rolls in column 1 and 2 roll like any other, so no phase always opens on the same encounter.
 - **A growing pool:** the rule never counts the pool. A new encounter is one more entry in its phase's list, with an opening column and its objectives. A larger pool only makes step 5 rarer.
 - **A pool of 8 and 4 columns:** a path crosses 4 fight areas, so it meets at most 4 encounters and 4 columns cannot exhaust a pool of 8. Step 2 counts every area on any path into a room, which is more than one path. Column 4 of phase 1 is the widest case: up to 7 earlier areas and 2 others in its column can be removed from 8. Step 5 stays as the fallback. The roll's test must count how often it fires.
+- **At least 3 per column:** every fight column, the boss column excluded, opens at least 3 encounters, so each column's areas can differ (maintainer, 2026-12-01). The pools above open 4 or more in column 1. The roll's test checks the minimum for every phase and column.
 - **A pool of 16:** phase 3 crosses 4 fight areas. Column 1 opens 5 encounters for 2 areas. Steps 2 and 3 never empty it.
 - **Labyrinth areas:** they roll an encounter by steps 1 to 4, skipping the objective fit. See [Labyrinth areas](#labyrinth-areas).
 - **Seeds:** a new encounter changes the rolls of seeds made before it. three-phases records the pool's order in its outcome, as it does for boss pools.
@@ -268,7 +269,7 @@ Each of phases 1 and 2 rolls its boss from a pool of 5, from the `map` stream. T
 
 Phase 3 begins at the last Waystation and ends at the tomb. It has no boss and gives no legendary.
 
-- **The way in:** the Waystation holds the paymaster, the vault and the consumables stall. It is the last chance to pay wages.
+- **The way in:** the Waystation holds the paymaster, the vault and the consumables stall. It is the last chance to pay wages. Wages stay, as the lore says the mercs are paid.
 - **Fight columns:** columns 1 to 4, each area rolled from phase 3's 16 encounters by the [opening columns](#phase-3-encounters).
 - **The Camp:** every area of column 4 has one exit, to a Camp Event. The Camp is not an area and holds the stair down to the tomb, between two braziers. The bearer's dreams of the tomb are clearest there.
 - **The tomb:** the closed chamber of [the final fight](10-lore.md#the-final-fight). It is the phase's only area after column 4.
@@ -338,7 +339,7 @@ An Event follows Aghanim's event rooms. It stands between two columns, and the p
 |---|---|---|
 | The 8 story events | The text choices of `src/content/events.ts`, listed below. | By list |
 | Camp | Rest and heal, swap the bench, drill, and the bearer's dreams. | 1 to 3 |
-| Town | Shops: merchant, tavern, blacksmith and temple. | 1 and 2 |
+| Town | Shops: merchant, blacksmith and temple. | 1 and 2 |
 
 - **Kind weights:** a story Event weighs 1, a Camp 2 and a Town 2. A phase 3 Event can be a story Event or a Camp.
 - **The Camp:** it heals every merc and the bearer. It does not give lives. See [merc lives](#merc-lives).
@@ -434,11 +435,12 @@ Every merc has lives, as in Aghanim's Labyrinth. The bearer has none: its death 
 
 ### No hiring
 
-- **The party:** the party picked at the Guild House is the run's party. No Town, Camp, wanderer or Event hires a merc.
+- **The party:** the run starts with mercenary selection at the Guild House: 6 recruits, and the player picks the party from them. That party is the run's party. No Town, Camp, wanderer or Event hires a merc.
 - **Lives:** every merc holds its own lives from the start, and none leaves the run.
 
 ### Other places lives touch
 
+- **No tavern:** the Town has no tavern, since no one is hired after the Guild House.
 - **No raising:** the Temple does not raise a merc, since none stays down. The Resurrection item and the raise card are gone with it. The Temple keeps its other services.
 - **Creditor's souls:** every fall feeds one soul, with a life or without. See [souls](18-difficulty.md#souls).
 - **No losses bonus:** it means no merc went down, in any area.
@@ -475,15 +477,6 @@ Docs 11, 13 and 14 name the old layers. Read them as phases, in order, unless th
 - **Encounters:** 32 as data: 8, 8 and 16. 12 are new, 3 in each of phases 1 and 2 and 6 in phase 3.
 - **Monsters:** each encounter's pair is in [difficulty](18-difficulty.md#monster-pairs): 64 monsters, 32 of them new. [The bestiary](13-bestiary.md#monsters-for-the-pairs) holds the new ones.
 
-## Open choices
-
-Each is a question about rules, structure or feel.
-
-- **Cleric replacements:** the Cleric's Resurrection and Martyr legendaries stood on raises, so they need new ideas. A legendary is the top upgrade tier, which changes what a spell does. Job design picks the replacements.
-- **The tavern without hiring:** a Town is an Event with shops, and its tavern sold mercs. What should the tavern offer now?
-- **The paymaster:** a Waystation is the rest stop before phases 2 and 3, and its paymaster takes wages from each merc. Should wages stay now that the party never changes?
-- **Down at the reveal:** what a merc with no life does when the Creditor appears. See [difficulty](18-difficulty.md#open-choices).
-
 ## First guesses (tuned by fit nodes)
 
 The maintainer does not approve these. The fit nodes and the run sim tune them.
@@ -505,4 +498,5 @@ The maintainer does not approve these. The fit nodes and the run sim tune them.
 - **No raises, no hiring, no endless:** decided on 2026-12-01.
 - **Level scale:** mercs start at level 1 and gain 2 levels per fight area and boss.
 - **Second draft answers:** an Elite area does not double its chest. A merc that stands up is fully healed. Shortcuts leave the story run. An elite large monster keeps its stat boost. An Event may follow a Labyrinth area. Monster stat bands stay and the sim tunes them.
+- **Fourth round (maintainer, 2026-12-01):** job design replaces the Cleric's Resurrection and Martyr legendaries. The Guild House offers 6 recruits and the Town loses its tavern. Wages stay. A merc down in the tomb stays down, and the Creditor collects its soul. Every fight column opens at least 3 encounters. The 32 new monsters and 12 new encounters stay.
 - **Areas per phase:** 5, decided by the orchestrator and kept here. The maintainer keeps the Camp before the tomb.
