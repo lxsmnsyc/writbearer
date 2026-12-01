@@ -37,14 +37,13 @@ const reaches = (nav: Nav, from: Spot, to: Spot, near = 1.5): boolean => {
 const countOf = (stage: Stage, kind: 'water' | 'embers'): number =>
   (stage.patches ?? []).filter((p) => p.kind === kind).length;
 
-// Every place the entrance must reach: exits, sigils, rites, chests, keys, the vault's door and a recruit.
+// Every place the entrance must reach: exits, sigils, rites, chests, keys, and the vault's door.
 const placesOf = (stage: Stage): Spot[] => [
   ...stage.exits,
   ...stage.sigils,
   ...(stage.rites ?? []),
   ...stage.props.filter((p) => p.kind === 'chest' || p.kind === 'key'),
   ...(stage.vault ? [stage.vault.door] : []),
-  ...(stage.recruit ? [stage.recruit] : []),
 ];
 
 function expectReached(stage: Stage, label: string): void {

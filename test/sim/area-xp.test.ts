@@ -5,7 +5,6 @@ import { RunStreams } from '../../src/core/seed';
 import { setArea, spawnTagged } from '../../src/game/area-spawn';
 import { checkObjective } from '../../src/game/game/fight';
 import watchSim, { lootLevel } from '../../src/game/game/listeners';
-import { hiredLevel } from '../../src/game/game/recruits';
 import type GameState from '../../src/game/game/state';
 import { Pack } from '../../src/game/inventory';
 import { enterStage } from '../../src/game/stage';
@@ -258,19 +257,6 @@ describe('experience per area', () => {
     const later = spawnTagged('placed', () => spawnMonster(sim, 'crawler', 20, 20));
     slay(sim, later);
     expect(merc.xp / xpToNext(7)).toBeLessThan(2 / waveKinds);
-  });
-});
-
-describe('mercs that join later', () => {
-  it('join at the lowest living merc’s level', () => {
-    const sim = new Sim(1);
-    const a = spawnMerc(sim, 'vanguard', 9, 0, 0);
-    const b = spawnMerc(sim, 'ranger', 7, 0, 0);
-    const c = spawnMerc(sim, 'cleric', 5, 0, 0);
-    const g = { stageIndex: 20, mercs: () => [a, b, c] } as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
-    expect(hiredLevel(g)).toBe(5);
-    c.alive = false;
-    expect(hiredLevel(g)).toBe(7);
   });
 });
 

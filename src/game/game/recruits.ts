@@ -1,25 +1,11 @@
-// Recruits: meeting a merc by its fire or at the Guild House, hiring it,
+// Recruits: meeting a merc at the Guild House, hiring it,
 // and finding one under the mouse.
 import { look } from '../../render/rig';
 import { JOBS } from '../../content/jobs';
 import type { Offer } from '../../content/recruits';
 import { spawnMerc } from '../../content/roster';
-import { START_LEVEL } from '../stage';
 import type GameState from './state';
 import { MEET_REACH, PARTY_SIZE, type Wanderer } from './state';
-
-/** The level a merc hired now joins at: the lowest living merc's, or the start's. */
-export function hiredLevel(g: GameState): number {
-  let lowest = START_LEVEL;
-  let found = false;
-  for (const m of g.mercs()) {
-    if (m.alive && (!found || m.level < lowest)) {
-      lowest = m.level;
-      found = true;
-    }
-  }
-  return lowest;
-}
 
 /** Hires the merc being talked to. Returns why it failed, or null. */
 export function hire(g: GameState): string | null {
@@ -43,7 +29,7 @@ export function hire(g: GameState): string | null {
   return null;
 }
 
-/** Leaves the wandering merc where it is. Walking back to it asks again. */
+/** Leaves the recruit where it is. Walking back to it asks again. */
 export function endTalk(g: GameState): void {
   g.recruiting = null;
   g.hooks.onRecruit?.(null);

@@ -15,7 +15,7 @@ import RNG from '../../src/core/rng';
 import { START_GOLD } from '../../src/game/game';
 import { START_LEVEL } from '../../src/game/stage';
 import { RunStreams, Stream } from '../../src/core/seed';
-import { generateGuild, generateStage } from '../../src/gen/stage';
+import { generateGuild } from '../../src/gen/stage';
 import { DEFAULT_TOGGLES, Priority } from '../../src/sim/ai';
 import { SimEvents } from '../../src/sim/events';
 import Sim from '../../src/sim/sim';
@@ -65,7 +65,7 @@ describe('offers', () => {
     expect(seen).toEqual(new Set(HIREABLE));
   });
 
-  it('draw the deserter and the wanderers by the fire from every hireable job', () => {
+  it('draw the Guild House recruits from every hireable job', () => {
     const rng = new RNG(5);
     const seen = new Set<string>();
     for (let i = 0; i < 300; i++) {
@@ -95,18 +95,6 @@ describe('offers', () => {
     const greedy = offers.find((o) => o.traits.length === 1 && o.traits[0] === 'greedy')!;
     const plain = offers.find((o) => o.traits.length === 1 && o.traits[0] === 'brave')!;
     expect(greedy.wage).toBeGreaterThan(plain.wage);
-  });
-
-  it('wait by no fire in the field', () => {
-    let n = 0;
-    for (let i = 1; i < 24; i++) {
-      const stage = generateStage(new RunStreams('ASHEN').area(1, Stream.Layout, i), i, {
-        kind: 'combat',
-        ahead: ['combat'],
-      });
-      n += stage.recruit ? 1 : 0;
-    }
-    expect(n).toBe(0);
   });
 
   it('wait five at the Guild House, before the road into the first phase', () => {

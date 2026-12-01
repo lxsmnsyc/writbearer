@@ -4,9 +4,8 @@ import { itemLevel } from '../../gen/layers';
 import type { Frame } from '../../render/renderer';
 import { JOBS } from '../../content/jobs';
 import type GameState from './state';
-import { LEAVE_REACH, MEET_REACH, PARTY_SIZE } from './state';
+import { LEAVE_REACH, MEET_REACH } from './state';
 import type { EventView } from './types';
-import { hiredLevel, join } from './recruits';
 
 // Rolls what waits at this area's Event, if it has one.
 export function beginEvent(g: GameState): void {
@@ -22,20 +21,9 @@ export function beginEvent(g: GameState): void {
     sim: g.sim,
     pack: g.pack,
     level: itemLevel(g.stageIndex),
-    mercLevel: hiredLevel(g),
     at,
     give: (items) => {
       g.scatter(items, { x: at.x + 1, z: at.z });
-    },
-    cannotHire: (wage) => {
-      if (g.mercs().length >= PARTY_SIZE) {
-        return `The party is full: ${PARTY_SIZE} mercs at most.`;
-      }
-      return g.pack.gold < wage ? `It costs ${wage} gold. You have ${g.pack.gold}.` : null;
-    },
-    hire: (offer, wage) => {
-      g.pack.gold -= wage;
-      join(g, offer, at.x + 1, at.z);
     },
   });
   g.encounter = {
@@ -48,7 +36,7 @@ export function beginEvent(g: GameState): void {
   };
 }
 
-// Who stands in the area out of the fight: recruits for hire, and
+// Who stands in the area out of the fight: the Guild House's recruits, and
 // whoever waits at the Event until a choice is made, or lies dead there.
 export function figures(g: GameState): Frame['figures'] {
   const out: Frame['figures'] = g.wanderers.map((w) => ({

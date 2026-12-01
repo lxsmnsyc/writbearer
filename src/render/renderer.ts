@@ -48,8 +48,8 @@ export interface Frame {
   slain: number;
   // Items lying on the floor
   ground: GroundItem[];
-  // Someone standing in the area who is not in a fight: a merc for hire
-  // by its fire, or whoever waits at an Event, with a label over its head
+  // Someone standing in the area who is not in a fight: a recruit at the Guild House,
+  // or whoever waits at an Event, with a label over its head
   figures: { kind: string; x: number; z: number; label: string | null; fallen: boolean }[];
   over: boolean;
   paused: boolean;

@@ -29,7 +29,7 @@ export interface GameHooks {
   // Called when the title panel opens at the start of a run, with the run's
   // seed, and when the bearer sets out into the Guild House.
   onTitle?: (open: boolean, seed: string) => void;
-  // Called when the bearer meets a wandering merc, then null.
+  // Called when the bearer meets a Guild House recruit, then null.
   onRecruit?: (offer: Offer | null) => void;
   // Called when the bearer reaches a Waystation's post, and when it closes.
   onStation?: (open: boolean) => void;

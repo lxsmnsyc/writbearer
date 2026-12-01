@@ -199,11 +199,10 @@ describe('Towns', () => {
     }
   });
 
-  it('are safe, with a well and no merc to hire', () => {
+  it('are safe, with a well and no tavern', () => {
     const town = generateStage(new RNG(4), 3, { kind: 'town', ahead: ['combat', 'elite'] });
     expect(town.packs).toHaveLength(0);
     expect(town.town).toBeDefined();
-    expect(town.recruit).toBeUndefined();
     expect(town.exits).toHaveLength(2);
   });
 });

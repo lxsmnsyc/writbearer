@@ -122,14 +122,12 @@ export function placePacks(
   const watch = nav.free(places.breach.x + 2.5, places.breach.z);
   push({ kinds: roaming(), ...watch, elite: -1 });
 
-  // Somewhere a pack can stand: apart from the others, the wanderer's fire and the entrance.
+  // Somewhere a pack can stand: apart from the others and the entrance.
   const spotFor = (tries: number): Spot | undefined => {
     for (let i = 0; i < tries; i++) {
       const x = rng.range(PACK_DISTANCE, stage.width - 3);
       const z = rng.range(3, stage.depth - 3);
-      const tooNear =
-        stage.packs.some((p) => Math.hypot(p.x - x, p.z - z) < 7) ||
-        (stage.recruit !== undefined && Math.hypot(stage.recruit.x - x, stage.recruit.z - z) < 9);
+      const tooNear = stage.packs.some((p) => Math.hypot(p.x - x, p.z - z) < 7);
       if (
         !tooNear &&
         nav.roomy(x, z) &&

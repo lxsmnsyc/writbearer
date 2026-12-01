@@ -1,7 +1,7 @@
 ---
 id: no-hiring
 title: "Remove mid-run hiring"
-status: todo
+status: done
 priority: must
 type: refactor
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 205000
 owns:
   - test/sim/no-hiring.test.ts
   - docs/roadmaps/writbearer/nodes/no-hiring/

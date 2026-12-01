@@ -245,7 +245,7 @@ interface RecruitProps {
   onLeave: () => void;
 }
 
-/** A merc for hire, at the Guild House or by its fire, asking its wage. */
+/** A merc for hire at the Guild House, asking its wage. */
 export function RecruitDialog(props: RecruitProps): JSX.Element {
   const [message, setMessage] = createSignal<string | null>(null);
   return (

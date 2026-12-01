@@ -90,8 +90,6 @@ export interface Stage {
   bossId?: string;
   // A Waystation's paymaster's post, where wages are paid and the vault opens
   station?: Spot;
-  // Where a wandering merc waits by its fire, on stages that have one
-  recruit?: Spot;
   // Where the Guild House's recruits wait, one spot each
   recruits?: Spot[];
   // A Camp's fire, where the party rests

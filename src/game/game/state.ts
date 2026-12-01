@@ -35,17 +35,17 @@ import type { GameHooks, GameOptions } from './types';
 export const PARTY_SIZE = 4;
 
 /**
- * The Guild's purse at the start of a run: enough to hire three more mercs
- * of the first stages' levels by the fires, unless they are greedy.
+ * The Guild's purse at the start of a run: enough to hire three more mercs at the Guild House
+ * of the starting level, unless they are greedy.
  */
 export const START_GOLD = 3 * wageFor(START_LEVEL + 1);
-// The bearer meets a wandering merc from this close, and leaves it from this far.
+// The bearer meets a recruit or an Event from this close, and leaves it from this far.
 export const MEET_REACH = 1.8;
 export const LEAVE_REACH = 4;
 // Seconds a notice stays on screen
 const NOTICE_TIME = 6;
 
-/** A merc waiting to be hired, by its fire or at the Guild House. */
+/** A merc waiting to be hired at the Guild House. */
 export interface Wanderer {
   offer: Offer;
   x: number;

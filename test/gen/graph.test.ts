@@ -145,11 +145,10 @@ describe('areas on the map', () => {
     expect(threat('elite')).toBeGreaterThan(threat('combat'));
   });
 
-  it('make a Camp safe, with a fire to rest by and no merc to hire', () => {
+  it('make a Camp safe, with a fire to rest by', () => {
     const stage = generateStage(new RNG(5), 4, { kind: 'camp', ahead: ['combat', 'elite'] });
     expect(stage.packs).toHaveLength(0);
     expect(stage.rest).toBeDefined();
-    expect(stage.recruit).toBeUndefined();
     expect(stage.exits).toHaveLength(2);
   });
 });
