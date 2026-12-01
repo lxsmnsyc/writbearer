@@ -1,7 +1,7 @@
 ---
 id: fit-story
 title: Is every seed beatable? Fit the three-phase game at every rating
-status: todo
+status: done
 priority: must
 type: spike
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: true
 added: 2026-11-30
-spent:
+spent: 404700
 owns:
   - docs/roadmaps/writbearer/nodes/fit-story/
 shared:

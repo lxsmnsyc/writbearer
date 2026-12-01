@@ -12,7 +12,7 @@ const CHURCH = {
   // bearer. Radiant, as the Church's keepers are.
   // Phase 1, small: the Pilgrim Road.
   penitentSlinger: fixedStats(
-    { hp: 116, attack: [31, 35], armor: 0, accuracy: 17, evasion: 12 },
+    { hp: 116, attack: [22, 26], armor: 0, accuracy: 17, evasion: 12 },
     {
       name: 'Penitent slinger',
       range: Range.Ranged,

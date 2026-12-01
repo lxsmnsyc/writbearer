@@ -1,0 +1,50 @@
+$ node tools/run-sim.ts --seeds 16 --pick focus --rating 0 --trace --parties guard
+Run sim: 16 seeds, 3 phases of 5 areas, ending at the Creditor, rating 0, focus picks, threat 1
+
+lost seed S3: phase 2 area 1 (index 5) collapse, a typical party at L11
+  killer: kilnBrute L0, going for the bearer, 4 mercs alive and the nearest 2.2 tiles off
+  entering: bearer L1 190/199, vanguard L11 492/696, warden L11 417/604, ranger L11 333/388, cleric L11 418/462
+  potions left: 32
+  faults: bearer-killed
+lost seed S6: phase 2 area 4 (index 8) hunt, a typical party at L17
+  killer: hollowShieldbearer L0, going for the bearer, 4 mercs alive and the nearest 2.5 tiles off
+  entering: bearer L1 199/199, vanguard L17 617/904, warden L17 619/782, ranger L17 391/505, cleric L17 500/594
+  potions left: 34
+  faults: bearer-killed
+lost seed S9: phase 2 area 1 (index 5) collapse, a typical party at L11
+  killer: bearer L1, 4 mercs alive and the nearest 0.8 tiles off
+  entering: bearer L1 199/199, vanguard L11 569/696, warden L11 512/604, ranger L11 256/388, cleric L11 418/462
+  potions left: 23
+  faults: bearer-killed
+lost seed S10: phase 2 area 4 (index 8) collapse, a typical party at L17
+  killer: bearer L1, 4 mercs alive and the nearest 0.4 tiles off
+  entering: bearer L1 166/199, vanguard L17 617/904, warden L17 639/782, ranger L17 400/505, cleric L17 480/594
+  potions left: 45
+  faults: bearer-killed
+lost seed S15: phase 2 area 3 (index 7) collapse, a typical party at L15
+  killer: bearer L1, 4 mercs alive and the nearest 0.5 tiles off
+  entering: bearer L1 199/199, vanguard L15 765/835, warden L15 663/722, ranger L15 427/466, cleric L15 506/550
+  potions left: 28
+  faults: bearer-killed
+### vanguard, warden, ranger, cleric
+
+16 runs, 16 won (11 on the first try, 5 by a replay under other choices). Ends: bearer died 0, party died 0, boss outlasted 0.
+
+| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation | Wages due |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 100% | 100% | 100% | 9.0 | 21.3 | 0.19 | 77% | 524 | - | - |
+| 2 | 100% | 100% | 100% | 19.0 | 26.9 | 0.63 | 48% | 522 | 1272 | 600 |
+| 3 | 100% | 100% | 100% | 29.0 | 32.2 | 0.25 | 68% | 620 | 3118 | 1000 |
+
+Creditor: reached 100%, beaten 100% (16 of 16 that reached it). At the seal: merc level 29.0, mercs up 4.0, lives left 32.2, falls 1.1, fight 90 s.
+
+Replay: 5 seeds lost on the first try; 5 won by a variation, 0 unbeatable (every variation lost). Winning choices: target the lowest health 4, tight guard around the bearer 1. A win by a variation can be combat luck: another choice only changes how the fights run. A seed lost under all 8 variations is the strong signal.
+Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Waystations or menus): 27.8 min over every run, 27.8 min over runs reaching the last boss. The target is 45 to 60 minutes of play.
+Unbeatable seeds (failed area, phase:area): none.
+Labyrinth share: 0% of the areas played.
+Capped areas (sim faults, the party could not finish them within the cap): 0.
+
+Objectives played/at cap/skipped: hunt 65/0/0, vault 35/0/0, horde 39/0/0, escort 23/0/0, boss 48/0/0, silence 14/0/0, ritual 10/0/0, collapse 5/0/0, labyrinth 1/0/0
+Lost at phase:objective: none
+(125.5 s)
+

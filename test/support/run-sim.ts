@@ -86,6 +86,7 @@ import {
   pickUpgrade,
   raise,
 } from '../../src/sim/builds';
+import { Shout, cry } from '../../src/sim/shout';
 import { DEFAULT_TOGGLES, Priority, Stance, setToggles } from '../../src/sim/ai/orders';
 import { SimEvents } from '../../src/sim/events';
 import { gainShare, topUp } from '../../src/sim/progress';
@@ -312,8 +313,10 @@ export interface RunResult {
 }
 
 // How long a fight area or a boss fight may last before the sim gives up
-const AREA_CAP = 300;
+const AREA_CAP = 900;
 const BOSS_CAP = 300;
+// The Creditor's fight may run longer: it heals itself and the party cannot flee it
+const TOMB_CAP = 600;
 // Streams of the path choices and the upgrade picks, apart from the game's
 const PATH_STREAM = 9000;
 const UPGRADE_STREAM = 9100;
@@ -333,6 +336,9 @@ const PUSH_CHASE = 16;
 const REACTION = 0.4;
 // The potions the pack keeps beyond the mercs' belts; a player carries about this many
 const POTION_KEEP = 12;
+// The Creditor drinks the pack's healing potions below 40% (tomb.ts), so a party
+// that knows it carries few into the tomb
+const TOMB_KEEP = 4;
 // The boss's adds this near the bearer send it back behind the mercs
 const BOSS_ADDS = 9;
 // A Gold reward's chest pile is this many times a monster's (GOLD_PILE in
@@ -348,10 +354,11 @@ const AREA_ROW_STREAM = 100;
 const EVENT_STREAM = 50;
 const EVENT_CAP = 60;
 // The bearer drinks from the pack below this share of its health
-const DRINK_BELOW = 0.4;
+const DRINK_BELOW = 0.6;
+// The Creditor drinks from the pack below this share, as src/game/game/tomb.ts has it
+const CREDITOR_DRINKS = 0.4;
 // The tomb's layout stream and how near the sarcophagus the seal breaks, as
-// src/game/game/areas.ts and tomb.ts have them. The Creditor drinks from
-// the pack below the same share as the bearer.
+// src/game/game/areas.ts and tomb.ts have them.
 const TOMB_STREAM = 2000;
 const TOMB_REACH = 2.4;
 // How long the bearer may walk to the sarcophagus before the seal breaks
@@ -440,9 +447,16 @@ export function chooseRoad(
   return column[drawn];
 }
 
+// Whether the bearer can walk to a spot now: a key behind a gate whose lever
+// is not yet pulled cannot be reached, and the bearer would stand before it
+function canWalkTo(sim: Sim, bearer: Unit, at: { x: number; z: number }): boolean {
+  const end = sim.nav?.path({ x: bearer.x, z: bearer.z }, at).at(-1);
+  return end === undefined ? false : Math.hypot(end.x - at.x, end.z - at.z) < 2;
+}
+
 // Where the bearer goes in a Labyrinth: the nearer of the key on the way and
-// a lever not yet pulled, then the hall at the far end.
-function labyrinthGoal(bearer: Unit, stage: Stage): { x: number; z: number } {
+// a lever not yet pulled, among those it can reach, then the hall at the far end.
+function labyrinthGoal(sim: Sim, bearer: Unit, stage: Stage): { x: number; z: number } {
   const wanted: { x: number; z: number }[] = [];
   for (const p of stage.props) {
     if (p.kind === 'key' && p.open !== true) {
@@ -458,7 +472,7 @@ function labyrinthGoal(bearer: Unit, stage: Stage): { x: number; z: number } {
   let bestD = Infinity;
   for (const at of wanted) {
     const d = Math.hypot(at.x - bearer.x, at.z - bearer.z);
-    if (d < bestD) {
+    if (d < bestD && canWalkTo(sim, bearer, at)) {
       best = at;
       bestD = d;
     }
@@ -471,7 +485,12 @@ function labyrinthGoal(bearer: Unit, stage: Stage): { x: number; z: number } {
 }
 
 // Where the bearer heads in a fight, by its objective, or null to hold.
-function goalOf(sim: Sim, stage: Stage, objective: RunKind): { x: number; z: number } | null {
+function goalOf(
+  sim: Sim,
+  stage: Stage,
+  objective: RunKind,
+  pushing = false,
+): { x: number; z: number } | null {
   const bearer = sim.bearer!;
   const nearest = (units: Unit[]): Unit | null =>
     units.sort((a, b) => a.distanceTo(bearer) - b.distanceTo(bearer)).at(0) ?? null;
@@ -492,9 +511,11 @@ function goalOf(sim: Sim, stage: Stage, objective: RunKind): { x: number; z: num
       }
       return nearest([...sim.units].filter((u) => u.bearsKey && u.alive)) ?? middle;
     case 'horde':
-      return middle;
+      // The middle while the waves come, then the last of them, wherever a
+      // caster that does not come to the party stands
+      return (pushing ? nearest(sim.living(Side.Monster)) : null) ?? middle;
     case 'labyrinth':
-      return labyrinthGoal(bearer, stage);
+      return labyrinthGoal(sim, bearer, stage);
     default:
       // Escort and Collapse: on to the exit
       return stage.exit;
@@ -526,6 +547,40 @@ function nearestBlossom(stage: Stage, bearer: Unit): { x: number; z: number } | 
     }
   }
   return best;
+}
+
+// A monster this close to the bearer, going for it, makes the bearer call
+// the mercs: Focus on the one nearest it, or Rally when they stand far off
+const SHOUT_RANGE = 9;
+const RALLY_FAR = 6;
+
+// The bearer's shouts, as a player gives them: it marks the monster on it
+// that is nearest, and gathers the mercs when none is near the bearer.
+function shoutOrders(sim: Sim): void {
+  const bearer = sim.bearer;
+  if (!bearer?.alive) {
+    return;
+  }
+  const on = sim
+    .living(Side.Monster)
+    .filter((m) => m.aware && !m.still && m.target === bearer && m.distanceTo(bearer) < SHOUT_RANGE)
+    .sort((a, b) => a.distanceTo(bearer) - b.distanceTo(bearer));
+  if (on.length === 0) {
+    return;
+  }
+  // Step 1: mark the nearest monster that goes for the bearer
+  if (cry(sim, Shout.Focus, on[0]) === null) {
+    return;
+  }
+  // Step 2: with Focus spent, gather the mercs if they stand far from the bearer
+  let far = 0;
+  const mercs = sim.living(Side.Party).filter((m) => m !== bearer);
+  for (const m of mercs) {
+    far += m.distanceTo(bearer) > RALLY_FAR ? 1 : 0;
+  }
+  if (far > 0) {
+    cry(sim, Shout.Rally);
+  }
 }
 
 // Steers the bearer for a tick. While a monster is up, the bearer stands
@@ -701,8 +756,8 @@ function playFinal(
   const r = reveal(sim, bearer, souls);
   const c = r.creditor;
   let fight = 0;
-  for (; fight < BOSS_CAP && c.alive && mercsStanding(mercs); fight += TICK) {
-    if (c.hp < c.derived.maxHp * DRINK_BELOW) {
+  for (; fight < TOMB_CAP && c.alive && mercsStanding(mercs); fight += TICK) {
+    if (c.hp < c.derived.maxHp * CREDITOR_DRINKS) {
       const potion = pack.healingPotion();
       if (potion && c.drink(potion)) {
         pack.tidy();
@@ -1277,9 +1332,9 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
         }
         wakeBoss(sim, boss);
       } else {
-        const goal = objective ? goalOf(sim, stage, objective.kind) : null;
         // A stalled fight: the mercs' leash is widened until the area is done
         const pushing = (t > PUSH_AFTER || stalled) && objective !== null;
+        const goal = objective ? goalOf(sim, stage, objective.kind, pushing) : null;
         steer(sim, stage, goal, active(), pushing);
         if (pushing && !widened) {
           widened = true;
@@ -1293,6 +1348,7 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
           }
         }
       }
+      shoutOrders(sim);
       // The bearer acts on what it saw a moment ago
       orders.push(bearer.order ? { ...bearer.order } : null);
       if (orders.length > REACTION / TICK) {
@@ -1546,7 +1602,7 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
       result.mercLevelAtBoss = meanLevel(mercs);
       result.livesAtBoss = livesOf(mercs);
       const entering = snapshot();
-      trimPotions(pack, POTION_KEEP);
+      trimPotions(pack, TOMB_KEEP);
       const f = playFinal(sim, streams, phases, souls, pack, mercs);
       final = f.result;
       result.fightTime += f.t;
@@ -1623,6 +1679,8 @@ export interface Report {
   unbeatable: number;
   // The variations that won a replayed seed, by name
   choices: Record<string, number>;
+  // The seeds lost under every variation, as `seed phase:area objective`
+  unbeatableAt: string[];
   // Areas that hit the cap, as `seed phase:area objective`: sim faults
   capped: string[];
   // Labyrinth areas over the areas played, over every run
@@ -1677,6 +1735,7 @@ export function report(runs: readonly RunResult[], phases: number): Report {
   const choices: Report['choices'] = {};
   const ends: Report['ends'] = { won: 0, bearer: 0, party: 0, 'boss-time': 0 };
   const capped: string[] = [];
+  const unbeatableAt: string[] = [];
   let labyrinths = 0;
   let areas = 0;
   let firstTryWon = 0;
@@ -1692,6 +1751,8 @@ export function report(runs: readonly RunResult[], phases: number): Report {
       if (r.replay.won) {
         savedByReplay++;
         choices[r.replay.won] = (choices[r.replay.won] ?? 0) + 1;
+      } else {
+        unbeatableAt.push(`${r.seed} ${r.replay.phase}:${r.replay.area} ${r.replay.objective}`);
       }
     }
     for (const c of r.capped) {
@@ -1762,6 +1823,7 @@ export function report(runs: readonly RunResult[], phases: number): Report {
     savedByReplay,
     unbeatable: replayed - savedByReplay,
     choices,
+    unbeatableAt,
     capped,
     labyrinthShare: areas > 0 ? labyrinths / areas : 0,
     ends,
@@ -1856,6 +1918,7 @@ export function formatReport(title: string, r: Report): string {
     '',
     `Replay: ${r.replayed} seeds lost on the first try; ${r.savedByReplay} won by a variation, ${r.unbeatable} unbeatable (every variation lost). Winning choices: ${won || 'none'}. A win by a variation can be combat luck: another choice only changes how the fights run. A seed lost under all 8 variations is the strong signal.`,
     `Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Waystations or menus): ${fixed(r.meanRunTime / 60)} min over every run, ${r.meanFullRunTime === null ? '-' : `${fixed(r.meanFullRunTime / 60)} min`} over runs reaching the last boss. The target is 45 to 60 minutes of play.`,
+    `Unbeatable seeds (failed area, phase:area): ${r.unbeatableAt.length > 0 ? r.unbeatableAt.join(', ') : 'none'}.`,
     `Labyrinth share: ${pct(r.labyrinthShare, 1)} of the areas played.`,
     `Capped areas (sim faults, the party could not finish them within the cap): ${r.capped.length}${r.capped.length > 0 ? `: ${r.capped.join(', ')}` : ''}.`,
   );

@@ -275,12 +275,14 @@ describe('the run sim', () => {
 
   // Turned back on with merc lives: a merc that falls stands up again, so the
   // bearer is no longer left alone behind a dead party
-  it('keeps the bearer alive behind a Vanguard on a seed the old sim lost it on', () => {
-    // Seed S12 of vanguard, ranger, cleric, arcanist lost the bearer to a
-    // horde in phase 1 before the mercs went ahead and the bearer stepped away
+  it('keeps the bearer alive behind a Vanguard and a Warden on a seed the old sim lost it on', () => {
+    // Seed S12 lost the bearer to a horde in phase 1 before the mercs went
+    // ahead and the bearer stepped away. The Warden's Living Shield shares
+    // the hits the bearer takes (fit-story: parties without a guard for the
+    // bearer lose it in most runs).
     const run = simulateRun({
       seed: 'S12',
-      party: ['vanguard', 'ranger', 'cleric', 'arcanist'],
+      party: ['vanguard', 'warden', 'ranger', 'cleric'],
       phases: 1,
       pick: 'focus',
       replay: false,

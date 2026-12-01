@@ -426,7 +426,7 @@ The phase 1 row keeps the numbers set for four level-9 mercs. The phase 2 row sc
 The maintainer does not approve these. The fit nodes and the run sim tune them.
 
 - **Levels per area:** 2 for every fight area and boss.
-- **Stat bands:** every number in [stat bands](#stat-bands).
+- **Stat bands:** every number in [stat bands](#stat-bands). The Penitent slinger's attack is 22 to 26 (fit-story, 2026-12-01; it was 31 to 35, and in the first area a level 1 party's bearer fell to three slingers). Every other written stat is as first written.
 - **Boss rows:** both rows in [bosses](#bosses).
 - **The Creditor:** its stats and the souls curve (60% cap, 0.96 step).
 - **Area effects:** every number in [area effects](#area-effects), and the count per rating.
@@ -436,3 +436,4 @@ The maintainer does not approve these. The fit nodes and the run sim tune them.
 - **Elite stat boost:** the boost of today's elite.
 - **Draw order:** the extra Elite of rating 3 and the area effects draw after the encounter roll, so a seed keeps its map across ratings.
 - **Lives details:** stand-up time and the Lives chest size are in [phases](17-phases.md#first-guesses-tuned-by-fit-nodes).
+- **Fit result (fit-story, 2026-12-01):** with a guard that covers the bearer (a party with a Warden), every other first guess here held at rating 1: 16 of 16 seeds are beatable, 7 of them by replay. The ladder is in the node's `outcome.md`. A party with no Warden loses the bearer in most runs at any rating, which is the party's pick and not a number.

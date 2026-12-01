@@ -1,0 +1,60 @@
+$ node tools/run-sim.ts --seeds 16 --pick focus --rating 1 --trace --parties guard
+Run sim: 16 seeds, 3 phases of 5 areas, ending at the Creditor, rating 1, focus picks, threat 1
+
+lost seed S3: phase 2 area 1 (index 5) collapse, a typical party at L11
+  killer: bearer L1, 3 mercs alive and the nearest 1.1 tiles off
+  entering: bearer L1 199/199, vanguard L11 501/696, warden L11 465/604, ranger L11 300/388, cleric L11 358/462
+  potions left: 24
+  faults: bearer-killed
+lost seed S6: phase 2 area 4 (index 8) hunt, a typical party at L17
+  killer: siegeCaptain L0, going for the bearer, 1 mercs alive and the nearest 3.2 tiles off
+  entering: bearer L1 199/199, vanguard L17 765/904, warden L17 663/782, ranger L17 345/505, cleric L17 506/594
+  potions left: 25
+  faults: bearer-killed
+lost seed S9: phase 2 area 1 (index 5) collapse, a typical party at L11
+  killer: bearer L1, 4 mercs alive and the nearest 0.4 tiles off
+  entering: bearer L1 199/199, vanguard L11 404/696, warden L11 544/604, ranger L11 349/388, cleric L11 418/462
+  potions left: 21
+  faults: bearer-killed
+lost seed S10: phase 2 area 4 (index 8) collapse, a typical party at L17
+  killer: bearer L1, 4 mercs alive and the nearest 1.0 tiles off
+  entering: bearer L1 172/199, vanguard L17 264/904, warden L17 229/782, ranger L17 406/505, cleric L17 594/594
+  potions left: 11
+  faults: bearer-killed, attrition
+lost seed S11: phase 2 area 3 (index 7) silence, a typical party at L15
+  killer: hollowSoldier L0, going for the bearer, 1 mercs alive and the nearest 1.2 tiles off
+  entering: bearer L1 199/199, vanguard L15 648/835, warden L15 567/722, ranger L15 373/466, cleric L15 528/550
+  potions left: 24
+  faults: bearer-killed
+lost seed S13: phase 2 area 4 (index 8) hunt, a typical party at L17
+  killer: kilnBrute L0, 4 mercs alive and the nearest 2.1 tiles off
+  entering: bearer L1 199/199, vanguard L17 869/904, warden L17 722/782, ranger L17 486/505, cleric L17 431/594
+  potions left: 55
+  faults: bearer-killed
+lost seed S15: phase 2 area 3 (index 7) collapse, a typical party at L15
+  killer: bearer L1, 4 mercs alive and the nearest 0.5 tiles off
+  entering: bearer L1 197/199, vanguard L15 729/835, warden L15 618/722, ranger L15 427/466, cleric L15 373/550
+  potions left: 20
+  faults: bearer-killed
+### vanguard, warden, ranger, cleric
+
+16 runs, 16 won (9 on the first try, 7 by a replay under other choices). Ends: bearer died 0, party died 0, boss outlasted 0.
+
+| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation | Wages due |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 100% | 100% | 100% | 9.0 | 16.4 | 1.06 | 62% | 573 | - | - |
+| 2 | 100% | 100% | 100% | 19.0 | 20.4 | 2.25 | 40% | 547 | 1265 | 600 |
+| 3 | 100% | 100% | 100% | 29.0 | 25.6 | 1.38 | 55% | 596 | 2773 | 1000 |
+
+Creditor: reached 100%, beaten 100% (16 of 16 that reached it). At the seal: merc level 29.0, mercs up 4.0, lives left 25.6, falls 4.7, fight 115 s.
+
+Replay: 7 seeds lost on the first try; 7 won by a variation, 0 unbeatable (every variation lost). Winning choices: target casters, then the lowest health 1, target the lowest health 1, tight guard around the bearer 3, always take the Labyrinth 2. A win by a variation can be combat luck: another choice only changes how the fights run. A seed lost under all 8 variations is the strong signal.
+Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Waystations or menus): 28.6 min over every run, 28.6 min over runs reaching the last boss. The target is 45 to 60 minutes of play.
+Unbeatable seeds (failed area, phase:area): none.
+Labyrinth share: 6% of the areas played.
+Capped areas (sim faults, the party could not finish them within the cap): 0.
+
+Objectives played/at cap/skipped: hunt 62/0/0, vault 31/0/0, horde 36/0/0, escort 22/0/0, boss 48/0/0, silence 12/0/0, labyrinth 15/0/0, ritual 10/0/0, collapse 4/0/0
+Lost at phase:objective: none
+(196.4 s)
+

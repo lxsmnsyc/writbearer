@@ -1,0 +1,105 @@
+$ node tools/run-sim.ts --seeds 16 --pick focus --rating 8 --trace
+Run sim: 16 seeds, 3 phases of 5 areas, ending at the Creditor, rating 8, focus picks, threat 1
+
+lost seed S1: phase 1 area 1 (index 0) hunt, a typical party at L1
+  killer: cantor L0, going for the bearer, 2 mercs alive and the nearest 0.7 tiles off
+  entering: bearer L1 199/199, vanguard L1 348/348, ranger L1 194/194, cleric L1 242/242
+  potions left: 2
+  faults: bearer-killed
+lost seed S2: phase 1 area 4 (index 3) vault, a typical party at L7
+  killer: bearer L1, 3 mercs alive and the nearest 0.8 tiles off
+  entering: bearer L1 161/199, vanguard L7 348/556, ranger L7 212/311, cleric L7 156/374
+  potions left: 21
+  faults: bearer-killed, attrition
+lost seed S3: phase 1 area 2 (index 1) vault, a typical party at L3
+  killer: ranger L3
+  entering: bearer L1 199/199, vanguard L3 348/417, ranger L3 207/233, cleric L3 219/286
+  potions left: 18
+  faults: bearer-killed
+lost seed S4: phase 2 area 1 (index 5) escort, a typical party at L11
+  killer: ranger L9
+  entering: bearer L1 168/199, vanguard L9 531/626, ranger L9 236/349, cleric L9 350/418
+  potions left: 46
+  faults: bearer-killed
+lost seed S5: phase 1 area 2 (index 1) hunt, a typical party at L3
+  killer: titheTaker L0, going for the bearer, 2 mercs alive and the nearest 3.3 tiles off
+  entering: bearer L1 199/199, vanguard L3 302/417, ranger L3 180/233, cleric L3 220/286
+  potions left: 17
+  faults: bearer-killed
+lost seed S6: phase 1 area 2 (index 1) hunt, a typical party at L3
+  killer: husk L0
+  entering: bearer L1 137/199, vanguard L3 106/417, ranger L3 77/233, cleric L3 286/286
+  potions left: 1
+  faults: attrition
+lost seed S7: phase 1 area 3 (index 2) hunt, a typical party at L5
+  killer: penitent L0, going for the bearer, 2 mercs alive and the nearest 1.1 tiles off
+  entering: bearer L1 199/199, vanguard L5 352/487, ranger L5 177/272, cleric L5 248/330
+  potions left: 31
+  faults: bearer-killed
+lost seed S8: phase 1 area 3 (index 2) horde, a typical party at L5
+  killer: penitent L0, going for the bearer, 1 mercs alive and the nearest 1.8 tiles off
+  entering: bearer L1 178/199, vanguard L5 356/487, ranger L5 233/272, cleric L5 270/330
+  potions left: 5
+  faults: bearer-killed
+lost seed S9: phase 1 area 4 (index 3) escort, a typical party at L7
+  killer: penitentSlinger L0, going for the bearer, 3 mercs alive and the nearest 6.1 tiles off
+  entering: bearer L1 163/199, vanguard L7 319/556, ranger L7 227/311, cleric L7 241/374
+  potions left: 8
+  faults: bearer-killed
+lost seed S10: phase 1 area 3 (index 2) vault, a typical party at L5
+  killer: penitentSlinger L0, going for the bearer, 3 mercs alive and the nearest 13.9 tiles off
+  entering: bearer L1 199/199, vanguard L5 452/487, ranger L5 272/272, cleric L5 289/330
+  potions left: 28
+  faults: bearer-killed
+lost seed S11: phase 1 area 4 (index 3) hunt, a typical party at L7
+  killer: rotwood L0
+  entering: bearer L1 175/199, vanguard L7 474/556, ranger L7 311/311, cleric L7 374/374
+  potions left: 0
+  faults: dry
+lost seed S12: phase 1 area 2 (index 1) escort, a typical party at L3
+  killer: bloat L0
+  entering: bearer L1 178/199, vanguard L3 278/417, ranger L3 186/233, cleric L3 226/286
+  potions left: 4
+  faults: none
+lost seed S13: phase 1 area 2 (index 1) escort, a typical party at L3
+  killer: penitentSlinger L0, going for the bearer, 1 mercs alive and the nearest 9.2 tiles off
+  entering: bearer L1 199/199, vanguard L3 320/417, ranger L3 194/233, cleric L3 242/286
+  potions left: 2
+  faults: bearer-killed
+lost seed S14: phase 2 area 1 (index 5) escort, a typical party at L11
+  killer: hollowArcher L0, 1 mercs alive and the nearest 2.2 tiles off
+  entering: bearer L1 199/199, vanguard L11 338/696, ranger L11 349/388, cleric L11 418/462
+  potions left: 25
+  faults: bearer-killed
+lost seed S15: phase 1 area 2 (index 1) vault, a typical party at L3
+  killer: bearer L1, 3 mercs alive and the nearest 1.1 tiles off
+  entering: bearer L1 175/199, vanguard L3 279/417, ranger L3 194/233, cleric L3 198/286
+  potions left: 10
+  faults: bearer-killed
+lost seed S16: phase 1 area 2 (index 1) escort, a typical party at L3
+  killer: drownedWailer L0
+  entering: bearer L1 199/199, vanguard L3 292/417, ranger L3 167/233, cleric L3 229/286
+  potions left: 3
+  faults: none
+### vanguard, ranger, cleric
+
+16 runs, 0 won (0 on the first try, 0 by a replay under other choices). Ends: bearer died 12, party died 4, boss outlasted 0.
+
+| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation | Wages due |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 100% | 13% | 13% | 8.0 | 1.5 | 2.50 | 19% | 407 | - | - |
+| 2 | 13% | 0% | 0% | - | - | 1.50 | 0% | 49 | 719 | 420 |
+| 3 | 0% | 0% | 0% | - | - | - | - | - | - | - |
+
+Creditor: reached 0%, beaten 0% (0 of 0 that reached it). At the seal: merc level -, mercs up -, lives left -, falls -, fight - s.
+
+Replay: 16 seeds lost on the first try; 0 won by a variation, 16 unbeatable (every variation lost). Winning choices: none. A win by a variation can be combat luck: another choice only changes how the fights run. A seed lost under all 8 variations is the strong signal.
+Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Waystations or menus): 6.9 min over every run, - over runs reaching the last boss. The target is 45 to 60 minutes of play.
+Unbeatable seeds (failed area, phase:area): S1 1:1 hunt, S2 1:4 vault, S3 1:2 vault, S4 2:1 escort, S5 1:2 hunt, S6 1:2 hunt, S7 1:3 hunt, S8 1:3 horde, S9 1:4 escort, S10 1:3 vault, S11 1:4 hunt, S12 1:2 escort, S13 1:2 escort, S14 2:1 escort, S15 1:2 vault, S16 1:2 escort.
+Labyrinth share: 0% of the areas played.
+Capped areas (sim faults, the party could not finish them within the cap): 1: S4 1:4 escort.
+
+Objectives played/at cap/skipped: hunt 18/0/0, vault 3/0/0, escort 4/1/0, boss 2/0/0, horde 4/0/0
+Lost at phase:objective: 1:hunt 5, 1:vault 4, 2:escort 2, 1:horde 1, 1:escort 4
+(624.7 s)
+

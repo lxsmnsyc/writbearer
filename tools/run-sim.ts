@@ -11,8 +11,9 @@
 //   --pick MODE    how a merc picks its card: random (default), or focus on
 //                  the spell holding the most legendaries
 //   --parties SET  without --party: standard (vanguard, ranger, cleric; the
-//                  default), boss (the bosses.test.ts parties), four (4-merc
-//                  parties, as the Guild hires 4) or all
+//                  default), guard (vanguard, warden, ranger, cleric), boss
+//                  (the bosses.test.ts parties), four (4-merc parties, as
+//                  the Guild hires 4) or all
 //   --trace        print a block for each lost seed: the area, the killer,
 //                  how the party came in, the potions left and the faults
 //   --follow       print a line for each fight area as it ends
@@ -55,6 +56,8 @@ const FOUR_PARTIES = [
 ];
 const PARTY_SETS: Record<string, string[]> = {
   standard: ['vanguard,ranger,cleric'],
+  // A guard that covers the bearer with the Warden's Living Shield: the party fit-story fits
+  guard: ['vanguard,warden,ranger,cleric'],
   boss: BOSS_TEST_PARTIES,
   four: FOUR_PARTIES,
   all: [...BOSS_TEST_PARTIES, ...FOUR_PARTIES],
@@ -107,7 +110,7 @@ if (!(levers.threat >= 0)) {
 }
 const set = PARTY_SETS[values.parties];
 if (!set) {
-  throw new Error(`--parties must be standard, boss, four or all, not ${values.parties}.`);
+  throw new Error(`--parties must be standard, guard, boss, four or all, not ${values.parties}.`);
 }
 
 const entry = fileURLToPath(new URL('../test/support/run-sim.ts', import.meta.url));
