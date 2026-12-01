@@ -102,7 +102,7 @@ export function StartPicker(props: StartProps): JSX.Element {
         <p class="mt-1 text-xs tracking-[0.2em] text-neutral-500 uppercase">A new run</p>
       </div>
       <p class="mt-3 mb-5 text-sm leading-relaxed text-neutral-400">
-        The Guild sends the Writ down into the Hollow. Five recruits wait at the Guild House, and
+        The Guild sends the Writ down into the Hollow. Six recruits wait at the Guild House, and
         four may go: the Guild pays the first, and its purse holds{' '}
         <span class="font-semibold text-accent">{props.gold} gold</span> for the others. No one is
         left to hire below.

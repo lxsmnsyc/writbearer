@@ -97,7 +97,7 @@ export function rollOffer(
 }
 
 /** How many recruits wait at the Guild House at the start of a run. */
-export const STARTING_OFFERS = 5;
+export const STARTING_OFFERS = 6;
 
 /** The slots drawn first at the Guild House, one job each. */
 export const SLOTS: readonly Role[] = ['guard', 'striker', 'support'];

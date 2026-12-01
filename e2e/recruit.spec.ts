@@ -39,10 +39,10 @@ async function byWage(page: Page): Promise<string[]> {
   }, paths);
 }
 
-// The Guild House offers five recruits, drawn by slot.
-const OFFERS = 5;
+// The Guild House offers six recruits, drawn by slot.
+const OFFERS = 6;
 
-test('a run begins in the Guild House: five recruits of five jobs, the first one free', async ({
+test('a run begins in the Guild House: six recruits of six jobs, the first one free', async ({
   page,
 }) => {
   await page.goto('/?seed=ASHEN');
@@ -78,7 +78,7 @@ test('the same seed offers the same recruits', async ({ page }) => {
   expect(await names()).toEqual(await names());
 });
 
-test('four of the five may be hired; the fifth stays at the Guild House', async ({ page }) => {
+test('four of the six may be hired; the other two stay at the Guild House', async ({ page }) => {
   test.setTimeout(180_000);
   await enterGuild(page);
   const party = page.getByRole('navigation', { name: 'Party' });
@@ -86,18 +86,20 @@ test('four of the five may be hired; the fifth stays at the Guild House', async 
   // three cheapest after it.
   const order = await byWage(page);
   for (let n = 1; n <= 4; n++) {
-    const next = (await recruits(page)).find((r) => r.name === order[n === 1 ? 4 : n - 2])!;
+    const next = (await recruits(page)).find(
+      (r) => r.name === order[n === 1 ? OFFERS - 1 : n - 2],
+    )!;
     await hire(page, next);
     await expect(party.getByRole('button')).toHaveCount(n);
   }
-  const fifth = await recruits(page);
-  expect(fifth).toHaveLength(1);
-  expect(fifth[0].name).toBe(order[3]);
-  const dialog = await talkTo(page, fifth[0]);
+  const left = await recruits(page);
+  expect(left).toHaveLength(2);
+  expect(left.map((r) => r.name).sort()).toEqual([order[3], order[4]].sort());
+  const dialog = await talkTo(page, left[0]);
   await dialog.getByRole('button', { name: /Take|Hire/ }).click();
   await expect(dialog.getByText('The party is full: 4 mercs at most.')).toBeVisible();
   await expect(party.getByRole('button')).toHaveCount(4);
-  expect(await recruits(page)).toHaveLength(1);
+  expect(await recruits(page)).toHaveLength(2);
 });
 
 test('the road out stays shut until a fighter is hired', async ({ page }) => {
@@ -105,6 +107,14 @@ test('the road out stays shut until a fighter is hired', async ({ page }) => {
   const cleric = (await recruits(page)).find((r) => r.kind === 'cleric')!;
   await hire(page, cleric);
   const canvas = page.locator('canvas');
+  // North first, clear of the recruits and the Town's well, then east to the road.
+  const at = async (i: number): Promise<number> =>
+    Number((await canvas.getAttribute('data-bearer'))?.split(',')[i]);
+  await page.keyboard.down('w');
+  await page.keyboard.down('d');
+  await expect.poll(async () => at(1), { timeout: 15000 }).toBeLessThan(11);
+  await page.keyboard.up('w');
+  await page.keyboard.up('d');
   await page.keyboard.down('d');
   await page.keyboard.down('s');
   await expect

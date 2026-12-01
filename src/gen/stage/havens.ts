@@ -86,25 +86,43 @@ export function generateWaystation(
 }
 
 /** How many recruits wait at the Guild House. */
-export const GUILD_RECRUITS = 5;
+export const GUILD_RECRUITS = 6;
+
+// Where the recruits stand, as screen-axis offsets from the bearer's start,
+// in tiles: two rows of three, the second row half a step across, and all of them
+// south of the lane from the start to the east road, which stays open. The first
+// row is 6 tiles down the screen, so the bearer does not stand behind a
+// recruit. The start view shows 12 tiles each way across and 13 down, so all
+// six figures and their labels are in the first frame.
+const RECRUIT_SPOTS: readonly { down: number; across: number }[] = [
+  { down: 6, across: -6 },
+  { down: 6, across: -1 },
+  { down: 6, across: 4 },
+  { down: 10, across: -3 },
+  { down: 10, across: 2 },
+  { down: 10, across: 7 },
+];
 
 /**
  * The Guild House at the rim, where a run begins: a small safe field where
- * the bearer hires its party from the recruits waiting along the north
- * wall, and buys potions at the quartermaster's stall, before the road east
+ * the bearer hires its party from the recruits waiting in two rows in front of
+ * the bearer's start, and buys potions at the quartermaster's stall, before the road east
  * to the first phase.
  */
 export function generateGuild(rng: RNG, ahead: Ahead[], sides?: readonly ExitSide[]): Stage {
   const { stage, add } = smallField(rng, 0, 'guild', ahead, 0, sides);
   const mid = { x: stage.width / 2, z: stage.depth / 2 };
-  stage.recruits = Array.from({ length: GUILD_RECRUITS }, (_, i) => ({
-    x: mid.x - 5 + i * 2.5,
-    z: mid.z - 4,
-  }));
-  add('banner', mid.x - 6.5, mid.z - 5.5);
-  add('banner', mid.x + 6.5, mid.z - 5.5);
-  add('torch', mid.x - 6, mid.z - 3);
-  add('torch', mid.x + 6, mid.z - 3);
+  stage.recruits = [];
+  for (const { down, across } of RECRUIT_SPOTS) {
+    stage.recruits.push({
+      x: stage.entrance.x + (down + across) / 2,
+      z: stage.entrance.z + (down - across) / 2,
+    });
+  }
+  add('banner', mid.x - 8.2, mid.z - 5.5);
+  add('banner', mid.x + 8.2, mid.z - 5.5);
+  add('torch', mid.x - 7.8, mid.z - 3);
+  add('torch', mid.x + 7.8, mid.z - 3);
   add('stall', mid.x, mid.z + 4);
   stage.town = { x: mid.x, z: mid.z + 2.4 };
   add('strongbox', mid.x + 2, mid.z + 4.4);
