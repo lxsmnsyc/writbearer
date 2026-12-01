@@ -22,6 +22,10 @@ export function drawFigure(
     drawWarBanner(ctx, iso(r.x, r.z), r.fall, flash);
     return;
   }
+  if (r.kind === 'beacon') {
+    drawBeacon(ctx, iso(r.x, r.z), r.fall, flash, time);
+    return;
+  }
   if (r.kind === 'drownedBell') {
     drawBell(ctx, iso(r.x, r.z), r.fall, flash);
     return;
@@ -140,6 +144,37 @@ function drawWarBanner(
   ctx.fillRect(x - z, y - 40 * z, 2 * z, 40 * z);
   ctx.fillStyle = cloth;
   ctx.fillRect(x + z, y - 38 * z, 10 * z, 14 * z);
+}
+
+// A beacon: an iron basket on a short post with a flame that flickers. Broken,
+// it lies on its side and the flame is out.
+function drawBeacon(
+  ctx: CanvasRenderingContext2D,
+  base: Pt,
+  fall: number,
+  flash: boolean,
+  time: number,
+): void {
+  const z = look.zoom;
+  const x = Math.round(base.x);
+  const y = Math.round(base.y);
+  const iron = flash ? C.bone : C.ink;
+  const fire = flash ? C.bone : C.flame;
+  if (fall >= 0) {
+    ctx.fillStyle = iron;
+    ctx.fillRect(x - 6 * z, y - 3 * z, 12 * z, 3 * z);
+    return;
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillRect(x - 5 * z, y - z, 10 * z, 2 * z);
+  ctx.fillStyle = C.wood;
+  ctx.fillRect(x - z, y - 22 * z, 2 * z, 22 * z);
+  ctx.fillStyle = iron;
+  ctx.fillRect(x - 5 * z, y - 28 * z, 10 * z, 6 * z);
+  const lick = Math.round(Math.sin(time * 9) * 2);
+  ctx.fillStyle = fire;
+  ctx.fillRect(x - 3 * z, y - 36 * z, 6 * z, 8 * z);
+  ctx.fillRect(x - z + lick * z, y - 42 * z, 2 * z, 6 * z);
 }
 
 // A drowned bell: a cracked bronze bell hung from a low beam, far larger than

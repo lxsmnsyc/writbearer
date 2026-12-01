@@ -46,9 +46,9 @@ describe('fixedStats', () => {
 });
 
 describe('the monster registry', () => {
-  it('names 45 kinds, none built today', () => {
-    expect(PAIR_KINDS).toHaveLength(45);
-    expect(new Set(PAIR_KINDS).size).toBe(45);
+  it('names 46 kinds, none built today', () => {
+    expect(PAIR_KINDS).toHaveLength(46);
+    expect(new Set(PAIR_KINDS).size).toBe(46);
     for (const kind of PAIR_KINDS) {
       expect(Object.hasOwn(MONSTERS, kind)).toBe(false);
     }

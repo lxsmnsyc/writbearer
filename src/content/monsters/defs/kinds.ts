@@ -27,6 +27,8 @@ export const PAIR_KINDS = [
   'hollowRunner',
   'pyreMonk',
   'gravedigger',
+  // The Beacon Keeper's beacon, a post that breaks like a horn post
+  'beacon',
   // p3a
   'bilgeRat',
   'chainAcolyte',
