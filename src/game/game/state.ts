@@ -3,6 +3,7 @@ import type { Item } from '../../sim/item';
 import type Sim from '../../sim/sim';
 import { Side } from '../../sim/types';
 import type Unit from '../../sim/unit';
+import { DEFAULT_RATING, type Rating } from '../rating';
 import type { Effects } from '../../render/effects';
 import Renderer from '../../render/renderer';
 import type { Views } from '../../render/view';
@@ -152,8 +153,8 @@ export default class GameState {
   // What the player has found over every run, and whether it is open
   readonly compendium: Compendium;
   compendiumOpen = false;
-  // The run's rating, 1 until rating-rules sets it from the run's options
-  rating = 1;
+  // The run's rating, from its options or its save
+  rating: Rating = DEFAULT_RATING;
   // A line shown under the hint for a while, such as who left unpaid
   notice: { text: string; until: number } | null = null;
   // This layer's map, the area the party is in (null at a Waystation) and

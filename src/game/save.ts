@@ -17,6 +17,7 @@ import type { BaseStats, Modifier } from '../sim/stats';
 import type Unit from '../sim/unit';
 import type { Pack, Vault } from './inventory';
 import type { UpgradeOffer } from './offers';
+import type { Rating } from './rating';
 import { Store, deleteRecord, readRecord, writeRecord } from './store';
 
 // The suspended run, from the tech-stack design: one slot in IndexedDB,
@@ -104,6 +105,8 @@ export interface RunSave {
   standing?: number;
   // The mini-bosses met so far, each only once a run
   miniBosses?: MiniBossId[];
+  // The run's difficulty rating. Absent in older saves: 1
+  rating?: Rating;
   // Upgrade offers open when the run was saved
   offers?: UpgradeOffer[];
 }

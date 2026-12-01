@@ -3,6 +3,7 @@ import type { MonsterKind } from '../../content/roster';
 import type { Offer } from '../../content/recruits';
 import type { Objective } from '../../gen/graph';
 import type { BonusState } from '../bonus';
+import type { Rating } from '../rating';
 
 /** Monsters of one kind in a Horde's next wave, as the HUD shows them. */
 export interface ComingGroup {
@@ -68,6 +69,8 @@ export interface GameOptions {
   town?: boolean;
   // Starts at this Event, by its id, in the area given by `area`
   event?: string;
+  // The difficulty rating, 0 to 8. 1 when absent.
+  rating?: Rating;
   // Gives the first fight this objective, for tests and playtesting
   objective?: Objective;
   // Shows the level director's key points on the ground, for tuning it

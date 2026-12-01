@@ -12,6 +12,7 @@ import {
 } from '../sim/builds';
 import type Unit from '../sim/unit';
 import type GameState from './game/state';
+import { rulesFor } from './rating';
 
 // Upgrade offers, as `GOAL.md` ("Upgrade tiers") says: each living merc gets
 // its own offer of 3 cards, pick 1, at every tier.
@@ -66,7 +67,7 @@ export function offersFor(
  */
 export function queueOffers(g: GameState, tier: Tier, stream: number): void {
   const rng = g.streams.area(1, Stream.Loot, stream);
-  const offers = offersFor(g.mercs(), tier, rng);
+  const offers = offersFor(g.mercs(), tier, rng, rulesFor(g.rating).offerCards);
   if (offers.length > 0) {
     g.offers.push(...offers);
     g.say(`Each merc may take a ${tier} upgrade.`);

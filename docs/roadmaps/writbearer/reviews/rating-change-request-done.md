@@ -1,7 +1,7 @@
 # Change request: rating v1 to v2
 
 - From node: rating-rules
-- Status: open
+- Status: done (applied in rating v2 by rating-rules)
 
 ## Problem
 

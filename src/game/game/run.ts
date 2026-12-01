@@ -18,6 +18,7 @@ import { START_LEVEL, carryParty, spawnParty } from '../stage';
 import MutatorRun from '../mutators';
 import Director from '../director';
 import { loadOffers } from '../offers';
+import { DEFAULT_RATING, savedRating, setRating } from '../rating';
 import type GameState from './state';
 import { START_GOLD } from './state';
 import { aheadOf, buildStage, columnAt, fightsAhead, goTo, rollMap, sidesAhead } from './route';
@@ -70,7 +71,9 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
       }
     }
   }
+  g.rating = save ? savedRating(save) : (g.options.rating ?? DEFAULT_RATING);
   g.sim = new Sim(g.streams.get(1, Stream.Combat));
+  setRating(g.sim, g.rating);
   g.director = new Director(g.sim, g.streams.get(1, Stream.Director));
   g.director.standing = save?.standing ?? 0;
   g.metMiniBosses.clear();
@@ -170,5 +173,5 @@ export function setSeed(g: GameState, seed: string): void {
 /** A link that starts this run's seed, for another player. */
 export function shareLink(g: GameState): string {
   const seed = encodeURIComponent(g.streams.seed);
-  return `${location.origin}${location.pathname}?seed=${seed}`;
+  return `${location.origin}${location.pathname}?seed=${seed}${g.rating === DEFAULT_RATING ? '' : `&rating=${g.rating}`}`;
 }

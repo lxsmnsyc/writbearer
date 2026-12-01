@@ -18,6 +18,7 @@ import EventPanel from './event';
 import CompendiumPanel from './compendium';
 import { RecruitDialog, StartPicker } from './offer';
 import type { Offer } from '../content/recruits';
+import { parseRating } from '../game/rating';
 import { iconOr } from './icons';
 import { Icon, Meter } from './kit';
 
@@ -56,6 +57,7 @@ function runOptions(): GameOptions {
     tomb: params.has('tomb'),
     town: params.has('town'),
     event: params.get('event') ?? undefined,
+    rating: parseRating(params.get('rating')) ?? undefined,
     objective: OBJECTIVES.find((o) => o === params.get('objective')),
     director: params.has('director'),
   };

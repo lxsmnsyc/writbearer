@@ -8,6 +8,7 @@ import type { Due } from '../wages';
 import { takeCard } from '../offers';
 import type GameState from './state';
 import { LEAVE_REACH, MEET_REACH } from './state';
+import { rulesFor } from '../rating';
 
 // How near the fire the bearer must come for the party to rest at a Camp
 const REST_REACH = 2.2;
@@ -74,8 +75,9 @@ export function closeStation(g: GameState): void {
   g.hooks.onStation?.(false);
 }
 
-// At a Camp, the party rests by the fire once: the living back to full
-// health and mana. The dead stay dead.
+// At a Camp, the party rests by the fire once: the living regain the rating's
+// share of their missing health and mana (all of it, below rating 7). The
+// dead stay dead.
 export function rest(g: GameState): void {
   const fire = g.stage.rest;
   // An Ambush's fire is a Camp's only once the fight is won.
@@ -88,14 +90,19 @@ export function rest(g: GameState): void {
     return;
   }
   g.rested = true;
+  const share = rulesFor(g.rating).campHeal;
   for (const u of g.sim.living(Side.Party)) {
-    u.hp = u.derived.maxHp;
-    u.mana = u.derived.maxMana;
+    u.hp += Math.ceil((u.derived.maxHp - u.hp) * share);
+    u.mana += Math.ceil((u.derived.maxMana - u.mana) * share);
     if (u !== g.bearer) {
       shiftMorale(u, RESTED);
     }
   }
-  g.say('The party rests by the fire, and rises whole.');
+  g.say(
+    share < 1
+      ? 'The party rests by the fire, and mends.'
+      : 'The party rests by the fire, and rises whole.',
+  );
 }
 
 /** The wages owed at this Waystation, or none elsewhere. */

@@ -2,6 +2,7 @@
 import type { Ending } from '../compendium';
 import { type RunSave, SAVE_VERSION, deleteSave, saveItem, saveMerc, writeSave } from '../save';
 import { freeControlled } from '../../sim/control';
+import { DEFAULT_RATING } from '../rating';
 import type GameState from './state';
 
 /** The run as it stands, for the save. Taken on entering an area. */
@@ -28,6 +29,7 @@ export function snapshot(g: GameState): RunSave {
     vault: g.vault.items.map((i) => saveItem(i)),
     standing: g.director.standing,
     miniBosses: [...g.metMiniBosses],
+    ...(g.rating === DEFAULT_RATING ? {} : { rating: g.rating }),
     ...(g.offers.length > 0 ? { offers: structuredClone(g.offers) } : {}),
   };
 }

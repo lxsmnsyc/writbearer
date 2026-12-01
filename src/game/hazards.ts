@@ -3,19 +3,20 @@ import { DamageFlags, DamageKind, Side } from '../sim/types';
 import type Sim from '../sim/sim';
 import type Unit from '../sim/unit';
 import { type WarningShape, warn } from '../sim/warning';
+import { ratingOf, rulesFor } from './rating';
 
 // A Labyrinth's traps at work: each warns on its own beat, then strikes
 // everyone on it, party and monsters alike, for a share of their health.
 // A monster lured onto one is hurt as much as a merc. A falling floor has
 // no beat: it gives way once the party steps on it, and stays a pit.
 
-const SPIKES = { r: 1.2, windup: 0.8, share: 0.4 };
-const VENT = { r: 1.6, windup: 1.4, share: 0.4 };
+const SPIKES = { r: 1.2, windup: 0.8 };
+const VENT = { r: 1.6, windup: 1.4 };
 // A bolt down the corridor, the cell's length and a tile wide
-const ARROWS = { length: 4, width: 1, windup: 0.6, share: 0.1 };
+const ARROWS = { length: 4, width: 1, windup: 0.6 };
 // A blade across the corridor, a tile to one side of the middle, then the other
-const BLADE = { offset: 1, length: 4, width: 0.9, windup: 0.5, share: 0.14 };
-const FLOOR = { r: 1, windup: 0.8, share: 0.1 };
+const BLADE = { offset: 1, length: 4, width: 0.9, windup: 0.5 };
+const FLOOR = { r: 1, windup: 0.8 };
 
 /** Where a floor has fallen in, for the caller to make a pit of. */
 export type Fallen = (h: Hazard) => void;
@@ -64,12 +65,12 @@ function spring(sim: Sim, h: Hazard, beat: number): void {
     place = { x: h.x, z: h.z, shape: { kind: 'circle', r: VENT.r } };
   } else if (h.kind === 'arrows') {
     place = line(h, axis, ARROWS.length, ARROWS.width);
-    kind = { r: 0, windup: ARROWS.windup, share: ARROWS.share };
+    kind = { r: 0, windup: ARROWS.windup };
   } else if (h.kind === 'blade') {
     // Across the corridor, to one side of the middle, then the other
     const side = beat % 2 === 0 ? -BLADE.offset : BLADE.offset;
     place = line(h, across, BLADE.length, BLADE.width, side);
-    kind = { r: 0, windup: BLADE.windup, share: BLADE.share };
+    kind = { r: 0, windup: BLADE.windup };
   } else {
     place = { x: h.x, z: h.z, shape: { kind: 'square', r: SPIKES.r } };
   }
@@ -78,7 +79,8 @@ function spring(sim: Sim, h: Hazard, beat: number): void {
     windup: kind.windup,
     spare: null,
     source: null,
-    strike: hurt(kind.share),
+    // Every trap deals the rating's share of max health (doc 18, "Details")
+    strike: hurt(rulesFor(ratingOf(sim)).trapShare),
   });
 }
 
@@ -130,7 +132,7 @@ export default class Hazards {
       windup: FLOOR.windup,
       spare: null,
       source: null,
-      strike: hurt(FLOOR.share),
+      strike: hurt(rulesFor(ratingOf(sim)).trapShare),
       done: () => {
         this.fallen(h);
       },

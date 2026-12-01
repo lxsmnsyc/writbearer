@@ -1,7 +1,7 @@
 ---
 id: rating-rules
 title: Difficulty rating 0 to 8: the rules table and its game-side changes
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 233190
 owns:
   - src/game/rating.ts
   - src/game/spawn-steps/rating.ts
@@ -37,6 +37,10 @@ shared:
   - src/game/director.ts
   - src/game/game/tomb.ts
   - test/support/run-sim.ts
+  - src/game/rocks.ts
+  - src/game/game/saving.ts
+  - src/game/game/types.ts
+  - src/ui/app.tsx
 reserves: []
 provides: [rating]
 depends_on:

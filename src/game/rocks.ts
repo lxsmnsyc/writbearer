@@ -4,6 +4,7 @@ import { DamageFlags, DamageKind } from '../sim/types';
 import type Unit from '../sim/unit';
 import { warn } from '../sim/warning';
 import type GameState from './game/state';
+import { ratingOf, rulesFor } from './rating';
 
 // A trap field's pressure plates: whoever steps on one, party or monster,
 // brings a rock down on the circle round it. The circle is shown first, the
@@ -11,12 +12,12 @@ import type GameState from './game/state';
 // rubble it leaves blocks. A plate drops its rock once.
 
 const PLATE_REACH = 0.8;
-const ROCK = { r: 2.2, windup: 1.2, share: 0.3 };
+const ROCK = { r: 2.2, windup: 1.2 };
 
 function crush(u: Unit): void {
   u.hit(u, {
     kind: DamageKind.True,
-    fixed: Math.max(1, Math.round(u.derived.maxHp * ROCK.share)),
+    fixed: Math.max(1, Math.round(u.derived.maxHp * rulesFor(ratingOf(u.sim)).trapShare)),
     flags: DamageFlags.Redirected,
   });
 }
