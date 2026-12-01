@@ -1,7 +1,7 @@
 ---
 id: doc16-sync
 title: Bring doc 16 in line with the game
-status: todo
+status: done
 priority: must
 type: docs
 outline: false
@@ -15,7 +15,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-04
-spent:
+spent: 89519
 owns:
   - docs/design/16-builds.md
   - docs/design/09-skill-trees.md
