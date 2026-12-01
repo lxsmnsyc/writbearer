@@ -51,11 +51,11 @@ describe('the Creditor', () => {
     const bearer = spawnBearer(sim, 10, 10);
     const c = reveal(sim, bearer, 0).creditor;
     const d = c.derived;
-    expect(d.maxHp).toBe(12000);
-    expect(d.atkMin).toBe(80);
-    expect(d.atkMax).toBe(95);
+    expect(d.maxHp).toBe(12300);
+    expect(d.atkMin).toBe(83);
+    expect(d.atkMax).toBe(98);
     expect(d.armor).toBe(60);
-    expect(within(d.accuracy, 40)).toBe(true);
-    expect(within(d.evasion, 32)).toBe(true);
+    expect(within(d.accuracy, 41)).toBe(true);
+    expect(within(d.evasion, 33)).toBe(true);
   });
 });

@@ -1,7 +1,7 @@
 ---
 id: creditor-retune
 title: "The Creditor at the level 29 numbers, with the soul curve"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 101983
 owns:
   - src/content/creditor.ts
   - src/content/monsters/creditor.ts

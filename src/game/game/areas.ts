@@ -42,10 +42,25 @@ import { markEntry } from '../../sim/progress';
 import { persist } from './saving';
 import { OFFER_STREAM, queueOffers } from '../offers';
 import { standAtClear } from '../lives';
+import { rulesFor } from '../rating';
+import { EffectDeck } from '../../gen/map-rolls/effects';
 
 // Each Waystation lays out from its own stream, apart from the areas'.
 const WAYSTATION_STREAM = 1000;
 export const TOMB_STREAM = 2000;
+// The tomb's effect deck draws from its own stream, so the layout is unchanged
+const TOMB_EFFECT_STREAM = 2001;
+
+// The tomb, with the area effect the Creditor holds from rating 7 (doc 18).
+// The tomb is on no layer map, so it deals one boss-pool effect itself.
+export function buildTomb(g: GameState): Stage {
+  const stage = generateTomb(g.streams.area(1, Stream.Layout, TOMB_STREAM), g.stageIndex);
+  if (rulesFor(g.rating).bossEffect) {
+    const deck = new EffectDeck(g.streams.area(1, Stream.Layout, TOMB_EFFECT_STREAM));
+    stage.effects = deck.deal(1, {}, true);
+  }
+  return stage;
+}
 export const GUILD_STREAM = 3000;
 // How long the area behind waits for the party before it collapses, and
 // how long its floor takes to fade, in seconds
@@ -291,7 +306,7 @@ function descend(g: GameState, exit: number): void {
     // Below the last phase's Camp lies only the tomb.
     g.stageIndex++;
     g.node = null;
-    g.stage = generateTomb(g.streams.area(1, Stream.Layout, TOMB_STREAM), g.stageIndex);
+    g.stage = buildTomb(g);
   } else {
     g.stageIndex++;
     rollMap(g);

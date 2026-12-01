@@ -2,6 +2,7 @@
 // becomes the Creditor, and the last fight ends sealed or risen.
 import { Side } from '../../sim/types';
 import { reveal } from '../../content/creditor';
+import { effectsOf, enchantedElement } from '../../content/area-effects/run';
 import type GameState from './state';
 import { names } from './areas';
 import { endRun } from './saving';
@@ -25,6 +26,10 @@ export function breakSeal(g: GameState): void {
     return;
   }
   const r = reveal(g.sim, g.bearer, g.souls);
+  // Rating 7: the Creditor holds the tomb's area effect
+  if (g.stage.effects?.length) {
+    effectsOf(g.sim).give(r.creditor, g.stage.effects, enchantedElement(g.stage));
+  }
   g.finale = { creditor: r.creditor, ending: null };
   g.boss = r.creditor;
   g.select(null);

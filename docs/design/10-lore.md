@@ -163,7 +163,7 @@ His regalia lies scattered across the Hollow:
 - Below the Camp of phase 3, the stair leads down to the tomb: a closed chamber with a sarcophagus, the Church's banners and candles, and no way out.
 - When the bearer comes within a few steps of the sarcophagus, the seal breaks. The bearer becomes the Creditor, a giant of the bearer's own figure, run by the AI.
 - The player can no longer move, shout, drink or open the pack. Number keys still open a merc's sheet, and R starts a new run.
-- Every fall over the run is a soul. The code still adds 6% to the Creditor's health and damage for each one, until `creditor-retune` moves it to the curve above. No merc rises on the Creditor's side any more. A Cowardly merc with Low or Broken morale runs. Shrines, curses, corruption and the Old King's regalia wait for their systems.
+- Every fall over the run is a soul. The souls add `60% × (1 − 0.96^souls)` to the Creditor's health and damage, as above. No merc rises on the Creditor's side any more. A Cowardly merc with Low or Broken morale runs. Shrines, curses, corruption and the Old King's regalia wait for their systems.
 - The Creditor's Collect blasts every merc within 3 tiles for 160% Occult damage with Dread. Below 40% health it drinks the healing potions left in the bearer's pack.
 - With no bearer, orders that guard it do nothing, and every merc goes after every enemy that is up.
 - The run ends when the Creditor falls ("The Creditor is sealed again. The bearer dies with it.") or when the last merc is down ("The Creditor rises.").

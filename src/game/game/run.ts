@@ -5,7 +5,7 @@ import RNG from '../../core/rng';
 import Sim from '../../sim/sim';
 import { Effects } from '../../render/effects';
 import { Views } from '../../render/view';
-import { generateGuild, generateStage, generateTomb, withFightsAhead } from '../../gen/stage';
+import { generateGuild, generateStage, withFightsAhead } from '../../gen/stage';
 import { AREAS_PER_LAYER, PHASES } from '../../gen/layers';
 import { EVENT_BY_ID } from '../../content/events';
 import { BASE_BY_ID, STARTER_PACK } from '../../content/items';
@@ -22,7 +22,7 @@ import { DEFAULT_RATING, savedRating, setRating } from '../rating';
 import type GameState from './state';
 import { START_GOLD } from './state';
 import { aheadOf, buildStage, columnAt, fightsAhead, goTo, rollMap, sidesAhead } from './route';
-import { GUILD_STREAM, TOMB_STREAM, buildWaystation, enter } from './areas';
+import { GUILD_STREAM, buildTomb, buildWaystation, enter } from './areas';
 import watchSim from './listeners';
 import { startLives } from '../lives';
 
@@ -95,7 +95,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   } else if (g.options.tomb) {
     g.stageIndex = TOMB_INDEX;
     g.node = null;
-    g.stage = generateTomb(g.streams.area(1, Stream.Layout, TOMB_STREAM), g.stageIndex);
+    g.stage = buildTomb(g);
   } else if (g.options.town) {
     goTo(g, columnAt(g), 0);
     g.stage = generateStage(g.streams.area(1, Stream.Layout, g.stageIndex), g.stageIndex, {

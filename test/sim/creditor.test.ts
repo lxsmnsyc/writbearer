@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLLECT, SOUL_SHARE, reveal } from '../../src/content/creditor';
+import { COLLECT, reveal, soulShare } from '../../src/content/creditor';
 import type { Offer } from '../../src/content/recruits';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { RunStreams, Stream } from '../../src/core/seed';
@@ -49,9 +49,7 @@ describe('the seal breaking', () => {
     expect(plain.side).toBe(Side.Monster);
     expect(plain.x).toBe(10);
     expect(plain.skills).toContain(COLLECT);
-    expect(fed.derived.maxHp).toBeGreaterThan(
-      plain.derived.maxHp * (1 + (SOUL_SHARE * 5) / 100) - 2,
-    );
+    expect(fed.derived.maxHp).toBeGreaterThan(plain.derived.maxHp * (1 + soulShare(5) / 100) - 2);
   });
 
   it('raises no fallen merc, and the cowardly at low heart run', () => {
