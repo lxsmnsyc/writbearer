@@ -12,7 +12,6 @@ import {
   type Objective,
   objectivesFor,
 } from '../graph';
-import { repeatOf } from '../layers';
 import type { MapRollContext } from './index';
 
 // Encounters met on the roads into a room, each with the column it was last seen in.
@@ -73,8 +72,7 @@ export default function rollEncounters(
   ctx: MapRollContext,
   pools: readonly (readonly EncounterDef[])[] = ENCOUNTERS,
 ): void {
-  // An endless phase rolls from the pool of the phase it repeats
-  const depth = repeatOf(ctx.phase);
+  const depth = ctx.phase;
   const phase = pools[Math.min(depth, pools.length - 1)];
   // What lies on the roads into each room, its own encounter included once rolled
   const through: Seen[][] = [];

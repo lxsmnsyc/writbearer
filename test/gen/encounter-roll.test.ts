@@ -10,7 +10,6 @@ import {
   generateLayerMap,
   objectivesFor,
 } from '../../src/gen/graph';
-import { repeatOf } from '../../src/gen/layers';
 import { MAP_ROLLS } from '../../src/gen/map-rolls';
 import rollEncounters from '../../src/gen/map-rolls/encounters';
 
@@ -25,7 +24,7 @@ const plain = (rng: RNG, phase: number): LayerMap =>
 function rolled(seed: number, phase: number, pools = ENCOUNTERS): LayerMap {
   const rng = new RNG(seed);
   const map = plain(rng, phase);
-  rollEncounters(rng, map, { phase, rating: 1, endless: false }, pools);
+  rollEncounters(rng, map, { phase, rating: 1 }, pools);
   return map;
 }
 
@@ -290,27 +289,6 @@ describe('the encounter roll', () => {
     expect(rolled(5, 2)).toEqual(rolled(5, 2));
   });
 
-  it('rolls an endless phase from the pool of the phase it repeats', () => {
-    // Phase index 5 of an endless run repeats phase index 1
-    const depth = 5;
-    expect(repeatOf(depth)).toBe(1);
-    for (const seed of SEEDS) {
-      const rng = new RNG(seed);
-      const map = plain(rng, depth);
-      rollEncounters(rng, map, { phase: depth, rating: 1, endless: true });
-      for (const { node } of trace(map)) {
-        if (node.objective) {
-          const def = encounterById(node.encounter!);
-          expect(def.phase).toBe(repeatOf(depth));
-          expect(def.objectives).toContain(node.objective);
-          expect(
-            node.objective === 'ambush' || objectivesFor(repeatOf(depth)).includes(node.objective),
-          ).toBe(true);
-        }
-      }
-    }
-  });
-
   it('changes no rule when a phase gains a 9th encounter', () => {
     const ninth: EncounterDef = { ...ENCOUNTERS[0][0], id: 'armory', name: 'Ninth' };
     const grown = ENCOUNTERS.map((p, i) => (i === 0 ? [...p, ninth] : p));
@@ -336,7 +314,7 @@ describe('the encounter roll', () => {
     const rng = new RNG(3);
     const map = generateLayerMap(rng, 2, false, 2);
     for (const roll of MAP_ROLLS) {
-      roll(rng, map, { phase: 2, rating: 1, endless: false });
+      roll(rng, map, { phase: 2, rating: 1 });
     }
     expect(map.columns.flat().some((n) => n.encounter)).toBe(true);
     expect(map.columns.flat().every((n) => n.effects === undefined)).toBe(true);

@@ -152,10 +152,6 @@ export default class GameState {
   // What the player has found over every run, and whether it is open
   readonly compendium: Compendium;
   compendiumOpen = false;
-  // Endless mode: phases without end, each on a biome rolled from every
-  // layer's, recruits in all of them, no Writ and no Creditor
-  endless = false;
-  chosenEndless: boolean;
   // The run's rating, 1 until rating-rules sets it from the run's options
   rating = 1;
   // A line shown under the hint for a while, such as who left unpaid
@@ -188,7 +184,6 @@ export default class GameState {
   ) {
     this.renderer = new Renderer(canvas);
     this.compendium = new Compendium(this.saving);
-    this.chosenEndless = options.endless ?? false;
   }
 
   /** The game pauses while a merc's orders are open. */

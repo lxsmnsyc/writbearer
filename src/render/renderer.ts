@@ -63,7 +63,7 @@ export interface Frame {
   notice: string | null;
   // The bearer's shout, shown over its head for a moment
   callout: string | null;
-  // Where the party is: the layer, or an endless phase
+  // Where the party is: the layer
   region: string;
   // The exit under the mouse, and the one the bearer was sent to, if any
   hoverExit: number | null;

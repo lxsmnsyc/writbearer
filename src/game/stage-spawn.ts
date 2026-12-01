@@ -4,7 +4,7 @@ import { spawnBoss } from '../content/bosses';
 import { MINI_BOSSES, spawnMiniBoss } from '../content/minibosses';
 import { spawnDisguisedAssassin, spawnMonster, spawnRefugee } from '../content/roster';
 import type { Stage } from '../gen/stage';
-import { itemLevel, phaseOf } from '../gen/layers';
+import { itemLevel } from '../gen/layers';
 import type Sim from '../sim/sim';
 import type Unit from '../sim/unit';
 import { spawnTagged } from './area-spawn';
@@ -97,11 +97,9 @@ export function spawnStage(sim: Sim, stage: Stage): Unit | null {
       spawnRefugee(sim, itemLevel(stage.index), r.x, r.z);
     }
   });
-  // A boss has fixed stats; endless scales it by its own phase's multiplier.
+  // A boss has fixed stats.
   const at = stage.boss;
   return at
-    ? spawnTagged('placed', () =>
-        spawnBoss(sim, stage.biome, at.x, at.z, stage.bossId, phaseOf(stage.index)),
-      )
+    ? spawnTagged('placed', () => spawnBoss(sim, stage.biome, at.x, at.z, stage.bossId))
     : null;
 }

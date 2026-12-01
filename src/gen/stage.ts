@@ -56,16 +56,14 @@ export function generateStage(rng: RNG, index: number, plan: AreaPlan = PLAIN): 
 
 function buildArea(rng: RNG, index: number, plan: AreaPlan): Stage {
   const biome = plan.biome ?? layerIndexOf(index);
-  // Mercs wait by the fires only in endless mode.
-  const hires = plan.endless === true;
   if (leadsDown(index) || plan.kind === 'boss') {
     return generateArena(rng, index, biome, plan.boss);
   }
   if (plan.kind === 'camp') {
-    return generateCamp(rng, index, plan.ahead, biome, hires, plan.sides);
+    return generateCamp(rng, index, plan.ahead, biome, plan.sides);
   }
   if (plan.kind === 'town') {
-    return generateTown(rng, index, plan.ahead, biome, hires, plan.sides);
+    return generateTown(rng, index, plan.ahead, biome, plan.sides);
   }
   if (plan.kind === 'event') {
     return generateEvent(rng, index, plan.ahead, plan.scene ?? [], biome, plan.sides);
@@ -76,5 +74,5 @@ function buildArea(rng: RNG, index: number, plan: AreaPlan): Stage {
   if (plan.objective === 'maze') {
     return generateMaze(rng, index, plan, biome);
   }
-  return generateField(rng, index, plan, biome, hires);
+  return generateField(rng, index, plan, biome);
 }

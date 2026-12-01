@@ -11,7 +11,7 @@ defined_by: split-spawn
 
 ## Purpose
 
-One place where every monster that enters an area passes, so the rules of docs 17 and 18 that touch each spawned monster live in their own modules instead of in `src/game/stage.ts` and `src/gen/stage/packs.ts`. Today `spawnStage` in `src/game/stage.ts` spawns packs, mini-bosses and the boss; waves, mobs, captains' calls, summons, raises, horn calls and mutators spawn elsewhere through `spawnMonster`. Used by large-monsters (large rules), monster-stats (endless multiplier), rating-rules (rating 0 cut), area-effects (effects), area-xp (kill weights), and the moved pack code that pair-packs and rating-gen own.
+One place where every monster that enters an area passes, so the rules of docs 17 and 18 that touch each spawned monster live in their own modules instead of in `src/game/stage.ts` and `src/gen/stage/packs.ts`. Today `spawnStage` in `src/game/stage.ts` spawns packs, mini-bosses and the boss; waves, mobs, captains' calls, summons, raises, horn calls and mutators spawn elsewhere through `spawnMonster`. Used by large-monsters (large rules), rating-rules (rating 0 cut), area-effects (effects), area-xp (kill weights), and the moved pack code that pair-packs and rating-gen own.
 
 ## Interface
 
@@ -31,7 +31,6 @@ export type AreaSpawnStep = (unit: Unit, ctx: SpawnContext, sim: Sim) => void;
 // src/game/spawn-steps/index.ts (new): fixed order, one module per step
 export const AREA_SPAWN_STEPS: readonly AreaSpawnStep[] = [
   large, // spawn-steps/large.ts, owned by large-monsters
-  endless, // spawn-steps/endless.ts, owned by monster-stats
   rating, // spawn-steps/rating.ts, owned by rating-rules
   effects, // spawn-steps/effects.ts, owned by area-effects
   xp, // spawn-steps/xp.ts, owned by area-xp
@@ -92,5 +91,4 @@ For the orchestrator to fold into the contracts. Nothing was edited there.
 ### area-spawn
 
 - `level.ts: monsterLevel` is deleted, with its re-exports in `packs.ts` and `src/gen/stage.ts`.
-- The `endless` step multiplies by the monster's own phase: `endlessScaleFor(areaPhase, unit.phase)`, exported with `applyEndless(unit, stage)` from `spawn-steps/endless.ts`.
 - `ObjectiveRun.update(sim, dt, pace)`, `Alarms.update(sim, dt, pack, pace)`, `new MutatorRun(sim)`: no level.

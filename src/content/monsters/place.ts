@@ -12,8 +12,7 @@ export interface Place {
   size: Size;
 }
 
-// The bosses and the Creditor: their phase is their pool's (BossDef.phase),
-// and endless scales them by their own rule (bosses/shared.ts)
+// The bosses and the Creditor: their phase is their pool's (BossDef.phase)
 type BossKind = 'broodMother' | 'gatekeeper' | 'abbess' | 'hollowedSaint' | 'creditor';
 
 // Where each built monster's encounter stands in doc 18's pair tables. The
@@ -140,16 +139,6 @@ export function scaleWritten(unit: Unit, factors: StatFactors): void {
   unit.recalc();
   unit.hp = unit.derived.maxHp;
 }
-
-/** The same factor on every written stat. */
-export const evenly = (scale: number): StatFactors => ({
-  hp: scale,
-  atkMin: scale,
-  atkMax: scale,
-  armor: scale,
-  accuracy: scale,
-  evasion: scale,
-});
 
 // The middle of a band
 const mid = (band: readonly [number, number]): number => (band[0] + band[1]) / 2;

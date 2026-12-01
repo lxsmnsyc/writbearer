@@ -11,21 +11,18 @@ import {
   PHASES,
   TOMB_PHASE,
   columnOf,
-  endlessScale,
   itemLevel,
   phaseOf,
-  repeatOf,
   typicalLevel,
 } from '../../src/gen/layers';
 
 const SEEDS = Array.from({ length: 50 }, (_, i) => `phases-${i}`);
 
 // Just what rollMap, goTo, here and aheadOf read and change
-function stand(seed: string, stageIndex: number, endless = false): GameState {
+function stand(seed: string, stageIndex: number): GameState {
   const g = {
     streams: new RunStreams(seed),
     stageIndex,
-    endless,
     node: null,
     path: [],
   };
@@ -63,10 +60,6 @@ describe('phase helpers', () => {
     expect(columnOf(32)).toBe(1);
   });
 
-  it('repeats phases 1 to 4 in order in endless', () => {
-    expect([0, 1, 2, 3, 4, 5, 6, 7, 8].map(repeatOf)).toEqual([0, 1, 2, 3, 0, 1, 2, 3, 0]);
-  });
-
   it('keeps item level as today: 2 plus the index', () => {
     for (let index = 0; index < 40; index++) {
       expect(itemLevel(index)).toBe(2 + index);
@@ -85,16 +78,6 @@ describe('phase helpers', () => {
     expect(typicalLevel(25)).toBe(23);
     expect(typicalLevel(26)).toBe(24);
     expect(typicalLevel(30)).toBe(28);
-  });
-
-  it('scales endless phases from phase 5 by the level they repeat', () => {
-    for (let phase = 0; phase < 4; phase++) {
-      expect(endlessScale(phase)).toBe(1);
-    }
-    const want = [2.26, 1.96, 1.77, 1.65, 3.53, 2.92];
-    for (const [k, scale] of want.entries()) {
-      expect(endlessScale(4 + k)).toBeCloseTo(scale, 2);
-    }
   });
 });
 
@@ -158,16 +141,6 @@ describe('a story run in phases', () => {
     expect(boss).toEqual([true, true, true, false]);
     // The start gives one more
     expect(1 + boss.filter(Boolean).length).toBe(4);
-  });
-
-  it('keeps endless phases shaped as before: a boss from all 12 at column 8', () => {
-    for (const phase of [3, 7]) {
-      const g = stand('endless', phase * AREAS_PER_LAYER, true);
-      rollMap(g);
-      expect(inTombPhase(g)).toBe(false);
-      expect(g.map.columns).toHaveLength(AREAS_PER_LAYER);
-      expect(g.map.columns.at(-1)![0].kind).toBe('boss');
-    }
   });
 });
 

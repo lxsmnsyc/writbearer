@@ -145,22 +145,16 @@ describe('areas on the map', () => {
     expect(threat('elite')).toBeGreaterThan(threat('combat'));
   });
 
-  it('make a Camp safe, with a fire to rest by, and a merc to hire only in endless mode', () => {
+  it('make a Camp safe, with a fire to rest by and no merc to hire', () => {
     const stage = generateStage(new RNG(5), 4, { kind: 'camp', ahead: ['combat', 'elite'] });
     expect(stage.packs).toHaveLength(0);
     expect(stage.rest).toBeDefined();
     expect(stage.recruit).toBeUndefined();
     expect(stage.exits).toHaveLength(2);
-    const endless = generateStage(new RNG(5), 4, {
-      kind: 'camp',
-      ahead: ['combat'],
-      endless: true,
-    });
-    expect(endless.recruit).toBeDefined();
   });
 });
 
-describe('endless phases', () => {
+describe('biome', () => {
   it('lay an area out on another layer’s ground and monsters', () => {
     const marches = generateStage(new RNG(6), 40, { kind: 'combat', ahead: ['combat'], biome: 0 });
     const crown = generateStage(new RNG(6), 40, { kind: 'combat', ahead: ['combat'], biome: 3 });
@@ -172,14 +166,6 @@ describe('endless phases', () => {
     expect(kinds(crown).has('hollowed')).toBe(true);
     const arena = generateStage(new RNG(6), 47, { kind: 'boss', ahead: ['down'], biome: 1 });
     expect(arena.biome).toBe(1);
-  });
-
-  it('offer mercs at any depth, where the story has no one left to hire', () => {
-    const plan = { kind: 'camp', ahead: ['combat'] } as const;
-    expect(generateStage(new RNG(2), 30, { ...plan, ahead: ['combat'] }).recruit).toBeUndefined();
-    expect(
-      generateStage(new RNG(2), 30, { ...plan, ahead: ['combat'], endless: true }).recruit,
-    ).toBeDefined();
   });
 });
 

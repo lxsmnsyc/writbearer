@@ -4,7 +4,7 @@ import { BASE_BY_ID } from '../content/items';
 import { isJobKind } from '../content/jobs';
 import { type MercKind, spawnMerc } from '../content/roster';
 import { UNIQUE_BY_ID } from '../content/uniques';
-import { AREAS_PER_LAYER, areaOf, layerOf } from '../gen/layers';
+import { areaOf, layerOf } from '../gen/layers';
 import { freshUid } from '../gen/loot';
 import type { Stage } from '../gen/stage';
 import { type Toggles, copyToggles } from '../sim/ai';
@@ -82,8 +82,6 @@ export interface MercSave {
 export interface RunSave {
   version: number;
   seed: string;
-  // Whether it is an endless run
-  endless: boolean;
   // The state of each random stream drawn from so far
   streams: Record<string, number>;
   stageIndex: number;
@@ -294,12 +292,17 @@ export function writeSave(save: RunSave): void {
   writeRecord(Store.Run, KEY, save);
 }
 
-// Whether what the store holds is a save this version of the game reads.
-const isSave = (value: unknown): value is RunSave =>
+/**
+ * Whether what the store holds is a save this version of the game reads. A
+ * save from the removed endless mode is not: its areas lie past the story's
+ * four phases.
+ */
+export const isSave = (value: unknown): value is RunSave =>
   typeof value === 'object' &&
   value !== null &&
   'version' in value &&
-  value.version === SAVE_VERSION;
+  value.version === SAVE_VERSION &&
+  !('endless' in value && value.endless === true);
 
 /** The suspended run, if there is one of this version. */
 export async function readSave(): Promise<RunSave | null> {
@@ -314,8 +317,7 @@ export function deleteSave(): void {
 
 /** Where a saved run stands, for the player to recognise it. */
 export function describeSave(save: RunSave): string {
-  const phase = Math.floor(save.stageIndex / AREAS_PER_LAYER) + 1;
-  const layer = save.endless ? `Endless, phase ${phase}` : layerOf(save.stageIndex).name;
+  const layer = layerOf(save.stageIndex).name;
   if (save.stage.kind === 'waystation') {
     return `${layer}, the Waystation`;
   }

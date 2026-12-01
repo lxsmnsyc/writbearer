@@ -14,7 +14,7 @@ import {
 } from '../../gen/stage';
 import { MAP_ROLLS } from '../../gen/map-rolls';
 import { type Cell, type LayerMap, type MapNode, generateLayerMap, seenAs } from '../../gen/graph';
-import { AREAS_PER_LAYER, PHASES, TOMB_PHASE, phaseOf, repeatOf } from '../../gen/layers';
+import { AREAS_PER_LAYER, PHASES, TOMB_PHASE, phaseOf } from '../../gen/layers';
 import { BOSS_ROLL, rollBoss } from '../../content/bosses/index';
 import { type MiniBossId, miniBossesBy, miniBossesOf } from '../../content/minibosses';
 import { EVENT_BY_ID, pickEvent } from '../../content/events';
@@ -28,7 +28,7 @@ const MINI_BOSS_CHANCE = 0.25;
 
 // Whether the story's last phase is on: no boss, and a tomb below the Camp.
 export function inTombPhase(g: GameState): boolean {
-  return !g.endless && phaseOf(g.stageIndex) === TOMB_PHASE;
+  return phaseOf(g.stageIndex) === TOMB_PHASE;
 }
 
 // Whether an area is the last of its map, where the way down is: the boss's,
@@ -67,12 +67,11 @@ export function fightsAhead(g: GameState, node: MapNode | null): (Fight | undefi
 export function rollMap(g: GameState): void {
   const layer = phaseOf(g.stageIndex);
   const tomb = inTombPhase(g);
-  // Towns stand only in the layers where people still live, and in every
-  // endless phase.
+  // Towns stand only in the layers where people still live.
   const rng = g.streams.area(1, Stream.Map, layer);
-  g.map = generateLayerMap(rng, layer === 0 ? 1 : 2, g.endless || layer < TOWN_LAYERS, layer, tomb);
+  g.map = generateLayerMap(rng, layer === 0 ? 1 : 2, layer < TOWN_LAYERS, layer, tomb);
   // The rolls after the map's own draws keep every seed's map as it was.
-  const ctx = { phase: biome(g), rating: g.rating, endless: g.endless };
+  const ctx = { phase: biome(g), rating: g.rating };
   for (const roll of MAP_ROLLS) {
     roll(rng, g.map, ctx);
   }
@@ -82,25 +81,21 @@ export function rollMap(g: GameState): void {
     g.map.columns[AREAS_PER_LAYER - 1][0].boss = rollBoss(
       g.streams.area(1, Stream.Map, BOSS_ROLL + layer),
       layer,
-      g.endless,
     );
   }
   g.path = [];
 }
 
-// Which phase's ground and monsters the current area has: its own in the
-// story, and in endless mode the one its phase repeats.
+// Which phase's ground and monsters the current area has: its own.
 export function biome(g: GameState): number {
   const phase = phaseOf(g.stageIndex);
-  return g.endless ? repeatOf(phase) : Math.min(phase, PHASES.length - 1);
+  return Math.min(phase, PHASES.length - 1);
 }
 
 // Where the party is, for the HUD and the map: the phase's name.
 export function region(g: GameState): string {
   const phase = phaseOf(g.stageIndex);
-  return g.endless
-    ? `Phase ${phase + 1}: ${PHASES[repeatOf(phase)].name}`
-    : PHASES[Math.min(phase, PHASES.length - 1)].name;
+  return PHASES[Math.min(phase, PHASES.length - 1)].name;
 }
 
 // The map column an index in the run stands for. The last phase's column 1
@@ -129,7 +124,6 @@ export function buildStage(g: GameState, kind?: MapNode['kind']): Stage {
     aheadFights: fightsAhead(g, node),
     objective: node?.objective && (g.options.objective ?? node.objective),
     biome: biome(g),
-    endless: g.endless,
     boss: node?.kind === 'boss' ? node.boss : undefined,
     encounter: node?.encounter,
     effects: node?.effects,

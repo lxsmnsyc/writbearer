@@ -68,8 +68,6 @@ export interface GameOptions {
   town?: boolean;
   // Starts at this Event, by its id, in the area given by `area`
   event?: string;
-  // Plays endless mode: numbered phases without end, and no Writ
-  endless?: boolean;
   // Gives the first fight this objective, for tests and playtesting
   objective?: Objective;
   // Shows the level director's key points on the ground, for tuning it

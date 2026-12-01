@@ -31,10 +31,8 @@ export interface AreaPlan {
   ahead: Ahead[];
   // An Event's scenery, laid round where it happens
   scene?: readonly PropKind[];
-  // The layer whose ground and monsters it has, when not its own, as an
-  // endless phase rolls; and whether merc are offered whatever the depth
+  // The layer whose ground and monsters it has, when not its own
   biome?: number;
-  endless?: boolean;
   // A fight's objective, and the objective and reward of each fight its
   // exits lead to
   objective?: Objective;

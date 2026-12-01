@@ -56,7 +56,6 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   g.streams = save
     ? RunStreams.load(save.seed, save.streams)
     : new RunStreams(seed ?? randomSeed());
-  g.endless = save?.endless ?? g.chosenEndless;
   // The pack comes first: an Event the run starts at deals with it.
   g.pack = new Pack();
   g.pack.gold = START_GOLD;
@@ -168,17 +167,8 @@ export function setSeed(g: GameState, seed: string): void {
   reset(g, null, clean);
 }
 
-/** A link that starts this run's seed, in its mode, for another player. */
+/** A link that starts this run's seed, for another player. */
 export function shareLink(g: GameState): string {
   const seed = encodeURIComponent(g.streams.seed);
-  return `${location.origin}${location.pathname}?seed=${seed}${g.endless ? '&endless' : ''}`;
-}
-
-/** Switches the run about to begin between story and endless, on its seed. */
-export function setEndless(g: GameState, on: boolean): void {
-  if (!g.title || on === g.endless) {
-    return;
-  }
-  g.chosenEndless = on;
-  reset(g, null, g.streams.seed);
+  return `${location.origin}${location.pathname}?seed=${seed}`;
 }

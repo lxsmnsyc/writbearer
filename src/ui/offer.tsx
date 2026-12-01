@@ -2,7 +2,7 @@ import { For, type JSX, Show, createSignal } from 'solid-js';
 import type { Offer } from '../content/recruits';
 import { JOBS } from '../content/jobs';
 import { TRAIT_BY_ID } from '../content/traits';
-import { Button, Icon, Notice, Segmented, Tip } from './kit';
+import { Button, Icon, Notice, Tip } from './kit';
 
 // Its 4 spells, in the order it casts them
 function spellNames(kind: Offer['kind']): string {
@@ -78,22 +78,14 @@ interface StartProps {
   saved: { seed: string; place: string } | null;
   onResume: () => void;
   onCompendium: () => void;
-  // Endless mode, and switching to and from it
-  endless: boolean;
-  onMode: (endless: boolean) => void;
   // Starting on a seed typed in, or a new random one, and copying a link
   // to this one
   onSeed: (seed: string | null) => void;
   shareLink: () => string;
 }
 
-const MODES = [
-  { value: false, name: 'Story', note: 'Down the Hollow to the Tomb, and an ending.' },
-  { value: true, name: 'Endless', note: 'Phase after phase, until the bearer falls.' },
-];
-
 /**
- * The start of a run: its mode and seed, a suspended run to continue, and
+ * The start of a run: its seed, a suspended run to continue, and
  * the way into the Guild House, where the party is hired.
  */
 export function StartPicker(props: StartProps): JSX.Element {
@@ -109,30 +101,11 @@ export function StartPicker(props: StartProps): JSX.Element {
         <h2 class="font-display text-4xl font-bold tracking-wide text-neutral-50">Writbearer</h2>
         <p class="mt-1 text-xs tracking-[0.2em] text-neutral-500 uppercase">A new run</p>
       </div>
-      <Segmented
-        label="Mode"
-        options={MODES}
-        value={props.endless}
-        onChange={(endless) => {
-          props.onMode(endless);
-        }}
-      />
       <p class="mt-3 mb-5 text-sm leading-relaxed text-neutral-400">
-        <Show
-          when={props.endless}
-          fallback={
-            <>
-              The Guild sends the Writ down into the Hollow. Five recruits wait at the Guild House,
-              and four may go: the Guild pays the first, and its purse holds{' '}
-              <span class="font-semibold text-accent">{props.gold} gold</span> for the others. No
-              one is left to hire below.
-            </>
-          }
-        >
-          No Writ and no ending: the Guild sends the party down, phase after phase, each deeper and
-          harder, until the bearer falls. Mercs can be hired in every phase. The purse holds{' '}
-          <span class="font-semibold text-accent">{props.gold} gold</span>.
-        </Show>
+        The Guild sends the Writ down into the Hollow. Five recruits wait at the Guild House, and
+        four may go: the Guild pays the first, and its purse holds{' '}
+        <span class="font-semibold text-accent">{props.gold} gold</span> for the others. No one is
+        left to hire below.
       </p>
       <SeedBar seed={props.seed} onSeed={props.onSeed} shareLink={props.shareLink} />
       <div class="mt-5 flex flex-col gap-2">

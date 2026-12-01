@@ -75,20 +75,8 @@ describe('generated stages', () => {
         mutators: n % 3 === 0 ? ['alarmed'] : [],
         scale: [0.7, 1, 1.3][n % 3],
         biome: (n + 1) % 4,
-        endless: n % 2 === 1,
       };
       out[`${miniBoss}/${objective}/${seed}/${index}`] = hash(stageAt(seed, index, plan));
-    }
-    // Endless fields, which may hold a wandering merc
-    for (const seed of SEEDS) {
-      for (const index of [3, 13]) {
-        const plan: AreaPlan = {
-          kind: 'combat',
-          ahead: ['combat', 'elite', 'event'],
-          endless: true,
-        };
-        out[`endless/${seed}/${index}`] = hash(stageAt(seed, index, plan));
-      }
     }
     expect(out).toMatchSnapshot();
   });
@@ -100,10 +88,8 @@ describe('generated stages', () => {
         const sides = ['east', 'south'] as const;
         const ahead = ['combat', 'elite'] as AreaPlan['ahead'];
         for (const kind of ['camp', 'town'] as const) {
-          for (const endless of [false, true]) {
-            const plan: AreaPlan = { kind, ahead, sides, endless };
-            out[`${kind}/${endless}/${seed}/${index}`] = hash(stageAt(seed, index, plan));
-          }
+          const plan: AreaPlan = { kind, ahead, sides };
+          out[`${kind}/${seed}/${index}`] = hash(stageAt(seed, index, plan));
         }
         const scene: AreaPlan = { kind: 'event', ahead, scene: ['altar', 'candle', 'chest'] };
         out[`event/${seed}/${index}`] = hash(stageAt(seed, index, scene));

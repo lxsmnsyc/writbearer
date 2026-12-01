@@ -11,7 +11,6 @@ export interface MapRollContext {
   // Which phase's pool the map rolls from, counting from 0
   phase: number;
   rating: number;
-  endless: boolean;
 }
 
 export type MapRoll = (rng: RNG, map: LayerMap, ctx: MapRollContext) => void;

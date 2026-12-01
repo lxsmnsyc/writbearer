@@ -432,7 +432,7 @@ const TOWN_COLUMNS = [3, 4];
  * Rolls a layer's map from the `map` stream. `opening` is how many areas
  * its first column has: 2 below a Waystation, 1 where the run begins. A
  * layer with a `town` has one Town, in its fourth or fifth column. `depth`
- * is the layer, or the endless phase, counting from 0. With `tomb`, the map
+ * is the layer, counting from 0. With `tomb`, the map
  * is the story's last phase: 5 fight columns and a Camp, two columns short
  * of a full phase, since the Waystation and the tomb are columns of their own.
  * The Camp's one area holds the stair down to the tomb, and there is no boss.

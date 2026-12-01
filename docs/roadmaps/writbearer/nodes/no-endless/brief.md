@@ -1,7 +1,7 @@
 ---
 id: no-endless
 title: "Remove endless mode"
-status: todo
+status: done
 priority: must
 type: refactor
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 188442
 owns:
   - src/game/spawn-steps/endless.ts
   - e2e/endless.spec.ts

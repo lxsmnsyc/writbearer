@@ -25,22 +25,13 @@ const FIELD_SIZE: [number, number] = [46, 54];
 export const KEEP_ENTRANCE = 5;
 export const KEEP_EXIT = 3.5;
 const KEEP_PLACE = 3;
-// Wandering mercs wait by fires only in endless mode. In the story, the
-// party is hired at the Guild House before the first phase.
-const RECRUIT_CHANCE = 0.6;
 
 /**
  * An open fight field: the Church's site and the lair on opposite halves,
  * the places its objective needs, roads to each exit, ground, the
  * director's key points, then packs or waves.
  */
-export function generateField(
-  rng: RNG,
-  index: number,
-  plan: AreaPlan,
-  biome: number,
-  hires: boolean,
-): Stage {
+export function generateField(rng: RNG, index: number, plan: AreaPlan, biome: number): Stage {
   // A square field, entered near a corner of its west edge and left by the
   // far side, so the way crosses it.
   const size = rng.int(FIELD_SIZE[0], FIELD_SIZE[1]);
@@ -156,13 +147,6 @@ export function generateField(
   keep.push({ ...cache, r: KEEP_PLACE });
   add('chest', cache.x, cache.z);
 
-  // A wandering merc by its fire, only while there is still anyone to hire.
-  if (index >= 1 && hires && rng.chance(RECRUIT_CHANCE)) {
-    const camp = spot(10, half, 2, 2);
-    keep.push({ ...camp, r: 5 });
-    add('campfire', camp.x, camp.z);
-    stage.recruit = { x: camp.x + 1, z: camp.z };
-  }
   // Pikes and gibbets along the way: the Church's offerings.
   if (look) {
     // Over a chasm, scenery keeps to the islands, never on a narrow bridge.

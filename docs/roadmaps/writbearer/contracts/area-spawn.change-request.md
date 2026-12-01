@@ -10,7 +10,7 @@ The decisions of 2026-12-01 in `GOAL.md` ("Three phases, act 3 style", with its 
 ## Proposed change
 
 - Remove `endless` from `AREA_SPAWN_STEPS`, so the order is `large`, `rating`, `effects`, `xp`.
-- Remove the Behavior line "The `endless` step multiplies by the monster's own phase" and `MonsterOptions.atAreaPhase`.
+- Remove the Behavior line "The `endless` step multiplies by the monster's own phase" Keep `MonsterOptions.atAreaPhase`: Events and alarms use it to move a monster to the area's phase (`src/content/events.ts`, `src/game/alarms.ts`). no-endless removed only its `repeatOf` call.
 - Record that `affix-roll.ts` (`rollAffixes`, `AFFIX_COUNT`) is deleted by `affixes-to-effects`. This node edits only the line in the contract.
 - The `effects` step applies the area's effects to every monster, and to the boss and the Creditor.
 

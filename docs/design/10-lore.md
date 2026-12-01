@@ -187,7 +187,6 @@ His regalia lies scattered across the Hollow:
 Decided:
 
 - During the final fight, the player can only open mercs from their plates or number keys to inspect them.
-- Endless mode is outside the story. See [overview](01-overview.md#endless-mode).
 - The Creditor grows from souls fed by the player's choices.
 - The Old King's ghost appears only if the party carries his regalia.
 - Characters and groups go by titles, not names.

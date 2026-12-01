@@ -48,14 +48,11 @@ export const areaOf = (index: number): number => (index % AREAS_PER_LAYER) + 1;
 export const leadsDown = (index: number): boolean =>
   index % AREAS_PER_LAYER === AREAS_PER_LAYER - 1;
 
-/** The phase an area is in, from 0. An endless run counts on past 3. */
+/** The phase an area is in, from 0. */
 export const phaseOf = (index: number): number => Math.floor(index / AREAS_PER_LAYER);
 
 /** An area's column within its phase, from 1. */
 export const columnOf = (index: number): number => (index % AREAS_PER_LAYER) + 1;
-
-/** The phase an endless phase plays the ground, encounters and pairs of. */
-export const repeatOf = (phase: number): number => phase % PHASES.length;
 
 /** The level loot, the smith and Events use: 2 plus the area's index in the run. */
 export const itemLevel = (index: number): number => 2 + index;
@@ -73,23 +70,4 @@ export function typicalLevel(index: number): number {
   const column = columnOf(index);
   const fights = phase === TOMB_PHASE ? Math.max(column - 2, 0) : column - 1;
   return 5 + 6 * phase + Math.min(fights, FIGHTS_BEFORE);
-}
-
-// Doc 18, "Endless": the level the story reaches at the end of phase p
-const endlessLevel = (p: number): number => 4 + 6 * p;
-// The level offset that keeps a phase's monsters apart from the party's
-const ENDLESS_BASE = 9;
-
-/**
- * How much an endless phase's monsters are multiplied over the phase it
- * repeats. 1 in the four story phases.
- */
-export function endlessScale(phase: number): number {
-  if (phase < PHASES.length) {
-    return 1;
-  }
-  // Doc 18 counts phases from 1
-  const p = phase + 1;
-  const r = repeatOf(phase) + 1;
-  return (endlessLevel(p) + ENDLESS_BASE) / (endlessLevel(r) + ENDLESS_BASE);
 }

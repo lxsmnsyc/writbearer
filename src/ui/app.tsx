@@ -56,7 +56,6 @@ function runOptions(): GameOptions {
     tomb: params.has('tomb'),
     town: params.has('town'),
     event: params.get('event') ?? undefined,
-    endless: params.has('endless'),
     objective: OBJECTIVES.find((o) => o === params.get('objective')),
     director: params.has('director'),
   };
@@ -82,7 +81,6 @@ export default function App(): JSX.Element {
   const [compendium, setCompendium] = createSignal(false);
   // The seed of the run about to begin
   const [runSeed, setRunSeed] = createSignal('');
-  const [endless, setEndless] = createSignal(runOptions().endless ?? false);
   // Bumped whenever the pack or gear changes, so panels read it again.
   const [items, setItems] = createSignal(0);
 
@@ -413,11 +411,6 @@ export default function App(): JSX.Element {
             saved={saved() && { seed: saved()!.seed, place: describeSave(saved()!) }}
             onCompendium={() => {
               g.openCompendium(true);
-            }}
-            endless={endless()}
-            onMode={(on) => {
-              setEndless(on);
-              g.setEndless(on);
             }}
             onSeed={(seed) => {
               g.setSeed(seed ?? randomSeed());

@@ -1,5 +1,4 @@
 // Saving the run as it stands, and ending it.
-import { AREAS_PER_LAYER } from '../../gen/layers';
 import type { Ending } from '../compendium';
 import { type RunSave, SAVE_VERSION, deleteSave, saveItem, saveMerc, writeSave } from '../save';
 import { freeControlled } from '../../sim/control';
@@ -12,7 +11,6 @@ export function snapshot(g: GameState): RunSave {
   return {
     version: SAVE_VERSION,
     seed: g.streams.seed,
-    endless: g.endless,
     streams: g.streams.save(),
     stageIndex: g.stageIndex,
     node: g.node && { ...g.node },
@@ -47,10 +45,5 @@ export function endRun(g: GameState, ending: Ending): void {
   if (g.saving) {
     deleteSave();
   }
-  if (g.endless) {
-    // Endless runs only fall; the compendium keeps the deepest phase.
-    g.compendium.reach(Math.floor(g.stageIndex / AREAS_PER_LAYER) + 1);
-  } else {
-    g.compendium.end(ending);
-  }
+  g.compendium.end(ending);
 }

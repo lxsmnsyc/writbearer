@@ -895,11 +895,11 @@ export function simulateRun(options: RunOptions): RunResult {
     const mapRng = streams.area(1, Stream.Map, phase);
     const map = generateLayerMap(mapRng, phase === 0 ? 1 : 2, phase < TOWN_PHASES, phase, inTomb);
     for (const roll of MAP_ROLLS) {
-      roll(mapRng, map, { phase, rating: 1, endless: false });
+      roll(mapRng, map, { phase, rating: 1 });
     }
     const bossId = inTomb
       ? 'creditor'
-      : rollBoss(streams.area(1, Stream.Map, BOSS_ROLL + phase), phase, false);
+      : rollBoss(streams.area(1, Stream.Map, BOSS_ROLL + phase), phase);
     const areas = areasOf(phase, areasPerPhase);
     const path = walkPath(map, areas, streams.area(1, Stream.Map, PATH_STREAM + phase));
     // With `final` before the last phase, the last phase ends at the

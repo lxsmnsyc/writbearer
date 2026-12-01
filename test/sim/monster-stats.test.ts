@@ -8,12 +8,11 @@ import {
   spawnDisguisedAssassin,
   spawnMonster,
 } from '../../src/content/roster';
-import { endlessScaleFor } from '../../src/game/spawn-steps/endless';
 import { isBuiltKind } from '../../src/content/monsters/table';
 import { type Band, STAT_BANDS } from '../../src/content/monsters/stats';
 import { setArea } from '../../src/game/area-spawn';
 import { Compendium, compendiumView } from '../../src/game/compendium';
-import { AREAS_PER_LAYER, endlessScale } from '../../src/gen/layers';
+import { AREAS_PER_LAYER } from '../../src/gen/layers';
 import { type Stage, generateStage } from '../../src/gen/stage';
 import RNG from '../../src/core/rng';
 import Sim from '../../src/sim/sim';
@@ -50,13 +49,6 @@ function spawnIn(kind: Kind, index: number | null, options: MonsterOptions = {})
     setArea(sim, areaAt(index));
   }
   return spawnMonster(sim, kind, 0, 0, options);
-}
-
-// Allows 1 off for each rounding down
-function near(got: readonly number[], want: readonly number[]): void {
-  for (const [i, n] of got.entries()) {
-    expect(Math.abs(n - want[i]), `stat ${i}: ${n} against ${want[i]}`).toBeLessThanOrEqual(1);
-  }
 }
 
 function inBand(value: number, band: Band): boolean {
@@ -121,37 +113,9 @@ describe('monster stats', () => {
     expect(boss.named).toBe(true);
   });
 
-  it('multiplies a repeated phase in endless, and nothing in the story', () => {
+  it('leaves a monster of any story phase as written', () => {
     const story = spawnIn('husk', 3 * AREAS_PER_LAYER + 6);
-    const plain = spawnIn('husk', null);
-    expect(statsOf(story)).toEqual(statsOf(plain));
-    const endless = spawnIn('husk', 4 * AREAS_PER_LAYER + 2);
-    near(
-      statsOf(endless),
-      statsOf(plain).map((n) => n * 2.26),
-    );
-    expect(endless.hp).toBe(endless.derived.maxHp);
-  });
-
-  it('multiplies an elite in endless: its percents on top of the scale', () => {
-    const base = spawnIn('husk', null).derived.maxHp;
-    const elite = spawnIn('husk', 4 * AREAS_PER_LAYER + 2, { elite: true });
-    expect(Math.abs(elite.derived.maxHp - base * 2.5 * 2.26)).toBeLessThanOrEqual(2);
-  });
-
-  it('scales a monster in endless by its own phase', () => {
-    // Phase 6 repeats phase 2: a phase 2 Crawler takes endlessScale, 1.96;
-    // a phase 1 Husk there takes (L(6) + 9) / (L(1) + 9) = 49 / 19
-    const index = 5 * AREAS_PER_LAYER + 1;
-    expect(endlessScaleFor(5, 1)).toBeCloseTo(endlessScale(5), 5);
-    near(
-      statsOf(spawnIn('crawler', index)),
-      statsOf(spawnIn('crawler', null)).map((n) => n * endlessScale(5)),
-    );
-    near(
-      statsOf(spawnIn('husk', index)),
-      statsOf(spawnIn('husk', null)).map((n) => (n * 49) / 19),
-    );
+    expect(statsOf(story)).toEqual(statsOf(spawnIn('husk', null)));
   });
 
   it('moves a kind met outside its phase to the area phase', () => {
@@ -167,7 +131,7 @@ describe('monster stats', () => {
     expect(statsOf(home)).toEqual(statsOf(spawnIn('hollowSoldier', null)));
   });
 
-  it('gives the disguised assassin the area phase and the endless scale', () => {
+  it('gives the disguised assassin the area phase', () => {
     const at = (index: number): Unit => {
       const sim = new Sim(1);
       setArea(sim, areaAt(index));
@@ -179,11 +143,6 @@ describe('monster stats', () => {
     expect(early.derived.maxHp).toBeLessThan(own.derived.maxHp);
     const home = at(2 * AREAS_PER_LAYER + 3);
     expect(statsOf(home)).toEqual(statsOf(own));
-    // Phase 7 repeats phase 3, the Hollowed's own
-    near(
-      statsOf(at(6 * AREAS_PER_LAYER + 3)),
-      statsOf(own).map((n) => n * endlessScale(6)),
-    );
   });
 
   it('keeps buildup thresholds near the old ones, rising by phase', () => {

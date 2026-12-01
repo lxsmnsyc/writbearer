@@ -141,7 +141,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
   - **Sources:** clearing a level opens the choice by itself, then the level's chest drops. A Fight area, the Vault objective included, gives a common. An Elite area and the Labyrinth objective give an elite. The Labyrinth objective counts as the trap level because it is the only level with no enemies. Clearing a boss gives a legendary. Waystations and the Mastery road reward no longer give elite upgrades.
   - **Picks:** every living merc picks its own, at every tier. Each offer is 3 cards, pick 1.
   - **Pool:** every common and elite offer holds at least 1 card for a spell that has a legendary. Each spell with a legendary pulls equally. Legendaries stack on one spell, and building one spell is the intended play. Spreading them weakens the pool's pull.
-  - **Scaling:** commons and elites stack with no cap. In endless, no legendary is offered past the third (see open questions).
+  - **Scaling:** commons and elites stack with no cap.
   - **Story count:** superseded by "Four phases and run length": 4 legendaries, from the start and the bosses of phases 1 to 3.
   - **Labyrinth objective:** its traps deal 40% of max health, up from 12% and 22%, so two hits put down a merc or the bearer. The warnings stay, so the trap level is a test of reading them. Not an instant kill, as in the Labyrinth: a merc's death is permanent and the bearer's ends the run (orchestrator's call, 2026-11-29).
   - **Waystation:** it is the Labyrinth's Rest room, not an event room. It keeps the paymaster and the party vault, and gains a consumables stall and maybe an item seller. It offers no upgrades (2026-11-29).

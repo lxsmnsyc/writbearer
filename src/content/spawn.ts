@@ -16,8 +16,7 @@ import { MONSTER_DEFS } from './monsters/defs';
 import { isPairKind } from './monsters/defs/kinds';
 import { MONSTERS, type MonsterKind, templateOf } from './monsters/table';
 import { placeOf, rescaleToPhase } from './monsters/place';
-import { applyEndless } from '../game/spawn-steps/endless';
-import { phaseOf, repeatOf } from '../gen/layers';
+import { phaseOf } from '../gen/layers';
 import { applyTraits } from './traits';
 
 // The bearer cannot fight. Its stats only decide how much it can take.
@@ -103,8 +102,7 @@ export function spawnDisguisedAssassin(sim: Sim, x: number, z: number): Unit {
   unit.phase = placeOf('hollowed')?.phase ?? null;
   const stage = contextOf(sim).stage;
   if (stage) {
-    rescaleToPhase(unit, repeatOf(phaseOf(stage.index)));
-    applyEndless(unit, stage);
+    rescaleToPhase(unit, phaseOf(stage.index));
   }
   unit.disguise = 'refugee';
   unit.fuse = ASSASSIN_FUSE;
@@ -233,7 +231,7 @@ export function spawnMonster(
   }
   const ctx = contextOf(sim);
   if (options.atAreaPhase && ctx.stage) {
-    rescaleToPhase(unit, repeatOf(phaseOf(ctx.stage.index)));
+    rescaleToPhase(unit, phaseOf(ctx.stage.index));
   }
   // Area steps, in their order.
   for (const step of AREA_SPAWN_STEPS) {

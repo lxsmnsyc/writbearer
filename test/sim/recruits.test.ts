@@ -97,21 +97,16 @@ describe('offers', () => {
     expect(greedy.wage).toBeGreaterThan(plain.wage);
   });
 
-  it('wait by fires only in endless mode', () => {
-    const fires = (endless: boolean): number => {
-      let n = 0;
-      for (let i = 1; i < 24; i++) {
-        const stage = generateStage(new RunStreams('ASHEN').area(1, Stream.Layout, i), i, {
-          kind: 'combat',
-          ahead: ['combat'],
-          endless,
-        });
-        n += stage.recruit ? 1 : 0;
-      }
-      return n;
-    };
-    expect(fires(false)).toBe(0);
-    expect(fires(true)).toBeGreaterThan(0);
+  it('wait by no fire in the field', () => {
+    let n = 0;
+    for (let i = 1; i < 24; i++) {
+      const stage = generateStage(new RunStreams('ASHEN').area(1, Stream.Layout, i), i, {
+        kind: 'combat',
+        ahead: ['combat'],
+      });
+      n += stage.recruit ? 1 : 0;
+    }
+    expect(n).toBe(0);
   });
 
   it('wait five at the Guild House, before the road into the first phase', () => {
