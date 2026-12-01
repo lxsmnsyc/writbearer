@@ -94,6 +94,12 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
   - **Rest before the end (maintainer, 2026-12-01):** a Camp Event always stands between the last fight column of phase 3 and the tomb. The bosses of phases 1 and 2 come straight after their last fight, as in Aghanim's acts 1 and 2.
   - **Rating 6 (maintainer, 2026-12-01):** Elite areas roll 1 more area effect than Fight areas at the same rating, on top of the Elite's usual extra one.
   - **Second draft answers (maintainer, 2026-12-01):** an Elite area does not double its chest. A merc that stands up (after a life or at the clear) is fully healed. Endless mode is dropped. Shortcuts leave the story run. An elite large monster keeps its elite stat boost. An Event may follow a Labyrinth area. Monster stat bands stay and the sim tunes them. Balance numbers (stats, budgets, chances, multipliers) are first guesses the orchestrator and the fit nodes tune; they are not put to the maintainer for approval.
+  - **Third round (maintainer, 2026-12-01):**
+    - Mercs start the run at level 1, as in Aghanim's Labyrinth (was `START_LEVEL` 5). Every level-keyed number is retuned to match.
+    - One system for monster modifiers: area effects, as Aghanim's room effects (orchestrator's pick, asked to choose). Monster affixes go, mini-boss fixed affixes included; the useful ones join the area effect list. Mini-bosses keep their own skills.
+    - Raises go: no Temple raising, no Resurrection item or card. The Cleric's Resurrection and Martyr legendaries need replacements (job design).
+    - Every merc fall still feeds the Creditor a soul; the per-soul scaling is retuned so a run with many falls stays winnable.
+    - Mid-run hiring goes: the party picked at the Guild House is the run's party.
   - **Phase 3 columns:** the Waystation stands before column 1, as in phase 2, and is not one of the 8 areas. Fight areas in columns 1 to 6, the Camp in column 7, the tomb in column 8 (maintainer, 2026-12-01).
   - **Encounters:** phase 3 rolls from 16 encounters, the old phase 3 and phase 4 pools together. Nothing is cut. The roll never reads pool size.
   - **Labyrinth:** a kind of map area of its own, as Aghanim's Trap rooms, not an objective any encounter rolls. It stands only in dedicated columns of each phase. Every path through a phase can reach one; taking it stays optional. It always gives the elite-tier offer and the area's level.
