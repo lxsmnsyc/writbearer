@@ -87,3 +87,4 @@ Data merge plus a rule rewrite on code that exists. Coupling is high: the map, l
 
 - A new pool order changes the rolls of seeds made before it. That is allowed. Record the order.
 - Numbers here are first guesses. The fit nodes tune them. Do not ask the maintainer to approve a number.
+- trap-field-gate keeps the stone encounters as a set of ids in `src/gen/stage/hazards.ts` (`STONE_ENCOUNTERS`). Move it to a `stone` flag on the encounter data when you edit the pools, so a new encounter follows the rule.

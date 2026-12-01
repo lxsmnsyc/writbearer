@@ -1,7 +1,7 @@
 ---
 id: trap-field-gate
 title: "The trap field only in stone encounters"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 82236
 owns:
   - src/gen/stage/hazards.ts
   - test/gen/trap-field.test.ts
