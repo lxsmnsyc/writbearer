@@ -1,7 +1,7 @@
 ---
 id: run-sim-3
 title: "Run sim plays three phases, Labyrinth and Event branches, and lives"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 420000
 owns:
   - test/support/run-sim.ts
   - tools/run-sim.ts
