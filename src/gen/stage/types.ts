@@ -96,7 +96,7 @@ export interface Stage {
   rest?: Spot;
   // The Creditor's sarcophagus, where the seal breaks
   tomb?: Spot;
-  // A Town's well, where its smith, bench, temple and market are dealt with
+  // A Town's well, where its smith, bench and market are dealt with
   town?: Spot;
   // Where an Event happens: the bearer walks up to it to see what waits
   event?: Spot;

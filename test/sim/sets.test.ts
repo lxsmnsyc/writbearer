@@ -76,27 +76,16 @@ describe('squad sets', () => {
     expect(mercs[0].disciplineBonus).toBe(10);
   });
 
-  it('the Pale Choir raises the first merc to die, once an area', () => {
+  it('the Pale Choir holds no 3-piece bonus, and no merc rises', () => {
     const { sim, mercs } = party();
     wear(mercs[0], piece('choirCenser'), EquipSlot.Weapon);
     wear(mercs[1], piece('choirHood'));
     wear(mercs[2], piece('choirVestments'));
     applySets(sim);
-    // The wearer dies, and its death breaks the set; it rises all the same.
     kill(sim, mercs[2]);
     applySets(sim);
+    sim.tick(0.05);
     expect(mercs[2].alive).toBe(false);
-    sim.tick(0.05);
-    expect(mercs[2].alive).toBe(true);
-    expect(mercs[2].hp).toBe(Math.floor(mercs[2].derived.maxHp * 0.3));
-    applySets(sim);
-    kill(sim, mercs[3]);
-    sim.tick(0.05);
-    expect(mercs[3].alive).toBe(false);
-    sim.area++;
-    kill(sim, mercs[2]);
-    sim.tick(0.05);
-    expect(mercs[2].alive).toBe(true);
   });
 
   it('the Warden’s Watch makes the bearer harder to hit', () => {

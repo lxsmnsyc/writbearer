@@ -297,11 +297,6 @@ export default class Game {
     return smith.salvage(this.s, uid);
   }
 
-  /** The Temple raises a dead merc. */
-  raise(merc: Unit): string | null {
-    return smith.raise(this.s, merc);
-  }
-
   /** The Market sells a potion. */
   buy(id: string): string | null {
     return smith.buy(this.s, id);

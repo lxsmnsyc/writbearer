@@ -61,9 +61,9 @@ describe('spell rank bonus', () => {
     const base = rankOf(unit, 'heal');
     wear(unit, [{ spell: 'heal', rank: 2 }]);
     expect(rankOf(unit, 'heal')).toBe(base + 2);
-    const martyr = JOBS.cleric.upgrades.find((u) => u.id === 'clMartyr');
-    expect(martyr).toBeDefined();
-    expect(pickUpgrade(unit, martyr!)).toBeNull();
+    const wrath = JOBS.cleric.upgrades.find((u) => u.id === 'clWrath');
+    expect(wrath).toBeDefined();
+    expect(pickUpgrade(unit, wrath!)).toBeNull();
     expect(rankOf(unit, 'heal')).toBe(base + 2);
     expect(rankOf(unit, 'smite')).toBe(rankOf(cleric(), 'smite'));
     unit.unequip(EquipSlot.Accessory1);

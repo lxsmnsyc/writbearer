@@ -15,7 +15,7 @@ import { DamageKind, DamagePriority, Race, Rank, ValuePriority } from '../../src
 import type Unit from '../../src/sim/unit';
 import { setRank } from '../support/build';
 
-// The Cleric's spells, innate, 12 legendaries and its common and elite lines.
+// The Cleric's spells, innate, 10 legendaries and its common and elite lines.
 
 const SPELLS = ['ward', 'heal', 'sacredGround', 'smite'];
 
@@ -106,19 +106,20 @@ const breakWard = (from: Unit, to: Unit): void => {
 };
 
 describe('the Cleric upgrades', () => {
-  it('has 12 legendaries, 3 for each spell, all built, and lines that start with cl', () => {
+  it('has 10 legendaries, 3 for each spell, all built, and lines that start with cl', () => {
     const { upgrades, spells } = JOBS.cleric;
     expect(upgrades).toBe(CLERIC_UPGRADES);
     const legendaries = upgrades.filter((u) => tierOf(u) === 'legendary');
-    expect(legendaries).toHaveLength(12);
+    expect(legendaries).toHaveLength(10);
     for (const u of upgrades) {
       expect(isBuilt(u), u.id).toBe(true);
       expect(u.id.startsWith('cl'), u.id).toBe(true);
       expect(u.describe(5, 2), u.id).not.toBe('');
       expect(u.describe(5), u.id).not.toBe('');
     }
+    // Heal holds only Wrath until cleric-legendaries restores its other two
     for (const s of spells) {
-      expect(legendaries.filter((u) => u.spell === s.id)).toHaveLength(3);
+      expect(legendaries.filter((u) => u.spell === s.id)).toHaveLength(s.id === 'heal' ? 1 : 3);
     }
   });
 
@@ -145,7 +146,6 @@ describe('the Cleric upgrades', () => {
     expect(cannotPick(cleric, upgrade('clBrightBurst'))).not.toBeNull();
     expect(cannotPick(cleric, upgrade('clLowBar'))).not.toBeNull();
     expect(cannotPick(cleric, upgrade('clHolyTrail'))).not.toBeNull();
-    expect(cannotPick(cleric, upgrade('clStrongRise'))).not.toBeNull();
     expect(cannotPick(cleric, upgrade('clDeepMend'))).toBeNull();
   });
 });
@@ -349,65 +349,6 @@ describe('Ward lines', () => {
 });
 
 describe('Heal legendaries', () => {
-  // A fallen vanguard by the Cleric, worn down first so the killing blow does not tear it
-  function fallenWith(ids: string[]): { sim: Sim; cleric: Unit; vanguard: Unit; bearer: Unit } {
-    const { sim, cleric, bearer } = clericWith(ids);
-    const vanguard = spawnMerc(sim, 'vanguard', 10, 2, 1);
-    const crawler = foe(sim, 20, 0, 'crawler');
-    vanguard.hp = 1;
-    crawler.hit(vanguard, { kind: DamageKind.True, fixed: 5 });
-    return { sim, cleric, vanguard, bearer };
-  }
-
-  it('Resurrection raises a fallen merc, but not one torn apart', () => {
-    const { sim, cleric, vanguard } = fallenWith(['clResurrection']);
-    const ranger = spawnMerc(sim, 'ranger', 10, 0, 2);
-    const crawler = foe(sim, 20, 1, 'crawler');
-    crawler.hit(ranger, { kind: DamageKind.True, fixed: 10000 });
-    expect(vanguard.alive).toBe(false);
-    expect(ranger.torn).toBe(true);
-    const raise = spell(cleric, 'heal');
-    expect(raise.aim?.(cleric, sim)).toBe(vanguard);
-    const mana = cleric.mana;
-    raise.release(cleric, vanguard, sim);
-    expect(vanguard.alive).toBe(true);
-    // Rank 5: 10 + 5 * 5 percent
-    expect(vanguard.hp).toBe(Math.floor(vanguard.derived.maxHp * 0.35));
-    expect(cleric.mana).toBe(mana - 20);
-    expect(ranger.revive(0.5)).toBe(false);
-  });
-
-  it('Resurrection waits 20 seconds between raises, and still heals the living', () => {
-    const { sim, cleric, vanguard, bearer } = fallenWith(['clResurrection']);
-    const raise = spell(cleric, 'heal');
-    raise.release(cleric, vanguard, sim);
-    expect(vanguard.alive).toBe(true);
-    const other = spawnMerc(sim, 'ranger', 10, 0, 2);
-    other.hp = 1;
-    foe(sim, 20, 1, 'crawler').hit(other, { kind: DamageKind.True, fixed: 5 });
-    expect(other.alive).toBe(false);
-    expect(raise.aim?.(cleric, sim)).not.toBe(other);
-    raise.release(cleric, other, sim);
-    expect(other.alive).toBe(false);
-    bearer.hp = 20;
-    raise.release(cleric, bearer, sim);
-    expect(bearer.hp).toBeGreaterThan(20);
-  });
-
-  it('Martyr raises the fallen as it dies, and the Cleric 8 seconds later', () => {
-    const { sim, cleric, vanguard } = fallenWith(['clMartyr']);
-    const mite = foe(sim, 9, 9, 'mite');
-    cleric.hp = 5;
-    mite.hit(cleric, { kind: DamageKind.True, fixed: 5 });
-    expect(cleric.alive).toBe(false);
-    expect(vanguard.alive).toBe(true);
-    expect(vanguard.hp).toBe(Math.floor(vanguard.derived.maxHp * 0.5));
-    sim.run(7);
-    expect(cleric.alive).toBe(false);
-    sim.run(1.2);
-    expect(cleric.alive).toBe(true);
-  });
-
   it('Wrath strikes the nearest enemy of the healed ally for the healed amount', () => {
     const { sim, cleric, bearer } = clericWith('clWrath');
     const near = foe(sim, 2, 0);
@@ -417,49 +358,6 @@ describe('Heal legendaries', () => {
     expect(bearer.hp).toBeGreaterThan(50);
     expect(hpLost(near)).toBeGreaterThan(0);
     expect(hpLost(far)).toBe(0);
-  });
-
-  it.each([
-    ['clResurrection', 'clMartyr', 'clWrath'],
-    ['clWrath', 'clMartyr', 'clResurrection'],
-  ])('holds all 3 at once, and each still acts, picked %j', (...ids: string[]) => {
-    const { sim, cleric, vanguard, bearer } = fallenWith(ids);
-    const near = foe(sim, 2, 0);
-    const heal = spell(cleric, 'heal');
-    heal.release(cleric, vanguard, sim);
-    expect(vanguard.alive).toBe(true);
-    bearer.hp = 50;
-    heal.release(cleric, bearer, sim);
-    expect(hpLost(near)).toBeGreaterThan(0);
-    const mite = foe(sim, 9, 9, 'mite');
-    cleric.hp = 5;
-    vanguard.hp = 1;
-    foe(sim, 20, 2, 'crawler').hit(vanguard, { kind: DamageKind.True, fixed: 5 });
-    mite.hit(cleric, { kind: DamageKind.True, fixed: 5 });
-    expect(vanguard.alive).toBe(true);
-    sim.run(8.2);
-    expect(cleric.alive).toBe(true);
-  });
-});
-
-describe('Heal legendaries, once per area', () => {
-  it('Martyr works once per area', () => {
-    const { sim, cleric } = clericWith('clMartyr');
-    const vanguard = spawnMerc(sim, 'vanguard', 10, 2, 1);
-    const mite = foe(sim, 9, 9, 'mite');
-    cleric.hp = 5;
-    mite.hit(cleric, { kind: DamageKind.True, fixed: 5 });
-    sim.run(8.2);
-    expect(cleric.alive).toBe(true);
-    // A second death in the same area raises nobody
-    vanguard.hp = 1;
-    mite.hit(vanguard, { kind: DamageKind.True, fixed: 5 });
-    expect(vanguard.alive).toBe(false);
-    cleric.hp = 5;
-    mite.hit(cleric, { kind: DamageKind.True, fixed: 5 });
-    expect(vanguard.alive).toBe(false);
-    sim.run(8.2);
-    expect(cleric.alive).toBe(false);
   });
 });
 
@@ -493,16 +391,6 @@ describe('Heal lines', () => {
     const plain = strike(['clWrath']);
     expect(strike(['clWrath', 'clRighteous'])).toBeGreaterThan(plain);
     expect(strike(['clWrath', 'clWrathful'])).toBeGreaterThan(strike(['clWrath', 'clRighteous']));
-  });
-
-  it('Strong Rise raises the share the dead rise with', () => {
-    const { sim, cleric } = clericWith(['clMartyr', 'clStrongRise', 'clStrongRise']);
-    const vanguard = spawnMerc(sim, 'vanguard', 10, 2, 1);
-    vanguard.hp = 1;
-    foe(sim, 20, 0, 'crawler').hit(vanguard, { kind: DamageKind.True, fixed: 5 });
-    cleric.hp = 5;
-    foe(sim, 9, 9, 'mite').hit(cleric, { kind: DamageKind.True, fixed: 5 });
-    expect(vanguard.hp).toBe(Math.floor(vanguard.derived.maxHp * 0.6));
   });
 });
 

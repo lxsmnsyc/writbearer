@@ -1,7 +1,7 @@
 ---
 id: no-raises
 title: "Remove raising party mercs, and the Cleric raise legendaries"
-status: todo
+status: done
 priority: must
 type: refactor
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 185900
 owns:
   - test/sim/no-raises.test.ts
   - docs/roadmaps/writbearer/nodes/no-raises/

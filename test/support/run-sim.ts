@@ -5,7 +5,7 @@
 //
 // It heals as the game does: Camps, the Respite road reward, blossoms on the
 // ground, healing potions from drops, chests and the starter pack (handed to
-// the mercs' belts), and a Town's Temple and Market. The mercs go ahead of
+// the mercs' belts), and a Town's Market. The mercs go ahead of
 // the bearer, which keeps behind them.
 //
 // What it leaves out, as the brief allows: Events, equipment from loot,
@@ -34,7 +34,7 @@ import { reveal } from '../../src/content/creditor';
 import { BASE_BY_ID, STARTER_PACK } from '../../src/content/items';
 import Footing from '../../src/game/footing';
 import { Pack, packToBelt } from '../../src/game/inventory';
-import { buy, raiseCost, raise as raiseMerc } from '../../src/game/town';
+import { buy } from '../../src/game/town';
 import { ItemType } from '../../src/sim/item';
 import { potionStack, rollDrops, rollGold, rollPotion } from '../../src/gen/loot';
 import { type JobKind, isJobKind } from '../../src/content/jobs';
@@ -607,15 +607,8 @@ export function stockBelts(sim: Sim, bearer: Unit, pack: Pack, mercs: readonly U
   pack.tidy();
 }
 
-// A Town: the Temple raises the dead the gold allows, the highest level
-// first, and the Market sells healing draughts for what is left.
-export function visitTown(pack: Pack, mercs: readonly Unit[]): void {
-  const dead = mercs.filter((m) => !m.alive).sort((a, b) => b.level - a.level);
-  for (const m of dead) {
-    if (pack.gold >= raiseCost(m)) {
-      raiseMerc(pack, m);
-    }
-  }
+// A Town: the Market sells healing draughts for the gold the party has.
+export function visitTown(pack: Pack): void {
   while (buy(pack, 'healingDraught') === null) {
     // Buys until the gold or the pack runs out
   }
@@ -938,7 +931,7 @@ export function simulateRun(options: RunOptions): RunResult {
         continue;
       }
       if (node.kind === 'town') {
-        visitTown(pack, mercs);
+        visitTown(pack);
         options.notes?.('town');
         stockBelts(sim, bearer, pack, mercs);
         continue;

@@ -97,3 +97,4 @@ Changes the core death rule, saves and the HUD. Blast radius high. L, risk high.
 
 - Numbers here are first guesses. The fit nodes tune them. Do not ask the maintainer to approve a number.
 - Stand-up time is 10 seconds as a first guess. Put it in one constant.
+- The Choir item set lost its 3-piece bonus (it raised the first fallen merc) in no-raises. Give it a lives bonus in its place: a merc wearing the set that spends a life stands up sooner than 10 seconds. The number is a first guess.

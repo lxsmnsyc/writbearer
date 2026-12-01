@@ -15,7 +15,7 @@ const AHEAD_NAME: Record<Exclude<Ahead, 'down'>, string> = {
   combat: 'Fight',
   elite: 'Elite: a strong pack, better spoils',
   camp: 'Camp: rest by a fire',
-  town: 'Town: smith, bench, temple, market',
+  town: 'Town: smith, bench, market',
   event: 'Event: someone on the road',
   boss: 'The walled ring',
 };
