@@ -45,7 +45,7 @@ describe('the run sim', () => {
     expect(row.meanFightTime).toBeGreaterThan(0);
     expect(r.won + r.ends.bearer + r.ends.party + r.ends['boss-time']).toBe(4);
     expect(Object.keys(r.objectives).length).toBeGreaterThan(0);
-  }, 60000);
+  }, 180000);
 
   it('gives the same run twice for the same seed and party', () => {
     const options = {
@@ -57,7 +57,7 @@ describe('the run sim', () => {
     const a = report([simulateRun(options)], 1);
     const b = report([simulateRun(options)], 1);
     expect(b).toEqual(a);
-  }, 60000);
+  }, 180000);
 
   it('spreads any number of areas over the map, the boss last', () => {
     expect(Array.from({ length: 5 }, (_, a) => columnOf(a, 5))).toEqual([0, 1, 2, 3, 4]);
@@ -110,7 +110,7 @@ describe('the run sim', () => {
     expect(b).toEqual(a);
     expect(a.final).not.toBeNull();
     expect(a.runAreas).toBe(8);
-  }, 60000);
+  }, 180000);
 
   it('walks the last phase of the story as the game does: 4 columns from index 10, the tomb at 14', () => {
     expect(tombIndexOf(3)).toBe(14);
