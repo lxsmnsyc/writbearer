@@ -18,6 +18,8 @@ import {
   WADING,
 } from '../../sim/statuses';
 import { TITHED } from '../../content/monsters/p1b/tithe-bailiff';
+import { RELIC_HELD } from '../../content/monsters/p4b/reliquary-bearer';
+import { TEMPERED } from '../../content/monsters/p4b/royal-armorer';
 import { BRANDED } from '../../content/monsters/p3b/inquisitor';
 import type Unit from '../../sim/unit';
 import { C } from '../palette';
@@ -47,6 +49,8 @@ export const STATUS_COLOR: Record<string, string> = {
   [VIGILANT.id]: C.teal,
   [TITHED.id]: C.gold,
   [BRANDED.id]: C.blood,
+  [RELIC_HELD.id]: C.gold,
+  [TEMPERED.id]: C.bone,
 };
 
 /** Statuses that build up, by id, to read their thresholds. */
@@ -78,6 +82,15 @@ export function drawStatuses(s: Scene, u: Unit, x: number, z: number, time: numb
       ctx.fillStyle = C.bone;
       ctx.fillRect(b.x - 1, top - 5, 2, 4);
       ctx.fillRect(b.x - 2, top - 4, 4, 2);
+    } else if (st.def.id === RELIC_HELD.id) {
+      // A gold cross over the head: a relic holds this one at 1 health.
+      ctx.fillRect(b.x - 1, top - 7, 2, 6);
+      ctx.fillRect(b.x - 3, top - 5, 6, 2);
+    } else if (st.def.id === TEMPERED.id) {
+      // Plates over the head, one for each gift of armor.
+      for (let i = 0; i < st.stacks; i++) {
+        ctx.fillRect(b.x - 5 + i * 4, top - 4, 3, 3);
+      }
     } else if (st.def.disables) {
       // Three motes circling the head.
       for (let i = 0; i < 3; i++) {
