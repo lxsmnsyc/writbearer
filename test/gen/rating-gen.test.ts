@@ -65,7 +65,6 @@ function checkTurned(base: LayerMap, high: LayerMap): void {
         expect(c).toBeGreaterThanOrEqual(1);
         expect(c).toBeLessThanOrEqual(3);
         expect(was.kind).toBe('combat');
-        expect(was.objective).not.toBe('maze');
         expect(node.mutators?.length).toBeGreaterThan(0);
       }
     }
@@ -79,7 +78,7 @@ function effectCounts(rating: number): { fight: Set<number>; elite: Set<number> 
   for (const seed of SEEDS) {
     for (const phase of PHASES) {
       for (const node of mapAt(seed, phase, rating).columns.flat()) {
-        if (node.objective === 'maze' || node.objective === 'ambush') {
+        if (node.kind === 'labyrinth') {
           continue;
         }
         if (node.kind === 'combat') {
@@ -107,7 +106,10 @@ describe('the extra Elite', () => {
         checkTurned(base, high);
       }
     }
-    expect(added).toBeGreaterThan(SEEDS.length * PHASES.length * 0.8);
+    // TODO(event-nodes): 0.7 is lower than the old 0.8 because the Labyrinth marks take plain
+    // fights the Elite could have turned. Raise it when event-nodes removes the Camp, Town and
+    // Event areas, since the marks then add no fights and turn fewer areas.
+    expect(added).toBeGreaterThan(SEEDS.length * PHASES.length * 0.7);
   });
 
   it('keeps every other area, kind and encounter as they were', () => {

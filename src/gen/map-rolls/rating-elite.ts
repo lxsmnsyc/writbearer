@@ -37,10 +37,7 @@ function candidates(map: LayerMap): Room[] {
   const ends = map.columns.at(-1)![0].kind === 'boss' ? LAST_COLUMN - 1 : LAST_COLUMN;
   for (let column = FIRST_COLUMN; column <= Math.min(ends, map.columns.length - 1); column++) {
     for (const [row, node] of map.columns[column].entries()) {
-      // A Labyrinth and an Ambush stay as they are
-      const plain =
-        node.kind === 'combat' && node.objective !== 'maze' && node.objective !== 'ambush';
-      if (plain && !nearElite(map, column, row)) {
+      if (node.kind === 'combat' && !nearElite(map, column, row)) {
         rooms.push({ column, row, node });
       }
     }

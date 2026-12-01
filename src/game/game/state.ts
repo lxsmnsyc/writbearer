@@ -24,6 +24,7 @@ import Captains from '../captains';
 import Footing from '../footing';
 import type Hazards from '../hazards';
 import type Bonus from '../bonus';
+import type { LabyrinthGold } from '../bonus';
 import type MutatorRun from '../mutators';
 import type Director from '../director';
 import type Flow from '../../sim/flow';
@@ -106,6 +107,8 @@ export default class GameState {
   prize: Reward | null = null;
   bonus: Bonus | null = null;
   bonusMet: boolean | null = null;
+  // A Labyrinth area's bonus gold, which its chest's loose gold grows by
+  labyrinthGold: LabyrinthGold | null = null;
   // The rules this fight's mutators change
   mutators!: MutatorRun;
   director!: Director;

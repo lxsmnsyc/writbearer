@@ -22,6 +22,7 @@ interface Props {
 const NAME: Record<NodeKind, string> = {
   combat: 'Fight',
   elite: 'Elite',
+  labyrinth: 'Labyrinth',
   camp: 'Camp',
   event: 'Event',
   town: 'Town',
@@ -33,6 +34,7 @@ const NAME: Record<NodeKind, string> = {
 const KIND_COLOR: Record<NodeKind, string> = {
   combat: '#a3a3a3',
   elite: '#f87171',
+  labyrinth: '#fb923c',
   camp: '#e8b04a',
   event: '#a78bfa',
   town: '#2dd4bf',

@@ -299,11 +299,10 @@ A Labyrinth area is its own map area, as a Trap room is in Aghanim's Labyrinth. 
 
 ### The map guarantees a way in
 
-- **Rule:** every road into a Labyrinth column offers both a Labyrinth area and a fight. A road is an area's exits, or the exits of the Event or Waystation that holds the choice. Dedicated columns always hold at least 2 areas, and every road into them has at least 2 exits.
-- **Why every path reaches one:** each path crosses every Labyrinth column through some road. Every such road offers a Labyrinth area, so a party can take one in every Labyrinth column. Taking it stays optional.
-- **Joins:** where two roads share an exit area, that area counts for both. The map marks the areas shared by two roads first, to keep the number of Labyrinth areas low.
-- **When the rule cannot hold:** the generator re-rolls the column. A map that fails after 20 re-rolls is a bug.
-- **Draw order:** the Labyrinth marks draw after the encounter roll, from the `map` stream. The draws before it do not move, so every saved and shared seed keeps its map.
+- **Pair:** in each Labyrinth column the Labyrinth area stands beside a fight area, in neighbouring rows, as Aghanim's two doors stand side by side. The two share their roads in: every road into one also enters the other. Every road into a Labyrinth column enters such a pair, so a path always meets the choice. Taking the fight does not force the Labyrinth, so the Labyrinth stays optional.
+- **Roads:** every area before the column, and the Waystation or Guild House, has an exit to both rooms of the pair. A room that had one exit on the plan gets a second. The second road may lead to a room that is not beside it on the plan. Such a road takes an edge no other road of the room uses.
+- **No fight to pair with:** the roll adds a fight area beside the Labyrinth, up to 3 rooms in the column, or turns an Event beside a fight. It never turns a Camp or a Town, and a column of only those gets no Labyrinth until Camps and Towns are Events and leave the areas.
+- **Draw order:** the Labyrinth marks draw from the `map` stream before the encounter roll, because they add roads and the encounter roll must read every road into a room. The draws of the layer map do not move. The encounter roll gives the Labyrinth its encounter by steps 1 to 4.
 
 ### Reward
 

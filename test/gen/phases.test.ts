@@ -160,6 +160,6 @@ describe('a save from before the three phases', () => {
   it('is rejected, since its stage index counts 8 areas a phase', () => {
     expect(isSave({ version: 3, stageIndex: 20 })).toBe(false);
     expect(isSave({ version: SAVE_VERSION })).toBe(true);
-    expect(SAVE_VERSION).toBe(4);
+    expect(SAVE_VERSION).toBe(5);
   });
 });

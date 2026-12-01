@@ -14,6 +14,7 @@ export const EXIT_PLATE = 0.9;
 const AHEAD_NAME: Record<Exclude<Ahead, 'down'>, string> = {
   combat: 'Fight',
   elite: 'Elite: a strong pack, better spoils',
+  labyrinth: 'Labyrinth: traps, no monsters, an elite upgrade',
   camp: 'Camp: rest by a fire',
   town: 'Town: smith, bench, market',
   event: 'Event: someone on the road',
@@ -24,7 +25,6 @@ const AHEAD_NAME: Record<Exclude<Ahead, 'down'>, string> = {
 const OBJECTIVE_SIGN: Record<Objective, string> = {
   hunt: 'Hunt: slay the marked',
   horde: 'Horde: hold out against the waves',
-  maze: 'Labyrinth: find the way through',
   escort: 'Escort: see the refugees through',
   vault: 'Vault: take the key, open the vault',
   ritual: 'Ritual: break the three sigils',
@@ -84,9 +84,12 @@ export function drawSigns(s: Scene, f: Frame, fog: Fogs): void {
     }
     const b = s.iso(e.sign.x, e.sign.z);
     const reward = e.reward ? ` · ${REWARD_SIGN[e.reward]}` : '';
-    const text = e.objective
-      ? `${e.ahead === 'elite' ? 'Elite ' : ''}${OBJECTIVE_SIGN[e.objective]}${reward}`
-      : AHEAD_NAME[e.ahead];
+    let text = AHEAD_NAME[e.ahead];
+    if (e.objective) {
+      text = `${e.ahead === 'elite' ? 'Elite ' : ''}${OBJECTIVE_SIGN[e.objective]}${reward}`;
+    } else if (e.ahead === 'labyrinth') {
+      text += reward;
+    }
     const x = b.x * SCALE - s.sub.x;
     const y = (b.y - 40 * look.zoom) * SCALE - s.sub.y;
     const width = out.measureText(text).width + 8;

@@ -13,7 +13,7 @@ import {
   rectOf,
   withFightsAhead,
 } from '../../gen/stage';
-import { CHALLENGES, type Objective } from '../../gen/graph';
+import { CHALLENGES, type RunKind } from '../../gen/graph';
 import { placeBeyond } from '../../gen/place';
 import Flow from '../../sim/flow';
 import { type Rect, inRect } from '../../sim/nav';
@@ -21,7 +21,7 @@ import { Payroll, desert } from '../wages';
 import ObjectiveRun from '../objective';
 import { BLOSSOM_REACH } from '../footing';
 import Hazards from '../hazards';
-import Bonus from '../bonus';
+import Bonus, { LabyrinthGold } from '../bonus';
 import { carryParty, dropStage, enterStage, joinStage } from '../stage';
 import type GameState from './state';
 import {
@@ -51,7 +51,7 @@ const COLLAPSE_WAIT = 4;
 export const COLLAPSE_FADE = 1.5;
 // The objectives where the party holds its ground, so the director's lulls
 // are short
-const HOLDING: ReadonlySet<Objective> = new Set(['horde', 'ritual', 'ambush']);
+const HOLDING: ReadonlySet<RunKind> = new Set(['horde', 'ritual', 'ambush']);
 // A rectangle a tile in from each edge, so crossing means being well inside
 const inner = (r: Rect): Rect => ({ x0: r.x0 + 1, z0: r.z0 + 1, x1: r.x1 - 1, z1: r.z1 - 1 });
 // Names joined for a notice: "Odo", "Odo and Maren".
@@ -73,24 +73,30 @@ export function enter(g: GameState, joined = false): void {
   g.objective = g.stage.objective ? new ObjectiveRun(g.stage.objective, g.stage) : null;
   const stage = g.stage;
   g.hazards = stage.hazards
-    ? new Hazards(stage, (h) => {
-        // A floor that gave way stays a pit.
-        const pit: Prop = { kind: 'pit', x: h.x, z: h.z, r: 1, seed: 0.5 };
-        stage.props.push(pit);
-        g.sim.obstacles.push({ x: pit.x, z: pit.z, r: 1 });
-        g.sim.setWorld(g.sim.floor);
-      })
+    ? new Hazards(
+        stage,
+        (h) => {
+          // A floor that gave way stays a pit.
+          const pit: Prop = { kind: 'pit', x: h.x, z: h.z, r: 1, seed: 0.5 };
+          stage.props.push(pit);
+          g.sim.obstacles.push({ x: pit.x, z: pit.z, r: 1 });
+          g.sim.setWorld(g.sim.floor);
+        },
+        () => g.labyrinthGold?.struck(),
+      )
     : null;
   const node = g.stage.objective ? here(g) : null;
   g.prize = node?.reward ?? null;
   g.sim.spared = g.prize === 'respite';
   g.bonus =
     g.stage.objective &&
+    g.stage.objective !== 'labyrinth' &&
     node?.challenge &&
     // A test's forced objective may not have the node's challenge.
     CHALLENGES[g.stage.objective].includes(node.challenge)
       ? new Bonus(node.challenge, g.stage.objective, rectOf(g.stage))
       : null;
+  g.labyrinthGold = g.stage.kind === 'labyrinth' ? new LabyrinthGold() : null;
   g.bonusMet = null;
   g.mutators.set(node?.mutators ?? []);
   const guild = g.stage.recruits ?? [];

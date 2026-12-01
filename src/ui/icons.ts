@@ -229,7 +229,7 @@ export const ICONS = {
   waystation: GiTowerFlag,
   hunt: GiTargeted,
   horde: GiDervishSwords,
-  maze: GiMaze,
+  labyrinth: GiMaze,
   escort: GiThreeFriends,
   // The interface
   close: GiCrossMark,

@@ -34,11 +34,9 @@ describe('objectives on the map', () => {
       }
     }
     expect([...seen].sort((a, b) => a.localeCompare(b))).toEqual([
-      'ambush',
       'escort',
       'horde',
       'hunt',
-      'maze',
       'vault',
     ]);
   });
@@ -189,8 +187,8 @@ describe('a Horde', () => {
 });
 
 describe('a Labyrinth', () => {
-  const maze = (seed: number, kind: 'combat' | 'elite' = 'combat'): Stage =>
-    generateStage(new RNG(seed), 5, { kind, ahead: ['combat', 'camp'], objective: 'maze' });
+  const maze = (seed: number): Stage =>
+    generateStage(new RNG(seed), 5, { kind: 'labyrinth', ahead: ['combat', 'camp'] });
 
   it('is a course of walls with one way to the hall, traps along it and no monsters', () => {
     for (let seed = 1; seed <= 12; seed++) {
@@ -235,9 +233,8 @@ describe('a Labyrinth', () => {
   it('holds more and quicker traps when the director scales it up', () => {
     const at = (scale: number): Stage =>
       generateStage(new RNG(4), 3, {
-        kind: 'combat',
+        kind: 'labyrinth',
         ahead: ['combat'],
-        objective: 'maze',
         scale,
       });
     const easy = at(0.75);
@@ -251,7 +248,7 @@ describe('a Labyrinth', () => {
     const stage = maze(2);
     const sim = new Sim(1);
     const bearer = spawnParty(sim, stage, []);
-    const run = new ObjectiveRun('maze', stage);
+    const run = new ObjectiveRun('labyrinth', stage);
     expect(run.update(sim, 0.05)).toBe(false);
     bearer.x = stage.goal!.x0 + 0.5;
     expect(run.update(sim, 0.05)).toBe(true);
@@ -284,7 +281,7 @@ describe('a Labyrinth', () => {
 
 describe('a deep Labyrinth', () => {
   const deep = (seed: number): Stage =>
-    generateStage(new RNG(seed), 12, { kind: 'combat', ahead: ['combat'], objective: 'maze' });
+    generateStage(new RNG(seed), 12, { kind: 'labyrinth', ahead: ['combat'] });
 
   it('holds the new traps, and two gates with levers', () => {
     const kinds = new Set<string>();
@@ -346,7 +343,7 @@ describe('a deep Labyrinth', () => {
 
   it('keeps the hall locked until the key is taken', () => {
     const stage = deep(2);
-    const run = new ObjectiveRun('maze', stage);
+    const run = new ObjectiveRun('labyrinth', stage);
     const sim = new Sim(1);
     expect(run.status(sim)).toMatch(/locked/);
     for (const g of stage.gates!.filter((x) => !x.lever)) {

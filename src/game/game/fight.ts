@@ -12,8 +12,8 @@ import {
   MUTATOR_NAME,
   MUTATOR_TEXT,
   OBJECTIVE_NAME,
-  type Objective,
   REWARD_NAME,
+  type RunKind,
 } from '../../gen/graph';
 import { MINI_BOSSES } from '../../content/minibosses';
 import { templateOf } from '../../content/roster';
@@ -33,7 +33,7 @@ const spotsOf = (stage: Stage, kind: 'spawn' | 'boss' | 'relief'): number =>
 
 /** What this area asks of the party, and how far along it is, for the HUD. */
 export function objectiveStatus(g: GameState): {
-  kind: Objective;
+  kind: RunKind;
   title: string;
   detail: string;
   done: boolean;
@@ -59,6 +59,15 @@ export function objectiveStatus(g: GameState): {
       detail = g.bonusMet ? `Met. ${BONUS_PAYS[g.prize ?? 'gold']}` : 'Failed.';
     }
     bonus = { title: CHALLENGE_NAME[b.kind], detail, state };
+  }
+  const gold = g.labyrinthGold;
+  if (gold) {
+    const share = Math.round(gold.share * 100);
+    bonus = {
+      title: 'Bonus gold',
+      detail: o.done ? `Paid: +${share}% gold.` : gold.status(),
+      state: o.done ? 'met' : gold.state,
+    };
   }
   // A Horde's next wave, by kind, for the badge
   const coming: ComingGroup[] = [];
@@ -127,6 +136,9 @@ export function checkObjective(g: GameState): void {
     g.say('The refugees go on their way, thankful.');
   }
   const better = g.bonus?.met(g.sim) ?? false;
+  if (g.labyrinthGold && g.labyrinthGold.share > 0) {
+    g.say(`Bonus gold: +${Math.round(g.labyrinthGold.share * 100)}% on the road gold.`);
+  }
   g.bonusMet = g.bonus ? better : null;
   reportArea(g, o.kind, g.bonusMet);
   const chest = g.prize ? `the ${REWARD_NAME[g.prize]} chest` : 'the spoils';
@@ -138,7 +150,7 @@ export function checkObjective(g: GameState): void {
   levelMercs(g);
   // Each living merc picks an upgrade before the chest drops: a common for
   // a Fight area, an elite for an Elite area and the Labyrinth.
-  queueOffers(g, clearTier(g.stage.kind, o.kind), OFFER_STREAM.clear + g.stageIndex);
+  queueOffers(g, clearTier(g.stage.kind), OFFER_STREAM.clear + g.stageIndex);
   if (g.bonus) {
     const name = CHALLENGE_NAME[g.bonus.kind];
     g.say(better ? `${name}: met. The reward is better for it.` : `${name}: failed.`);
@@ -196,7 +208,7 @@ export function relieve(g: GameState): void {
 }
 
 // Tells the director how the area went, once its objective is done.
-function reportArea(g: GameState, kind: Objective, bonus: boolean | null): void {
+function reportArea(g: GameState, kind: RunKind, bonus: boolean | null): void {
   const party = g.sim.living(Side.Party);
   const hp = party.reduce((n, u) => n + u.hp, 0);
   const max = party.reduce((n, u) => n + u.derived.maxHp, 0);

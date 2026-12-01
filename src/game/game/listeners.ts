@@ -111,6 +111,9 @@ export default function watchSim(g: GameState): void {
     } else if (event.source.side === Side.Party) {
       g.souls++;
       g.bonus?.lost();
+      // TODO(merc-lives): a merc that falls and has a life to stand up with must
+      // call `g.labyrinthGold?.lost()` too. This only runs for a fall without one.
+      g.labyrinthGold?.lost();
     } else if (event.source.side === Side.Ward) {
       const left = g.sim.living(Side.Ward).length;
       g.say(`A refugee falls. ${left} ${left === 1 ? 'is' : 'are'} left.`);

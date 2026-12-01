@@ -86,7 +86,7 @@ export function generateMaze(rng: RNG, index: number, plan: AreaPlan, biome: num
     packs: [],
     roads: [],
     down: false,
-    objective: 'maze',
+    objective: 'labyrinth',
     goal: { x0: width - CELL, z0: 0, x1: width, z1: depth },
     hazards: [],
   };

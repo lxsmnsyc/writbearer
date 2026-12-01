@@ -2,7 +2,7 @@ import type Unit from '../sim/unit';
 import { type EquipSlot, type Item, isCard, isPotion } from '../sim/item';
 import type { Shout } from '../sim/shout';
 import type { Recipe } from '../content/recipes';
-import type { LayerMap, Objective } from '../gen/graph';
+import type { LayerMap, RunKind } from '../gen/graph';
 import { beltToPack, equipFromPack, packToBelt, socketCard, unequipToPack } from './inventory';
 import type { Pack, Vault } from './inventory';
 import type { Due } from './wages';
@@ -211,7 +211,7 @@ export default class Game {
 
   /** What this area asks of the party, and how far along it is, for the HUD. */
   objectiveStatus(): {
-    kind: Objective;
+    kind: RunKind;
     title: string;
     detail: string;
     done: boolean;

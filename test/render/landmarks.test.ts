@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Ahead } from '../../src/gen/stage';
 import { LANDMARKS, landmarkOf } from '../../src/render/landmarks';
 
-const KINDS: Ahead[] = ['combat', 'elite', 'camp', 'event', 'town', 'boss', 'down'];
+const KINDS: Ahead[] = ['combat', 'elite', 'labyrinth', 'camp', 'event', 'town', 'boss', 'down'];
 
 describe('landmarks', () => {
   it('maps every Ahead kind', () => {

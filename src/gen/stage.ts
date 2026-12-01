@@ -71,7 +71,7 @@ function buildArea(rng: RNG, index: number, plan: AreaPlan): Stage {
   if (plan.objective === 'ambush') {
     return generateAmbush(rng, index, plan, biome);
   }
-  if (plan.objective === 'maze') {
+  if (plan.kind === 'labyrinth') {
     return generateMaze(rng, index, plan, biome);
   }
   return generateField(rng, index, plan, biome);

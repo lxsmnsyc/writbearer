@@ -1,7 +1,7 @@
 import { MINI_BOSSES, spawnMiniBoss } from '../content/minibosses';
 import { type MonsterKind, spawnMonster } from '../content/roster';
 import { spawnTagged } from './area-spawn';
-import type { Objective } from '../gen/graph';
+import type { RunKind } from '../gen/graph';
 import { RITE_REACH, RITE_TIME, type Stage, type Wave, floorOf, rectOf } from '../gen/stage';
 import { raisedBy } from '../sim/raise';
 import type Sim from '../sim/sim';
@@ -114,7 +114,7 @@ export default class ObjectiveRun {
   }
 
   constructor(
-    readonly kind: Objective,
+    readonly kind: RunKind,
     private readonly stage: Stage,
   ) {}
 

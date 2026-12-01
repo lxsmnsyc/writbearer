@@ -3,21 +3,21 @@ import type { EncounterId } from './encounters/types';
 import { AREAS_PER_LAYER } from './layers';
 
 /** What waits in an area of a layer's map. */
-export type NodeKind = 'combat' | 'elite' | 'camp' | 'event' | 'town' | 'boss';
+export type NodeKind = 'combat' | 'elite' | 'labyrinth' | 'camp' | 'event' | 'town' | 'boss';
 
 /**
  * What a fight area asks of the party before its exits open, as Aghanim's
  * Labyrinth's rooms: slay the marked monsters, hold out against waves,
- * find the way through a maze of traps, see refugees across the field, or
- * take a key from the lair to open a vault, break three sigils in turn
- * while waves come, outrun a falling floor to an exit, live through an
- * ambush at what looked like a Camp, or break the horn posts before the
- * Horn-Bearers reach them.
+ * see refugees across the field, or take a key from the lair to open a
+ * vault, break three sigils in turn while waves come, outrun a falling floor
+ * to an exit, or break the horn posts before the Horn-Bearers reach them.
+ * The map lays no Ambush; its stage and run stay until event-nodes removes
+ * them. The Labyrinth is not an objective: it is an area kind of its own
+ * (`NodeKind`).
  */
 export type Objective =
   | 'hunt'
   | 'horde'
-  | 'maze'
   | 'escort'
   | 'vault'
   | 'ritual'
@@ -25,10 +25,13 @@ export type Objective =
   | 'ambush'
   | 'silence';
 
-export const OBJECTIVE_NAME: Record<Objective, string> = {
+/** What a stage asks of the party: an objective, or the Labyrinth's maze. */
+export type RunKind = Objective | 'labyrinth';
+
+export const OBJECTIVE_NAME: Record<RunKind, string> = {
   hunt: 'Hunt',
   horde: 'Horde',
-  maze: 'Labyrinth',
+  labyrinth: 'Labyrinth',
   escort: 'Escort',
   vault: 'Vault',
   ritual: 'Ritual',
@@ -64,13 +67,12 @@ export const REWARD_NAME: Record<Reward, string> = {
 export type Challenge = 'untouched' | 'noLosses' | 'swift' | 'thorough' | 'silent';
 
 /**
- * The challenges each objective can roll. A Horde's field is empty and a
- * Labyrinth has no monsters, so neither has Thorough.
+ * The challenges each objective can roll. A Horde's field is empty, so it
+ * has no Thorough. The Labyrinth has no challenge: it pays bonus gold.
  */
 export const CHALLENGES: Record<Objective, readonly Challenge[]> = {
   hunt: ['untouched', 'noLosses', 'swift', 'thorough'],
   horde: ['untouched', 'noLosses'],
-  maze: ['untouched', 'noLosses', 'swift'],
   escort: ['untouched', 'noLosses', 'swift'],
   vault: ['untouched', 'noLosses', 'swift', 'thorough'],
   ritual: ['untouched', 'noLosses', 'swift'],
@@ -348,12 +350,10 @@ const EVENT_CHANCE = 0.16;
 export const OBJECTIVES: readonly Objective[] = [
   'hunt',
   'horde',
-  'maze',
   'escort',
   'vault',
   'ritual',
   'collapse',
-  'ambush',
   'silence',
 ];
 
@@ -373,38 +373,13 @@ export const objectivesFor = (depth: number): readonly Objective[] =>
       (o !== 'escort' || depth < ESCORT_LAYERS) &&
       (o !== 'ritual' || depth >= RITUAL_FROM) &&
       (o !== 'collapse' || depth === COLLAPSE_LAYER) &&
-      (o !== 'silence' || depth === COLLAPSE_LAYER) &&
-      // An Ambush is never rolled as a fight: it is laid as a Camp.
-      o !== 'ambush',
+      (o !== 'silence' || depth === COLLAPSE_LAYER),
   );
-
-// How often a fight that could pass for a Camp is an Ambush
-const AMBUSH_CHANCE = 0.12;
-
-/**
- * Makes some fights Ambushes: areas that look like Camps on the map and
- * their signposts. Only where a Camp could stand, and never on a road from
- * or to a Camp, so the map never shows two Camps joined.
- */
-function layAmbushes(rng: RNG, columns: MapNode[][]): void {
-  columns.forEach((column, c) => {
-    if (c < CAMP_FROM || c >= columns.length - 1) {
-      return;
-    }
-    column.forEach((node, j) => {
-      const before = columns[c - 1].filter((n) => n.next.includes(j));
-      const after = node.next.map((r) => columns[c + 1][r]);
-      const nearCamp = [...before, ...after].some((n) => n.kind === 'camp');
-      if (node.kind === 'combat' && !nearCamp && rng.chance(AMBUSH_CHANCE)) {
-        node.objective = 'ambush';
-      }
-    });
-  });
-}
 
 /**
  * How an area shows on the map and on its signpost: as it is, but an
- * Ambush shows as a Camp until the party has been there.
+ * Ambush shows as a Camp until the party has been there. The map lays no
+ * Ambush any more; event-nodes removes the rest of it.
  */
 export function seenAs(node: MapNode): MapNode {
   if (node.objective !== 'ambush') {
@@ -508,7 +483,6 @@ export function generateLayerMap(
       }
     }
   });
-  layAmbushes(rng, columns);
   rollRewards(rng, columns);
   for (const node of columns.flat()) {
     if (node.objective) {
@@ -523,8 +497,7 @@ export function generateLayerMap(
 // fight has one by chance, from the second layer down.
 function rollMutators(rng: RNG, columns: MapNode[][], depth: number): void {
   for (const node of columns.flat()) {
-    // An Ambush has none: it would give it away.
-    if (!node.objective || node.objective === 'ambush') {
+    if (!node.objective) {
       continue;
     }
     let count = 0;
@@ -533,12 +506,7 @@ function rollMutators(rng: RNG, columns: MapNode[][], depth: number): void {
     } else if (depth >= MUTATE_FROM && rng.chance(MUTATE_CHANCE)) {
       count = 1;
     }
-    // A Labyrinth has no monsters for the others to work on.
-    const pool = MUTATORS.filter(
-      (m) =>
-        (m !== 'alarmed' || ALARMABLE.has(node.objective!)) &&
-        (node.objective !== 'maze' || m === 'darkness'),
-    );
+    const pool = MUTATORS.filter((m) => m !== 'alarmed' || ALARMABLE.has(node.objective!));
     node.mutators = Array.from(
       { length: Math.min(count, pool.length) },
       () => pool.splice(rng.int(0, pool.length - 1), 1)[0],

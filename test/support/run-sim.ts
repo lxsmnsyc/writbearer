@@ -46,8 +46,8 @@ import { START_LEVEL, carryParty, enterStage, wakeBoss } from '../../src/game/st
 import {
   type LayerMap,
   type MapNode,
-  type Objective,
   type Reward,
+  type RunKind,
   generateLayerMap,
 } from '../../src/gen/graph';
 import { AREAS_PER_LAYER, LAYERS, TOMB_PHASE, itemLevel, typicalLevel } from '../../src/gen/layers';
@@ -188,7 +188,7 @@ export interface PhaseResult {
   // Seconds of sim time spent in fight areas and the boss arena
   fightTime: number;
   // Fight areas by objective and how each was cleared
-  objectives: { objective: Objective | 'boss'; cleared: Cleared }[];
+  objectives: { objective: RunKind | 'boss'; cleared: Cleared }[];
 }
 
 /** One run: its phases, as far as it got, and why it ended. */
@@ -199,7 +199,7 @@ export interface RunResult {
   won: boolean;
   end: 'won' | 'bearer' | 'party' | 'boss-time';
   // Where a lost run ended: the phase from 1 and the area's objective
-  endAt: { phase: number; objective: Objective | 'boss' } | null;
+  endAt: { phase: number; objective: RunKind | 'boss' } | null;
   // The Creditor fight, when the run had one and reached it
   final: FinalResult | null;
   // Where and why a lost run was lost, null for a win
@@ -319,7 +319,7 @@ function walkPath(map: LayerMap, areas: number, rng: RNG): MapNode[] {
 }
 
 // Where the bearer heads in a fight, by its objective, or null to hold.
-function goalOf(sim: Sim, stage: Stage, objective: Objective): { x: number; z: number } | null {
+function goalOf(sim: Sim, stage: Stage, objective: RunKind): { x: number; z: number } | null {
   const bearer = sim.bearer!;
   const nearest = (units: Unit[]): Unit | null =>
     units.sort((a, b) => a.distanceTo(bearer) - b.distanceTo(bearer)).at(0) ?? null;
@@ -466,7 +466,7 @@ function pickMiniBoss(
   met: Set<MiniBossId>,
 ): MiniBossId | undefined {
   const o = plan.objective;
-  if (!o || o === 'maze' || o === 'ambush' || o === 'ritual') {
+  if (!o || o === 'labyrinth' || o === 'ambush' || o === 'ritual') {
     return undefined;
   }
   const elite = plan.kind === 'elite';
@@ -641,7 +641,7 @@ export interface LossTrace {
   // The area's place on the phase's walk, from 1, and its stage index
   area: number;
   index: number;
-  objective: Objective | 'boss';
+  objective: RunKind | 'boss';
   // The level the game expects of a party here (`typicalLevel`)
   typical: number;
   // Who dealt the last blow to the unit that ended the run, and whether it
@@ -964,8 +964,8 @@ export function simulateRun(options: RunOptions): RunResult {
       }
       // A Labyrinth needs the bearer through its traps and gates: counted
       // as cleared without play. It holds no packs.
-      if (node.objective === 'maze') {
-        result.objectives.push({ objective: 'maze', cleared: 'skipped' });
+      if (node.kind === 'labyrinth') {
+        result.objectives.push({ objective: 'labyrinth', cleared: 'skipped' });
         levelUp(living());
         for (const m of living()) {
           pickUpgrades(m, 'elite', upgradeRng, mode);
@@ -1098,7 +1098,7 @@ export function simulateRun(options: RunOptions): RunResult {
         }
       }
       for (const m of living()) {
-        pickUpgrades(m, clearTier(node.kind, node.objective ?? 'hunt'), upgradeRng, mode);
+        pickUpgrades(m, clearTier(node.kind), upgradeRng, mode);
       }
     }
     // The story's last phase ends at the stair to the tomb

@@ -9,9 +9,8 @@ import { updateWarnings } from '../../src/sim/warning';
 // Spring a trap of one kind under the bearer, twice, and return its hp after each hit.
 function hitTwice(kind: 'spikes' | 'vent'): { max: number; hits: number[] } {
   const stage = generateStage(new RNG(3), 5, {
-    kind: 'combat',
+    kind: 'labyrinth',
     ahead: ['combat', 'camp'],
-    objective: 'maze',
   });
   const found = stage.hazards!.find((h) => h.kind === 'spikes')!;
   stage.hazards = [{ ...found, kind, phase: 0 }];

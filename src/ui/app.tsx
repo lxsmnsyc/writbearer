@@ -60,7 +60,7 @@ function runOptions(): GameOptions {
     town: params.has('town'),
     event: params.get('event') ?? undefined,
     rating: parseRating(params.get('rating')) ?? undefined,
-    objective: OBJECTIVES.find((o) => o === params.get('objective')),
+    objective: [...OBJECTIVES, 'labyrinth' as const].find((o) => o === params.get('objective')),
     director: params.has('director'),
   };
 }

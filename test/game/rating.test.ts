@@ -95,9 +95,8 @@ describe('rating 0', () => {
 // A spike under the bearer, struck once: the share of max health it took
 function trapShare(r: Rating, kind: 'spikes' | 'arrows' | 'blade' | 'vent' | 'floor'): number {
   const stage = generateStage(new RNG(3), 5, {
-    kind: 'combat',
+    kind: 'labyrinth',
     ahead: ['combat', 'camp'],
-    objective: 'maze',
   });
   const found = stage.hazards!.find((h) => h.kind === 'spikes')!;
   stage.hazards = [{ ...found, kind, phase: 0 }];

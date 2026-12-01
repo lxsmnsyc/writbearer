@@ -91,9 +91,6 @@ function countFor(node: MapNode, rating: Rating): number {
   if (node.kind === 'boss') {
     return rules.bossEffect ? BOSS_COUNT : 0;
   }
-  if (node.objective === 'maze' || node.objective === 'ambush') {
-    return 0;
-  }
   if (node.kind === 'combat') {
     return rules.fightEffects;
   }
@@ -105,8 +102,8 @@ function countFor(node: MapNode, rating: Rating): number {
 
 /**
  * Gives every Fight, Elite and boss area its effects, column by column, rooms
- * in row order. Ratings 0 and 1 draw nothing. A Labyrinth, an Event and the
- * rest roll none.
+ * in row order. Ratings 0 and 1 draw nothing. A Labyrinth area, an Event and
+ * the rest roll none.
  */
 export default function rollAreaEffects(rng: RNG, map: LayerMap, ctx: MapRollContext): void {
   const rating = RATINGS[ctx.rating] ?? DEFAULT_RATING;

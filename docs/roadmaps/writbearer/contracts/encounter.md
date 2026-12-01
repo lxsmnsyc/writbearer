@@ -78,7 +78,7 @@ GameState.rating: number; // 1 until rating-rules sets it from the run's options
 
 ## Behavior
 
-- `rollMap` in `src/game/game/route.ts` makes the map stream's RNG once, passes it to `generateLayerMap`, then to each `MAP_ROLLS` entry in order. Draws before them do not move, so every map of a saved or shared seed keeps its rooms, kinds, objectives, rewards and mutators.
+- `rollMap` in `src/game/game/route.ts` makes the map stream's RNG once, passes it to `generateLayerMap`, then to each `MAP_ROLLS` entry in order. `rollLabyrinth` runs first (labyrinth-area, 2026-12-01): it adds the roads of each Labyrinth pair, and the encounter roll must see those roads so no path meets an encounter twice. A Labyrinth takes an encounter by steps 1 to 4 and skips the objective fit. Draws before them do not move, so every map of a saved or shared seed keeps its rooms, kinds, objectives, rewards and mutators.
 - The roll follows doc 17 "Choosing an area's encounter" steps 1 to 5: column by column, rooms in row order; pool = the phase's encounters open at the column (a Silence room takes any); drop those on any path into the room, then those already in the column; pick with equal weight; refill step 3, then step 2 (the one seen longest ago on the path first). The rule never reads the pool's size.
 - **Objective follows the encounter** (doc 17 step 6, maintainer 2026-12-01): a room keeps its rolled objective when the encounter lists it. Otherwise it takes one of the encounter's objectives allowed at the depth (`objectivesFor`), with equal weight, then rolls its challenge again and replaces mutators the new objective does not allow. The run's opening Hunt and Silence rooms keep their objective.
 - **Opening column** and **Silence:** as in Design.

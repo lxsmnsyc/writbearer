@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import RNG from '../../src/core/rng';
 import ObjectiveRun from '../../src/game/objective';
 import { enterStage, spawnParty } from '../../src/game/stage';
-import { type MapNode, generateLayerMap, seenAs } from '../../src/gen/graph';
+import { type MapNode, seenAs } from '../../src/gen/graph';
 import { generateStage } from '../../src/gen/stage';
 import Sim from '../../src/sim/sim';
 import { DamageFlags, DamageKind, Side } from '../../src/sim/types';
@@ -11,24 +11,6 @@ import { updateWarnings } from '../../src/sim/warning';
 const DT = 0.05;
 
 describe('an Ambush', () => {
-  it('is laid only where a Camp could be, never on a road from or to a Camp, and with no mutators', () => {
-    const found = Array.from({ length: 60 }, (_, k) => k + 1).flatMap((seed) => {
-      const { columns } = generateLayerMap(new RNG(seed), 2, false, seed % 4);
-      return columns.flatMap((column, c) =>
-        column.flatMap((node, j) => (node.objective === 'ambush' ? [{ columns, c, j, node }] : [])),
-      );
-    });
-    for (const { columns, c, j, node } of found) {
-      expect(c).toBeGreaterThanOrEqual(3);
-      expect(node.kind).toBe('combat');
-      expect(node.mutators ?? []).toHaveLength(0);
-      const before = columns[c - 1].filter((n) => n.next.includes(j));
-      const after = node.next.map((r) => columns[c + 1][r]);
-      expect([...before, ...after].some((n: MapNode) => n.kind === 'camp')).toBe(false);
-    }
-    expect(found.length).toBeGreaterThan(0);
-  });
-
   it('shows as a Camp, with nothing of the fight', () => {
     const node: MapNode = {
       row: 0,

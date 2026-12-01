@@ -1,6 +1,5 @@
 import { Stream } from '../core/seed';
 import type RNG from '../core/rng';
-import type { Objective } from '../gen/graph';
 import { AREAS_PER_LAYER } from '../gen/layers';
 import {
   TIER_CARDS,
@@ -76,11 +75,11 @@ export function queueOffers(g: GameState, tier: Tier, stream: number): void {
 }
 
 /**
- * The tier a cleared area gives: an elite for an Elite area and for the
- * Labyrinth, the one level with no enemies, else a common.
+ * The tier a cleared area gives: an elite for an Elite area and for a
+ * Labyrinth area, the one area with no enemies, else a common.
  */
-export const clearTier = (stageKind: string, objective: Objective): Tier =>
-  stageKind === 'elite' || objective === 'maze' ? 'elite' : 'common';
+export const clearTier = (stageKind: string): Tier =>
+  stageKind === 'elite' || stageKind === 'labyrinth' ? 'elite' : 'common';
 
 /** The boss of this phase gives a legendary, in story only for phases 1 and 2. */
 export const bossGives = (stageIndex: number): boolean =>

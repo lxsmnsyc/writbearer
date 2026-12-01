@@ -1,7 +1,7 @@
 ---
 id: labyrinth-area
 title: "The Labyrinth as a map area"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 690000
 owns:
   - src/gen/map-rolls/labyrinth.ts
   - test/gen/labyrinth-area.test.ts

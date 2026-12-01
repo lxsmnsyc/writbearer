@@ -118,11 +118,16 @@ export function buildStage(g: GameState, kind?: MapNode['kind']): Stage {
   const row = g.node?.row ?? 0;
   const area = g.stageIndex + AREA_ROW_STREAM * row;
   g.pendingEvent = null;
+  // A test or playtest may turn every fight into a Labyrinth area
+  const labyrinthForced = g.options.objective === 'labyrinth' && node?.objective !== undefined;
   const plan: AreaPlan = {
-    kind: kind ?? node?.kind ?? 'combat',
+    kind: labyrinthForced ? 'labyrinth' : (kind ?? node?.kind ?? 'combat'),
     ahead: aheadOf(g, node),
     aheadFights: fightsAhead(g, node),
-    objective: node?.objective && (g.options.objective ?? node.objective),
+    objective:
+      labyrinthForced || node?.kind === 'labyrinth'
+        ? 'labyrinth'
+        : node?.objective && (g.options.objective ?? node.objective),
     biome: biome(g),
     boss: node?.kind === 'boss' ? node.boss : undefined,
     encounter: node?.encounter,
@@ -183,7 +188,7 @@ export function sidesAhead(g: GameState): ExitSide[] {
 // the run, and none in a Labyrinth, an Ambush or a Ritual.
 function pickMiniBoss(g: GameState, plan: AreaPlan, area: number): MiniBossId | undefined {
   const o = plan.objective;
-  if (!o || o === 'maze' || o === 'ambush' || o === 'ritual') {
+  if (!o || o === 'labyrinth' || o === 'ambush' || o === 'ritual') {
     return undefined;
   }
   const elite = plan.kind === 'elite';
@@ -261,7 +266,7 @@ export function layerMap(g: GameState): {
  * the one to its left north, and to its right south.
  */
 export function sidesToward(from: Cell, facing: Cell, rooms: readonly Cell[]): ExitSide[] {
-  return rooms.map((r) => {
+  const sides = rooms.map((r) => {
     const d = { x: r.x - from.x, y: r.y - from.y };
     if (d.x === facing.x && d.y === facing.y) {
       return 'east';
@@ -269,4 +274,15 @@ export function sidesToward(from: Cell, facing: Cell, rooms: readonly Cell[]): E
     // Left of the way in, as an area turned to face it has its north
     return d.x === facing.y && d.y === -facing.x ? 'north' : 'south';
   });
+  // A road to a room that is not beside this one (a Labyrinth column's second
+  // exit) can share an edge with another: it takes an edge no road uses.
+  const used = new Set<ExitSide>();
+  const spare: ExitSide[] = (['east', 'north', 'south'] as const).filter((s) => !sides.includes(s));
+  for (const [k, side] of sides.entries()) {
+    if (used.has(side)) {
+      sides[k] = spare.shift() ?? side;
+    }
+    used.add(sides[k]);
+  }
+  return sides;
 }

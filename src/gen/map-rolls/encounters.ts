@@ -75,10 +75,13 @@ export default function rollEncounters(
     for (const [row, node] of column.entries()) {
       const into = roadsInto(map, through, c, row);
       const seen: Seen = new Map(into);
-      if (node.objective) {
+      if (node.objective || node.kind === 'labyrinth') {
         const chosen = pickFor(rng, phase, c, into, inColumn);
         node.encounter = chosen;
-        fitObjective(rng, node, encounterIn(phase, chosen), depth);
+        // A Labyrinth area takes only the encounter's look: steps 1 to 4, no objective
+        if (node.objective) {
+          fitObjective(rng, node, encounterIn(phase, chosen), depth);
+        }
         inColumn.add(chosen);
         seen.set(chosen, c);
       }

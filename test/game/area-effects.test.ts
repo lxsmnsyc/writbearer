@@ -40,8 +40,7 @@ function rolled(seed: number, rating: number, depth = 0, tomb = false): MapNode[
   return map.columns;
 }
 
-const isFight = (n: MapNode): boolean =>
-  n.kind === 'combat' && n.objective !== 'maze' && n.objective !== 'ambush';
+const isFight = (n: MapNode): boolean => n.kind === 'combat';
 
 describe('rolling area effects', () => {
   it('gives every Fight area 2 different effects at rating 4', () => {
@@ -95,7 +94,7 @@ describe('rolling area effects', () => {
     ]) {
       for (const seed of SEEDS) {
         for (const node of rolled(seed, rating).flat()) {
-          if (node.kind === 'elite' && node.objective !== 'maze') {
+          if (node.kind === 'elite') {
             expect(node.effects).toHaveLength(fight + 1 + extra);
           }
           if (isFight(node)) {
@@ -171,16 +170,16 @@ describe('rolling area effects', () => {
 
   it('keeps the rooms of a seed as they were before effects existed', () => {
     const snapshot: Record<string, string> = {
-      '1:0': '5cef925b',
-      '1:2': 'bd3b5e6b',
-      '7:0': '4de7b85e',
-      '7:2': '38c28a00',
-      '42:0': 'c55dd267',
-      '42:2': '4fa3eb1',
-      '99:0': '22b6bb4b',
-      '99:2': '12f5c571',
-      '1234:0': 'b1cc17f6',
-      '1234:2': '2da62dc1',
+      '1:0': '5cd30413',
+      '1:2': 'af3e818d',
+      '7:0': '9f5781ae',
+      '7:2': 'd640e4ad',
+      '42:0': '311c5103',
+      '42:2': 'bc73cd18',
+      '99:0': 'db4764a4',
+      '99:2': '1b51da31',
+      '1234:0': 'f5f18d25',
+      '1234:2': 'd9491d77',
     };
     for (const [key, want] of Object.entries(snapshot)) {
       const [seed, depth] = key.split(':').map(Number);
@@ -218,7 +217,7 @@ describe('rolling area effects', () => {
       expect(boss.effects).toHaveLength(1);
       expect([...BOSS_EFFECTS]).toContain(boss.effects![0]);
       for (const node of columns.flat()) {
-        if (node.kind === 'event' || node.objective === 'maze') {
+        if (node.kind === 'event' || node.kind === 'labyrinth') {
           expect(node.effects).toBeUndefined();
         }
       }

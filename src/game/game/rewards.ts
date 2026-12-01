@@ -7,7 +7,7 @@ import { Stream } from '../../core/seed';
 import type RNG from '../../core/rng';
 import { Rank, Side } from '../../sim/types';
 import { type Item, type ItemBase, Quality } from '../../sim/item';
-import type { Objective, Reward } from '../../gen/graph';
+import type { Reward, RunKind } from '../../gen/graph';
 import { AREAS_PER_LAYER } from '../../gen/layers';
 import { plainItem, rollGold, rollItem, rollPotion } from '../../gen/loot';
 import { CARD_OF, GEMS } from '../../content/cards';
@@ -159,7 +159,7 @@ function cardHere(g: GameState, rng: RNG): ItemBase {
 
 // Lays the fight's chest at its reward spot, with gold beside it, once the
 // objective is done.
-export function layChest(g: GameState, kind: Objective, better: boolean): void {
+export function layChest(g: GameState, kind: RunKind, better: boolean): void {
   const at = g.stage.reward;
   if (!at) {
     return;
@@ -182,6 +182,10 @@ export function layChest(g: GameState, kind: Objective, better: boolean): void {
   const gold = Array.from({ length: kind === 'vault' ? 2 : 1 }, () =>
     rollGold(loot, 6 + g.stageIndex),
   );
+  // A Labyrinth area pays more of the road gold for a clean run.
+  for (const pile of gold) {
+    pile.quantity = Math.round(pile.quantity * (1 + (g.labyrinthGold?.share ?? 0)));
+  }
   g.scatter(gold, { x: at.x - 1, z: at.z });
 }
 

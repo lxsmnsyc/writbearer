@@ -25,8 +25,8 @@ import { Store, deleteRecord, readRecord, writeRecord } from './store';
 // and the position of each random stream. Loading it resumes at the area's
 // entrance. It is deleted when the run ends.
 
-/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas). Older saves are not loaded. */
-export const SAVE_VERSION = 4;
+/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas; v5: Labyrinth areas and their added roads change every map). Older saves are not loaded. */
+export const SAVE_VERSION = 5;
 
 export interface ItemSave {
   base: string;
