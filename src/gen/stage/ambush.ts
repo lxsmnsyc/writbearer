@@ -26,6 +26,8 @@ export default function generateAmbush(
 ): Stage {
   const { stage, add } = smallField(rng, index, plan.kind, plan.ahead, biome, plan.sides);
   stage.scale = plan.scale;
+  // Its waves are built from the pair
+  stage.encounter = plan.encounter;
   const fire = { x: stage.width / 2, z: stage.depth / 2 };
   add('campfire', fire.x, fire.z);
   stage.rest = fire;

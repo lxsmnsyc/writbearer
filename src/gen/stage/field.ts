@@ -10,13 +10,13 @@ import { layGround } from './ground';
 import { layTrapField } from './hazards';
 import { coverOf, decorOf, layPits, lookOf, scatter } from './looks';
 import { markHunt, placeHorns, refugeesAt } from './objectives';
-import { placePacks } from './packs';
+import { type Pack, placePacks } from './packs';
 import { adder, tallFor } from './props';
 import { ensureReachable, navFor, rectOf } from './reach';
 import { laySpots } from './spots';
 import type { AreaPlan, Stage } from './types';
 import { layVault } from './vault';
-import { buildMobs, buildWaves } from './waves';
+import { buildMobs, buildWaves, placeEliteLarge } from './waves';
 
 // An open field's side, in tiles: it is square
 const FIELD_SIZE: [number, number] = [46, 54];
@@ -242,18 +242,23 @@ export function generateField(
     // The floor falls from the entrance's edge, and stops short of the exits.
     stage.collapse = collapseFor(width, plan.kind === 'elite');
   }
+  let eliteLarge: Pack | undefined;
   if (stage.waves) {
     if (plan.miniBoss) {
       leadLastWave(stage, plan.miniBoss);
     }
   } else if (plan.objective) {
     dealBosses(stage, rng, plan.miniBoss, plan.kind === 'elite');
+    // An Elite area holds no mini-boss: its farthest boss spot takes an elite large monster
+    if (plan.kind === 'elite' && plan.encounter && !plan.miniBoss) {
+      eliteLarge = placeEliteLarge(stage, rng);
+    }
   }
   placeHorns(stage, rng, plan);
   if (plan.objective === 'vault') {
-    // A mini-boss holds the key, or else the lair's leader. The spoils wait
-    // at the vault's door.
-    (stage.packs.find((p) => p.mini) ?? stage.packs[1]).key = 0;
+    // An Elite area's elite large monster or a mini-boss holds the key, or
+    // else the lair's leader. The spoils wait at the vault's door.
+    (eliteLarge ?? stage.packs.find((p) => p.mini !== undefined) ?? stage.packs[1]).key = 0;
     stage.reward = { ...stage.vault!.door };
   }
   // A trap field, but not in a Vault, which has its own ring of traps.

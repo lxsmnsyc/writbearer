@@ -26,6 +26,9 @@ const areas = new WeakMap<Sim, Stage | null>();
 // The tag of the spawn site now running, if any
 let tag: Omit<SpawnContext, 'stage'> | null = null;
 
+/** The area live in a simulation, or null. */
+export const areaOf = (sim: Sim): Stage | null => areas.get(sim) ?? null;
+
 /** Tells the simulation which area is live. Called when an area is entered or joined. */
 export function setArea(sim: Sim, stage: Stage | null): void {
   areas.set(sim, stage);

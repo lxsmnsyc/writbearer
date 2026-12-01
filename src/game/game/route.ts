@@ -1,6 +1,9 @@
 // The layer's map and the party's way through it: which area it is in, what
 // lies beyond each exit, and how the next area is planned and built.
+import type RNG from '../../core/rng';
 import { Stream } from '../../core/seed';
+import { encounterById } from '../../gen/encounters';
+import { fieldedPair } from '../../gen/stage/waves';
 import {
   type Ahead,
   type AreaPlan,
@@ -13,7 +16,7 @@ import { MAP_ROLLS } from '../../gen/map-rolls';
 import { type Cell, type LayerMap, type MapNode, generateLayerMap, seenAs } from '../../gen/graph';
 import { AREAS_PER_LAYER, PHASES, TOMB_PHASE, phaseOf, repeatOf } from '../../gen/layers';
 import { BOSS_ROLL, rollBoss } from '../../content/bosses/index';
-import { type MiniBossId, miniBossesOf } from '../../content/minibosses';
+import { type MiniBossId, miniBossesBy, miniBossesOf } from '../../content/minibosses';
 import { EVENT_BY_ID, pickEvent } from '../../content/events';
 import type GameState from './state';
 
@@ -195,6 +198,9 @@ function pickMiniBoss(g: GameState, plan: AreaPlan, area: number): MiniBossId | 
   }
   const rng = g.streams.area(1, Stream.Director, area);
   const layer = biome(g);
+  if (plan.encounter) {
+    return pickByEncounter(g.metMiniBosses, plan, rng);
+  }
   if (!elite && (layer < 1 || !rng.chance(MINI_BOSS_CHANCE))) {
     return undefined;
   }
@@ -204,6 +210,29 @@ function pickMiniBoss(g: GameState, plan: AreaPlan, area: number): MiniBossId | 
   }
   const pick = rng.pick(left);
   g.metMiniBosses.add(pick.id);
+  return pick.id;
+}
+
+// With an encounter (doc 18 "Mini-bosses"): none in an Elite area, whose farthest
+// boss spot takes an elite large monster; else a quarter of the time, one built
+// on the encounter's large or small monster, from the first phase.
+export function pickByEncounter(
+  met: ReadonlySet<MiniBossId> & { add(id: MiniBossId): unknown },
+  plan: AreaPlan,
+  rng: RNG,
+): MiniBossId | undefined {
+  if (plan.kind === 'elite' || !plan.encounter || !rng.chance(MINI_BOSS_CHANCE)) {
+    return undefined;
+  }
+  const def = encounterById(plan.encounter);
+  const pair = fieldedPair(plan.encounter);
+  const bases = [def.large, def.small, pair.large, pair.small];
+  const left = miniBossesBy(bases).filter((m) => !met.has(m.id));
+  if (left.length === 0) {
+    return undefined;
+  }
+  const pick = rng.pick(left);
+  met.add(pick.id);
   return pick.id;
 }
 
