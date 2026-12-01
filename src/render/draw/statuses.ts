@@ -18,6 +18,7 @@ import {
   WADING,
 } from '../../sim/statuses';
 import { TITHED } from '../../content/monsters/p1b/tithe-bailiff';
+import { BRANDED } from '../../content/monsters/p3b/inquisitor';
 import type Unit from '../../sim/unit';
 import { C } from '../palette';
 import { look } from '../rig';
@@ -45,6 +46,7 @@ export const STATUS_COLOR: Record<string, string> = {
   [RALLIED.id]: C.blood,
   [VIGILANT.id]: C.teal,
   [TITHED.id]: C.gold,
+  [BRANDED.id]: C.blood,
 };
 
 /** Statuses that build up, by id, to read their thresholds. */
@@ -70,6 +72,12 @@ export function drawStatuses(s: Scene, u: Unit, x: number, z: number, time: numb
       ctx.fillStyle = C.ink;
       ctx.fillRect(b.x - 2, top - 4, 4, 1);
       ctx.fillRect(b.x - 2, top - 2, 4, 1);
+    } else if (st.def.id === BRANDED.id) {
+      // A red brand over the head: a square with a bone cross cut in it.
+      ctx.fillRect(b.x - 3, top - 6, 6, 6);
+      ctx.fillStyle = C.bone;
+      ctx.fillRect(b.x - 1, top - 5, 2, 4);
+      ctx.fillRect(b.x - 2, top - 4, 4, 2);
     } else if (st.def.disables) {
       // Three motes circling the head.
       for (let i = 0; i < 3; i++) {
