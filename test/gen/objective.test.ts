@@ -47,11 +47,11 @@ describe('objectives on the map', () => {
       ahead: ['combat', 'elite'],
       aheadFights: [
         { objective: 'horde', reward: 'gold' },
-        { objective: 'hunt', reward: 'respite' },
+        { objective: 'hunt', reward: 'lives' },
       ],
     });
     expect(stage.exits.map((e) => e.objective)).toEqual(['horde', 'hunt']);
-    expect(stage.exits.map((e) => e.reward)).toEqual(['gold', 'respite']);
+    expect(stage.exits.map((e) => e.reward)).toEqual(['gold', 'lives']);
   });
 });
 

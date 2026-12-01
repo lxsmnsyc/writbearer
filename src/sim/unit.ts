@@ -76,6 +76,9 @@ export default class Unit {
   // Counts that last the run and are saved with a merc, by key, such as the
   // phases a Sellsword survived (src/content/jobs/sellsword/upgrades.ts)
   readonly tally = new Map<string, number>();
+  // Lives a merc holds, from a Lives chest. A merc holds any number. What a
+  // life does on a fall is `merc-lives`.
+  lives = 0;
   // Personality traits, rolled when recruited. They never change.
   traits: string[] = [];
   // How a merc feels about the job, and how well it follows orders, 0 to 100
@@ -395,6 +398,11 @@ export default class Unit {
    */
   revive(share: number): boolean {
     return revive(this, share);
+  }
+
+  /** Gives the merc `n` more lives. */
+  addLife(n = 1): void {
+    this.lives += n;
   }
 
   die(killer: Unit | null): void {

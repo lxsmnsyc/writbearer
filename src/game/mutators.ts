@@ -13,7 +13,7 @@ import { warn } from '../sim/warning';
 // - Blood moon: a monster below half health deals more damage.
 // - Volatile: a monster bursts where it dies, shown on the ground first.
 // - Restless dead: a body not torn apart rises as a Husk after a while,
-//   the party's dead too, unless a Respite keeps them.
+//   the party's dead too.
 
 const BLOOD_MOON_AT = 0.5;
 const BLOOD_MOON_FACTOR = 1.3;
@@ -44,8 +44,7 @@ export default class MutatorRun {
       if (u.side === Side.Monster && this.has('volatile')) {
         this.burst(u);
       }
-      const spared = u.side === Side.Party && sim.spared;
-      if (this.has('restless') && !u.torn && !spared && !this.risen.has(u) && u !== sim.bearer) {
+      if (this.has('restless') && !u.torn && !this.risen.has(u) && u !== sim.bearer) {
         this.lying.set(u, 0);
       }
     });

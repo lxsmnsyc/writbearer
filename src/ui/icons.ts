@@ -3,6 +3,7 @@ import { MONSTER_DEFS } from '../content/monsters/defs';
 import { isPairKind } from '../content/monsters/defs/kinds';
 import GiAnvil from '~icons/game-icons/anvil';
 import GiAnvilImpact from '~icons/game-icons/anvil-impact';
+import GiShiningHeart from '~icons/game-icons/shining-heart';
 import GiBellShield from '~icons/game-icons/bell-shield';
 import GiBiceps from '~icons/game-icons/biceps';
 import GiBlackKnightHelm from '~icons/game-icons/black-knight-helm';
@@ -153,6 +154,7 @@ export const ICONS = {
   gold: GiTwoCoins,
   card: GiCardPickup,
   mastery: GiLaurelCrown,
+  life: GiShiningHeart,
   gem: GiCutDiamond,
   // Materials
   chitin: GiSpikedShell,
@@ -178,7 +180,7 @@ export const ICONS = {
   piercingArrow: GiSupersonicArrow,
   bait: GiTargetDummy,
   static: GiElectric,
-  // Also a Respite on the map. The Cleric's Heal brings its own copy.
+  // The Cleric's Heal brings its own copy.
   heal: GiHealing,
   aegis: GiBellShield,
   hymn: GiMusicSpell,

@@ -36,11 +36,8 @@ const OBJECTIVE_SIGN: Record<Objective, string> = {
 // What a signpost says the fight ahead pays.
 const REWARD_SIGN: Record<Reward, string> = {
   gold: 'pays gold',
-  arms: 'pays arms',
-  cards: 'pays a card',
-  materials: 'pays materials',
-  respite: 'heals the party',
-  mastery: 'pays gold',
+  items: 'pays items',
+  lives: 'pays 4 lives',
 };
 
 // Each way out is a plate on the ground the player clicks to leave by:

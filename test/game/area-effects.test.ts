@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AREA_EFFECT_NAME, LARGE_ONLY_EFFECTS } from '../../src/content/area-effects';
-import { EffectDeck } from '../../src/gen/map-rolls/effects';
+import rollAreaEffects, { EffectDeck } from '../../src/gen/map-rolls/effects';
 import { ALL_EFFECTS, BOSS_EFFECTS } from '../../src/content/area-effects/pools';
 import { effectsOf } from '../../src/content/area-effects/run';
 import { type MonsterKind, spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
@@ -109,7 +109,7 @@ describe('rolling area effects', () => {
     for (const seed of SEEDS) {
       const bare = new RNG(seed);
       const map = generateLayerMap(bare, 2, false, 0, false);
-      for (const roll of MAP_ROLLS.slice(0, -1)) {
+      for (const roll of MAP_ROLLS.filter((each) => each !== rollAreaEffects)) {
         roll(bare, map, { phase: 0, rating: 1 });
       }
       const after = bare.random();
@@ -170,16 +170,16 @@ describe('rolling area effects', () => {
 
   it('keeps the rooms of a seed as they were before effects existed', () => {
     const snapshot: Record<string, string> = {
-      '1:0': '5cd30413',
-      '1:2': 'af3e818d',
-      '7:0': '9f5781ae',
-      '7:2': 'd640e4ad',
-      '42:0': '311c5103',
-      '42:2': 'bc73cd18',
-      '99:0': 'db4764a4',
-      '99:2': '1b51da31',
-      '1234:0': 'f5f18d25',
-      '1234:2': 'd9491d77',
+      '1:0': 'b4f675e3',
+      '1:2': '543a5e91',
+      '7:0': '4cc978c6',
+      '7:2': '9012e5c5',
+      '42:0': 'a22dc333',
+      '42:2': 'a8ab7aea',
+      '99:0': 'f66b9348',
+      '99:2': '4c5bca11',
+      '1234:0': '85ff94f8',
+      '1234:2': '3dca417',
     };
     for (const [key, want] of Object.entries(snapshot)) {
       const [seed, depth] = key.split(':').map(Number);

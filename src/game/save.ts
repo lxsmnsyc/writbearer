@@ -25,8 +25,8 @@ import { Store, deleteRecord, readRecord, writeRecord } from './store';
 // and the position of each random stream. Loading it resumes at the area's
 // entrance. It is deleted when the run ends.
 
-/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas; v5: Labyrinth areas and their added roads change every map). Older saves are not loaded. */
-export const SAVE_VERSION = 5;
+/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas; v5: Labyrinth areas and their added roads change every map; v6: road rewards are Gold, Items or Lives, so a resumed save's roads and rewards would differ). Older saves are not loaded. */
+export const SAVE_VERSION = 6;
 
 export interface ItemSave {
   base: string;
@@ -65,6 +65,8 @@ export interface MercSave {
   torn: boolean;
   /** Laid to rest. Saves from before have none. */
   rested?: boolean;
+  /** Lives held. Saves from before have none. */
+  lives?: number;
   toggles: Toggles | null;
   // Skill-tree ranks, in the order they were first learned, or spell ranks
   ranks: [string, number][];
@@ -109,6 +111,8 @@ export interface RunSave {
   rating?: Rating;
   // Upgrade offers open when the run was saved
   offers?: UpgradeOffer[];
+  // Lives from a Lives chest not yet given to a merc
+  spareLives?: number;
 }
 
 // Every base an item can be made on, cards and gems included.
@@ -187,6 +191,7 @@ export function saveMerc(unit: Unit): MercSave {
     alive: unit.alive,
     torn: unit.torn,
     ...(isRested(unit) ? { rested: true } : {}),
+    ...(unit.lives > 0 ? { lives: unit.lives } : {}),
     toggles: unit.toggles ? copyToggles(unit.toggles) : null,
     ranks: [...unit.skillRanks],
     ...(unit.spells.length > 0
@@ -222,6 +227,7 @@ export function loadMerc(sim: Sim, s: MercSave, x: number, z: number): Unit {
   });
   unit.base = { ...s.base };
   unit.xp = s.xp;
+  unit.lives = s.lives ?? 0;
   unit.skillPoints = s.skillPoints;
   unit.statPoints = s.statPoints;
   unit.morale = s.morale;

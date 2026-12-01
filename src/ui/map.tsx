@@ -47,11 +47,8 @@ const iconOf = (node: MapNode): IconName => node.objective ?? node.kind;
 // What a fight pays, by a small icon beside it
 const REWARD_ICON: Record<Reward, IconName> = {
   gold: 'gold',
-  arms: 'armingSword',
-  cards: 'card',
-  materials: 'iron',
-  respite: 'heal',
-  mastery: 'mastery',
+  items: 'armingSword',
+  lives: 'life',
 };
 
 // An area's name on the map: a fight by its objective.

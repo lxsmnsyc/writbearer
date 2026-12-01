@@ -2,7 +2,7 @@
 // map stream's same RNG, in this order. Add to the end: an earlier draw moves
 // every seed's later ones.
 import type RNG from '../../core/rng';
-import type { LayerMap } from '../graph';
+import { type LayerMap, settleRewards } from '../graph';
 import rollAreaEffects from './effects';
 import rollEncounters from './encounters';
 import rollLabyrinth from './labyrinth';
@@ -28,4 +28,8 @@ export const MAP_ROLLS: readonly MapRoll[] = [
   addRatingElite,
   // area-effects
   rollAreaEffects,
+  // road-rewards. Last, so it sees every road and area the rolls above add: the
+  // Labyrinth's roads and added fights can put one kind twice at a fork. It draws
+  // nothing, so its place moves no seed's draws.
+  settleRewards,
 ];

@@ -283,14 +283,14 @@ describe('upgrade offers', () => {
       }
     });
 
-    it('pays an Elite area’s gold twice', () => {
+    it('pays an Elite area’s gold as a Fight area’s', () => {
       // The chest's gold pile is the second item
       const gold = (kind: string): number => {
         const g = { sim: new Sim(1), mercs: () => [], stage: { kind } };
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion
         return spoilsOf(g as unknown as GameState, 'gold', new RNG(5), 6, false)[1].quantity;
       };
-      expect(gold('elite')).toBe(gold('combat') * 2);
+      expect(gold('elite')).toBe(gold('combat'));
     });
 
     it('draws no new offers when a loaded area is cleared again', () => {

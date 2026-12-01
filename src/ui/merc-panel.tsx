@@ -75,6 +75,9 @@ interface Props {
   onClose: () => void;
   // Opens the pack on this merc, to hand it gear
   onGear: () => void;
+  // Lives from a chest still to give, and the button that opens the screen to give them
+  spareLives: number;
+  onLives: () => void;
   // Called after a skill or stat point is spent
   onChange: () => void;
 }
@@ -200,6 +203,18 @@ export default function MercPanel(props: Props): JSX.Element {
           </p>
         </div>
         <div class="flex shrink-0 gap-1">
+          <Show when={props.spareLives > 0}>
+            <Button
+              tone="ghost"
+              size="sm"
+              onClick={() => {
+                props.onLives();
+              }}
+            >
+              <Icon name="life" class="size-4" />
+              {props.spareLives}
+            </Button>
+          </Show>
           <Button
             tone="ghost"
             size="sm"

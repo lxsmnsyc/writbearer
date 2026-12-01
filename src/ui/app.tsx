@@ -11,6 +11,7 @@ import Inventory from './inventory';
 import MercPanel from './merc-panel';
 import Station from './station';
 import UpgradeOffer from './upgrade-offer';
+import Lives from './lives';
 import ShoutBar, { type ShoutEntry } from './shouts';
 import LayerMapPanel from './map';
 import Town from './town';
@@ -336,6 +337,11 @@ export default function App(): JSX.Element {
               onGear={() => {
                 g.openInventory(true, unit);
               }}
+              spareLives={items() >= 0 ? g.spareLives : 0}
+              onLives={() => {
+                g.select(null);
+                g.openLives(true);
+              }}
               onChange={() => {
                 g.changed();
               }}
@@ -402,6 +408,9 @@ export default function App(): JSX.Element {
       </Show>
       <Show when={game()} keyed>
         {(g) => <UpgradeOffer game={g} version={items()} />}
+      </Show>
+      <Show when={game()} keyed>
+        {(g) => <Lives game={g} version={items()} />}
       </Show>
       <Show when={title() && game()} keyed>
         {(g) => (

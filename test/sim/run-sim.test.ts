@@ -3,7 +3,6 @@ import { BASE_BY_ID } from '../../src/content/items';
 import { spawnBearer, spawnMerc } from '../../src/content/roster';
 import { Pack } from '../../src/game/inventory';
 import { potionStack, rollGold } from '../../src/gen/loot';
-import { Side } from '../../src/sim/types';
 import RNG from '../../src/core/rng';
 import { legendariesOf } from '../../src/sim/builds';
 import Sim from '../../src/sim/sim';
@@ -12,7 +11,6 @@ import {
   columnOf,
   formatLoss,
   indexOf,
-  payReward,
   pickUpgrades,
   report,
   runSet,
@@ -153,20 +151,6 @@ describe('the run sim', () => {
     expect(merc.hp).toBeGreaterThan(merc.derived.maxHp * 0.2);
   });
 
-  it('heals the living on a Life road reward and no other', () => {
-    const sim = new Sim(1);
-    const bearer = spawnBearer(sim, 2, 2);
-    const merc = spawnMerc(sim, 'vanguard', 5, 3, 2);
-    merc.hp = 10;
-    bearer.hp = 10;
-    payReward(sim, 'gold');
-    expect(merc.hp).toBe(10);
-    payReward(sim, 'respite');
-    expect(merc.hp).toBe(merc.derived.maxHp);
-    expect(bearer.hp).toBe(bearer.derived.maxHp);
-    expect(sim.living(Side.Party)).toHaveLength(2);
-  });
-
   it('buys draughts in a Town with the gold in the pack', () => {
     const sim = new Sim(1);
     spawnBearer(sim, 2, 2);
@@ -220,8 +204,8 @@ describe('the run sim', () => {
     expect(run.end).not.toBe('bearer');
   }, 120000);
 
-  it('heals on a Respite reward and visits a Town on seeds that have them', () => {
-    const seen = { respite: 0, town: 0 };
+  it('visits a Town on seeds that have them', () => {
+    const seen = { town: 0 };
     for (const seed of ['S1', 'S2', 'S3', 'S4']) {
       simulateRun({
         seed,
@@ -234,7 +218,6 @@ describe('the run sim', () => {
         },
       });
     }
-    expect(seen.respite).toBeGreaterThan(0);
     expect(seen.town).toBeGreaterThan(0);
   }, 300000);
 });

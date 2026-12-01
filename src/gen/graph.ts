@@ -44,20 +44,15 @@ export const OBJECTIVE_NAME: Record<RunKind, string> = {
  * What a fight's chest holds once its objective is done, as Hades's doors.
  * The signpost and the map show it before the party chooses the road.
  */
-export type Reward = 'gold' | 'arms' | 'cards' | 'materials' | 'respite' | 'mastery';
+export type Reward = 'gold' | 'items' | 'lives';
 
-// The rewards the draw picks from. `mastery` is no longer drawn; it stays in
-// the type so an old save loads, and pays as gold.
-export const REWARDS: readonly Reward[] = ['gold', 'arms', 'cards', 'materials', 'respite'];
+/** The rewards the draw picks from: a fork has at most 3 exits, so 3 kinds always differ. */
+export const REWARDS: readonly Reward[] = ['gold', 'items', 'lives'];
 
 export const REWARD_NAME: Record<Reward, string> = {
   gold: 'Gold',
-  arms: 'Arms',
-  cards: 'Cards',
-  materials: 'Materials',
-  respite: 'Respite',
-  // Only an old save holds one, and it pays as gold
-  mastery: 'Mastery',
+  items: 'Items',
+  lives: 'Lives',
 };
 
 /**
@@ -548,4 +543,59 @@ function kindFor(rng: RNG, column: number): NodeKind {
     return 'event';
   }
   return 'combat';
+}
+
+/**
+ * Redraws any reward that shows the same kind as another road of its fork.
+ * The Labyrinth's added roads and areas can break the rule `rollRewards`
+ * keeps, so this runs after them. A Labyrinth area counts as a road, with
+ * its own reward. It draws nothing: a clash takes the first kind left, so
+ * no later roll's draws move.
+ */
+export function settleRewards(_rng: RNG, map: LayerMap): void {
+  for (const [c, column] of map.columns.entries()) {
+    // The areas that share a fork: all of the first column, else each area's exits
+    const forks: MapNode[][] =
+      c === 0 ? [column] : map.columns[c - 1].map((n) => n.next.map((row) => column[row]));
+    for (const node of column) {
+      if (!node.reward) {
+        continue;
+      }
+      // Step 1: the kinds of the areas settled before it in each of its forks
+      const taken = new Set<Reward>();
+      for (const fork of forks) {
+        if (fork.includes(node)) {
+          addSettled(taken, fork, node);
+        }
+      }
+      // Step 2: a clash takes the first kind left
+      if (taken.has(node.reward)) {
+        const free = firstFree(taken);
+        if (free === undefined) {
+          // A fork has at most 3 exits and there are 3 kinds, so this is a map bug
+          throw new Error(`A fork of column ${c} has more roads than reward kinds.`);
+        }
+        node.reward = free;
+      }
+    }
+  }
+}
+
+// The first reward kind not in `taken`
+function firstFree(taken: Set<Reward>): Reward | undefined {
+  for (const kind of REWARDS) {
+    if (!taken.has(kind)) {
+      return kind;
+    }
+  }
+  return undefined;
+}
+
+// Adds the rewards of the areas of a fork that lie north of `node`
+function addSettled(taken: Set<Reward>, fork: MapNode[], node: MapNode): void {
+  for (const other of fork) {
+    if (other !== node && other.reward && other.row < node.row) {
+      taken.add(other.reward);
+    }
+  }
 }

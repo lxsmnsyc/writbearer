@@ -20,7 +20,7 @@ import { DEFAULT_TOGGLES, Priority } from '../../src/sim/ai';
 import { SimEvents } from '../../src/sim/events';
 import Sim from '../../src/sim/sim';
 import { DREAD } from '../../src/sim/statuses';
-import { DamageFlags, DamageKind, DamagePriority } from '../../src/sim/types';
+import { DamageFlags, DamagePriority } from '../../src/sim/types';
 
 describe('offers', () => {
   it('start a run with six recruits by slot: a guard, a striker, a support, six jobs, a fighter', () => {
@@ -187,16 +187,6 @@ describe('the Cleric', () => {
     const hp = bearer.hp;
     sim.run(HEAL.windup + 0.05);
     expect(bearer.hp).toBeGreaterThan(hp + 40);
-  });
-
-  it('keeps the dead whole in a Respite area', () => {
-    const sim = new Sim(1);
-    sim.spared = true;
-    const ranger = spawnMerc(sim, 'ranger', 5, 0, 0);
-    const crawler = spawnMonster(sim, 'crawler', 20, 0);
-    crawler.hit(ranger, { kind: DamageKind.True, fixed: 10000 });
-    expect(ranger.alive).toBe(false);
-    expect(ranger.torn).toBe(false);
   });
 
   it('smites the Undead harder', () => {

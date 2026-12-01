@@ -187,7 +187,7 @@ describe('callers with a sim', () => {
     });
     const g = { sim, mercs: () => [], stage: { kind: 'combat' } };
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    spoilsOf(g as unknown as GameState, 'arms', new RNG(1), 6, false);
+    spoilsOf(g as unknown as GameState, 'items', new RNG(1), 6, false);
     expect(fired).toBeGreaterThan(1);
     const before = fired;
     const recipe = RECIPES.find((r) => r.id === 'weapon')!;

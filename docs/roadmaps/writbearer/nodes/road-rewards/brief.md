@@ -1,7 +1,7 @@
 ---
 id: road-rewards
 title: "Road rewards: Gold, Items and Lives"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 290000
 owns:
   - src/ui/lives.tsx
   - test/game/road-rewards.test.ts

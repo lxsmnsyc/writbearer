@@ -87,7 +87,6 @@ export function enter(g: GameState, joined = false): void {
     : null;
   const node = g.stage.objective ? here(g) : null;
   g.prize = node?.reward ?? null;
-  g.sim.spared = g.prize === 'respite';
   g.bonus =
     g.stage.objective &&
     g.stage.objective !== 'labyrinth' &&

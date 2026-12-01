@@ -2,47 +2,33 @@
 // is done, and the chest laid before the exits.
 //
 // A new kind of `Reward` adds an entry to `REWARDS` (and to `BONUS_PAYS`);
-// `Record<Reward, ...>` makes the compiler ask for both.
+// `Record<Reward, ...>` makes the compiler ask for both. A Lives chest opens
+// the assign screen (`src/ui/lives.tsx`); what a life does is `merc-lives`.
 import { Stream } from '../../core/seed';
 import type RNG from '../../core/rng';
-import { Rank, Side } from '../../sim/types';
-import { type Item, type ItemBase, Quality } from '../../sim/item';
+import { Rank } from '../../sim/types';
+import { type Item, Quality } from '../../sim/item';
 import type { Reward, RunKind } from '../../gen/graph';
-import { AREAS_PER_LAYER } from '../../gen/layers';
-import { plainItem, rollGold, rollItem, rollPotion } from '../../gen/loot';
-import { CARD_OF, GEMS } from '../../content/cards';
-import { MATERIAL_NAME, type Materials, gather } from '../../content/materials';
+import { rollGold, rollItem, rollPotion } from '../../gen/loot';
 import type GameState from './state';
 import { here } from './route';
 
 // The items a Vault adds to its chest, beyond what the area pays
 const VAULT_EXTRA = 2;
-// A fight's chest holds one, and an Arms chest this many more, Magic or better.
-const ARMS_ITEMS = 2;
+// A fight's chest holds one item, and an Items chest this many more, Magic or better.
+const ITEMS_EXTRA = 2;
 // A Gold chest's pile is this many times a monster's.
 const GOLD_PILE = 4;
-// What a Materials chest puts in the pouch, and a Smith's Blessing from this layer down
-const MATERIALS_PAID: readonly [string, number][] = [
-  ['iron', 2],
-  ['chitin', 1],
-  ['bone', 1],
-  ['rag', 1],
-];
-const ESSENCES = ['venomEssence', 'occultEssence', 'radiantEssence'];
-const BLESSING_FROM_LAYER = 2;
-// An Elite area pays its road reward this many times over.
-const ELITE_TIMES = 2;
+// How many lives a Lives chest gives, for the player to assign
+export const LIVES_CHEST = 4;
 // How far a chest blocks bodies, as the stage's chests do
 const CHEST_SOLID = 0.35;
 
 /** What meeting a bonus challenge adds, by the reward, for the badge. */
 export const BONUS_PAYS: Record<Reward, string> = {
   gold: 'Twice the gold.',
-  arms: 'One item is Rare or better.',
-  cards: 'A second card.',
-  materials: 'Twice the materials.',
-  respite: 'The dead rise too.',
-  mastery: 'Twice the gold.',
+  items: 'Twice the gold.',
+  lives: 'Twice the gold.',
 };
 
 /** What a reward's chest is filled with, as it opens. */
@@ -50,11 +36,8 @@ export interface ChestFill {
   g: GameState;
   rng: RNG;
   level: number;
-  // Whether the bonus challenge was met, and 2 if so, else 1
+  // Whether the bonus challenge was met
   better: boolean;
-  more: number;
-  // 2 in an Elite area, which doubles its reward, else 1
-  times: number;
   // The chest's gold pile, and everything it holds so far
   gold: Item;
   out: Item[];
@@ -70,68 +53,38 @@ export interface RewardDef {
 }
 
 const GOLD_REWARD: RewardDef = {
-  fill({ gold, more, times }) {
-    gold.quantity *= GOLD_PILE * more * times;
+  fill({ gold }) {
+    gold.quantity *= GOLD_PILE;
   },
 };
 
 /** Every reward kind, by its `Reward` id. */
 export const REWARDS: Record<Reward, RewardDef> = {
   gold: GOLD_REWARD,
-  arms: {
-    fill({ g, rng, level, better, times, out }) {
-      const jobs = g
-        .mercs()
-        .filter((m) => m.alive)
-        .map((m) => m.job.name);
-      for (let i = 0; i < ARMS_ITEMS * times; i++) {
+  items: {
+    fill({ g, rng, level, out }) {
+      const jobs = [];
+      for (const m of g.mercs()) {
+        if (m.alive) {
+          jobs.push(m.job.name);
+        }
+      }
+      for (let i = 0; i < ITEMS_EXTRA; i++) {
         const job = jobs.length > 0 ? rng.pick(jobs) : undefined;
-        const atLeast = better && i === 0 ? Quality.Rare : Quality.Magic;
-        out.push(rollItem(rng, level, Rank.Elite, { atLeast, job }, g.sim));
+        out.push(rollItem(rng, level, Rank.Elite, { atLeast: Quality.Magic, job }, g.sim));
       }
     },
   },
-  cards: {
-    fill({ g, rng, more, times, out }) {
-      for (let i = 0; i < more * times; i++) {
-        out.push(plainItem(cardHere(g, rng)));
-      }
+  lives: {
+    fill({ g }) {
+      // An Elite area's chest gives the same 4 lives: it is not doubled
+      g.giveSpareLives(LIVES_CHEST);
     },
   },
-  materials: {
-    fill({ g, rng, more, times }) {
-      const found: Materials = new Map(MATERIALS_PAID.map(([id, n]) => [id, n * more * times]));
-      found.set(rng.pick(ESSENCES), 2 * more * times);
-      if (Math.floor(g.stageIndex / AREAS_PER_LAYER) >= BLESSING_FROM_LAYER) {
-        found.set('blessing', 1);
-      }
-      gather(g.pack.materials, found);
-      g.say(`The chest holds ${materialList(found)}. They go in the pouch.`);
-    },
-  },
-  respite: {
-    fill() {},
-    done(g, better) {
-      for (const m of g.sim.units) {
-        if (m.side === Side.Party && m.alive) {
-          m.hp = m.derived.maxHp;
-          m.mana = m.derived.maxMana;
-        }
-      }
-      if (better) {
-        for (const m of g.mercs()) {
-          m.revive(1);
-        }
-      }
-      g.say('A respite: the party is whole again.');
-    },
-  },
-  // No longer generated. An old save's chest pays as gold.
-  mastery: GOLD_REWARD,
 };
 
 // What a fight's chest holds: an item, gold and potions, and its reward,
-// upgraded if the bonus challenge was met.
+// with its gold doubled if the bonus challenge was met. An Elite area's chest is the same.
 export function spoilsOf(
   g: GameState,
   reward: Reward,
@@ -141,20 +94,12 @@ export function spoilsOf(
 ): Item[] {
   const gold = rollGold(rng, level);
   const out = [rollItem(rng, level, Rank.Elite, {}, g.sim), gold, rollPotion(rng, level, 2)];
-  const more = better ? 2 : 1;
-  const times = g.stage.kind === 'elite' ? ELITE_TIMES : 1;
-  REWARDS[reward].fill({ g, rng, level, better, more, times, gold, out });
+  // A met challenge pays twice the chest's gold, whatever the reward
+  if (better) {
+    gold.quantity *= 2;
+  }
+  REWARDS[reward].fill({ g, rng, level, better, gold, out });
   return out;
-}
-
-// The card of a monster of this area, or a gem if none has one.
-function cardHere(g: GameState, rng: RNG): ItemBase {
-  const kinds = [
-    ...g.stage.packs.flatMap((p) => p.kinds),
-    ...(g.stage.waves ?? []).flatMap((w) => w.kinds),
-  ];
-  const cards = kinds.map((k) => CARD_OF.get(k)).filter((c) => c !== undefined);
-  return cards.length > 0 ? rng.pick(cards) : rng.pick(GEMS);
 }
 
 // Lays the fight's chest at its reward spot, with gold beside it, once the
@@ -189,8 +134,33 @@ export function layChest(g: GameState, kind: RunKind, better: boolean): void {
   g.scatter(gold, { x: at.x - 1, z: at.z });
 }
 
-// Materials as a reader would list them, such as "2 Iron and 1 Bone".
-function materialList(found: Materials): string {
-  const parts = [...found].map(([id, n]) => `${n} ${MATERIAL_NAME.get(id) ?? id}`);
-  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts.join('');
+/** Lives from a chest wait for the player to give them, and the screen opens. */
+export function giveSpareLives(g: GameState, n: number): void {
+  g.spareLives += n;
+  g.livesOpen = true;
+  g.keys.clear();
+  g.say(`The chest holds ${n} lives. Give them to the mercs.`);
+  g.itemsChanged();
+}
+
+/** Gives one spare life to merc `i`, counting from the first merc. Returns why it failed, or null. */
+export function giveLife(g: GameState, i: number): string | null {
+  const merc = g.mercs().at(i);
+  if (!merc) {
+    return 'No such merc.';
+  }
+  if (g.spareLives <= 0) {
+    return 'No lives to give.';
+  }
+  g.spareLives--;
+  merc.addLife();
+  g.itemsChanged();
+  return null;
+}
+
+/** Closes the screen that gives lives. The rest wait for the pause menu. */
+export function setLivesOpen(g: GameState, open: boolean): void {
+  g.livesOpen = open && g.spareLives > 0;
+  g.keys.clear();
+  g.itemsChanged();
 }

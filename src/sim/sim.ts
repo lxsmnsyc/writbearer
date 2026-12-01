@@ -302,8 +302,6 @@ export default class Sim extends EventEngine<SimEventMap> {
   z0 = 0;
   // The rectangles of floor, one per area while areas are joined
   floor: Rect[] = [];
-  // Whether the party's dead are kept whole, as a Respite area keeps them
-  spared = false;
   // How long each body has stood in a closed cell
   private readonly stuck = new WeakMap<Unit, number>();
 

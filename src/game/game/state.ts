@@ -30,6 +30,7 @@ import type Director from '../director';
 import type Flow from '../../sim/flow';
 import { START_LEVEL } from '../stage';
 import type { UpgradeOffer } from '../offers';
+import { giveSpareLives } from './rewards';
 import type { GameHooks, GameOptions } from './types';
 
 // The most mercs in the party, living or dead.
@@ -137,6 +138,10 @@ export default class GameState {
   // whose boss has paid its legendary (-1 if none yet)
   offers: UpgradeOffer[] = [];
   offeredAt = -1;
+  // Lives from a Lives chest not yet given to a merc, and whether the screen
+  // that gives them is open
+  spareLives = 0;
+  livesOpen = false;
   stationMet = false;
   townOpen = false;
   townMet = false;
@@ -199,6 +204,7 @@ export default class GameState {
       this.recruiting !== null ||
       this.stationOpen ||
       this.offers.length > 0 ||
+      this.livesOpen ||
       this.mapOpen ||
       this.townOpen ||
       this.eventOpen ||
@@ -232,6 +238,11 @@ export default class GameState {
 
   say(text: string): void {
     this.notice = { text, until: this.time + NOTICE_TIME };
+  }
+
+  /** Puts the lives of a Lives chest up for the player to give. */
+  giveSpareLives(n: number): void {
+    giveSpareLives(this, n);
   }
 
   itemsChanged(): void {

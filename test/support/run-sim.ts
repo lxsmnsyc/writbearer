@@ -3,7 +3,7 @@
 // ends each phase on its boss. It reports how hard each phase was. See
 // docs/roadmaps/writbearer/nodes/run-sim/brief.md.
 //
-// It heals as the game does: Camps, the Respite road reward, blossoms on the
+// It heals as the game does: Camps, blossoms on the
 // ground, healing potions from drops, chests and the starter pack (handed to
 // the mercs' belts), and a Town's Market. The mercs go ahead of
 // the bearer, which keeps behind them.
@@ -43,13 +43,7 @@ import { spawnBearer, spawnMerc } from '../../src/content/roster';
 import ObjectiveRun from '../../src/game/objective';
 import { bossGives, clearTier } from '../../src/game/offers';
 import { START_LEVEL, carryParty, enterStage, wakeBoss } from '../../src/game/stage';
-import {
-  type LayerMap,
-  type MapNode,
-  type Reward,
-  type RunKind,
-  generateLayerMap,
-} from '../../src/gen/graph';
+import { type LayerMap, type MapNode, type RunKind, generateLayerMap } from '../../src/gen/graph';
 import { AREAS_PER_LAYER, LAYERS, TOMB_PHASE, itemLevel, typicalLevel } from '../../src/gen/layers';
 import { MAP_ROLLS } from '../../src/gen/map-rolls';
 import {
@@ -97,8 +91,8 @@ export interface RunOptions {
   pick?: PickMode;
   // Gets a line for each fight area as it ends, to follow a run
   trace?: (line: string) => void;
-  // Told each time the party heals by a road reward or a Town: `respite` or `town`
-  notes?: (what: 'respite' | 'town') => void;
+  // Told each time the party visits a Town
+  notes?: (what: 'town') => void;
   // Gets the trace of a lost run, as a block of lines
   losses?: (block: string) => void;
   // Sim-only overrides, none of them a game number
@@ -218,11 +212,9 @@ const MINI_STREAM = 9200;
 const MINI_BOSS_CHANCE = 0.25;
 // How far from the boss the bearer keeps, as bosses.test.ts does
 const BOSS_DISTANCE = 5;
-// A Gold reward's chest pile is this many times a monster's, and an Elite area
-// pays its road reward this many times over (GOLD_PILE and ELITE_TIMES in
+// A Gold reward's chest pile is this many times a monster's (GOLD_PILE in
 // src/game/game/rewards.ts, not exported)
 const GOLD_PILE = 4;
-const ELITE_TIMES = 2;
 // A loss shows attrition when the mercs came in below this share of their
 // health, and underleveling when they were this many levels under `typicalLevel`
 const ATTRITION_BELOW = 0.6;
@@ -613,24 +605,11 @@ export function visitTown(pack: Pack): void {
 }
 
 // The living back to full health and mana, as a Camp's fire does in `rest`
-// (src/game/game/station.ts, line 79) and the Respite reward does in `done`
-// (src/game/game/rewards.ts, REWARDS.respite).
+// (src/game/game/station.ts, line 79)
 function mend(sim: Sim): void {
   for (const u of sim.living(Side.Party)) {
     u.hp = u.derived.maxHp;
     u.mana = u.derived.maxMana;
-  }
-}
-
-/**
- * What a road reward does the moment its objective is done, as the game has
- * it: Respite mends the living. The bonus challenge's raising of the dead
- * is left out, since the sim plays no challenges. The chest's gold and
- * potions are the sim's own to roll.
- */
-export function payReward(sim: Sim, reward: Reward | undefined): void {
-  if (reward === 'respite') {
-    mend(sim);
   }
 }
 
@@ -996,8 +975,6 @@ export function simulateRun(options: RunOptions): RunResult {
       carryParty(sim, stage);
       restoreAll(sim);
       const boss = enterStage(sim, stage);
-      // A Respite area spares the party's dead from being torn apart
-      sim.spared = node.reward === 'respite' && stage.objective !== undefined;
       const objective = stage.objective ? new ObjectiveRun(stage.objective, stage) : null;
       const cap = isBoss ? BOSS_CAP : AREA_CAP;
       let t = 0;
@@ -1038,7 +1015,6 @@ export function simulateRun(options: RunOptions): RunResult {
       const drained = areaDrained(stage);
       // Given up or cleared, the area pays no more kills
       closeArea(stage);
-      sim.spared = false;
       options.trace?.(
         traceLine(phase, a, node, t, boss ? !boss.alive : done, sim, [bearer, ...mercs]),
       );
@@ -1075,21 +1051,15 @@ export function simulateRun(options: RunOptions): RunResult {
       // failed Escort gives one only when the kills filled the area (fight.ts).
       levelUp(done && (objective?.failed !== true || drained) ? living() : []);
       if (done && objective?.failed !== true) {
-        // The road reward's Respite mends the party, and the chest holds
-        // potions and gold
-        payReward(sim, node.reward);
-        if (node.reward === 'respite') {
-          options.notes?.('respite');
-        }
+        // The chest holds potions and gold
         // The chest's potions and gold: a stack of 2 and a pile at the chest's
         // level 4 + index (src/game/game/pickups.ts, spoilsOf in rewards.ts),
         // and the pile laid beside it at 6 + index, two in a Vault
         // (layChest in rewards.ts). The Gold reward multiplies the chest's
-        // pile by GOLD_PILE, and an Elite area doubles it (ELITE_TIMES).
-        const times = node.kind === 'elite' ? ELITE_TIMES : 1;
+        // pile by GOLD_PILE. An Elite area's chest is the same.
         const chestGold = rollGold(lootRng, 4 + index);
         if (node.reward === 'gold') {
-          chestGold.quantity *= GOLD_PILE * times;
+          chestGold.quantity *= GOLD_PILE;
         }
         const piles = node.objective === 'vault' ? 2 : 1;
         const beside = Array.from({ length: piles }, () => rollGold(lootRng, 6 + index));
