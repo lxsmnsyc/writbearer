@@ -1,7 +1,7 @@
 ---
 id: area-effects
 title: The 20 area effects, dealt from a deck by rating
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 259862
 owns:
   - src/content/area-effects/**
   - src/gen/map-rolls/effects.ts

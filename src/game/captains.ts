@@ -1,3 +1,4 @@
+import { setLastCallCaller } from '../content/area-effects/run';
 import { MONSTERS, type MonsterKind, spawnMonster } from '../content/roster';
 import { type Pack, THREAT } from '../gen/stage';
 import { fieldedPair } from '../gen/stage/waves';
@@ -61,6 +62,18 @@ function callsOf(sim: Sim, u: Unit): readonly string[] {
   const { small } = fieldedPair(id);
   return Array.from({ length: LARGE_FOLLOWERS }, () => small);
 }
+
+// Last Call (area effects): a large monster calls `count` of its small monsters at once
+setLastCallCaller((sim, u, count) => {
+  const small = callsOf(sim, u).at(0);
+  if (small) {
+    callFollowers(
+      sim,
+      u,
+      Array.from({ length: count }, () => small),
+    );
+  }
+});
 
 export default class Captains {
   // Seconds each captain has been in the fight, and how many times it has called
