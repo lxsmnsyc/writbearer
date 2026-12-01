@@ -13,10 +13,13 @@
 //   --parties SET  without --party: standard (vanguard, ranger, cleric; the
 //                  default), guard (vanguard, warden, ranger, cleric), boss
 //                  (the bosses.test.ts parties), four (4-merc parties, as
-//                  the Guild hires 4) or all
+//                  the Guild hires 4), nowarden (every 4-merc party of the
+//                  six jobs other than the Warden, then the guard party) or all
 //   --trace        print a block for each lost seed: the area, the killer,
 //                  how the party came in, the potions left and the faults
 //   --follow       print a line for each fight area as it ends
+//   --hits         print the hits on the bearer in the first tries, by the
+//                  attacker's kind, and how near the nearest merc stood
 //
 // Sim-only overrides, none of them a game number:
 //
@@ -54,12 +57,29 @@ const FOUR_PARTIES = [
   'warden,duelist,cleric,arcanist',
   'vanguard,warden,ranger,cleric',
 ];
+// Every 4-merc party from the six jobs other than the Warden, then one Warden
+// party to compare: about 1 run in 7 offers no Warden among its recruits
+const NO_WARDEN_JOBS = ['vanguard', 'duelist', 'ranger', 'sellsword', 'cleric', 'arcanist'];
+const NO_WARDEN_PARTIES: string[] = [];
+for (let a = 0; a < NO_WARDEN_JOBS.length; a++) {
+  for (let b = a + 1; b < NO_WARDEN_JOBS.length; b++) {
+    for (let c = b + 1; c < NO_WARDEN_JOBS.length; c++) {
+      for (let d = c + 1; d < NO_WARDEN_JOBS.length; d++) {
+        NO_WARDEN_PARTIES.push(
+          [NO_WARDEN_JOBS[a], NO_WARDEN_JOBS[b], NO_WARDEN_JOBS[c], NO_WARDEN_JOBS[d]].join(','),
+        );
+      }
+    }
+  }
+}
 const PARTY_SETS: Record<string, string[]> = {
   standard: ['vanguard,ranger,cleric'],
   // A guard that covers the bearer with the Warden's Living Shield: the party fit-story fits
   guard: ['vanguard,warden,ranger,cleric'],
   boss: BOSS_TEST_PARTIES,
   four: FOUR_PARTIES,
+  // The 15 parties without a Warden, then the guard party
+  nowarden: [...NO_WARDEN_PARTIES, 'vanguard,warden,ranger,cleric'],
   all: [...BOSS_TEST_PARTIES, ...FOUR_PARTIES],
 };
 
@@ -76,6 +96,7 @@ const { values } = parseArgs({
     parties: { type: 'string', default: 'standard' },
     trace: { type: 'boolean', default: false },
     follow: { type: 'boolean', default: false },
+    hits: { type: 'boolean', default: false },
     threat: { type: 'string', default: '1' },
     rest: { type: 'boolean', default: false },
   },
@@ -110,7 +131,9 @@ if (!(levers.threat >= 0)) {
 }
 const set = PARTY_SETS[values.parties];
 if (!set) {
-  throw new Error(`--parties must be standard, guard, boss, four or all, not ${values.parties}.`);
+  throw new Error(
+    `--parties must be standard, guard, boss, four, nowarden or all, not ${values.parties}.`,
+  );
 }
 
 const entry = fileURLToPath(new URL('../test/support/run-sim.ts', import.meta.url));
@@ -135,7 +158,19 @@ print(
 for (const party of parties) {
   const jobs = sim.parseParty(party);
   const started = performance.now();
+  // Hits on the bearer by kind: count, damage, and hits with no merc within 2 tiles
+  const tally = new Map<string, { n: number; damage: number; open: number }>();
+  const hits = values.hits
+    ? (kind: string, damage: number, nearest: number | null): void => {
+        const row = tally.get(kind) ?? { n: 0, damage: 0, open: 0 };
+        row.n++;
+        row.damage += damage;
+        row.open += nearest === null || nearest > 2 ? 1 : 0;
+        tally.set(kind, row);
+      }
+    : undefined;
   const report = sim.runSet(jobs, seeds, phases, {
+    hits,
     rating: rating as Rating,
     pick,
     levers,
@@ -144,5 +179,13 @@ for (const party of parties) {
     losses: values.trace ? print : undefined,
   });
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
+  if (hits) {
+    print(
+      'Hits on the bearer, first tries (kind: hits, damage, hits with no merc within 2 tiles):',
+    );
+    for (const [kind, row] of [...tally].sort((a, b) => b[1].damage - a[1].damage)) {
+      print(`  ${kind}: ${row.n}, ${Math.round(row.damage)}, ${row.open}`);
+    }
+  }
   print(`${sim.formatReport(jobs.join(', '), report)}\n(${seconds} s)\n`);
 }

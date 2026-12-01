@@ -1,7 +1,7 @@
 ---
 id: fit-parties
 title: Can a party without a Warden win? Fit the bearer's protection
-status: todo
+status: done
 priority: must
 type: spike
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: true
 added: 2026-12-02
-spent:
+spent: 332578
 owns:
   - docs/roadmaps/writbearer/nodes/fit-parties/
 shared:

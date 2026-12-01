@@ -1,0 +1,25 @@
+$ node tools/run-sim.ts --seeds 16 --pick focus --rating 0 --trace --party vanguard,warden,ranger,cleric
+Run sim: 16 seeds, 3 phases of 5 areas, ending at the Creditor, rating 0, focus picks, threat 1
+
+### vanguard, warden, ranger, cleric
+
+16 runs, 16 won (16 on the first try, 0 by a replay under other choices). Ends: bearer died 0, party died 0, boss outlasted 0.
+
+| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation | Wages due |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 100% | 100% | 100% | 9.0 | 21.1 | 0.38 | 74% | 525 | - | - |
+| 2 | 100% | 100% | 100% | 19.0 | 26.9 | 0.63 | 59% | 516 | 1288 | 600 |
+| 3 | 100% | 100% | 100% | 29.0 | 32.2 | 0.00 | 69% | 613 | 2950 | 1000 |
+
+Creditor: reached 100%, beaten 100% (16 of 16 that reached it). At the seal: merc level 29.0, mercs up 4.0, lives left 32.2, falls 1.0, fight 94 s.
+
+Replay: 0 seeds lost on the first try; 0 won by a variation, 0 unbeatable (every variation lost). Winning choices: none. A win by a variation can be combat luck: another choice only changes how the fights run. A seed lost under all 8 variations is the strong signal.
+Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Waystations or menus): 27.6 min over every run, 27.6 min over runs reaching the last boss. The target is 45 to 60 minutes of play.
+Unbeatable seeds (failed area, phase:area): none.
+Labyrinth share: 0% of the areas played.
+Capped areas (sim faults, the party could not finish them within the cap): 0.
+
+Objectives played/at cap/skipped: hunt 66/0/0, vault 35/0/0, horde 39/0/0, escort 23/0/0, boss 48/0/0, silence 14/0/0, ritual 10/0/0, collapse 5/0/0
+Lost at phase:objective: none
+(173.0 s)
+

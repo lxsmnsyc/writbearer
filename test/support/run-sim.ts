@@ -74,6 +74,7 @@ import {
   type AreaPlan,
   type Stage,
   areaBudget,
+  floorOf,
   generateStage,
   generateTomb,
 } from '../../src/gen/stage';
@@ -94,7 +95,7 @@ import { areaDrained, closeArea, takeKillShare } from '../../src/game/spawn-step
 import { fellTurned } from '../../src/sim/control';
 import Sim, { TICK } from '../../src/sim/sim';
 import { restoreAll } from '../../src/sim/strip';
-import { Rank, Side } from '../../src/sim/types';
+import { DamageFlags, DamagePriority, Rank, Side } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 import dodge from './dodge';
 
@@ -126,6 +127,9 @@ export interface RunOptions {
   notes?: (what: 'town') => void;
   // Gets the trace of a lost run, as a block of lines
   losses?: (block: string) => void;
+  // Told of every hit on the bearer in the first try: the attacker's kind,
+  // the damage, and how far off the nearest living merc stood
+  hits?: (kind: string, damage: number, nearest: number | null) => void;
   // Sim-only overrides, none of them a game number
   levers?: Levers;
 }
@@ -583,6 +587,35 @@ function shoutOrders(sim: Sim): void {
   }
 }
 
+// The bearer leaves a warning by the shortest open way, and leaves a
+// monster's burning ground too
+const SHORTEST = { shortest: true };
+
+// How far ahead of a Collapse's falling edge the bearer keeps, in tiles: the
+// edge takes a tile every 2 seconds, and a player sees it coming
+const COLLAPSE_MARGIN = 3;
+
+// A spot moved onto the floor a Collapse leaves standing, this margin clear
+// of its edge. Any other area leaves the spot as it is.
+function keepAhead(stage: Stage, at: { x: number; z: number }): { x: number; z: number } {
+  const c = stage.collapse;
+  if (!c) {
+    return at;
+  }
+  const r = floorOf(stage);
+  const out = { x: at.x, z: at.z };
+  if (c.dir.x > 0) {
+    out.x = Math.max(out.x, r.x0 + COLLAPSE_MARGIN);
+  } else if (c.dir.x < 0) {
+    out.x = Math.min(out.x, r.x1 - COLLAPSE_MARGIN);
+  } else if (c.dir.z > 0) {
+    out.z = Math.max(out.z, r.z0 + COLLAPSE_MARGIN);
+  } else {
+    out.z = Math.min(out.z, r.z1 - COLLAPSE_MARGIN);
+  }
+  return out;
+}
+
 // Steers the bearer for a tick. While a monster is up, the bearer stands
 // behind the mercs, on the far side of them from the monsters and near
 // enough that they guard it. Otherwise it walks to the goal, with the mercs
@@ -596,6 +629,10 @@ function steer(
   push = false,
 ): void {
   const bearer = sim.bearer!;
+  // In a Collapse the bearer keeps ahead of the falling edge, wherever it goes
+  function go(at: { x: number; z: number }): void {
+    dodge(sim, bearer, keepAhead(stage, at), SHORTEST);
+  }
   const mercs = sim.living(Side.Party).filter((m) => m !== bearer);
   const up = sim.living(Side.Monster).filter((m) => m.aware && !m.still);
   const foe = up.sort((a, b) => a.distanceTo(bearer) - b.distanceTo(bearer)).at(0);
@@ -627,7 +664,7 @@ function steer(
       }
     }
     if (best) {
-      dodge(sim, bearer, best);
+      go(best);
       return;
     }
   }
@@ -636,7 +673,7 @@ function steer(
   // meet whatever waits there. The flee above still applies.
   if (push) {
     const at = goal ?? foe;
-    dodge(sim, bearer, at ? { x: at.x, z: at.z } : { x: bearer.x, z: bearer.z });
+    go(at ? { x: at.x, z: at.z } : { x: bearer.x, z: bearer.z });
     return;
   }
   if (foe && mercs.length > 0 && foe.distanceTo(bearer) < GUARD_RANGE) {
@@ -651,7 +688,7 @@ function steer(
       near = Math.min(near, m.distanceTo(bearer));
     }
     const reach = near > choice.stray ? 0.5 : choice.behind;
-    dodge(sim, bearer, { x: cx + (dx / d) * reach, z: cz + (dz / d) * reach });
+    go({ x: cx + (dx / d) * reach, z: cz + (dz / d) * reach });
     return;
   }
   const party = sim.living(Side.Party);
@@ -664,11 +701,11 @@ function steer(
   if (max > 0 && hp / max < HURT_BELOW) {
     const blossom = nearestBlossom(stage, bearer);
     if (blossom) {
-      dodge(sim, bearer, blossom);
+      go(blossom);
       return;
     }
   }
-  dodge(sim, bearer, goal ?? { x: bearer.x, z: bearer.z });
+  go(goal ?? { x: bearer.x, z: bearer.z });
 }
 
 // A mini-boss for a fight, as the game picks one: always in an Elite fight,
@@ -750,7 +787,7 @@ function playFinal(
   const tomb = stage.tomb!;
   let t = 0;
   for (; t < TOMB_WALK_CAP && bearer.distanceTo(tomb) > TOMB_REACH; t += TICK) {
-    dodge(sim, bearer, tomb);
+    dodge(sim, bearer, tomb, SHORTEST);
     sim.tick();
   }
   const r = reveal(sim, bearer, souls);
@@ -1110,6 +1147,28 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
   let labyrinthGold: LabyrinthGold | null = null;
   // The last unit of the party to fall, for the loss trace
   const fall: { last: Fall | null } = { last: null };
+  const { hits } = options;
+  if (hits && choice === BASE) {
+    sim.on(SimEvents.UnitDamage, DamagePriority.Post, (e) => {
+      if (e.target !== bearer || e.value <= 0) {
+        return;
+      }
+      let nearest: number | null = null;
+      for (const m of mercs) {
+        if (m.alive) {
+          nearest = Math.min(nearest ?? Infinity, m.distanceTo(bearer));
+        }
+      }
+      // An area hit is told apart from a blow, and one that burns or bleeds from both
+      let kind = e.source === bearer ? 'ground' : e.source.kind;
+      if (e.flags & DamageFlags.DoT) {
+        kind += ' (over time)';
+      } else if (e.flags & DamageFlags.AoE) {
+        kind += ' (area)';
+      }
+      hits(kind, e.value, nearest);
+    });
+  }
   // A kill's share of a level to every living merc, as the game does
   sim.on(SimEvents.UnitDies, EventPriority.Post, (e) => {
     const dead = e.source;
@@ -1328,7 +1387,7 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
         if (adds) {
           steer(sim, stage, home, active());
         } else {
-          dodge(sim, bearer, home);
+          dodge(sim, bearer, home, SHORTEST);
         }
         wakeBoss(sim, boss);
       } else {
@@ -1857,6 +1916,7 @@ export interface SetOptions {
   replay?: boolean;
   trace?: (line: string) => void;
   losses?: (block: string) => void;
+  hits?: RunOptions['hits'];
 }
 
 /** Runs a set of seeds and reports them. Seeds are `S1`, `S2` and on. */

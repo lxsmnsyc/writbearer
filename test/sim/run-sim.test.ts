@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BASE_BY_ID } from '../../src/content/items';
-import { spawnBearer, spawnMerc } from '../../src/content/roster';
+import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { Pack } from '../../src/game/inventory';
 import { potionStack, rollGold } from '../../src/gen/loot';
 import type { MapNode } from '../../src/gen/graph';
@@ -8,6 +8,10 @@ import { areaBudget } from '../../src/gen/stage';
 import RNG from '../../src/core/rng';
 import { legendariesOf } from '../../src/sim/builds';
 import Sim from '../../src/sim/sim';
+import { warn } from '../../src/sim/warning';
+import { setZone } from '../../src/sim/zone';
+import { Element, Side } from '../../src/sim/types';
+import dodge from '../support/dodge';
 import {
   VARIATIONS,
   chooseRoad,
@@ -163,8 +167,9 @@ describe('the run sim', () => {
   });
 
   it('plays the three phases and the tomb, with lives, at the standard party', () => {
-    // Seed S16 clears every area it plays and meets the Creditor
-    const run = simulateRun({ seed: 'S16', party: [...STANDARD], phases: 3, replay: false });
+    // Seed S2 clears every area it plays and meets the Creditor (S16 until
+    // fit-parties changed how the bearer leaves a warning)
+    const run = simulateRun({ seed: 'S2', party: [...STANDARD], phases: 3, replay: false });
     expect(run.phases).toHaveLength(3);
     expect(run.phases[2].bossId).toBe('creditor');
     expect(run.phases[2].reachedBoss).toBe(true);
@@ -194,9 +199,10 @@ describe('the run sim', () => {
   }, 180000);
 
   it('replays a lost seed and reports the choice that won it', () => {
-    const lost = simulateRun({ seed: 'S2', party: [...STANDARD], phases: 3, replay: false });
+    // Seed S5 (S2 until fit-parties changed how the bearer leaves a warning)
+    const lost = simulateRun({ seed: 'S5', party: [...STANDARD], phases: 3, replay: false });
     expect(lost.won).toBe(false);
-    const run = simulateRun({ seed: 'S2', party: [...STANDARD], phases: 3 });
+    const run = simulateRun({ seed: 'S5', party: [...STANDARD], phases: 3 });
     expect(run.replay).not.toBeNull();
     expect(run.firstTry).toBe(false);
     expect(run.won).toBe(true);
@@ -289,4 +295,62 @@ describe('the run sim', () => {
     });
     expect(run.end).not.toBe('bearer');
   }, 120000);
+
+  // fit-parties: the bearer ran back across a warning's middle toward where
+  // it wanted to stand, and a Rift Vulture's dive hit it 4 times in 4
+  it('runs out of a circle the short way, even when it wants to stand across it', () => {
+    const sim = new Sim(1);
+    sim.setFloor(40, 40);
+    const bearer = spawnBearer(sim, 20, 20.5);
+    warn(sim, {
+      x: 20,
+      z: 20,
+      shape: { kind: 'circle', r: 2 },
+      windup: 1.2,
+      spare: Side.Monster,
+      source: null,
+      strike: () => undefined,
+    });
+    // It wants to stand 10 tiles past the circle's far side
+    dodge(sim, bearer, { x: 20, z: 10 }, { shortest: true });
+    const to = bearer.order!;
+    expect(Math.hypot(to.x - 20, to.z - 20)).toBeGreaterThan(2);
+    // Out through the near side: 1.5 tiles to the edge, then a little past
+    expect(Math.hypot(to.x - bearer.x, to.z - bearer.z)).toBeLessThan(2.6);
+    expect(to.z).toBeGreaterThan(20);
+  });
+
+  it('steps sideways out of a line, not along it', () => {
+    const sim = new Sim(1);
+    sim.setFloor(40, 40);
+    const bearer = spawnBearer(sim, 20, 20);
+    warn(sim, {
+      x: 20,
+      z: 10,
+      shape: { kind: 'line', x2: 20, z2: 30, width: 1.8 },
+      windup: 1.2,
+      spare: Side.Monster,
+      source: null,
+      strike: () => undefined,
+    });
+    dodge(sim, bearer, { x: 20, z: 35 }, { shortest: true });
+    const to = bearer.order!;
+    expect(Math.abs(to.x - 20)).toBeGreaterThan(0.9);
+    expect(Math.abs(to.z - 20)).toBeLessThan(1);
+  });
+
+  it("steps out of a monster's burning ground, and not out of the party's own", () => {
+    const sim = new Sim(1);
+    sim.setFloor(40, 40);
+    const bearer = spawnBearer(sim, 20, 20);
+    const cleric = spawnMerc(sim, 'cleric', 1, 22, 20);
+    const ground = { x: 20, z: 20, r: 2, life: 5, element: Element.Fire, pulse: () => undefined };
+    setZone(sim, { ...ground, kind: 'ownFire', owner: cleric });
+    dodge(sim, bearer, { x: 20, z: 20 }, { shortest: true });
+    expect(bearer.order).toBeNull();
+    setZone(sim, { ...ground, kind: 'slagFire', owner: spawnMonster(sim, 'kilnBrute', 30, 30) });
+    dodge(sim, bearer, { x: 20, z: 20 }, { shortest: true });
+    const to = bearer.order!;
+    expect(Math.hypot(to.x - 20, to.z - 20)).toBeGreaterThan(2);
+  });
 });
