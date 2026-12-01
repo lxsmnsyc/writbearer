@@ -168,7 +168,8 @@ export default class GameState {
   // This layer's map, the area the party is in (null at a Waystation) and
   // the areas it has crossed
   map: LayerMap = { columns: [], start: { x: 0, y: 0 } };
-  node: { column: number; row: number } | null = null;
+  // The area the party is in. `inEvent`: it is in the Event after that area.
+  node: { column: number; row: number; inEvent?: boolean } | null = null;
   path: { column: number; row: number }[] = [];
   mapOpen = false;
   // Whether the party has rested at this area's Camp

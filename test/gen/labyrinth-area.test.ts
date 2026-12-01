@@ -12,7 +12,7 @@ const SEEDS = Array.from({ length: 1000 }, (_, i) => i + 1);
 const PHASES = [0, 1, 2];
 
 function layMap(rng: RNG, phase: number): LayerMap {
-  return generateLayerMap(rng, phase === 0 ? 1 : 2, phase < 2, phase, phase === 2);
+  return generateLayerMap(rng, phase === 0 ? 1 : 2, phase, phase === 2);
 }
 
 // The map of a seed and phase, rolled as the game rolls it
@@ -181,8 +181,8 @@ describe('Labyrinth areas on the map', () => {
         }
       }
     }
-    // Measured: the share of paths that meet a pair in every Labyrinth column of their phase
-    expect(met / paths).toBeGreaterThan(0.9);
+    // Camps, Towns and Events are not areas, so every column holds a pair on every path
+    expect(met).toBe(paths);
   });
 
   it('keeps the map as it was, apart from the Labyrinths, the roads and the fights added', () => {
@@ -232,8 +232,8 @@ describe('Labyrinth areas on the map', () => {
   });
 
   it('rejects a save of the version before, whose maps hold no Labyrinth', () => {
-    expect(SAVE_VERSION).toBe(6);
-    expect(isSave({ version: 4 })).toBe(false);
+    expect(SAVE_VERSION).toBe(7);
+    expect(isSave({ version: SAVE_VERSION - 1 })).toBe(false);
     expect(isSave({ version: SAVE_VERSION })).toBe(true);
   });
 

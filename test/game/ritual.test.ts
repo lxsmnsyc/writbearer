@@ -16,7 +16,7 @@ const ritual = (seed: number, index = 18): Stage =>
 describe('a Ritual', () => {
   it('is rolled from the Undercroft down, and never above', () => {
     const rolled = (depth: number): boolean =>
-      Array.from({ length: 30 }, (_, seed) => generateLayerMap(new RNG(seed + 1), 2, false, depth))
+      Array.from({ length: 30 }, (_, seed) => generateLayerMap(new RNG(seed + 1), 2, depth))
         .flatMap((m) => m.columns.flat())
         .some((n) => n.objective === 'ritual');
     expect(rolled(0)).toBe(false);

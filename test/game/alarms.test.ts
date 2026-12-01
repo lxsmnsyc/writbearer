@@ -36,7 +36,7 @@ const kill = (u: Unit): void => {
 describe('a Silence', () => {
   it('is rolled on the Rift Road only', () => {
     const rolled = (depth: number): boolean =>
-      Array.from({ length: 40 }, (_, seed) => generateLayerMap(new RNG(seed + 1), 2, false, depth))
+      Array.from({ length: 40 }, (_, seed) => generateLayerMap(new RNG(seed + 1), 2, depth))
         .flatMap((m) => m.columns.flat())
         .some((n) => n.objective === 'silence');
     expect([0, 1, 2, 3].map(rolled)).toEqual([false, true, false, false]);
@@ -85,7 +85,7 @@ describe('the Alarmed mutator', () => {
     expect(s.posts).toHaveLength(2);
     expect(s.packs.slice(1).every((p) => p.kinds.includes('hornBearer'))).toBe(true);
     for (let seed = 1; seed <= 40; seed++) {
-      for (const node of generateLayerMap(new RNG(seed), 2, false, 3).columns.flat()) {
+      for (const node of generateLayerMap(new RNG(seed), 2, 3).columns.flat()) {
         if (node.mutators?.includes('alarmed')) {
           expect(['hunt', 'escort', 'vault', 'collapse']).toContain(node.objective);
         }

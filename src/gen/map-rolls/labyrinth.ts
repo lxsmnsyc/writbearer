@@ -136,27 +136,12 @@ function addFightAfter(
 }
 
 // With no two fights side by side, a Fight area is added beside the room that
-// turns: a plain Fight area, else an Elite area, else an Event, which the map
-// still lays and event-nodes removes. Null where none can turn or none fits.
+// turns: a plain Fight area, else an Elite area. Null where none can turn or none fits.
 function pairWithAddedFight(rng: RNG, map: LayerMap, column: number, phase: number): Pair | null {
   const nodes = map.columns[column];
-  const events = [...nodes.entries()].filter(([, n]) => n.kind === 'event').map(([row]) => row);
-  // An Event beside a fight turns and pairs with it, with nothing added
-  const beside = events.filter((row) => isFight(nodes[row - 1]) || isFight(nodes[row + 1]));
-  if (beside.length > 0) {
-    const labyrinth = beside[rng.int(0, beside.length - 1)];
-    return {
-      column,
-      labyrinth,
-      fight: isFight(nodes[labyrinth - 1]) ? labyrinth - 1 : labyrinth + 1,
-    };
-  }
   let rows = rowsOf(nodes, 'combat');
   if (rows.length === 0) {
     rows = rowsOf(nodes, 'elite');
-  }
-  if (rows.length === 0) {
-    rows = events;
   }
   if (rows.length === 0) {
     return null;
@@ -195,9 +180,8 @@ function joinRoads(map: LayerMap, pair: Pair): void {
  * plain, or both Elite). The Labyrinth drops its objective, challenge and
  * mutators and keeps the road reward. It gets its encounter, and so its look,
  * from the encounter roll that follows. A column with no two fights in
- * neighbouring rows, which the Camps, Events and Towns of the map still make,
- * gets a plain Fight area added beside a room that can turn (`addFightAfter`):
- * a Fight, Elite or Event area. With none to turn, or no room for one more, it
+ * neighbouring rows gets a plain Fight area added beside a room that can turn
+ * (`addFightAfter`): a Fight or Elite area. With no room for one more, it
  * gets none.
  */
 export function markLabyrinths(rng: RNG, map: LayerMap, phase: number): Pair[] {
@@ -242,7 +226,26 @@ export function markLabyrinths(rng: RNG, map: LayerMap, phase: number): Pair[] {
   return marked;
 }
 
+// The marks add roads, which can join two Elites that the map laid apart: the
+// one in the later column turns into a plain Fight area.
+function separateElites(map: LayerMap): void {
+  for (const [c, column] of map.columns.entries()) {
+    for (const node of column) {
+      if (node.kind !== 'elite') {
+        continue;
+      }
+      for (const row of node.next) {
+        const next = map.columns[c + 1][row];
+        if (next.kind === 'elite') {
+          next.kind = 'combat';
+        }
+      }
+    }
+  }
+}
+
 /** The map roll: the Labyrinth marks, before the encounter roll that gives them their look. */
 export default function rollLabyrinth(rng: RNG, map: LayerMap, ctx: MapRollContext): void {
   markLabyrinths(rng, map, ctx.phase);
+  separateElites(map);
 }

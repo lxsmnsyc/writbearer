@@ -3,7 +3,7 @@ import type { EncounterId } from '../encounters/types';
 import type { MiniBossId } from '../../content/minibosses';
 import type { MonsterKind } from '../../content/roster';
 import type { Rect, Spot } from '../../sim/nav';
-import type { Mutator, NodeKind, RunKind } from '../graph';
+import type { EventKind, Mutator, NodeKind, RunKind } from '../graph';
 import type { Plan } from '../fields';
 import type { BossCard } from './bosses';
 import type { Collapse } from './collapse';
@@ -27,7 +27,7 @@ export interface Ledge {
 
 /** What an area is, and where each of its exits leads, north first. */
 export interface AreaPlan {
-  kind: NodeKind | 'waystation' | 'tomb' | 'guild';
+  kind: NodeKind | EventKind | 'waystation' | 'tomb' | 'guild';
   ahead: Ahead[];
   // An Event's scenery, laid round where it happens
   scene?: readonly PropKind[];

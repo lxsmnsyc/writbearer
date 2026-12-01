@@ -1,12 +1,12 @@
 // Exits, the roads to them, and the signposts' fights ahead.
 import type { Spot } from '../../sim/nav';
-import type { MapNode, Mutator, NodeKind, Objective, Reward } from '../graph';
+import type { EventKind, MapNode, Mutator, NodeKind, Objective, Reward } from '../graph';
 import type { Add } from './props';
 import { distanceToSegment } from './reach';
 import type { Stage } from './types';
 
-/** Where an area's exit leads: an area of the layer's map, or down. */
-export type Ahead = NodeKind | 'down';
+/** Where an area's exit leads: an area of the layer's map, the Event after it, or down. */
+export type Ahead = NodeKind | EventKind | 'down';
 
 /** Which edge of an area an exit leaves by, as the area is laid out: ahead, left or right. */
 export type ExitSide = 'east' | 'north' | 'south';

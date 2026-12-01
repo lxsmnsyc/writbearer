@@ -250,7 +250,6 @@ export const ICONS = {
   vault: GiLockedChest,
   ritual: GiPentagramRose,
   collapse: GiFallingRocks,
-  ambush: GiCampfire,
   silence: GiHuntingHorn,
   compendium: GiOpenBook,
   points: GiUpgrade,

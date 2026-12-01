@@ -5,6 +5,7 @@ import type RNG from '../../core/rng';
 import { type LayerMap, settleRewards } from '../graph';
 import rollAreaEffects from './effects';
 import rollEncounters from './encounters';
+import rollEvents from './events';
 import rollLabyrinth from './labyrinth';
 import addRatingElite from './rating-elite';
 
@@ -24,6 +25,8 @@ export const MAP_ROLLS: readonly MapRoll[] = [
   rollLabyrinth,
   // encounter-roll
   rollEncounters,
+  // event-nodes. Before the rating's rolls, so a seed's Events are the same at every rating.
+  rollEvents,
   // rating-gen
   addRatingElite,
   // area-effects

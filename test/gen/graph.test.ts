@@ -9,13 +9,12 @@ import { sidesToward } from '../../src/game/game';
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
 
 describe('a layer map', () => {
-  it('has a column per area, ending at the boss, with a Camp just before', () => {
+  it('has a column per area, ending at the boss', () => {
     for (const seed of SEEDS) {
       const { columns } = generateLayerMap(new RNG(seed));
       expect(columns).toHaveLength(AREAS_PER_LAYER);
       expect(columns[0]).toHaveLength(2);
       expect(columns.at(-1)!.map((n) => n.kind)).toEqual(['boss']);
-      expect(columns.at(-2)!.some((n) => n.kind === 'camp')).toBe(true);
     }
   });
 
@@ -23,13 +22,7 @@ describe('a layer map', () => {
     for (const seed of SEEDS) {
       for (const depth of [0, 1, 2]) {
         const tomb = depth === 2;
-        const { columns } = generateLayerMap(
-          new RNG(seed),
-          depth === 0 ? 1 : 2,
-          depth < 2,
-          depth,
-          tomb,
-        );
+        const { columns } = generateLayerMap(new RNG(seed), depth === 0 ? 1 : 2, depth, tomb);
         // The tomb is the fifth area of its phase, below the last column
         expect(columns).toHaveLength(tomb ? AREAS_PER_LAYER - 1 : AREAS_PER_LAYER);
         expect(columns[0]).toHaveLength(depth === 0 ? 1 : 2);
@@ -73,14 +66,14 @@ describe('a layer map', () => {
     }
   });
 
-  it('never joins two Camps, two Elites or two Events by a road', () => {
+  it('never joins two Elites by a road', () => {
     for (const seed of SEEDS) {
       const { columns } = generateLayerMap(new RNG(seed));
       columns.forEach((column, c) => {
         for (const node of column) {
           for (const j of node.next) {
             const next = columns[c + 1][j];
-            if (node.kind === 'camp' || node.kind === 'elite' || node.kind === 'event') {
+            if (node.kind === 'elite') {
               expect(next.kind).not.toBe(node.kind);
             }
           }
@@ -199,7 +192,7 @@ describe('biome', () => {
 describe('rewards on the map', () => {
   it('are on every fight, and no two roads from one fork pay the same', () => {
     for (const seed of SEEDS) {
-      const { columns } = generateLayerMap(new RNG(seed), 2, true);
+      const { columns } = generateLayerMap(new RNG(seed), 2);
       for (const column of columns) {
         for (const node of column) {
           expect(node.reward !== undefined).toBe(node.objective !== undefined);

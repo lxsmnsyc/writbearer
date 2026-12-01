@@ -43,7 +43,13 @@ import { spawnBearer, spawnMerc } from '../../src/content/roster';
 import ObjectiveRun from '../../src/game/objective';
 import { bossGives, clearTier } from '../../src/game/offers';
 import { START_LEVEL, carryParty, enterStage, wakeBoss } from '../../src/game/stage';
-import { type LayerMap, type MapNode, type RunKind, generateLayerMap } from '../../src/gen/graph';
+import {
+  type EventKind,
+  type LayerMap,
+  type MapNode,
+  type RunKind,
+  generateLayerMap,
+} from '../../src/gen/graph';
 import { AREAS_PER_LAYER, LAYERS, TOMB_PHASE, itemLevel, typicalLevel } from '../../src/gen/layers';
 import { MAP_ROLLS } from '../../src/gen/map-rolls';
 import {
@@ -119,7 +125,6 @@ export interface Levers {
 // down to the tomb, one column short of a full phase (TOMB_SHORT, src/gen/graph.ts).
 const TOMB_COLUMNS = AREAS_PER_LAYER - 1;
 // Towns stand in the first phases only (TOWN_LAYERS, src/game/game/route.ts:21)
-const TOWN_PHASES = 2;
 
 /**
  * The tomb's stage index: 14 after the 3 phases of the story, as the game has
@@ -331,8 +336,6 @@ function goalOf(sim: Sim, stage: Stage, objective: RunKind): { x: number; z: num
         return stage.vault.door;
       }
       return nearest([...sim.units].filter((u) => u.bearsKey && u.alive)) ?? middle;
-    case 'ambush':
-      return stage.rest ?? middle;
     case 'horde':
       return middle;
     default:
@@ -458,7 +461,7 @@ function pickMiniBoss(
   met: Set<MiniBossId>,
 ): MiniBossId | undefined {
   const o = plan.objective;
-  if (!o || o === 'labyrinth' || o === 'ambush' || o === 'ritual') {
+  if (!o || o === 'labyrinth' || o === 'ritual') {
     return undefined;
   }
   const elite = plan.kind === 'elite';
@@ -863,7 +866,7 @@ export function simulateRun(options: RunOptions): RunResult {
     // tomb lies below it
     const inTomb = phase === TOMB_PHASE;
     const mapRng = streams.area(1, Stream.Map, phase);
-    const map = generateLayerMap(mapRng, phase === 0 ? 1 : 2, phase < TOWN_PHASES, phase, inTomb);
+    const map = generateLayerMap(mapRng, phase === 0 ? 1 : 2, phase, inTomb);
     for (const roll of MAP_ROLLS) {
       roll(mapRng, map, { phase, rating: 1 });
     }
@@ -895,27 +898,28 @@ export function simulateRun(options: RunOptions): RunResult {
         pickUpgrades(m, 'legendary', upgradeRng, mode);
       }
     }
+    // The Event the party meets on leaving an area
+    let owed: EventKind | undefined;
+    const meet = (event: EventKind | undefined): void => {
+      if (event === 'camp') {
+        // The living rest back to full health and mana. The dead stay dead.
+        mend(sim);
+        stockBelts(sim, bearer, pack, mercs);
+      } else if (event === 'town') {
+        visitTown(pack);
+        options.notes?.('town');
+        stockBelts(sim, bearer, pack, mercs);
+      }
+    };
     for (const [a, node] of path.entries()) {
       const col = columnOf(a, areas, map.columns.length);
       const index = indexOf(phase, col);
       if (levers.rest === true) {
         mend(sim);
       }
-      if (node.kind === 'camp') {
-        // The living rest back to full health and mana. The dead stay dead.
-        mend(sim);
-        stockBelts(sim, bearer, pack, mercs);
-        continue;
-      }
-      if (node.kind === 'town') {
-        visitTown(pack);
-        options.notes?.('town');
-        stockBelts(sim, bearer, pack, mercs);
-        continue;
-      }
-      if (node.kind === 'event') {
-        continue;
-      }
+      // The Event after the area before this one
+      meet(owed);
+      owed = node.event;
       const isBoss = node.kind === 'boss';
       if (isBoss) {
         result.reachedBoss = true;
@@ -1070,6 +1074,10 @@ export function simulateRun(options: RunOptions): RunResult {
       for (const m of living()) {
         pickUpgrades(m, clearTier(node.kind), upgradeRng, mode);
       }
+    }
+    // The Camp before the tomb
+    if (end === 'won') {
+      meet(owed);
     }
     // The story's last phase ends at the stair to the tomb
     if (inTomb && end === 'won') {

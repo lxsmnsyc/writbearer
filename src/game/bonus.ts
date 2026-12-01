@@ -20,7 +20,6 @@ export const SWIFT_TIME: Record<RunKind, number> = {
   vault: 150,
   ritual: 150,
   collapse: 90,
-  ambush: Infinity,
   silence: 150,
 };
 

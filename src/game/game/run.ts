@@ -103,6 +103,8 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
     });
   } else if (g.options.event) {
     goTo(g, columnAt(g), 0);
+    // The party stands in the Event after the area, so its exits are the area's
+    g.node = g.node && { ...g.node, inEvent: true };
     g.stage = buildStage(g, 'event');
   } else if (g.options.station) {
     g.stageIndex -= g.stageIndex % AREAS_PER_LAYER;

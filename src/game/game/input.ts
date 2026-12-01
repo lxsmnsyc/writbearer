@@ -147,7 +147,7 @@ export function mouseDown(g: GameState, e: MouseEvent): void {
       return;
     }
     const o = g.objective;
-    if (o && !o.done && !o.hidden()) {
+    if (o && !o.done) {
       g.say(`The way on opens once the ${OBJECTIVE_NAME[o.kind]} is done.`);
       return;
     }

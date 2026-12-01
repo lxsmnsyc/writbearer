@@ -12,7 +12,7 @@ const ELITE = [0, 0, 2, 2, 3, 3, 5, 5, 6];
 // The map of a seed and phase at a rating, rolled as the game rolls it
 function mapAt(seed: number, phase: number, rating: number): LayerMap {
   const rng = new RNG(seed);
-  const map = generateLayerMap(rng, phase === 0 ? 1 : 2, phase < 2, phase, phase === 2);
+  const map = generateLayerMap(rng, phase === 0 ? 1 : 2, phase, phase === 2);
   for (const roll of MAP_ROLLS) {
     roll(rng, map, { phase, rating });
   }
@@ -53,12 +53,15 @@ function kinds(map: LayerMap): string[] {
   return out;
 }
 
-// Checks the rooms the extra Elite turned, and that no road joins two Elites
+// Checks the rooms the extra Elite turned, and that the map laid no road between
+// two Elites. The extra Elite stands beside another only when no Fight area is clear.
 function checkTurned(base: LayerMap, high: LayerMap): void {
   for (const [c, nodes] of high.columns.entries()) {
     for (const [row, node] of nodes.entries()) {
-      for (const next of node.next) {
-        expect(node.kind === 'elite' && high.columns[c + 1][next].kind === 'elite').toBe(false);
+      for (const next of base.columns[c][row].next) {
+        const both =
+          base.columns[c][row].kind === 'elite' && base.columns[c + 1][next].kind === 'elite';
+        expect(both).toBe(false);
       }
       const was: MapNode = base.columns[c][row];
       if (node.kind === 'elite' && was.kind !== 'elite') {
@@ -93,23 +96,19 @@ function effectCounts(rating: number): { fight: Set<number>; elite: Set<number> 
 }
 
 describe('the extra Elite', () => {
-  // A map with no Fight area in columns 2 to 4 clear of an Elite gets none
-  it('adds one Elite at rating 3 to most maps, in columns 2 to 4, with no road between two Elites', () => {
+  it('adds one Elite at rating 3 to every map, in columns 2 to 4', () => {
     let added = 0;
     for (const seed of SEEDS) {
       for (const phase of PHASES) {
         const base = mapAt(seed, phase, 2);
         const high = mapAt(seed, phase, 3);
         const gain = countElites(high) - countElites(base);
-        expect([0, 1]).toContain(gain);
+        expect(gain).toBe(1);
         added += gain;
         checkTurned(base, high);
       }
     }
-    // TODO(event-nodes): 0.7 is lower than the old 0.8 because the Labyrinth marks take plain
-    // fights the Elite could have turned. Raise it when event-nodes removes the Camp, Town and
-    // Event areas, since the marks then add no fights and turn fewer areas.
-    expect(added).toBeGreaterThan(SEEDS.length * PHASES.length * 0.7);
+    expect(added).toBe(SEEDS.length * PHASES.length);
   });
 
   it('keeps every other area, kind and encounter as they were', () => {

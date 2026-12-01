@@ -1,7 +1,7 @@
 ---
 id: event-nodes
 title: "Events between columns, with Camp and Town as Event kinds"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 345000
 owns:
   - src/gen/map-rolls/events.ts
   - src/gen/stage/ambush.ts

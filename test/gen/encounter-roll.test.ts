@@ -26,7 +26,7 @@ const OPEN_BY_COLUMN = [
 
 // The map of a phase as route.ts rolls it: the last phase has no boss column
 const plain = (rng: RNG, phase: number): LayerMap =>
-  generateLayerMap(rng, phase === 0 ? 1 : 2, phase < 2, phase, phase === 2);
+  generateLayerMap(rng, phase === 0 ? 1 : 2, phase, phase === 2);
 
 function rolled(seed: number, phase: number, pools = ENCOUNTERS): LayerMap {
   const rng = new RNG(seed);
@@ -257,7 +257,7 @@ describe('the encounter roll', () => {
     }
     // The report is the assertion's message: it shows the counts when step 5 fires too often.
     expect(report.join('; ')).toBe(
-      'phase 1: step 5 fired in 0 of 1013 rooms, 0 of 220 maps; phase 2: step 5 fired in 0 of 1319 rooms, 0 of 220 maps; phase 3: step 5 fired in 0 of 1758 rooms, 0 of 220 maps',
+      'phase 1: step 5 fired in 0 of 1554 rooms, 0 of 220 maps; phase 2: step 5 fired in 0 of 1881 rooms, 0 of 220 maps; phase 3: step 5 fired in 0 of 1881 rooms, 0 of 220 maps',
     );
   });
 
@@ -347,7 +347,7 @@ describe('the encounter roll', () => {
 
   it('runs through MAP_ROLLS, whose later rolls change nothing yet', () => {
     const rng = new RNG(3);
-    const map = generateLayerMap(rng, 2, false, 2);
+    const map = generateLayerMap(rng, 2, 2);
     for (const roll of MAP_ROLLS) {
       roll(rng, map, { phase: 2, rating: 1 });
     }

@@ -16,7 +16,7 @@ describe('a Vault', () => {
   it('is rolled on every layer', () => {
     for (const depth of [0, 1, 2, 3]) {
       const rolled = Array.from({ length: 30 }, (_, seed) =>
-        generateLayerMap(new RNG(seed + 1), 2, false, depth),
+        generateLayerMap(new RNG(seed + 1), 2, depth),
       )
         .flatMap((m) => m.columns.flat())
         .some((n) => n.objective === 'vault');

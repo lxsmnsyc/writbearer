@@ -12,7 +12,7 @@ import type Unit from '../../src/sim/unit';
 // A phase's map, rolled as the run rolls it, without the boss
 function rolled(seed: number, depth: number): ReturnType<typeof generateLayerMap> {
   const rng = new RNG(seed);
-  const map = generateLayerMap(rng, depth === 0 ? 1 : 2, depth < 2, depth, depth === 2);
+  const map = generateLayerMap(rng, depth === 0 ? 1 : 2, depth, depth === 2);
   for (const roll of MAP_ROLLS) {
     roll(rng, map, { phase: depth, rating: 1 });
   }

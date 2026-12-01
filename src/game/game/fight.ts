@@ -42,9 +42,7 @@ export function objectiveStatus(g: GameState): {
   mutators: { name: string; text: string }[];
 } | null {
   const o = g.objective;
-  // An Ambush that has not sprung shows nothing: it is a Camp, as far as
-  // anyone can tell.
-  if (!o || o.hidden()) {
+  if (!o) {
     return null;
   }
   const elite = g.stage.kind === 'elite' ? 'Elite ' : '';
@@ -110,12 +108,7 @@ export function checkObjective(g: GameState): void {
   if (o && !o.done) {
     g.bonus?.tick(TICK);
   }
-  const hidden = o?.hidden() === true;
   const done = o?.update(g.sim, TICK, g.director) === true;
-  if (hidden && !o.hidden()) {
-    g.shake = Math.max(g.shake, 3);
-    g.say('It was no camp. They close in from every side!');
-  }
   // After a failed Escort the kills keep paying; the last one tops the party up.
   if (o?.failed && g.bearer.alive && areaDrained(g.stage)) {
     levelMercs(g);

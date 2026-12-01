@@ -12,7 +12,7 @@ describe('mutators on the map', () => {
   it('are on every Elite, two from the last layer, and none on ordinary fights in the first', () => {
     for (const seed of SEEDS) {
       for (const depth of [0, 1, 3]) {
-        for (const node of generateLayerMap(new RNG(seed), 2, true, depth).columns.flat()) {
+        for (const node of generateLayerMap(new RNG(seed), 2, depth).columns.flat()) {
           const n = node.mutators?.length ?? 0;
           if (node.kind === 'elite') {
             expect(n).toBe(depth >= 3 ? 2 : 1);

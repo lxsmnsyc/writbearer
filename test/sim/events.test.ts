@@ -11,6 +11,7 @@ import { spawnBearer, spawnMerc } from '../../src/content/roster';
 import RNG from '../../src/core/rng';
 import { Pack } from '../../src/game/inventory';
 import { generateLayerMap } from '../../src/gen/graph';
+import { placeEvents } from '../../src/gen/map-rolls/events';
 import { potionStack } from '../../src/gen/loot';
 import { generateStage } from '../../src/gen/stage';
 import type { Item } from '../../src/sim/item';
@@ -58,14 +59,15 @@ const choose = (play: EventPlay, label: string): string => {
 const monsters = (sim: Sim): Unit[] => sim.living(Side.Monster);
 
 describe('Events on the map', () => {
-  it('appear from the second column, on some layers’ maps', () => {
+  it('stand after areas of columns 1 to 3, on some phases’ maps', () => {
     let seen = 0;
     for (let seed = 1; seed <= 40; seed++) {
-      const { columns } = generateLayerMap(new RNG(seed));
-      expect(columns[0].some((n) => n.kind === 'event')).toBe(false);
-      seen += columns.flat().filter((n) => n.kind === 'event').length;
+      const map = generateLayerMap(new RNG(seed));
+      placeEvents(new RNG(seed), map, 0);
+      expect(map.columns.at(-1)!.some((n) => n.event !== undefined)).toBe(false);
+      seen += map.columns.flat().filter((n) => n.event === 'event').length;
     }
-    expect(seen).toBeGreaterThan(20);
+    expect(seen).toBeGreaterThan(5);
   });
 
   it('are small safe fields with the Event’s scenery round where it happens', () => {

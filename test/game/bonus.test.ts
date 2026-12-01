@@ -15,7 +15,7 @@ const AREA = { x0: 0, z0: 0, x1: 40, z1: 30 };
 describe('a bonus challenge', () => {
   it('is rolled for every fight, from those its objective allows', () => {
     for (let seed = 1; seed <= 30; seed++) {
-      for (const node of generateLayerMap(new RNG(seed), 2, true).columns.flat()) {
+      for (const node of generateLayerMap(new RNG(seed), 2).columns.flat()) {
         expect(node.challenge !== undefined).toBe(node.objective !== undefined);
         if (node.objective && node.challenge) {
           expect(CHALLENGES[node.objective]).toContain(node.challenge);

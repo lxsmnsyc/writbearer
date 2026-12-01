@@ -301,7 +301,7 @@ A Labyrinth area is its own map area, as a Trap room is in Aghanim's Labyrinth. 
 
 - **Pair:** in each Labyrinth column the Labyrinth area stands beside a fight area, in neighbouring rows, as Aghanim's two doors stand side by side. The two share their roads in: every road into one also enters the other. Every road into a Labyrinth column enters such a pair, so a path always meets the choice. Taking the fight does not force the Labyrinth, so the Labyrinth stays optional.
 - **Roads:** every area before the column, and the Waystation or Guild House, has an exit to both rooms of the pair. A room that had one exit on the plan gets a second. The second road may lead to a room that is not beside it on the plan. Such a road takes an edge no other road of the room uses.
-- **No fight to pair with:** the roll adds a fight area beside the Labyrinth, up to 3 rooms in the column, or turns an Event beside a fight. It never turns a Camp or a Town, and a column of only those gets no Labyrinth until Camps and Towns are Events and leave the areas.
+- **No fight to pair with:** the roll adds a fight area beside the Labyrinth, up to 3 rooms in the column. Camps, Towns and Events are not areas, so a column of two or more areas always holds two fights in neighbouring rows.
 - **Draw order:** the Labyrinth marks draw from the `map` stream before the encounter roll, because they add roads and the encounter roll must read every road into a room. The draws of the layer map do not move. The encounter roll gives the Labyrinth its encounter by steps 1 to 4.
 
 ### Reward
@@ -327,6 +327,7 @@ An Event follows Aghanim's event rooms. It stands between two columns, and the p
 
 - **One exit:** the area before an Event has exactly 1 exit, to the Event. It shows no road choice of its own.
 - **The Event holds the choice:** the exits the area would have shown are shown by the Event, after the party finishes it.
+- **Where it belongs:** the Event belongs to the area before it (`MapNode.event`) and the map draws it as a small room between the two columns, on the roads that leave that area.
 - **No column, no level:** an Event is not an area. It replaces no fight and gives no level.
 - **Signpost:** the area's signpost shows an Event symbol and no branches, so the player knows a choice follows.
 - **Labyrinth guarantee:** an Event keeps [the rule above](#the-map-guarantees-a-way-in). When it leads into a Labyrinth column, one of its exits is a Labyrinth area and another is a fight.
@@ -356,7 +357,8 @@ An Event follows Aghanim's event rooms. It stands between two columns, and the p
 - **Total:** a path meets 2.4 random Events on average, and 3.4 Events with phase 3's Camp. 6% of runs meet no random Event, so they meet only that Camp.
 - **Per phase:** 58% of phase 1 paths meet at least 1 random Event, 66% of phase 2 paths and 58% of phase 3 paths.
 - **Camps and Towns among them:** by the weights, a random Event is a Camp or a Town 36% of the time in phase 1 and 33% in phase 2. In phase 3 it is a Camp 25% of the time.
-- **Draw order:** the chance rolls after the Labyrinth marks, from the `map` stream. Old seeds keep their maps.
+- **Draw order:** the chance rolls in `MAP_ROLLS` after the Labyrinth marks and the encounter roll, and before the rating's Elite and the area effects, from the `map` stream, so a seed's Events are the same at every rating. `generateLayerMap` no longer draws for Camps, Events and Towns, so every seed's map changes.
+- **In the code:** an Event is `MapNode.event` (`camp`, `event` or `town`) on the area before it, and the party's place is `node.inEvent` while it is in the Event. The area's exits are `next` and are shown by the Event.
 
 ### The Camp before the tomb
 

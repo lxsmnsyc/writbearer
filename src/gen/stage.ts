@@ -1,6 +1,5 @@
 import type RNG from '../core/rng';
 import { layerIndexOf, leadsDown } from './layers';
-import generateAmbush from './stage/ambush';
 import generateArena from './stage/arena';
 import { withFightsAhead } from './stage/exits';
 import { generateField } from './stage/field';
@@ -67,9 +66,6 @@ function buildArea(rng: RNG, index: number, plan: AreaPlan): Stage {
   }
   if (plan.kind === 'event') {
     return generateEvent(rng, index, plan.ahead, plan.scene ?? [], biome, plan.sides);
-  }
-  if (plan.objective === 'ambush') {
-    return generateAmbush(rng, index, plan, biome);
   }
   if (plan.kind === 'labyrinth') {
     return generateMaze(rng, index, plan, biome);

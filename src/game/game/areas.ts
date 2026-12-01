@@ -28,6 +28,7 @@ import {
   aheadOf,
   biome,
   buildStage,
+  eventAhead,
   fightsAhead,
   goTo,
   here,
@@ -51,7 +52,7 @@ const COLLAPSE_WAIT = 4;
 export const COLLAPSE_FADE = 1.5;
 // The objectives where the party holds its ground, so the director's lulls
 // are short
-const HOLDING: ReadonlySet<RunKind> = new Set(['horde', 'ritual', 'ambush']);
+const HOLDING: ReadonlySet<RunKind> = new Set(['horde', 'ritual']);
 // A rectangle a tile in from each edge, so crossing means being well inside
 const inner = (r: Rect): Rect => ({ x0: r.x0 + 1, z0: r.z0 + 1, x1: r.x1 - 1, z1: r.z1 - 1 });
 // Names joined for a notice: "Odo", "Odo and Maren".
@@ -141,7 +142,12 @@ function joinArea(g: GameState, exit: number): void {
     goTo(g, 0, exit);
   } else {
     const node = here(g);
-    goTo(g, (g.node?.column ?? -1) + 1, node?.next[exit] ?? 0);
+    if (g.node && eventAhead(g, node)) {
+      // The one road leads to the Event after this area: no column, no level.
+      g.node = { ...g.node, inEvent: true };
+    } else {
+      goTo(g, (g.node?.column ?? -1) + 1, node?.next[exit] ?? 0);
+    }
   }
   // Anything still behind is gone first: only two areas stand at once.
   collapse(g);

@@ -30,19 +30,27 @@ function nearElite(map: LayerMap, column: number, row: number): boolean {
   return false;
 }
 
-// The Fight areas that may turn into the extra Elite
+// The Fight areas that may turn into the extra Elite: those clear of an Elite,
+// or with none clear, any Fight area of the columns
 function candidates(map: LayerMap): Room[] {
-  const rooms: Room[] = [];
-  // The column before a boss keeps its Camp and takes no Elite
-  const ends = map.columns.at(-1)![0].kind === 'boss' ? LAST_COLUMN - 1 : LAST_COLUMN;
-  for (let column = FIRST_COLUMN; column <= Math.min(ends, map.columns.length - 1); column++) {
+  const clear: Room[] = [];
+  const any: Room[] = [];
+  for (
+    let column = FIRST_COLUMN;
+    column <= Math.min(LAST_COLUMN, map.columns.length - 1);
+    column++
+  ) {
     for (const [row, node] of map.columns[column].entries()) {
-      if (node.kind === 'combat' && !nearElite(map, column, row)) {
-        rooms.push({ column, row, node });
+      if (node.kind !== 'combat') {
+        continue;
+      }
+      any.push({ column, row, node });
+      if (!nearElite(map, column, row)) {
+        clear.push({ column, row, node });
       }
     }
   }
-  return rooms;
+  return clear.length > 0 ? clear : any;
 }
 
 // An Elite always holds a mutator: the one it lacks is drawn from those its objective allows
@@ -60,8 +68,9 @@ function giveMutator(rng: RNG, node: MapNode): void {
 }
 
 /**
- * From rating 3, turns one Fight area of columns 2 to 4 into an Elite, never
- * on a road to or from another Elite. The area keeps its encounter and
+ * From rating 3, turns one Fight area of columns 2 to 4 into an Elite, off the
+ * roads to and from another Elite when one is free, else beside one so every
+ * map gets it. The area keeps its encounter and
  * objective. Below rating 3 it draws nothing.
  */
 export default function addRatingElite(rng: RNG, map: LayerMap, ctx: MapRollContext): void {

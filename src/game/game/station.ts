@@ -80,13 +80,7 @@ export function closeStation(g: GameState): void {
 // dead stay dead.
 export function rest(g: GameState): void {
   const fire = g.stage.rest;
-  // An Ambush's fire is a Camp's only once the fight is won.
-  if (
-    !fire ||
-    g.objective?.done === false ||
-    g.rested ||
-    Math.hypot(g.bearer.x - fire.x, g.bearer.z - fire.z) > REST_REACH
-  ) {
+  if (!fire || g.rested || Math.hypot(g.bearer.x - fire.x, g.bearer.z - fire.z) > REST_REACH) {
     return;
   }
   g.rested = true;

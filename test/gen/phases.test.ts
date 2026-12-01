@@ -106,8 +106,8 @@ describe('a story run in phases', () => {
         expect(['combat', 'elite']).toContain(node.kind);
         expect(node.next).toEqual([]);
       }
-      // No town stands in the last phase
-      expect(columns.flat().some((n) => n.kind === 'town')).toBe(false);
+      // No town leads on from the last phase's areas
+      expect(columns.flat().some((n) => n.event === 'town')).toBe(false);
     }
   });
 
@@ -125,6 +125,9 @@ describe('a story run in phases', () => {
         row = here(g)!.next[0] ?? 0;
       }
       expect(columns).toEqual([1, 2, 3, 4]);
+      // The last area leads on to the Camp, and the Camp to the stair down
+      expect(aheadOf(g, here(g))).toEqual(['camp']);
+      g.node = { ...g.node!, inEvent: true };
       expect(aheadOf(g, here(g))).toEqual(['down']);
       // Below the last fight is the tomb, the last area of the run
       expect(g.stageIndex + 1).toBe(AREAS_PER_LAYER * PHASES.length - 1);
@@ -145,9 +148,7 @@ describe('layer maps of the three phases', () => {
     for (const seed of [1, 2, 3]) {
       for (const depth of [0, 1, 2]) {
         const make = (): string =>
-          JSON.stringify(
-            generateLayerMap(new RNG(seed), depth === 0 ? 1 : 2, depth < 2, depth, depth === 2),
-          );
+          JSON.stringify(generateLayerMap(new RNG(seed), depth === 0 ? 1 : 2, depth, depth === 2));
         expect(hashOf(make())).toBe(hashOf(make()));
         hashes.add(hashOf(make()));
       }
@@ -160,6 +161,6 @@ describe('a save from before the three phases', () => {
   it('is rejected, since its stage index counts 8 areas a phase', () => {
     expect(isSave({ version: 3, stageIndex: 20 })).toBe(false);
     expect(isSave({ version: SAVE_VERSION })).toBe(true);
-    expect(SAVE_VERSION).toBe(6);
+    expect(SAVE_VERSION).toBe(7);
   });
 });

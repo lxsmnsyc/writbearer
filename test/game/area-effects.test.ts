@@ -33,7 +33,7 @@ const LARGE: MonsterKind = 'hollowShieldbearer';
 // Rolls a phase's map the way the run does, without the boss roll
 function rolled(seed: number, rating: number, depth = 0, tomb = false): MapNode[][] {
   const rng = new RNG(seed);
-  const map = generateLayerMap(rng, 2, false, depth, tomb);
+  const map = generateLayerMap(rng, 2, depth, tomb);
   for (const roll of MAP_ROLLS) {
     roll(rng, map, { phase: depth, rating });
   }
@@ -108,14 +108,15 @@ describe('rolling area effects', () => {
   it('rolls nothing and draws nothing at ratings 0 and 1, and moves no room at any rating', () => {
     for (const seed of SEEDS) {
       const bare = new RNG(seed);
-      const map = generateLayerMap(bare, 2, false, 0, false);
+      const map = generateLayerMap(bare, 2, 0, false);
+      // Every roll but the effects: they draw nothing at these ratings
       for (const roll of MAP_ROLLS.filter((each) => each !== rollAreaEffects)) {
         roll(bare, map, { phase: 0, rating: 1 });
       }
       const after = bare.random();
       for (const rating of [0, 1]) {
         const rng = new RNG(seed);
-        const columns = generateLayerMap(rng, 2, false, 0, false);
+        const columns = generateLayerMap(rng, 2, 0, false);
         for (const roll of MAP_ROLLS) {
           roll(rng, columns, { phase: 0, rating });
         }
@@ -138,7 +139,7 @@ describe('rolling area effects', () => {
       const dealt: string[] = [];
       // Mutators strand cards on purpose, so the rule is read on a map without them
       const rng = new RNG(seed);
-      const map = generateLayerMap(rng, 2, false, 0, false);
+      const map = generateLayerMap(rng, 2, 0, false);
       for (const node of map.columns.flat()) {
         node.mutators = undefined;
       }
@@ -170,16 +171,16 @@ describe('rolling area effects', () => {
 
   it('keeps the rooms of a seed as they were before effects existed', () => {
     const snapshot: Record<string, string> = {
-      '1:0': 'b4f675e3',
-      '1:2': '543a5e91',
-      '7:0': '4cc978c6',
-      '7:2': '9012e5c5',
-      '42:0': 'a22dc333',
-      '42:2': 'a8ab7aea',
-      '99:0': 'f66b9348',
-      '99:2': '4c5bca11',
-      '1234:0': '85ff94f8',
-      '1234:2': '3dca417',
+      '1:0': '23a26d84',
+      '1:2': 'be936d6d',
+      '7:0': '71eee523',
+      '7:2': 'd28f655c',
+      '42:0': 'c985dc62',
+      '42:2': 'e0c05a44',
+      '99:0': '3ddb0fc2',
+      '99:2': '17754b3e',
+      '1234:0': '3feade90',
+      '1234:2': '64ccce95',
     };
     for (const [key, want] of Object.entries(snapshot)) {
       const [seed, depth] = key.split(':').map(Number);
@@ -209,7 +210,7 @@ describe('rolling area effects', () => {
     expect(() => deck.deal(21, {}, false)).toThrow();
   });
 
-  it('gives a boss 1 effect from its pool at rating 7, and a Labyrinth, an Event and the tomb none', () => {
+  it('gives a boss 1 effect from its pool at rating 7, and a Labyrinth and the tomb none', () => {
     for (const seed of SEEDS) {
       const columns = rolled(seed, 7);
       const boss = columns.at(-1)![0];
@@ -217,17 +218,11 @@ describe('rolling area effects', () => {
       expect(boss.effects).toHaveLength(1);
       expect([...BOSS_EFFECTS]).toContain(boss.effects![0]);
       for (const node of columns.flat()) {
-        if (node.kind === 'event' || node.kind === 'labyrinth') {
+        if (node.kind === 'labyrinth') {
           expect(node.effects).toBeUndefined();
         }
       }
       expect(rolled(seed, 6).at(-1)![0].effects).toBeUndefined();
-      // The last phase's map ends on a Camp, not a boss
-      for (const node of rolled(seed, 7, 3, true).flat()) {
-        if (node.kind === 'camp') {
-          expect(node.effects).toBeUndefined();
-        }
-      }
     }
   });
 
