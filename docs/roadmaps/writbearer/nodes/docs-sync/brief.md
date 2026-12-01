@@ -81,3 +81,4 @@ Docs only, 14 files, values listed here. M.
 - Docs only. No changeset.
 - Plain style: short sentences, no em-dashes, exact paths.
 - Numbers here are first guesses. The fit nodes tune them. Do not ask the maintainer to approve a number.
+- Doc 13 still describes monster affixes, which affixes-to-effects removed. Stale lines are listed in `nodes/affixes-to-effects/outcome.md` under "for docs-sync". Mini-bosses now carry one skill each (`src/content/miniboss-skills.ts`).

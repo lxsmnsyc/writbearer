@@ -1,4 +1,3 @@
-import { giveAffixes } from '../content/affixes';
 import { MINI_BOSSES, spawnMiniBoss } from '../content/minibosses';
 import { type MonsterKind, spawnMonster } from '../content/roster';
 import { spawnTagged } from './area-spawn';
@@ -459,15 +458,6 @@ export default class ObjectiveRun {
       this.came.push(u);
       units.push(u);
     });
-    const leader = units.at(wave.elite);
-    if (leader && wave.affixes && wave.elite >= 0) {
-      giveAffixes(
-        sim,
-        leader,
-        units.filter((u) => u !== leader),
-        wave.affixes,
-      );
-    }
   }
 
   // A wave as big as the director lets it be now: smaller the sooner it

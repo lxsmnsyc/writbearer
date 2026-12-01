@@ -41,12 +41,11 @@ export function setArea(sim: Sim, stage: Stage | null): void; // called by enter
 export function spawnTagged(source: SpawnSource, fn: () => Unit, extra?: { pack?: Pack; index?: number }): Unit;
 
 // Moved, no behavior change (src/gen/stage/)
-// packs.ts: Pack, placePacks, appointCaptains, packOf, shoots, PACK_DISTANCE
+// packs.ts: Pack, placePacks, appointCaptains, packOf, PACK_DISTANCE
 // factions.ts: Faction, FACTIONS, MIXED, factionPool, approachPack, siteKeepers, lairPack
 // budget.ts: areaBudget, ELITE_FROM, ELITE_THREAT, BUDGET_*
 // threat.ts: THREAT
 // level.ts: monsterLevel (to be deleted once its callers are gone)
-// affix-roll.ts: rollAffixes, AFFIX_COUNT
 // src/gen/stage.ts keeps re-exporting what it re-exports today.
 // src/game/stage-spawn.ts: spawnStage, assassinAmong (moved from src/game/stage.ts)
 // src/game/captains.ts: followersOf (moved from src/game/stage.ts)
@@ -72,6 +71,7 @@ split-spawn creates the five step modules as no-ops (`export default function st
 
 - v1: initial.
 - v2 (2026-11-30, monster-stats): monsters have no level. See "Version 2 changes" below.
+- v2.1 (2026-12-01, affixes-to-effects): `affix-roll.ts` (`rollAffixes`, `AFFIX_COUNT`) is deleted, and `shoots` leaves `packs.ts`. Packs and waves have no `affixes` field.
 
 ## Version 2 changes
 

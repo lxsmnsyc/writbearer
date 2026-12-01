@@ -1,14 +1,23 @@
 import type { Patch } from '../gen/stage';
 import type Sim from '../sim/sim';
+import type { Skill } from '../sim/skill';
 import type { Modifier } from '../sim/stats';
 import { Rank } from '../sim/types';
 import type Unit from '../sim/unit';
-import { type Affix, affixesOf, giveAffixes } from './affixes';
 import { spawnPlain } from '../game/spawn-steps/large';
+import {
+  CLOSE_RANKS,
+  COLD_TIDE,
+  HORN_BLINK,
+  RALLY_CRY,
+  TOLL,
+  VIGIL_OF_KEEPERS,
+  VOLLEY_OF_ARROWS,
+} from './miniboss-skills';
 import { type MonsterKind, spawnMonster } from './roster';
 
 // Mini-bosses, from the bestiary, after Diablo 2's Bishibosh and
-// Rakanishu: named monsters with fixed affixes, an escort and a gimmick.
+// Rakanishu: named monsters with a skill of their own, an escort and a gimmick.
 // Each is built on a monster already in the game. A run meets each at most
 // once.
 //
@@ -34,7 +43,8 @@ export interface MiniBoss {
   // The monster it is built on, and those with it
   kind: MonsterKind;
   escort: MonsterKind[];
-  affixes: Affix[];
+  // The skill it has in place of a fixed modifier
+  skill: Skill;
   // What a captain's calls it makes, if it calls more to its side
   calls?: MonsterKind[];
   // Its gimmick, in a line, for its floor label and the log
@@ -48,7 +58,7 @@ export const MINI_BOSSES: Record<MiniBossId, MiniBoss> = {
     layer: 0,
     kind: 'penitent',
     escort: ['penitent', 'penitent', 'penitent'],
-    affixes: ['herald', 'might'],
+    skill: TOLL,
     text: 'A Penitent with a hand bell. Every ten seconds it wakes the next pack.',
   },
   firstKeeper: {
@@ -57,8 +67,8 @@ export const MINI_BOSSES: Record<MiniBossId, MiniBoss> = {
     layer: 0,
     kind: 'penitent',
     escort: ['cantor', 'cantor', 'penitent', 'penitent'],
-    affixes: ['warded', 'mending'],
-    text: 'The oldest Penitent of the Marches. Its Ward refills while its Cantors live.',
+    skill: VIGIL_OF_KEEPERS,
+    text: 'The oldest Penitent of the Marches. Its Vigil mends it only while its Cantors live.',
   },
   shieldOath: {
     id: 'shieldOath',
@@ -66,8 +76,8 @@ export const MINI_BOSSES: Record<MiniBossId, MiniBoss> = {
     layer: 1,
     kind: 'hollowShieldbearer',
     escort: ['hollowShieldbearer', 'hollowShieldbearer', 'hollowSoldier', 'hollowSoldier'],
-    affixes: ['bound', 'stoneskin'],
-    text: 'A Shieldbearer sworn to its pack. A hit on any of them hurts all. Flank them, or use magic.',
+    skill: CLOSE_RANKS,
+    text: 'A Shieldbearer that calls its pack to close ranks, for armor on all of them. Wait out the call, or use magic.',
   },
   boneQuartermaster: {
     id: 'boneQuartermaster',
@@ -75,8 +85,8 @@ export const MINI_BOSSES: Record<MiniBossId, MiniBoss> = {
     layer: 1,
     kind: 'hollowArcher',
     escort: ['hollowArcher', 'hollowArcher', 'hollowSoldier', 'hollowSoldier'],
-    affixes: ['multishot', 'stoneskin'],
-    text: 'A Hollow Archer captain. It looses three arrows at once. Barriers stop them.',
+    skill: VOLLEY_OF_ARROWS,
+    text: 'A Hollow Archer captain. Its volley of three arrows shows on the ground first. Barriers stop them.',
   },
   hornOfTheRoad: {
     id: 'hornOfTheRoad',
@@ -84,8 +94,8 @@ export const MINI_BOSSES: Record<MiniBossId, MiniBoss> = {
     layer: 1,
     kind: 'hornBearer',
     escort: ['hollowSoldier', 'hollowSoldier', 'hollowSoldier'],
-    affixes: ['herald', 'teleport'],
-    text: 'A Horn-Bearer that runs from post to post. Each horn blown sends a pack.',
+    skill: HORN_BLINK,
+    text: 'A Horn-Bearer that runs from post to post. Each horn blown sends a pack. It blinks to the party.',
   },
   drownedCantor: {
     id: 'drownedCantor',
@@ -93,7 +103,7 @@ export const MINI_BOSSES: Record<MiniBossId, MiniBoss> = {
     layer: 2,
     kind: 'cantor',
     escort: ['penitent', 'penitent', 'penitent', 'husk', 'husk'],
-    affixes: ['mending', 'frostEnchanted'],
+    skill: COLD_TIDE,
     text: 'It sings, and the floor floods round it. The water slows the party until it is silenced.',
   },
   lastHerald: {
@@ -102,7 +112,7 @@ export const MINI_BOSSES: Record<MiniBossId, MiniBoss> = {
     layer: 2,
     kind: 'hollowed',
     escort: ['hollowed', 'hollowed', 'hollowed'],
-    affixes: ['herald', 'might'],
+    skill: RALLY_CRY,
     calls: ['hollowed', 'hollowed'],
     text: 'The Crown’s last guard captain. It calls the dead from the ruins.',
   },
@@ -152,14 +162,9 @@ export function spawnMiniBoss(
       spawnMonster(sim, kind, x + Math.cos(a) * ESCORT_RING, z + Math.sin(a) * ESCORT_RING),
     );
   });
-  giveAffixes(sim, boss, escort, def.affixes);
+  boss.skills.push(def.skill);
   if (def.calls) {
     boss.calls = def.calls;
-  }
-  // The First Keeper's Ward refills only while its Cantors live.
-  if (def.id === 'firstKeeper') {
-    const cantors = escort.filter((u) => u.kind === 'cantor');
-    affixesOf(sim).keepWard(boss, () => cantors.some((c) => c.alive));
   }
   return { boss, escort };
 }

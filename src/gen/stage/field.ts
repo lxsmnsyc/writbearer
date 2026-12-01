@@ -235,7 +235,7 @@ export function generateField(rng: RNG, index: number, plan: AreaPlan, biome: nu
     dealBosses(stage, rng, plan.miniBoss, plan.kind === 'elite');
     // An Elite area holds no mini-boss: its farthest boss spot takes an elite large monster
     if (plan.kind === 'elite' && plan.encounter && !plan.miniBoss) {
-      eliteLarge = placeEliteLarge(stage, rng);
+      eliteLarge = placeEliteLarge(stage);
     }
   }
   placeHorns(stage, rng, plan);

@@ -1,21 +1,20 @@
 /** What a layer's ground is made of. */
 export type Ground = 'earth' | 'rock' | 'flagstone';
 
-/** One phase of the run: its name for the HUD, its ground and its elite affixes. */
+/** One phase of the run: its name for the HUD, its ground. */
 export interface Phase {
   name: string;
   ground: Ground;
-  affixes: number;
 }
 
 /** The three phases of the story run, in order (doc 17). */
 export const PHASES: readonly Phase[] = [
   // The surface, up to the rim of the Hollow
-  { name: 'The outskirts and the approach', ground: 'earth', affixes: 1 },
+  { name: 'The outskirts and the approach', ground: 'earth' },
   // The chasm walls and the ground outside the city walls
-  { name: 'The exterior of the capital', ground: 'rock', affixes: 2 },
+  { name: 'The exterior of the capital', ground: 'rock' },
   // The interior of the capital and the palace, over the tomb
-  { name: 'The interior of the capital', ground: 'flagstone', affixes: 3 },
+  { name: 'The interior of the capital', ground: 'flagstone' },
 ];
 
 /** The old name of a phase, kept for callers that have not moved. */

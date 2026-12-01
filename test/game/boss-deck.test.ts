@@ -42,6 +42,6 @@ describe('the boss deck', () => {
     expect(i).toBeGreaterThanOrEqual(0);
     const pack = s.packs.find((p) => p.x === spots[i].x && p.z === spots[i].z);
     expect(pack?.elite).toBeGreaterThanOrEqual(0);
-    expect(pack?.affixes?.length).toBeGreaterThan(0);
+    expect(pack).not.toHaveProperty('affixes');
   });
 });

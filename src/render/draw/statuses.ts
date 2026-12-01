@@ -1,3 +1,4 @@
+import { CLOSED_RANKS, RALLIED, VIGILANT } from '../../content/miniboss-skills';
 import {
   BLEED,
   BURN,
@@ -40,6 +41,9 @@ export const STATUS_COLOR: Record<string, string> = {
   [SLOWED.id]: C.bone,
   [WADING.id]: C.frost,
   [SHIELD_WALL.id]: C.gold,
+  [CLOSED_RANKS.id]: C.gold,
+  [RALLIED.id]: C.blood,
+  [VIGILANT.id]: C.teal,
   [TITHED.id]: C.gold,
 };
 

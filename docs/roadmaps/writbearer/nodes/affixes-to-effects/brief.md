@@ -1,7 +1,7 @@
 ---
 id: affixes-to-effects
 title: "Monster modifiers become area effects"
-status: todo
+status: done
 priority: must
 type: refactor
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 281700
 owns:
   - src/content/affixes.ts
   - src/content/minibosses.ts

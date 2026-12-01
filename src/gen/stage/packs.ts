@@ -1,12 +1,9 @@
 // The packs placed on a field.
-import type { Affix } from '../../content/affixes';
 import type { MiniBossId } from '../../content/minibosses';
-import { type MonsterKind, templateOf } from '../../content/roster';
+import type { MonsterKind } from '../../content/roster';
 import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
-import { Range } from '../../sim/types';
 import { AREAS_PER_LAYER, columnOf } from '../layers';
-import { rollAffixes } from './affix-roll';
 import { ELITE_THREAT, areaBudget, leadsElite } from './budget';
 import {
   factionPool,
@@ -35,8 +32,6 @@ export interface Pack {
   marked?: number;
   // Index into `kinds` of its captain, who calls more of the pack while it lives
   captain?: number;
-  // Its elite's affixes, the first shared by the pack
-  affixes?: Affix[];
   // A mini-boss and its escort, standing in place of its kinds
   mini?: MiniBossId;
   // Index into `kinds` of the pack's large monster, in an area with an encounter
@@ -44,7 +39,6 @@ export interface Pack {
 }
 
 // The moved modules stay reachable from here, so importers keep their paths.
-export { AFFIX_COUNT, rollAffixes } from './affix-roll';
 export {
   BUDGET_BASE,
   BUDGET_STEP,
@@ -64,9 +58,6 @@ export {
   siteKeepers,
 } from './factions';
 export { THREAT } from './threat';
-
-// Whether a kind of monster shoots
-export const shoots = (kind: MonsterKind): boolean => templateOf(kind)?.job.range === Range.Ranged;
 
 // Packs never stand this close to the entrance, so a stage does not open in a fight.
 export const PACK_DISTANCE = 13;
@@ -162,11 +153,6 @@ export function placePacks(
     }
   }
   appointCaptains(stage, rng, eliteArea);
-  for (const p of stage.packs) {
-    if (p.elite >= 0) {
-      p.affixes = rollAffixes(rng, stage.biome, p.kinds.length, shoots(p.kinds[p.elite]));
-    }
-  }
 }
 
 // The lair's leader is a captain from this area on, or in an Elite area;

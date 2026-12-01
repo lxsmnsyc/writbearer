@@ -3,7 +3,7 @@ import { MINI_BOSSES, type MiniBossId } from '../../content/minibosses';
 import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
 import { largeFaction, pairFor } from './factions';
-import { MIXED, type Pack, THREAT, factionPool, packOf, rollAffixes, shoots } from './packs';
+import { MIXED, type Pack, THREAT, factionPool, packOf } from './packs';
 import type { Stage } from './types';
 
 /** A card from the boss deck: an elite's pack, the mini-boss, or nothing. */
@@ -22,7 +22,6 @@ export function leadLastWave(stage: Stage, id: MiniBossId): void {
   if (last) {
     last.mini = id;
     last.elite = -1;
-    last.affixes = undefined;
   }
 }
 
@@ -115,7 +114,6 @@ export function dealBosses(
       x: at.x,
       z: at.z,
       elite: lead,
-      affixes: rollAffixes(rng, stage.biome, kinds.length, shoots(kinds[lead])),
     });
   });
 }
