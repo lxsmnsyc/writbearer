@@ -42,7 +42,7 @@ function fall(u: Unit): Unit {
 }
 
 describe('the Ossuary Priest', () => {
-  it('raises a fallen penitent as a husk and keeps behind its allies', () => {
+  it('raises a fallen penitent as a Bone Thrall and keeps behind its allies', () => {
     const sim = world();
     spawnBearer(sim, 50, 30);
     const priest = spawnMonster(sim, 'ossuaryPriest', 10, 10);
@@ -55,13 +55,13 @@ describe('the Ossuary Priest', () => {
     }
     const brood = raisedBy(priest);
     expect(brood).toHaveLength(1);
-    expect(brood[0].kind).toBe('husk');
+    expect(brood[0].kind).toBe('boneThrall');
     expect(sim.units.has(body)).toBe(false);
   });
 });
 
-describe('the Priest’s husk', () => {
-  it('matches a spawned husk, so makeHusk cannot drift from spawnMonster', () => {
+describe('the Priest’s Bone Thrall', () => {
+  it('matches a spawned Bone Thrall, so a raised one cannot drift from spawnMonster', () => {
     const sim = world();
     spawnBearer(sim, 50, 30);
     const priest = spawnMonster(sim, 'ossuaryPriest', 10, 10);
@@ -71,7 +71,7 @@ describe('the Priest’s husk', () => {
       sim.tick(DT);
     }
     const raised = raisedBy(priest)[0];
-    const spawned = spawnMonster(sim, 'husk', 30, 30);
+    const spawned = spawnMonster(sim, 'boneThrall', 30, 30);
     expect(raised.kind).toBe(spawned.kind);
     expect(raised.name).toBe(spawned.name);
     expect(raised.side).toBe(spawned.side);

@@ -3,36 +3,12 @@ import { markStripper } from '../../sim/ai/stripper';
 import { markBerserker } from '../../sim/berserk';
 import type Sim from '../../sim/sim';
 import { type PickLoot, markThief } from '../../sim/theft';
-import Unit from '../../sim/unit';
-import { Side } from '../../sim/types';
-import OLD_KING from './old-king';
+import type Unit from '../../sim/unit';
+import { summon } from './summon';
 
-// A husk at its written stats, made here because spawn.ts imports this
-// module (an import cycle). It passes no spawn step.
-function makeHusk(sim: Sim, x: number, z: number): Unit {
-  const t = OLD_KING.husk;
-  const at = sim.nav?.free(x, z) ?? { x, z };
-  const husk = sim.add(
-    new Unit(sim, {
-      kind: 'husk',
-      name: t.job.name,
-      side: Side.Monster,
-      job: t.job,
-      // No level: the husk's stats are written for its phase.
-      level: 0,
-      base: t.base,
-      weapon: t.weapon,
-      kit: t.kit,
-      modifiers: t.modifiers,
-      race: t.race,
-      hunt: t.hunt,
-      x: at.x,
-      z: at.z,
-    }),
-  );
-  // The Burned Village's phase, as in BUILT_PLACES in spawn.ts
-  husk.phase = 0;
-  return husk;
+// A Bone Thrall through spawnMonster, so the area's spawn steps apply to it
+function makeThrall(sim: Sim, x: number, z: number): Unit {
+  return summon(sim, 'boneThrall', x, z);
 }
 
 // The last area in which a Tithe-Taker took something, by sim
@@ -55,8 +31,8 @@ function pickOnce(sim: Sim): PickLoot {
 /** Sets up the Church's keepers by kind, as their mechanics need. */
 export default function churchSteps(unit: Unit, _template: unknown, sim: Sim): void {
   if (unit.kind === 'ossuaryPriest') {
-    // Raises the fallen as husks, at most 3 at a time
-    markRaiser(unit, { make: makeHusk, cap: 3 });
+    // Raises the fallen as Bone Thralls, at most 3 at a time
+    markRaiser(unit, { make: makeThrall, cap: 3 });
   } else if (unit.kind === 'titheTaker') {
     markThief(unit, pickOnce(sim));
   } else if (unit.kind === 'confessor') {

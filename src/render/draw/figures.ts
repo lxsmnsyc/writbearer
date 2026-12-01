@@ -18,6 +18,10 @@ export function drawFigure(
     drawHornPost(ctx, iso(r.x, r.z), r.fall, flash);
     return;
   }
+  if (r.kind === 'warBanner') {
+    drawWarBanner(ctx, iso(r.x, r.z), r.fall, flash);
+    return;
+  }
   if (r.kind === 'drownedBell') {
     drawBell(ctx, iso(r.x, r.z), r.fall, flash);
     return;
@@ -109,6 +113,33 @@ function drawHornPost(ctx: CanvasRenderingContext2D, base: Pt, fall: number, fla
   ctx.fillRect(x + 3 * z, y - 30 * z, 2 * z, 8 * z);
   ctx.fillRect(x + 5 * z, y - 24 * z, 6 * z, 2 * z);
   ctx.fillRect(x + 9 * z, y - 28 * z, 4 * z, 6 * z);
+}
+
+// A war banner: a tall pole with a red cloth hung from its top. Broken, it lies flat.
+function drawWarBanner(
+  ctx: CanvasRenderingContext2D,
+  base: Pt,
+  fall: number,
+  flash: boolean,
+): void {
+  const z = look.zoom;
+  const x = Math.round(base.x);
+  const y = Math.round(base.y);
+  const wood = flash ? C.bone : C.wood;
+  const cloth = flash ? C.bone : C.blood;
+  if (fall >= 0) {
+    ctx.fillStyle = wood;
+    ctx.fillRect(x - 8 * z, y - 2 * z, 16 * z, 2 * z);
+    ctx.fillStyle = cloth;
+    ctx.fillRect(x + 2 * z, y - 4 * z, 6 * z, 2 * z);
+    return;
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillRect(x - 5 * z, y - z, 10 * z, 2 * z);
+  ctx.fillStyle = wood;
+  ctx.fillRect(x - z, y - 40 * z, 2 * z, 40 * z);
+  ctx.fillStyle = cloth;
+  ctx.fillRect(x + z, y - 38 * z, 10 * z, 14 * z);
 }
 
 // A drowned bell: a cracked bronze bell hung from a low beam, far larger than

@@ -1,4 +1,4 @@
-// The 44 monsters of doc 18 not built today, by the group file that fills them.
+// The 44 monsters of doc 18 not built today, and the Siege Captain's banner, by the group file that fills them.
 export const PAIR_KINDS = [
   // p1a
   'gibbetKeeper',
@@ -18,6 +18,8 @@ export const PAIR_KINDS = [
   'boneThrall',
   'blightMound',
   'seamGrub',
+  // The Siege Captain's banner, a post that breaks like a horn post
+  'warBanner',
   // p2b
   'kilnBrute',
   'emberHusk',
