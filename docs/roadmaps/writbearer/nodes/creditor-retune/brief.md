@@ -90,3 +90,5 @@ One boss's numbers and three small rules, each with a test. M.
 
 - Numbers here are first guesses. The fit nodes tune them. Do not ask the maintainer to approve a number.
 - `fit-story` checks that a level-29 party beats the Creditor. If it does not, the Creditor's stats move, not the mercs' levels.
+- merc-lives (2026-12-01): `reveal` raises no fallen merc and switches none to the monster side; the "lost with two raised" assertion in `test/sim/creditor.test.ts` is gone. Retune the tomb fight without raised mercs. Rating 7's boss effect on the Creditor: the tomb is not on a layer map, so deal it with `EffectDeck.deal(1, {}, true)` on the tomb stage.
+- `standUp` avoids enemy zones and traps but not stage hazards (spikes, vents), which live in the game layer. Check the tomb has none, or route stand-up through a game-layer check.

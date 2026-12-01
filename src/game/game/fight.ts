@@ -24,6 +24,7 @@ import type { BonusStatus, ComingGroup } from './types';
 import { OFFER_STREAM, bossGives, clearTier, queueOffers } from '../offers';
 import { BONUS_PAYS, REWARDS, layChest } from './rewards';
 import { here } from './route';
+import { standAtClear } from '../lives';
 
 // An objective's usual time, against its Swift bonus's, for the director
 const USUAL_PER_SWIFT = 1.2;
@@ -162,6 +163,8 @@ function levelMercs(g: GameState): void {
       g.hooks.onChange?.();
     }
   }
+  // Then every merc still down stands up, fully healed at its new level
+  standAtClear(g);
 }
 
 // The boss of phase 1 or 2 falls: each living merc picks a legendary, once.

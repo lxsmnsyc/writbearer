@@ -24,6 +24,7 @@ import { START_GOLD } from './state';
 import { aheadOf, buildStage, columnAt, fightsAhead, goTo, rollMap, sidesAhead } from './route';
 import { GUILD_STREAM, TOMB_STREAM, buildWaystation, enter } from './areas';
 import watchSim from './listeners';
+import { startLives } from '../lives';
 
 // The tomb is the last area of the last phase.
 const TOMB_INDEX = PHASES.length * AREAS_PER_LAYER - 1;
@@ -129,7 +130,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
     g.bearer.hp = save.bearer.hp;
     g.bearer.mana = save.bearer.mana;
     for (const m of save.mercs) {
-      loadMerc(g.sim, m, g.stage.entrance.x, g.stage.entrance.z);
+      loadMerc(g.sim, m, g.stage.entrance.x, g.stage.entrance.z, startLives(g.sim));
     }
     carryParty(g.sim, g.stage);
     g.views.snap(g.sim);

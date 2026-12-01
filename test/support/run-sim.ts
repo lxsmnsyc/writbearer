@@ -551,7 +551,7 @@ function playFinal(
       mercLevel: living.reduce((n, m) => n + m.level, 0) / Math.max(1, living.length),
       alive: living.length,
       souls,
-      raised: r.raised.length,
+      raised: 0,
       time: fight,
     },
     t: t + fight,

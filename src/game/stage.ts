@@ -7,6 +7,7 @@ import { Side } from '../sim/types';
 import type Unit from '../sim/unit';
 import { type MercKind, spawnBearer, spawnMerc } from '../content/roster';
 import { setArea } from './area-spawn';
+import { startLives } from './lives';
 import { spawnStage } from './stage-spawn';
 
 export { assassinAmong } from './stage-spawn';
@@ -123,7 +124,8 @@ export function spawnParty(
   const { x, z } = stage.entrance;
   const bearer = spawnBearer(sim, x, z);
   mercs.forEach((kind, i) => {
-    spawnMerc(sim, kind, level, x + 1 - i * 0.6, z - 1 + i);
+    const merc = spawnMerc(sim, kind, level, x + 1 - i * 0.6, z - 1 + i);
+    merc.lives = startLives(sim);
   });
   return bearer;
 }

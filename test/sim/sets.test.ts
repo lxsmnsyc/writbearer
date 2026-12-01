@@ -76,7 +76,7 @@ describe('squad sets', () => {
     expect(mercs[0].disciplineBonus).toBe(10);
   });
 
-  it('the Pale Choir holds no 3-piece bonus, and no merc rises', () => {
+  it('the Pale Choir 3-piece bonus raises no one: a merc with no life stays down', () => {
     const { sim, mercs } = party();
     wear(mercs[0], piece('choirCenser'), EquipSlot.Weapon);
     wear(mercs[1], piece('choirHood'));

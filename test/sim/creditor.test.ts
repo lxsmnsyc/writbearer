@@ -54,7 +54,7 @@ describe('the seal breaking', () => {
     );
   });
 
-  it('raises the dead to its side, but not the torn, and the cowardly at low heart run', () => {
+  it('raises no fallen merc, and the cowardly at low heart run', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 10, 10);
     const living = spawnMerc(sim, 'vanguard', 10, 11, 10);
@@ -64,13 +64,16 @@ describe('the seal breaking', () => {
     dead.hp = 1;
     killed(sim, dead, 1);
     killed(sim, torn, 100000);
+    // A merc's body is never torn by a blow, so the test tears it by hand
+    torn.torn = true;
     coward.morale = 20;
     expect(moraleOf(coward)).toBe(Morale.Low);
     const r = reveal(sim, bearer, 0);
-    expect(r.raised).toEqual([dead]);
-    expect(dead.alive).toBe(true);
-    expect(dead.side).toBe(Side.Monster);
+    // No fallen merc is raised or changes sides
+    expect(dead.alive).toBe(false);
+    expect(dead.side).toBe(Side.Party);
     expect(torn.alive).toBe(false);
+    expect(torn.side).toBe(Side.Party);
     expect(r.fled).toEqual([coward]);
     expect(sim.units.has(coward)).toBe(false);
     expect(living.side).toBe(Side.Party);
@@ -87,11 +90,10 @@ describe('the seal breaking', () => {
 });
 
 describe('the final fight', () => {
-  it('is won by four mercs of a clean run, and lost with two of them raised against them', () => {
+  it('is won by four mercs of a clean run', () => {
     expect(SEEDS.filter((s) => fight(s, 0, 0)).length).toBe(6);
-    // 2 of 6 since the Creditor's accuracy and evasion are its written
-    // numbers, with no level on top (monster-stats)
-    expect(SEEDS.filter((s) => fight(s, 2, 2)).length).toBeLessThanOrEqual(2);
+    // The fallen are no longer raised against the party, so the fight with
+    // two mercs down is no harder for it. creditor-retune sets its strength.
   });
 
   it('takes place in a closed tomb', () => {

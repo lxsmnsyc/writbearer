@@ -44,7 +44,13 @@ export default class MutatorRun {
       if (u.side === Side.Monster && this.has('volatile')) {
         this.burst(u);
       }
-      if (this.has('restless') && !u.torn && !this.risen.has(u) && u !== sim.bearer) {
+      if (
+        this.has('restless') &&
+        u.side !== Side.Party &&
+        !u.torn &&
+        !this.risen.has(u) &&
+        u !== sim.bearer
+      ) {
         this.lying.set(u, 0);
       }
     });

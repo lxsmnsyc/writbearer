@@ -41,6 +41,7 @@ import { restoreAll } from '../../sim/strip';
 import { markEntry } from '../../sim/progress';
 import { persist } from './saving';
 import { OFFER_STREAM, queueOffers } from '../offers';
+import { standAtClear } from '../lives';
 
 // Each Waystation lays out from its own stream, apart from the areas'.
 const WAYSTATION_STREAM = 1000;
@@ -61,6 +62,11 @@ export const names = (units: { name: string }[]): string => units.map((u) => u.n
 // Lays out the current stage around the party. An area joined ahead was
 // laid out and filled when it was joined.
 export function enter(g: GameState, joined = false): void {
+  // No merc is down in a new area: the one before stood every merc up. The
+  // tomb is the exception, where a fallen merc stays down.
+  if (!g.stage.tomb) {
+    standAtClear(g);
+  }
   for (const m of g.mercs()) {
     markEntry(m);
   }

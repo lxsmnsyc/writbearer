@@ -109,10 +109,10 @@ export default function watchSim(g: GameState): void {
       g.over = true;
       endRun(g, 'fallen');
     } else if (event.source.side === Side.Party) {
+      // Every fall feeds the Creditor a soul, with a life to stand up with or
+      // without, and counts against the bonuses for no merc down.
       g.souls++;
       g.bonus?.lost();
-      // TODO(merc-lives): a merc that falls and has a life to stand up with must
-      // call `g.labyrinthGold?.lost()` too. This only runs for a fall without one.
       g.labyrinthGold?.lost();
     } else if (event.source.side === Side.Ward) {
       const left = g.sim.living(Side.Ward).length;

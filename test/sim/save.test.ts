@@ -74,15 +74,16 @@ describe('the save', () => {
     expect(back.hp).toBe(50);
   });
 
-  it('keeps a dead merc dead, and a torn one torn', () => {
+  it('loads a merc saved as down, or torn, standing at full health', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'ranger', 6, 0, 0);
     merc.hp = 0;
     merc.alive = false;
     merc.torn = true;
     const back = loadMerc(new Sim(1), roundTrip(saveMerc(merc)), 0, 0);
-    expect(back.alive).toBe(false);
-    expect(back.torn).toBe(true);
+    expect(back.alive).toBe(true);
+    expect(back.torn).toBe(false);
+    expect(back.hp).toBe(back.derived.maxHp);
   });
 
   it('keeps the job of a merc not offered at the Guild House yet', () => {

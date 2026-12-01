@@ -1,7 +1,7 @@
 ---
 id: merc-lives
 title: "Merc lives: stand up, no permanent death"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 300000
 owns:
   - src/game/lives.ts
   - test/game/merc-lives.test.ts

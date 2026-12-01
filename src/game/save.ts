@@ -9,7 +9,7 @@ import { freshUid } from '../gen/loot';
 import type { Stage } from '../gen/stage';
 import { type Toggles, copyToggles } from '../sim/ai';
 import { restoreUpgrades, upgradeById } from '../sim/builds';
-import { isRested, markRested } from '../sim/corpse';
+import { isRested } from '../sim/corpse';
 import type { AffixRoll, EquipSlot, Item, ItemBase, Quality } from '../sim/item';
 import type Sim from '../sim/sim';
 import type { Element } from '../sim/types';
@@ -191,7 +191,7 @@ export function saveMerc(unit: Unit): MercSave {
     alive: unit.alive,
     torn: unit.torn,
     ...(isRested(unit) ? { rested: true } : {}),
-    ...(unit.lives > 0 ? { lives: unit.lives } : {}),
+    lives: unit.lives,
     toggles: unit.toggles ? copyToggles(unit.toggles) : null,
     ranks: [...unit.skillRanks],
     ...(unit.spells.length > 0
@@ -207,7 +207,14 @@ export function saveMerc(unit: Unit): MercSave {
 }
 
 /** A merc as it was saved, standing at a spot. */
-export function loadMerc(sim: Sim, s: MercSave, x: number, z: number): Unit {
+export function loadMerc(
+  sim: Sim,
+  s: MercSave,
+  x: number,
+  z: number,
+  // The lives a save with no `lives` field gives: the rating's start lives
+  startLives = 0,
+): Unit {
   const unit = spawnMerc(sim, s.kind, s.level, x, z, s.toggles ?? undefined, {
     name: s.name,
     traits: s.traits,
@@ -227,7 +234,7 @@ export function loadMerc(sim: Sim, s: MercSave, x: number, z: number): Unit {
   });
   unit.base = { ...s.base };
   unit.xp = s.xp;
-  unit.lives = s.lives ?? 0;
+  unit.lives = s.lives ?? startLives;
   unit.skillPoints = s.skillPoints;
   unit.statPoints = s.statPoints;
   unit.morale = s.morale;
@@ -237,13 +244,11 @@ export function loadMerc(sim: Sim, s: MercSave, x: number, z: number): Unit {
     unit.tally.set(key, value);
   }
   unit.recalc();
-  unit.hp = s.hp;
+  // A merc saved as down loads standing, at full health: no merc is lost.
+  unit.hp = s.alive ? s.hp : unit.derived.maxHp;
   unit.mana = s.mana;
-  unit.alive = s.alive;
-  unit.torn = s.torn;
-  if (s.rested) {
-    markRested(unit);
-  }
+  unit.alive = true;
+  unit.torn = false;
   return unit;
 }
 

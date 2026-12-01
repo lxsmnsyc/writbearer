@@ -1,8 +1,12 @@
 import { areaOf } from '../../gen/layers';
 import type { Stage } from '../../gen/stage';
+import { Side } from '../../sim/types';
+import type { Fogs } from '../fog';
 import { C } from '../palette';
 import type { Frame } from '../renderer';
-import { H, SCALE, W } from './scene';
+import { look } from '../rig';
+import { barHeight, seen } from './figures';
+import { H, SCALE, type Scene, W } from './scene';
 
 // How a run ends, as the last screen says it.
 const ENDING: Record<'fallen' | 'sealed' | 'risen', [string, string]> = {
@@ -10,6 +14,31 @@ const ENDING: Record<'fallen' | 'sealed' | 'risen', [string, string]> = {
   sealed: ['The Creditor is sealed again.', 'The bearer dies with it. The run is cleared.'],
   risen: ['The Creditor rises.', 'Every merc is dead. The run is lost.'],
 };
+
+// Over each fallen merc, the seconds before it stands up, or a mark that it
+// waits for the area to be cleared. Sets its own font.
+export function drawStandUps(s: Scene, f: Frame, fog: Fogs): void {
+  const { out } = s;
+  out.font = '700 12px Inter, system-ui, sans-serif';
+  for (const u of f.sim.units) {
+    if (u.side !== Side.Party || u.alive || u === f.sim.bearer) {
+      continue;
+    }
+    const r = f.views.rig(u, f.alpha);
+    if (seen(fog, u, r.x, r.z) < 0.5) {
+      continue;
+    }
+    const b = s.body(r.x, r.z);
+    const text = u.standIn >= 0 ? `${Math.ceil(u.standIn)}s` : 'Down';
+    const x = b.x * SCALE - s.sub.x;
+    const y = (b.y - (barHeight(u) - 4) * look.zoom) * SCALE - s.sub.y;
+    const width = out.measureText(text).width + 10;
+    out.fillStyle = 'rgba(0,0,0,0.65)';
+    out.fillRect(x - width / 2, y - 13, width, 17);
+    out.fillStyle = u.standIn >= 0 ? C.gold : '#e8a0a0';
+    out.fillText(text, x, y);
+  }
+}
 
 // What is drawn over the whole screen: a notice, the boss's bar and the
 // end of a run.

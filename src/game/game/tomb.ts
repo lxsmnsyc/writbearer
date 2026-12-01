@@ -32,15 +32,22 @@ export function breakSeal(g: GameState): void {
   g.keys.clear();
   g.shake = Math.max(g.shake, 6);
   const lines = ['The seal breaks. The Writ was never a letter.'];
-  if (r.raised.length > 0) {
-    lines.push(`${names(r.raised)} ${r.raised.length > 1 ? 'rise' : 'rises'} for it.`);
-  }
   if (r.fled.length > 0) {
     lines.push(`${names(r.fled)} ${r.fled.length > 1 ? 'run' : 'runs'}.`);
   }
   g.say(lines.join(' '));
   g.views.snap(g.sim);
   g.hooks.onChange?.();
+}
+
+// Whether a fallen merc is still to stand up, so the last fight is not lost yet
+function waitingToStand(g: GameState): boolean {
+  for (const u of g.sim.units) {
+    if (u.side === Side.Party && !u.alive && u.standIn >= 0) {
+      return true;
+    }
+  }
+  return false;
 }
 
 // The Creditor drinks what the bearer carried, and the fight ends when it
@@ -60,7 +67,7 @@ export function endFinale(g: GameState): void {
   }
   if (!c.alive) {
     f.ending = 'sealed';
-  } else if (g.sim.living(Side.Party).length === 0) {
+  } else if (g.sim.living(Side.Party).length === 0 && !waitingToStand(g)) {
     f.ending = 'risen';
   }
   if (f.ending) {
