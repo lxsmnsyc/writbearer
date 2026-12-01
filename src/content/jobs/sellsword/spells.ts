@@ -98,6 +98,7 @@ export const RUSH: Skill = {
   windup: 0.15,
   recovery: 0.25,
   targeting: Targeting.Enemy,
+  closes: true,
   aim: (u) => {
     const threat = threatToBearer(u);
     return threat && u.distanceTo(threat) <= RUSH_RANGE ? threat : null;

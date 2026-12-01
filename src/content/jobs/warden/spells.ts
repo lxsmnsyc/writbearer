@@ -367,6 +367,7 @@ export const PURSUE: Skill = {
   windup: 0.25,
   recovery: 0.3,
   targeting: Targeting.Enemy,
+  closes: true,
   wants: (u, target) => {
     const q = quarry(u, target);
     return q !== null && u.distanceTo(q) <= PURSUE_REACH;

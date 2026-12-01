@@ -1,7 +1,7 @@
 ---
 id: ranged-walls
 title: Ranged attacks and spells stop at walls
-status: todo
+status: done
 priority: must
 type: fix
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 200000
 owns:
   - test/sim/ranged-walls.test.ts
   - docs/roadmaps/writbearer/nodes/ranged-walls/

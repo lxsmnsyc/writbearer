@@ -70,6 +70,7 @@ function watch(sim: Sim): void {
     }
     if (inSmoke(sim, event.target) && !inSmoke(sim, event.source)) {
       event.allowed = false;
+      event.approach = true;
     }
   });
 }

@@ -39,6 +39,10 @@ export interface Skill {
   windup: number;
   recovery: number;
   targeting: Targeting;
+  // Lands on a spot around its target, so a wall between them does not stop it
+  spot?: boolean;
+  // Closes the gap to its target, so it needs a path and not a line
+  closes?: boolean;
   // Heals or raises the party. A merc that has such skills keeps mana back
   // for them, and spends only the rest on others.
   mends?: boolean;
