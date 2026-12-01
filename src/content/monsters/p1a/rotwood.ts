@@ -6,13 +6,13 @@ import { strike } from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import { ROOTED } from '../../../sim/statuses';
 import { DamageFlags, DamagePriority, Element, Race, Range, Side } from '../../../sim/types';
-import type { spawnMonster as spawnMonsterType } from '../../spawn';
 import type Unit from '../../../sim/unit';
 import { warn } from '../../../sim/warning';
 import monsterCard from '../defs/card';
 import type { MonsterDef } from '../defs/types';
 import { fixedStats } from '../stats';
-import { aimAt, lineEnd } from './aim';
+import { summon } from '../summon';
+import { aimAt, lineEnd } from '../aim';
 
 // First numbers. fit-story tunes them.
 const ROOT_LENGTH = 6;
@@ -76,15 +76,6 @@ export const ROOTS: Skill = {
 const BROOD = new WeakMap<Unit, { mites: Unit[]; last: number }>();
 const WATCHED = new WeakSet<Sim>();
 
-// spawn.ts imports the defs, so a static import of it here is a cycle that lint
-// refuses. It is loaded after this module instead, long before any fight.
-let spawnMonster: typeof spawnMonsterType | null = null;
-import('../../spawn')
-  .then((m) => {
-    spawnMonster = m.spawnMonster;
-  })
-  .catch(() => undefined);
-
 // A struck Rotwood drops a mite at its feet, now and then
 function watch(sim: Sim): void {
   if (WATCHED.has(sim)) {
@@ -103,10 +94,7 @@ function watch(sim: Sim): void {
     }
     brood.last = sim.time;
     // Through spawnMonster, so the area's spawn steps apply to it
-    if (!spawnMonster) {
-      return;
-    }
-    const mite = spawnMonster(sim, 'mite', tree.x + 0.6, tree.z + 0.6);
+    const mite = summon(sim, 'mite', tree.x + 0.6, tree.z + 0.6);
     mite.aware = true;
     brood.mites.push(mite);
   });

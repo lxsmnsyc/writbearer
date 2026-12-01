@@ -16,6 +16,7 @@ import { MONSTER_DEFS } from './monsters/defs';
 import { isPairKind } from './monsters/defs/kinds';
 import { MONSTERS, type MonsterKind, templateOf } from './monsters/table';
 import { placeOf, rescaleToPhase } from './monsters/place';
+import { setSpawner } from './monsters/summon';
 import { phaseOf } from '../gen/layers';
 import { applyTraits } from './traits';
 
@@ -243,3 +244,6 @@ export function spawnMonster(
   }
   return unit;
 }
+
+// Lets a monster's def summon through this function without importing this file
+setSpawner(spawnMonster);

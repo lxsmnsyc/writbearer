@@ -1,4 +1,4 @@
-import type Unit from '../../../sim/unit';
+import type Unit from '../../sim/unit';
 
 /** The far end of a line `length` tiles long, from one unit toward another. */
 export function lineEnd(from: Unit, to: Unit, length: number): { x2: number; z2: number } {

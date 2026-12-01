@@ -7,7 +7,7 @@ import { warn } from '../../../sim/warning';
 import monsterCard from '../defs/card';
 import type { MonsterDef } from '../defs/types';
 import { fixedStats } from '../stats';
-import { lineEnd } from './aim';
+import { lineEnd } from '../aim';
 
 // First numbers. fit-story tunes them.
 const CHOP_LENGTH = 3;

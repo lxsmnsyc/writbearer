@@ -9,7 +9,7 @@ import { warn } from '../../../sim/warning';
 import monsterCard from '../defs/card';
 import type { MonsterDef } from '../defs/types';
 import { fixedStats } from '../stats';
-import { aimAt, lineEnd } from './aim';
+import { aimAt, lineEnd } from '../aim';
 
 // First numbers. fit-story tunes them.
 const HOOK_LENGTH = 7;
