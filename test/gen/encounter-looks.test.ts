@@ -109,7 +109,7 @@ describe('encounter looks', () => {
 
   it('reaches every place of every objective the encounter lists', () => {
     for (const def of ALL) {
-      for (const objective of def.objectives.filter((o) => o !== 'maze')) {
+      for (const objective of def.objectives) {
         for (const seed of SEEDS.slice(0, 10)) {
           const stage = areaOf(def, seed, objective);
           expect(placesOf(stage).length, def.id).toBeGreaterThan(0);
@@ -123,21 +123,6 @@ describe('encounter looks', () => {
     for (const def of ALL.filter((d) => d.look.props.includes('pit'))) {
       for (const seed of SEEDS) {
         expectReached(areaOf(def, seed), `${def.id} ${seed}`);
-      }
-    }
-  });
-
-  it('lays a Labyrinth with its encounter’s look and its maze', () => {
-    for (const def of ALL.filter((d) => d.objectives.includes('maze'))) {
-      const stage = areaOf(def, 3, 'maze');
-      expect(stage.objective).toBe('maze');
-      expect(stage.encounter).toBe(def.id);
-      const low = decorOf(def.look).filter((k) => k === 'rubble' || k === 'candle');
-      for (const kind of low) {
-        expect(
-          SEEDS.some((s) => areaOf(def, s, 'maze').props.some((p) => p.kind === kind)),
-          `${def.id} ${kind}`,
-        ).toBe(true);
       }
     }
   });

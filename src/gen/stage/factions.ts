@@ -25,6 +25,9 @@ const SWARM: [number, number] = [6, 12];
 export const MIXED: [number, number] = [4, 8];
 const STRONG: [number, number] = [3, 5];
 
+// `from` counts the 8 areas of the old layers. A phase has 5, so a later row opens in the last one.
+const LAST_COLUMN = AREAS_PER_LAYER - 1;
+
 export const FACTIONS: Faction[] = [
   // The Marches: the Blight at the rim, the drowned, and the Church's first keepers
   { layer: 0, from: 0, kinds: ['mite'], size: SWARM },
@@ -208,5 +211,6 @@ export function factionPool(stage: Stage): Faction[] {
     // Swarms twice: waves and mobs draw from this pool, and mostly want swarms.
     return [swarm, swarm, largeFaction(pair, stage.biome)];
   }
-  return FACTIONS.filter((f) => f.layer === stage.biome && f.from <= stage.index % AREAS_PER_LAYER);
+  const column = stage.index % AREAS_PER_LAYER;
+  return FACTIONS.filter((f) => f.layer === stage.biome && Math.min(f.from, LAST_COLUMN) <= column);
 }

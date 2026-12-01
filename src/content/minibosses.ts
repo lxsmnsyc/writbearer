@@ -99,7 +99,7 @@ export const MINI_BOSSES: Record<MiniBossId, MiniBoss> = {
   lastHerald: {
     id: 'lastHerald',
     name: 'The Last Herald',
-    layer: 3,
+    layer: 2,
     kind: 'hollowed',
     escort: ['hollowed', 'hollowed', 'hollowed'],
     affixes: ['herald', 'might'],

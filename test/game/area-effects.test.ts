@@ -171,16 +171,16 @@ describe('rolling area effects', () => {
 
   it('keeps the rooms of a seed as they were before effects existed', () => {
     const snapshot: Record<string, string> = {
-      '1:0': '73bca8c0',
-      '1:2': '17591f7a',
-      '7:0': 'ed937b1c',
-      '7:2': '1de0e001',
-      '42:0': '9ce429d8',
-      '42:2': 'eafc0fd7',
-      '99:0': '3a4ff3d0',
-      '99:2': '6aec352b',
-      '1234:0': '976b2219',
-      '1234:2': '3120b137',
+      '1:0': '5cef925b',
+      '1:2': 'bd3b5e6b',
+      '7:0': '4de7b85e',
+      '7:2': '38c28a00',
+      '42:0': 'c55dd267',
+      '42:2': '4fa3eb1',
+      '99:0': '22b6bb4b',
+      '99:2': '12f5c571',
+      '1234:0': 'b1cc17f6',
+      '1234:2': '2da62dc1',
     };
     for (const [key, want] of Object.entries(snapshot)) {
       const [seed, depth] = key.split(':').map(Number);

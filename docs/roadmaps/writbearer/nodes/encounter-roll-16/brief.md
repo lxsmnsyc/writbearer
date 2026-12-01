@@ -1,7 +1,7 @@
 ---
 id: encounter-roll-16
 title: "Encounter pools of 8, 8 and 16, opening in columns 1 to 4"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 223800
 owns:
   - src/gen/encounters/**
   - src/gen/map-rolls/index.ts

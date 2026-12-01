@@ -21,7 +21,7 @@ const kill = (u: Unit): void => {
 
 describe('mini-bosses', () => {
   it('stand in every layer', () => {
-    for (const layer of [0, 1, 2, 3]) {
+    for (const layer of [0, 1, 2]) {
       expect(miniBossesOf(layer).length).toBeGreaterThan(0);
     }
   });

@@ -1,7 +1,7 @@
 # Change request: encounter v1 to v2
 
 - From node: encounter-roll-16
-- Status: open
+- Status: accepted and applied by encounter-roll-16 (contract v2)
 
 ## Problem
 
@@ -26,4 +26,4 @@ None. The node waits for the request to be accepted.
 
 ## Decision
 
-<Filled in by the orchestrator: accepted or rejected, and why.>
+Accepted by the orchestrator, 2026-12-01. Applied in `encounter-roll-16`. The contract is v2 and frozen.

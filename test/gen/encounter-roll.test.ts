@@ -14,12 +14,19 @@ import { MAP_ROLLS } from '../../src/gen/map-rolls';
 import rollEncounters from '../../src/gen/map-rolls/encounters';
 
 const SEEDS = Array.from({ length: 220 }, (_, i) => i + 1);
-const PHASES = [0, 1, 2, 3];
-// The columns (from 0) an Ambush can be laid in: from the fourth, before the boss
-const AMBUSH_COLUMNS = [3, 4, 5, 6];
+const PHASES = [0, 1, 2];
+// The fight columns, counting from 0. The boss column comes after them.
+const FIGHT_COLUMNS = [0, 1, 2, 3];
+// How many encounters each column of each phase opens, from doc 17's tables
+const OPEN_BY_COLUMN = [
+  [6, 7, 8, 8],
+  [4, 7, 8, 8],
+  [5, 8, 13, 16],
+];
 
+// The map of a phase as route.ts rolls it: the last phase has no boss column
 const plain = (rng: RNG, phase: number): LayerMap =>
-  generateLayerMap(rng, phase === 0 ? 1 : 2, phase < 2, phase);
+  generateLayerMap(rng, phase === 0 ? 1 : 2, phase < 2, phase, phase === 2);
 
 function rolled(seed: number, phase: number, pools = ENCOUNTERS): LayerMap {
   const rng = new RNG(seed);
@@ -65,8 +72,7 @@ function repeatingWalks(pools: typeof ENCOUNTERS): number {
   return count;
 }
 
-const opensAt = (def: EncounterDef, column: number): boolean =>
-  def.opens <= 2 || column + 1 >= def.opens;
+const opensAt = (def: EncounterDef, column: number): boolean => column + 1 >= def.opens;
 
 interface Room {
   bare: LayerMap;
@@ -132,16 +138,14 @@ function* trace(map: LayerMap): Generator<Trace> {
   }
 }
 
-// The pool of step 1: open at the column, and for an Ambush only those listing it
-const poolFor = (phase: number, column: number, node: MapNode): EncounterDef[] =>
-  ENCOUNTERS[phase].filter(
-    (d) => opensAt(d, column) && (node.objective !== 'ambush' || d.objectives.includes('ambush')),
-  );
+// The pool of step 1: every encounter open at the column
+const poolFor = (phase: number, column: number): EncounterDef[] =>
+  ENCOUNTERS[phase].filter((d) => opensAt(d, column));
 
 // Checks a repeat was a refill (step 5): every fresh encounter was met, or in the column.
 // Returns whether the room repeated one met on the road.
 function checkRefill(phase: number, t: Trace): boolean {
-  const fresh = poolFor(phase, t.column, t.node).filter((d) => !t.into.has(d.id));
+  const fresh = poolFor(phase, t.column).filter((d) => !t.into.has(d.id));
   const onRoad = t.into.has(t.node.encounter!);
   if (onRoad) {
     expect(fresh).toHaveLength(0);
@@ -158,7 +162,6 @@ function checkSuits(node: MapNode): void {
   expect(CHALLENGES[objective]).toContain(node.challenge);
   for (const m of node.mutators ?? []) {
     expect(m !== 'alarmed' || ALARMABLE.has(objective)).toBe(true);
-    expect(objective !== 'maze' || m === 'darkness').toBe(true);
   }
 }
 
@@ -180,7 +183,7 @@ function strip(map: LayerMap, other: LayerMap): LayerMap {
 }
 
 describe('the encounter roll', () => {
-  it('gives every Fight, Elite and Ambush room an open encounter that lists its objective, and no other room one', () => {
+  it('gives every Fight and Elite room an open encounter that lists its objective, and no other room one', () => {
     for (const phase of PHASES) {
       for (const { column, node } of roomsOf(phase)) {
         if (!node.objective) {
@@ -209,20 +212,53 @@ describe('the encounter roll', () => {
       }
     }
     expect(rooms).toBeGreaterThan(0);
-    // Refills are the exception: only Ambush rooms roll from a small pool
+    // Refills are the exception
     expect(refills).toBeLessThan(rooms * 0.05);
   });
 
-  it('never repeats an encounter on a path in the first four columns, bar an Ambush', () => {
+  it('never meets an encounter twice on a walked path, in any phase', () => {
     for (const phase of PHASES) {
       for (const seed of SEEDS) {
-        for (const t of trace(rolled(seed, phase))) {
-          if (t.node.encounter && t.column < 4 && t.node.objective !== 'ambush') {
-            expect(t.into.has(t.node.encounter)).toBe(false);
-          }
+        for (const walk of walks(rolled(seed, phase))) {
+          expect(repeats(walk)).toBe(false);
         }
       }
     }
+  });
+
+  it('counts how often step 5 fires and pins the count', () => {
+    const report: string[] = [];
+    for (const phase of PHASES) {
+      let rooms = 0;
+      let fires = 0;
+      let maps = 0;
+      for (const seed of SEEDS) {
+        let fired = false;
+        for (const t of trace(rolled(seed, phase))) {
+          if (!t.node.encounter) {
+            continue;
+          }
+          rooms += 1;
+          // Step 5 fires when the room repeats one met on the road or in its column
+          if (t.into.has(t.node.encounter) || t.inColumn.has(t.node.encounter)) {
+            fires += 1;
+            fired = true;
+          }
+        }
+        maps += fired ? 1 : 0;
+      }
+      report.push(
+        `phase ${phase + 1}: step 5 fired in ${fires} of ${rooms} rooms, ${maps} of ${SEEDS.length} maps`,
+      );
+      // Over 1% of phase 1 maps goes in the outcome for the fit node
+      if (phase === 0) {
+        expect(maps / SEEDS.length).toBeLessThan(0.01);
+      }
+    }
+    // The report is the assertion's message: it shows the counts when step 5 fires too often.
+    expect(report.join('; ')).toBe(
+      'phase 1: step 5 fired in 0 of 1013 rooms, 0 of 220 maps; phase 2: step 5 fired in 0 of 1319 rooms, 0 of 220 maps; phase 3: step 5 fired in 0 of 1758 rooms, 0 of 220 maps',
+    );
   });
 
   it('gives every room a challenge and mutators that suit its final objective', () => {
@@ -241,7 +277,7 @@ describe('the encounter roll', () => {
           expect(objectivesFor(phase)).toContain(node.objective);
         }
         // The count holds where the pool allows
-        const count = Math.min(was.mutators?.length ?? 0, node.objective === 'maze' ? 1 : 5);
+        const count = Math.min(was.mutators?.length ?? 0, 5);
         expect(node.mutators?.length ?? 0).toBeGreaterThanOrEqual(count);
       }
     }
@@ -292,10 +328,8 @@ describe('the encounter roll', () => {
   it('changes no rule when a phase gains a 9th encounter', () => {
     const ninth: EncounterDef = { ...ENCOUNTERS[0][0], id: 'armory', name: 'Ninth' };
     const grown = ENCOUNTERS.map((p, i) => (i === 0 ? [...p, ninth] : p));
-    // The larger pool only makes a refill rarer. TODO encounter-roll-16: with 4 fight columns a
-    // pool of 8 may never refill, so these checks are non-strict until the 16-encounter pool.
+    // The larger pool only makes a refill rarer
     const base = repeatingWalks(ENCOUNTERS);
-    expect(base).toBeGreaterThanOrEqual(0);
     expect(repeatingWalks(grown)).toBeLessThanOrEqual(base);
     // The roll reads the grown pool as it is: every room still fits its encounter
     for (const seed of SEEDS) {
@@ -323,17 +357,49 @@ describe('the encounter roll', () => {
 });
 
 describe('the encounter data', () => {
-  it('has an Ambush encounter open at every column an Ambush can be laid in', () => {
-    for (const defs of ENCOUNTERS) {
-      for (const column of AMBUSH_COLUMNS) {
-        const found = defs.filter((d) => opensAt(d, column) && d.objectives.includes('ambush'));
-        expect(found.length).toBeGreaterThan(0);
+  it('opens the encounters of doc 17 in each fight column, and at least 3 in every one', () => {
+    expect(ENCOUNTERS.map((p) => p.length)).toEqual([8, 8, 16]);
+    for (const [phase, defs] of ENCOUNTERS.entries()) {
+      const counts: number[] = [];
+      for (const column of FIGHT_COLUMNS) {
+        counts.push(defs.filter((d) => opensAt(d, column)).length);
+      }
+      expect(counts).toEqual(OPEN_BY_COLUMN[phase]);
+      for (const count of counts) {
+        expect(count).toBeGreaterThanOrEqual(3);
       }
     }
   });
 
-  it('holds 8 encounters a phase with unique ids and each a known pair', () => {
-    expect(ENCOUNTERS.map((p) => p.length)).toEqual([8, 8, 8, 8]);
+  it('lists no Ambush or Labyrinth objective, and Ritual only in phase 3', () => {
+    for (const [phase, defs] of ENCOUNTERS.entries()) {
+      for (const def of defs) {
+        expect(def.objectives).not.toContain('ambush');
+        expect(def.objectives).not.toContain('maze');
+        if (phase < 2) {
+          expect(def.objectives).not.toContain('ritual');
+        }
+      }
+    }
+  });
+
+  it('marks the 8 stone encounters', () => {
+    const stone = ENCOUNTERS.flat().filter((d) => d.stone);
+    expect(stone.map((d) => d.id).sort()).toEqual(
+      [
+        'armory',
+        'barracks',
+        'chasmBridges',
+        'cliffTerraces',
+        'emberKilns',
+        'reliquary',
+        'royalCrypts',
+        'throneHalls',
+      ].sort(),
+    );
+  });
+
+  it('holds 8, 8 and 16 encounters with unique ids and each a known pair', () => {
     const ids = ENCOUNTERS.flat().map((d) => d.id);
     expect(new Set(ids).size).toBe(32);
     for (const [phase, defs] of ENCOUNTERS.entries()) {
@@ -362,6 +428,7 @@ describe('the encounter data', () => {
       expect(encounterById(id)).toBeDefined();
     }
     expect(BOSS_LOOK.broodMother).toBe('blightedWood');
-    expect(BOSS_LOOK.usurper).toBe('barracks');
+    expect(BOSS_LOOK.usurper).toBe('cliffTerraces');
+    expect(BOSS_LOOK.drownedChoir).toBe('drownedFen');
   });
 });
