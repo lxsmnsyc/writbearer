@@ -64,7 +64,7 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 
 ## Run length
 
-Target: 45 to 60 minutes for a full run. A roguelike run, not a Diablo 2 run of days. Endless mode is the long play. See [phases](17-phases.md) for the three phases and their area themes.
+Target: 45 to 60 minutes for a full run. A roguelike run, not a Diablo 2 run of days. See [phases](17-phases.md) for the three phases and their area themes.
 
 | Part | Count | Time |
 |---|---|---|
@@ -75,17 +75,7 @@ Target: 45 to 60 minutes for a full run. A roguelike run, not a Diablo 2 run of 
 | Events | 3 to 4 a run, with phase 3's Camp | about 1 minute each, with menus |
 
 - A run can be saved and resumed at any area or Event.
-- A party gains 14 levels over a run, from 5 to 19.
-
-### Endless mode
-
-- A separate mode, chosen from the main menu. It is not part of the story and has no ending.
-- It uses the same structure as story mode: phases made of stage graphs.
-- Its phases are numbered, not named. They are not the layers of the Hollow.
-- Each phase rolls a biome from the full pool, plus modifiers.
-- Phases never end. Enemy tiers and modifiers keep rising until the citizen dies.
-- There is no Writ, no Creditor and no final fight.
-- **In the game so far:** the start screen chooses Story or Endless, on the same seed; `?endless` starts in it. Phases are named "Phase 1", "Phase 2" and on, on the HUD and the map. Each is a layer map ending in a boss's arena, then a Waystation, as in the story. The three-phase change (docs 17 and 18) makes each 5 areas, and endless phase `n` repeats phase `((n − 1) mod 3) + 1`. Each phase rolls its biome, one of the four layers' ground, monster packs, boss and Events, from its own `map` stream. Monster levels and threat budgets keep rising with depth as they do in the story, without end. Wandering mercs and a Town are offered in every phase. The way down from the fourth phase leads on to the fifth, not to the tomb. When the bearer falls, the compendium keeps the deepest phase reached; endless runs do not count toward the story's endings. Modifiers such as night or rain wait for those systems.
+- A party gains 28 levels over a run, from 1 to 29: 2 for every fight area and every boss.
 
 ## Between runs
 
@@ -137,7 +127,7 @@ The UI hides details the player has not discovered in any run yet.
 ### Seeds
 
 - Seeds can be shared, so players can compare runs on the same seed.
-- **In the game so far:** the start screen shows the run's seed. A seed typed in starts that run instead, trimmed and upper-cased; New seed draws another; Copy link copies a link that starts the seed in its mode (`?seed=WRIT`, with `&endless` for endless mode), or shows the link where the clipboard is not allowed. The end-of-run screen shows the seed, where the run ended and how many were slain, so players can compare.
+- **In the game so far:** the start screen shows the run's seed. A seed typed in starts that run instead, trimmed and upper-cased; New seed draws another; Copy link copies a link that starts the seed (`?seed=WRIT`), or shows the link where the clipboard is not allowed. The end-of-run screen shows the seed, where the run ended and how many were slain, so players can compare.
 
 ### Difficulty rating
 

@@ -1,15 +1,15 @@
 # Difficulty
 
-Second draft for the maintainer's review, 2026-12-01. It designs three decisions of 2026-11-30 from `docs/roadmaps/writbearer/GOAL.md`, under "Four phases and run length", revised by "Three phases, act 3 style" and "Road rewards and merc lives" (2026-12-01). The decisions are the monster pair of each encounter, the difficulty rating from 0 to 8, and one level per fight area. It also says how strong monsters are, since monsters have no level and there is no depth scale. four-phases and the run sim's follow-up are refined after review.
+Third draft, 2026-12-01. It designs three decisions of 2026-11-30 from `docs/roadmaps/writbearer/GOAL.md`, under "Four phases and run length", revised by "Three phases, act 3 style", "Road rewards and merc lives" and the third round of 2026-12-01. The decisions are the monster pair of each encounter, the difficulty rating from 0 to 8, and the levels of a fight area. It also says how strong monsters are, since monsters have no level and there is no depth scale. Every number here is a first guess that the fit nodes tune. See [first guesses](#first-guesses-tuned-by-fit-nodes).
 
 ## Summary
 
 - **Pairs:** each of the 32 encounters of [phases](17-phases.md#encounters) fields one large monster and one small monster. The 64 monsters are all different. 32 are in the game or designed in doc 13, and 32 are new. See [monster pairs](#monster-pairs).
-- **Area effects:** 12 effects on every enemy of an area, and 4 more on its large monsters only. Ratings 2 to 8 roll 1 to 4 of them on every fight area. See [area effects](#area-effects).
+- **Area effects:** 20 effects, 14 on every enemy of an area and 6 on its large monsters only. They are the game's only monster modifier. Ratings 2 to 8 roll 1 to 4 of them on every fight area. See [area effects](#area-effects).
 - **Lives:** every merc starts with 4 to 0 lives by rating. A merc with a life stands up after 10 seconds. A merc with none stands up when the area is cleared. See [lives](#lives).
 - **Rating:** 0 is easy, 1 is the base game, and each step from 2 to 8 adds a change every run meets. Ratings 0 and 1 start open. Beating the Creditor at rating N opens N+1. See [the rating](#the-rating).
-- **Experience:** every fight area gives each living merc exactly one level, from its kills and the rest on clearing it. A run enters the bosses of phases 1 and 2 at levels 9 and 14, and the tomb at 19. See [experience per area](#experience-per-area).
-- **Monster strength:** monsters have no level and no depth scale. Each monster's stats are written for its phase, inside the phase's stat band. Within a phase only the threat budget rises. Monsters roll no elite affixes. Bosses and the Creditor have fixed stats. Endless multiplies a repeated phase's stats by one number. See [monster strength](#monster-strength).
+- **Experience:** mercs start at level 1. Every fight area and every boss gives each living merc exactly 2 levels, from its kills and the rest on clearing it. A run enters the boss of phase 1 at level 9, the boss of phase 2 at level 19 and the tomb at level 29. See [experience per area](#experience-per-area).
+- **Monster strength:** monsters have no level and no depth scale. Each monster's stats are written for its phase, inside the phase's stat band. Within a phase only the threat budget rises. Bosses and the Creditor have fixed stats. See [monster strength](#monster-strength).
 
 ## How the Labyrinth does it
 
@@ -118,22 +118,24 @@ An encounter whose two monsters are not both built fields stand-ins. A built mon
 - **The lair:** the farthest large pack. From column 3 of every phase, its large monster is an elite.
 - **The Church's site and the watch:** their packs become swarms of the encounter's small monster.
 - **Waves and mobs:** a Horde's or Ritual's wave is a swarm of small monsters. Every second wave is led by a large monster. Hunt and Escort mobs are small monsters only.
-- **Elites:** only large monsters are elite, and an elite has no affix. See [elite areas](#elite-areas).
+- **Elites:** only large monsters are elite. An elite large monster keeps its stat boost. See [elite areas](#elite-areas).
 - **Boss fields:** the two packs that stray on the near side are swarms of one small monster: the one of the encounter whose look the boss field takes.
 
 ### Mini-bosses
 
 - **Where:** an Elite area fields none. A mini-boss appears only in its other use in [the bestiary](13-bestiary.md#mini-bosses): an ordinary Hunt, Escort, Vault or Collapse, a quarter of the time.
-- **Which encounter:** a mini-boss appears only in the encounter whose pair holds its base monster. The Shield-Oath stands only in the Cliff Terraces, the Hooked Gaoler only in the Rim. This keeps the exclusive rule, and drops the old "from phase 2" gate. See [open choices](#open-choices).
+- **Which encounter:** a mini-boss appears only in the encounter whose pair holds its base monster. The Shield-Oath stands only in the Cliff Terraces, the Hooked Gaoler only in the Rim. This keeps the exclusive rule and drops the old "from phase 2" gate.
+- **Skills:** a mini-boss keeps its own skills. It carries no other modifier, and area effects act on it like on any monster.
 - **Stats:** its base monster's stats, with its bonus on top.
 
 ### Elite areas
 
 - **Same pair:** an Elite area fields its encounter's pair. Its budget is 1.4 times a Fight's, as now. Elite areas stand from column 2.
 - **One more large pack:** it holds 1 large monster more than a Fight area of its column.
-- **No mini-boss and no affixes:** monsters roll no affixes, as in Aghanim's Labyrinth. An Elite area is harder through its extra large pack, its extra area effects and its elite large monster. Its farthest boss spot takes an elite large monster, so the area still ends on its hardest fight.
-- **Elite large monster:** a large monster with today's elite stat boost and a floor label, and no affix. It weighs 5 more for experience.
-- **Effects:** from rating 2, it rolls 1 area effect more than the rating gives a Fight area, as the Labyrinth's Elite rooms do. From rating 6 it rolls 1 more again. See [how effects roll](#how-effects-roll).
+- **No mini-boss:** an Elite area is harder through its extra large pack, its extra area effects and its elite large monster. Its farthest boss spot takes an elite large monster, so the area still ends on its hardest fight.
+- **Elite large monster:** a large monster with an elite stat boost and a floor label. It keeps the boost of today's elite. It weighs 5 more for experience.
+- **Chest:** the same as a Fight area's. It is not doubled.
+- **Effects:** from rating 2, it rolls 1 area effect more than the rating gives a Fight area, as the Labyrinth's Elite rooms do. From rating 6 it rolls 1 more again. At ratings 0 and 1 it rolls none. See [how effects roll](#how-effects-roll).
 
 ### Labyrinth areas
 
@@ -147,29 +149,35 @@ An area effect works on every enemy of the area, or on its large monsters only. 
 
 ### Effects on every enemy
 
-| Effect | What it does | Built from |
-|---|---|---|
-| Brutal | Enemies deal 30% more damage. | Aura: Might |
-| Quick | Enemies move 35% faster. | Swift |
-| Armored | Enemies have 15 more armor. | Stoneskin |
-| Warded | Enemies take 30% less damage from spells. | Warded |
-| Enraged | Below half health, enemies attack 50% faster. | Labyrinth |
-| Venomous | Enemies' hits Poison. Poison cuts healing. | Venomous |
-| Vampiric | Enemies heal 15% of the damage they deal. | Vampiric |
-| Thorns | Enemies throw back 10% of melee damage. | Thorns |
-| Mana Burn | Enemies' hits drain mana equal to a quarter of the damage. | Mana Burn |
-| Unshaken | Stuns, snares, fear and knockback last half as long on enemies. | Labyrinth |
-| Mending | An enemy not hit for 3 seconds heals 2% of its health a second. | Aura: Mending |
-| Crowded | Every swarm and wave holds 25% more small monsters. | Labyrinth |
+| Effect | What it does |
+|---|---|
+| Brutal | Enemies deal 30% more damage. |
+| Quick | Enemies move 35% faster. |
+| Armored | Enemies have 15 more armor. |
+| Warded | Enemies take 30% less damage from spells. |
+| Enraged | Below half health, enemies attack 50% faster. |
+| Venomous | Enemies' hits Poison. Poison cuts healing. |
+| Vampiric | Enemies heal 15% of the damage they deal. |
+| Thorns | Enemies throw back 10% of melee damage. |
+| Mana Burn | Enemies' hits drain mana equal to a quarter of the damage. |
+| Enchanted | The area rolls one element, Fire, Frost or Storm. Enemies' hits add 20% of their damage as that element, with its status. |
+| Multishot | Ranged enemies loose 1 more shot at once. |
+| Unshaken | Stuns, snares, fear and knockback last half as long on enemies. |
+| Mending | An enemy not hit for 3 seconds heals 2% of its health a second. |
+| Crowded | Every swarm and wave holds 25% more small monsters. |
 
 ### Effects on large monsters only
 
-| Effect | What it does | Built from |
-|---|---|---|
-| Death Burst | A large monster bursts as it dies, in a 2.5 tile circle shown for 1 second, for 15% of health. | Fire Enchanted |
-| Last Call | A large monster calls 3 of its small monsters at once when it falls below half health. | Labyrinth captains |
-| Martyr | When a large monster dies, small monsters within 6 tiles heal 30% of their health and deal 20% more damage for 10 seconds. | Labyrinth elites |
-| Shielded | A large monster carries a ward of 25% of its health that takes damage first and refills after 5 seconds unhit. | Warded |
+| Effect | What it does |
+|---|---|
+| Death Burst | A large monster bursts as it dies, in a 2.5 tile circle shown for 1 second, for 15% of health. |
+| Last Call | A large monster calls 3 of its small monsters at once when it falls below half health. |
+| Martyr | When a large monster dies, small monsters within 6 tiles heal 30% of their health and deal 20% more damage for 10 seconds. |
+| Shielded | A large monster carries a ward of 25% of its health that takes damage first and refills after 5 seconds unhit. |
+| Bound | The area's large monsters share their health: a hit on one hurts all. |
+| Teleport | A large monster blinks beside a merc every 6 seconds. The landing shows for 0.8 seconds first. |
+
+- **One list:** the effects merge the old monster modifiers that were worth keeping with the Labyrinth's room effects. Duplicates are dropped. The Herald is left out, since the Alarmed mutator and horn posts wake packs.
 
 ### How effects roll
 
@@ -184,9 +192,9 @@ An area effect works on every enemy of the area, or on its large monsters only. 
 | 4 and 5 | 2 | 3 |
 | 6 and 7 | 3 | 5 |
 | 8 | 4 | 6 |
-- **Pool:** all 16 effects. An Elite area at rating 8 rolls 6 of them. A large-only effect counts as one of the area's effects.
-- **Repeat rule:** an area never holds the same effect twice. Within a phase, effects are dealt from a shuffled deck of all 16, so no effect repeats until every effect has been dealt once. The deck is shuffled again when it runs out.
-- **Boss pool:** a boss rolls from Brutal, Quick, Armored, Warded, Enraged, Vampiric, Unshaken and Mending. The others need small monsters or a large one.
+- **Pool:** all 20 effects. An Elite area at rating 8 rolls 6 of them. A large-only effect counts as one of the area's effects.
+- **Repeat rule:** an area never holds the same effect twice. Within a phase, effects are dealt from a shuffled deck of all 20, so no effect repeats until every effect has been dealt once. The deck is shuffled again when it runs out.
+- **Boss pool:** a boss rolls from Brutal, Quick, Armored, Warded, Enraged, Vampiric, Unshaken, Mending and Enchanted. The others need small monsters or a large one.
 - **Mutator clash:** an effect that repeats a rolled mutator is dealt again. Quick is not dealt with Frenzy.
 - **Stream:** effects roll with the layer map, from the `map` stream, after the encounter roll. The layer map's rooms, kinds and encounters do not move between ratings, so one seed shows one map at every rating, plus the rating's changes.
 
@@ -238,7 +246,6 @@ The player picks a rating from 0 to 8 before the run. Each rating keeps every ch
 - **Open at the start:** ratings 0 and 1. Rating 1 is the default.
 - **Next rating:** beating the Creditor at rating N opens N+1. Beating it at rating 0 opens nothing new.
 - **Stored:** the highest open rating is kept in the compendium. It gives no power, so it fits doc 01's rule of no meta progression. See [between runs](01-overview.md#difficulty-rating).
-- **Endless:** endless mode runs at the rating picked and opens nothing.
 - **Seeds:** a shared link carries the rating (`&rating=3`). A link with a rating not yet open starts at the highest open rating, and the start screen says so.
 
 ### Rewards by rating
@@ -259,7 +266,7 @@ Every merc has lives, set by the rating. The full rules are in [merc lives](17-p
 
 ## Experience per area
 
-Clearing a fight area gives each living merc exactly one level. Kills fill that level as the fight goes. Whatever is left is given on clearing the area.
+Clearing a fight area gives each living merc exactly 2 levels. Kills fill those levels as the fight goes. Whatever is left is given on clearing the area. The count of 2 is a first guess, and the fit nodes may tune it.
 
 ### Fight areas
 
@@ -271,39 +278,39 @@ Clearing a fight area gives each living merc exactly one level. Kills fill that 
 - **Weights:** each monster rolled when the area is built has a weight. A small monster weighs 1. A large monster weighs 5. An elite adds 5. A boss weighs 30 (kept, see below). A mini-boss in an ordinary fight weighs as an elite large monster, 10. Weights never depend on the phase or column.
 - **Counted:** packs, swarms, the lair, site keepers, quarry, mini-bosses, escorts and bosses. Every wave and mob rolled with the area counts at full size.
 - **Not counted:** monsters made during the fight give nothing. These are a large monster's calls, summons, raised dead and horn calls. The part of a wave the director leaves out gives nothing either.
-- **Share:** a monster's share is its weight over the total weight of the area. When it dies, every living merc gains that share of its own next level. Each merc fills its bar at the same rate whatever its level.
-- **On clear:** every living merc gains the rest of its level. A full clear and a bare clear both give exactly one level.
-- **Boss weight:** a boss field's two swarms of 4 to 8 small monsters each weigh 8 to 16 in all. With the boss at 30, the boss pays 65% to 79% of its level. The Brood Mother's mites and other summons give nothing. The weight stays 30.
-- **Example:** a Fight area with 30 small monsters, 3 large ones and one elite among them weighs 30 + 15 + 5 = 50. A small kill fills 2% of the level, the elite 20%.
+- **Share:** a monster's share is its weight over the total weight of the area. When it dies, every living merc gains that share of the area's 2 levels. Each merc fills its bar at the same rate whatever its level.
+- **On clear:** every living merc gains the rest of its 2 levels. A full clear and a bare clear both give exactly 2 levels.
+- **Boss weight:** a boss field's two swarms of 4 to 8 small monsters each weigh 8 to 16 in all. With the boss at 30, the boss pays 65% to 79% of its 2 levels. The Brood Mother's mites and other summons give nothing. The weight stays 30.
+- **Example:** a Fight area with 30 small monsters, 3 large ones and one elite among them weighs 30 + 15 + 5 = 50. A small kill gives 2% of the area's 2 levels, the elite 20%.
 
 ### In the code
 
-- **Unit:** `xp` stays in the units of `xpToNext`, so saved runs keep their meaning. A share gives `share × xpToNext(level)`.
+- **Unit:** `xp` stays in the units of `xpToNext`, so saved runs keep their meaning. A share gives `share × LEVELS_PER_AREA` levels of xp, applied level by level through `xpToNext`. `LEVELS_PER_AREA` is 2.
 - **Kills:** `killXp` in `src/sim/progress.ts` becomes a share from weights and reads no level. `shareXp` in `src/game/game/listeners.ts` gives every living merc the full share instead of a split.
-- **Clear:** a new step on clearing an area tops each living merc up to its next level, before the offers.
+- **Clear:** a step on clearing an area tops each living merc up to the area's 2 levels, before the offers. `topUp` in `src/sim/progress.ts` and `src/game/spawn-steps/xp.ts` read `LEVELS_PER_AREA`.
 - **Curve:** `xpToNext` no longer sets pacing. It stays as the unit of the bar.
 
-### Mercs that join later
+### No hiring
 
-A merc hired in a Town Event, a Camp Event or by a wanderer joins at the level of the lowest merc. Today it joins at `START_LEVEL + floor(stageIndex / 2)`. It starts with the rating's lives.
+The party picked at the Guild House is the run's party. No Town, Camp, wanderer or Event hires a merc. Every merc keeps the same level all run, and every merc holds its own lives from the start.
 
 ### Levels over a run
 
-`START_LEVEL` stays 5. A phase has 4 fight columns and every path crosses all of them. A Labyrinth area gives a level, so taking one in place of a fight changes nothing. An Event gives none and takes no column. A boss gives 1. So a run's levels never depend on the route.
+`START_LEVEL` becomes 1 (was 5). The scale is Aghanim's Labyrinth's: heroes there start at 1 and reach about 30 for the final boss. A phase has 4 fight columns and every path crosses all of them. A Labyrinth area gives its 2 levels, so taking one in place of a fight changes nothing. An Event gives none and takes no column. A boss gives 2. So a run's levels never depend on the route.
 
 | Point | Merc level |
 |---|---|
-| Start | 5 |
+| Start | 1 |
 | Phase 1 boss | 9 |
-| After it | 10 |
-| Phase 2 boss | 14 |
-| After it | 15 |
-| The tomb | 19 |
+| After it | 11 |
+| Phase 2 boss | 19 |
+| After it | 21 |
+| The tomb | 29 |
 
-- **Levels per run:** each merc gains 14 levels, from 5 to 19: 4 in the columns of phase 1, 1 for its boss, 4 and 1 in phase 2 and 4 in phase 3.
-- **Shards:** each level gives 1 shard, so a run gives each merc 14 shards. The four-phase run gave 23. Doc 16 counts about 24 and needs a new count.
-- **No fight can be skipped:** every column gives a level. The route sets which fights and rewards the party meets, not its level.
-- **No "most" row:** the first draft's "most" case is gone. The levels are the same on every path.
+- **Levels per run:** each merc gains 28 levels, from 1 to 29. That is 8 in the columns of phase 1, 2 for its boss, 8 and 2 in phase 2, and 8 in phase 3.
+- **Shards:** each level past the first gives 1 shard, so a run gives each merc 28 shards. Doc 16 counts about 24 and needs a new count.
+- **Tuning knob:** levels per area is a first guess. At 1 level an area a run gives 14 levels.
+- **No fight can be skipped:** every column gives its levels. The route sets which fights and rewards the party meets, not its level.
 
 ## Monster strength
 
@@ -311,23 +318,23 @@ Monsters have no level, and no scale reads the column. Each monster's stats are 
 
 ### Stat bands
 
-Each phase has one band for small monsters and one for large monsters. A monster's written stats fall inside its band. The bands are set for the phase's typical merc levels. These are 5 to 9, 10 to 14 and 15 to 19 in phases 1 to 3. Phase 3 holds all 16 of its encounters, so the 8 palace pairs, written for the old phase 4, take the phase 3 band. The numbers below were set for levels 5 to 10, 11 to 16 and 17 to 22 and are kept as first guesses. See [open choices](#open-choices).
+Each phase has one band for small monsters and one for large monsters. A monster's written stats fall inside its band. The bands follow the party's level at the end of the phase: 9, 19 and 29. Phase 1 keeps the numbers set for levels up to 9. Phases 2 and 3 scale the earlier bands by `(L + 9) / (L_old + 9)`, which is 1.22 for 19 against 14 and 1.36 for 29 against 19. Accuracy and evasion gain the difference in levels. Phase 3 holds all 16 of its encounters, so the 8 palace pairs take the phase 3 band.
 
 | Phase | Size | Health | Attack per hit | Armor | Accuracy | Evasion |
 |---|---|---|---|---|---|---|
 | 1 | Small | 40 to 220 | 12 to 44 | 0 to 30 | 10 to 18 | 3 to 12 |
 | 1 | Large | 500 to 900 | 40 to 64 | 30 to 60 | 14 to 18 | 3 to 8 |
-| 2 | Small | 60 to 330 | 16 to 60 | 10 to 50 | 16 to 24 | 9 to 18 |
-| 2 | Large | 750 to 1350 | 55 to 86 | 50 to 80 | 20 to 24 | 9 to 14 |
-| 3 | Small | 80 to 440 | 20 to 75 | 20 to 70 | 22 to 30 | 15 to 24 |
-| 3 | Large | 1000 to 1800 | 68 to 108 | 70 to 100 | 26 to 30 | 15 to 20 |
+| 2 | Small | 70 to 400 | 19 to 73 | 10 to 50 | 21 to 29 | 14 to 23 |
+| 2 | Large | 900 to 1650 | 67 to 105 | 50 to 80 | 25 to 29 | 14 to 19 |
+| 3 | Small | 110 to 600 | 27 to 100 | 20 to 70 | 32 to 40 | 25 to 34 |
+| 3 | Large | 1350 to 2450 | 92 to 147 | 70 to 100 | 36 to 40 | 25 to 30 |
 
 - **Attack per hit:** the weapon hit after the monster's own stats, before armor. Spells and signature abilities set their own damage in the same share of a merc's health.
-- **Health:** phases 2 and 3 hold 1.5 and 2 times phase 1's band. Mercs gain spell ranks and gear as well as levels, so their damage grows faster than their health.
-- **Attack:** phases 2 and 3 hold about 1.35 and 1.7 times phase 1's band. A Sellsword's max health grows by about 24 a level, from about 380 at level 5 to about 720 at level 19. A hit takes 9% to 15% of a merc's health from the top of the small and large bands. The top of phase 3's large band is the highest, at 15% of a level-19 merc.
-- **Accuracy and evasion:** each phase adds 6, one per typical merc level. A merc's accuracy and evasion grow by 1 a level. From `hitChance = 80 + accuracy − evasion`, monsters hit about 75% to 85% of the time and are hit 85% to 95%.
+- **Health:** phases 2 and 3 hold about 1.8 and 2.7 times phase 1's small band. Mercs gain spell ranks and gear as well as levels, so their damage grows faster than their health.
+- **Attack:** phases 2 and 3 hold about 1.7 and 2.3 times phase 1's small band. A Sellsword's max health grows by about 24 a level, from about 284 at level 1 to about 956 at level 29. A hit takes 9% to 15% of a merc's health from the top of the small and large bands, at the level the band is written for. The top of phase 3's large band is the highest, at 15% of a level-29 merc.
+- **Accuracy and evasion:** each phase adds 11, about one per level the party gains in a phase. A merc's accuracy and evasion grow by 1 a level. From `hitChance = 80 + accuracy − evasion`, monsters hit about 75% to 85% of the time and are hit 85% to 95%.
 - **Armor:** 30 armor takes 6% of a physical hit, 120 takes 22% (`hardDefense`, `ARMOR_SCALE` 4000).
-- **Today, for reference:** a Hollow soldier at monster level 5 has 226 health, attack 37 to 43, 30 armor, accuracy 13, evasion 9. That sits in phase 1's small band.
+- **Today, for reference:** a Hollow soldier at monster level 5 has 226 health, attack 37 to 43, 30 armor, accuracy 13, evasion 9. That sits at the top of phase 1's small band.
 - **Elites and mini-bosses:** an elite's boost and a mini-boss's bonus multiply on top of the written stats. So do the rating and the director.
 
 ### Threat budget
@@ -342,67 +349,52 @@ Within a phase, only the threat budget rises. Each fight area's budget is `areaB
 
 Each boss has fixed stats, written for its phase. The path does not move them: every party has the same levels. Phases 1 and 2 end at a boss. Phase 3 ends at the Creditor.
 
-The bands of 2026-11-30 were set for four level-10 and four level-16 mercs. The party now meets the bosses at levels 9 and 14. A merc's max health and evasion grow about as `level + 9`, so health and attack scale by `(L + 9) / (L_old + 9)`. Accuracy and evasion each lose 1 per merc level. Armor stays.
+The phase 1 row keeps the numbers set for four level-9 mercs. The phase 2 row scales the level-14 numbers to level 19 by `(L + 9) / (L_old + 9)` = 28 / 23 = 1.22. Accuracy and evasion each gain 5. Armor stays.
 
 | Boss of | Set for | Scale | Health | Attack per hit | Armor | Accuracy | Evasion |
 |---|---|---|---|---|---|---|---|
-| Phase 1 | Four level-9 mercs | 18 / 19 = 0.95 | 2800 to 4700 | 43 to 62 | 20 to 70 | 19 | 11 |
-| Phase 2 | Four level-14 mercs | 23 / 25 = 0.92 | 4600 to 6900 | 55 to 78 | 40 to 100 | 24 | 16 |
+| Phase 1 | Four level-9 mercs | 1 | 2800 to 4700 | 43 to 62 | 20 to 70 | 19 | 11 |
+| Phase 2 | Four level-19 mercs | 1.22 | 5600 to 8400 | 67 to 95 | 40 to 100 | 29 | 21 |
 
 - **Pools of 5:** each phase pool holds 5 bosses. The Drowned Choir takes phase 1's row and the Usurper phase 2's. Their numbers were written for the old phase 3 band, so each is rewritten inside its new row. See [phases](17-phases.md#bosses).
-- **Endless only:** the Hollowed Saint and the Faceless Regent keep a phase 3 band: four level-19 mercs, scale 28 / 31 = 0.90 of the old band. Health 6300 to 9000, attack 68 to 95, armor 60 to 130, accuracy 29, evasion 21. They meet the party only in endless.
+- **Parked:** the Hollowed Saint and the Faceless Regent have no phase and no row. Their stats wait until a phase fits them.
 - **Within the band:** each boss of a pool gets its own numbers. A boss that fights with a flock, or splits its health, such as the Abbess, sits at the low end of health. A boss with heavy armor, such as the `Gatekeeper`, sits at the low end of health and the high end of armor.
 - **Big moves:** the moves of `src/content/boss-moves.ts` keep their own damage, written for the same phase.
 - **Today, for reference:** the Brood Mother at monster level 10 has about 4400 health.
 
 ### The Creditor
 
-- **Fixed stats:** health 9100, attack 61 to 72 a hit (Occult), 60 armor, accuracy 31, evasion 23. Its skill, souls and raised mercs keep their own rules.
-- **How retuned:** the old stats were set for four level-28 mercs. The party now reaches the tomb at level 19. A merc's max health and evasion grow about as `level + 9`, so health and attack scale by `(19 + 9) / (28 + 9) = 0.76`: health 12000 becomes 9100, attack 80 to 95 becomes 61 to 72. Accuracy and evasion each lose 9, one per merc level: 40 becomes 31 and 32 becomes 23. Armor stays 60, as the Creditor's fight is not an armor test.
-- **Balance:** the Creditor is balanced for four level-19 mercs, the party at the tomb. With correct picks, such a party beats it. `src/game/game/tomb.ts` reads these stats.
-- **Against the bands:** its health sits above the top of the phase 3 band for the endless-only bosses, 6300 to 9000, and its attack under that band's 68 to 95. The Creditor's souls, raised mercs and shrines carry the rest of the fight.
+- **Fixed stats:** health 12300, attack 83 to 98 a hit (Occult), 60 armor, accuracy 41, evasion 33. Its skill, souls and raised mercs keep their own rules.
+- **How retuned:** the stats of the second draft were set for four level-19 mercs. The party now reaches the tomb at level 29. Health and attack scale by `(29 + 9) / (19 + 9)` = 1.36: health 9100 becomes 12300, attack 61 to 72 becomes 83 to 98. Accuracy and evasion each gain 10: 31 becomes 41 and 23 becomes 33. Armor stays 60, as the Creditor's fight is not an armor test.
+- **Balance:** the Creditor is balanced for four level-29 mercs, the party at the tomb. With correct picks, such a party beats it. `src/game/game/tomb.ts` reads these stats.
 - **The tomb's other foes:** they take phase 3's bands.
-- **Sim check:** the follow-up sim checks that a party at level 19 beats it. fit-final's target is a win in at least half of the runs that reach it. If not, the Creditor's stats move, not the mercs' levels. fit-final found that parties reaching the Creditor mostly beat it even 12 levels under it, since its souls, raised mercs and shrines carry the fight.
+- **Sim check:** the follow-up sim checks that a party at level 29 beats it. fit-final's target is a win in at least half of the runs that reach it. If not, the Creditor's stats move, not the mercs' levels. fit-final found that parties reaching the Creditor mostly beat it even 12 levels under it, since its souls, raised mercs and shrines carry the fight.
 - **Sim faults first:** the bearer takes no scaling. A run where the bearer dies means the sim's mercs failed to protect it, and the sim must be fixed. A seed the sim loses is replayed from the failed area with other choices before it counts as unbeatable (maintainer, 2026-12-01). Fix those faults before any number here is tuned.
 
-### Endless
+### Souls
 
-Endless is the only place monsters scale. Phase `n` repeats phase `r = ((n − 1) mod 3) + 1`: its encounters, its pairs and its written stats. One multiplier per repeated phase then multiplies health, attack, armor, accuracy and evasion.
-
-- **Multiplier:** `m = (L(n) + 9) / (L(r) + 9)`, with `L(p) = 4 + 5 × p` the typical merc level at the end of phase `p`. That is 9, 14 and 19 for phases 1 to 3. Every endless phase has 4 fight columns and a boss, so each gives 5 levels. A merc's max health and evasion grow about as `level + 9`. So `m` keeps the share of health a hit takes and the hit chance about where they were.
-- **Values:** see the table.
-
-| Phase | Repeats | L(n) | Multiplier |
-|---|---|---|---|
-| 4 | 1 | 24 | 1.83 |
-| 5 | 2 | 29 | 1.65 |
-| 6 | 3 | 34 | 1.54 |
-| 7 | 1 | 39 | 2.67 |
-| 8 | 2 | 44 | 2.30 |
-| 9 | 3 | 49 | 2.07 |
-| 10 | 1 | 54 | 3.50 |
-
-- **Phase 3 repeats:** phases 3, 6, 9 and so on use phase 3's pool. They end at a boss in a fifth column, since endless has no tomb and the Creditor is beaten once. The boss is rolled from every boss but the Creditor: the 10 story bosses and the Hollowed Saint and the Faceless Regent. That is 12. A phase 3 repeat has no guaranteed Camp.
-- **Phases 1 and 2 repeats:** they roll their boss from the same 12.
-- **Boss stats:** a boss takes its own phase's stats times `(L(n) + 9) / (L(own phase) + 9)`. The Hollowed Saint and the Faceless Regent count as phase 3. The Drowned Choir counts as phase 1 and the Usurper as phase 2. A phase 1 boss in endless phase 3 takes `28 / 18 = 1.56`.
-- **Budget:** each phase's budget starts again at 24, as in the story.
+- **Every fall feeds one soul:** a merc that falls, with a life or without, adds 1 to the Creditor's souls. Lives make falls common, so the scaling must stay winnable after many falls.
+- **Scaling:** the souls add `60% × (1 − 0.96^souls)` to the Creditor's health and damage. The first soul adds about 2.4%. 10 souls add 20%, 20 add 33%, 40 add 48%, and no run passes 60%. The earlier rule of 6% a soul with no cap put 8 souls at 48%.
+- **Code:** `SOUL_SHARE` in `src/content/creditor.ts` becomes this curve. `reveal` reads `g.souls`, which `src/game/game/listeners.ts` counts.
+- **Sim check:** a run with falls in most fights still beats the Creditor with correct picks. If not, the curve flattens, not the count of falls.
+- **Down at the reveal:** see [open choices](#open-choices).
 
 ### In the code
 
 - **Templates:** each monster's template holds its stats for its phase. `hpPerLevel` and the level parts of `deriveStats` are not read for monsters. A build node may keep `level` at 1 and write the stats straight, or store them as finished numbers.
-- **Spawn:** `spawnMonster` in `src/content/spawn.ts` takes no level. It takes the endless multiplier, 1 in a story run.
+- **Spawn:** `spawnMonster` in `src/content/spawn.ts` takes no level.
 - **Gone:** `monsterLevel(index)` in `src/gen/stage/packs.ts`. `areaBudget` takes the column in the phase. `src/game/game/smith.ts` needs an item level from the phase and column instead.
 
 ### What the player sees
 
-- **No level:** a monster shows no level, on the field, in its tooltip or in the compendium. No threat marker takes its place. A large monster's size and an elite's affix names already show which foes are harder.
+- **No level:** a monster shows no level, on the field, in its tooltip or in the compendium. No threat marker takes its place. A large monster's size and an elite's floor label already show which foes are harder.
 - **Strength:** the phase sets a monster's stats, and the map shows the phase. The signpost shows the encounter's name, which names the pair.
-- **The bar:** each merc's experience bar fills with the area's kills and tops up on clearing it. A merc's level is the count of fight areas cleared, plus 5.
+- **The bar:** each merc's experience bar fills with the area's kills and tops up on clearing it. A merc's level is 2 for each fight area and boss cleared, plus 1.
 
 ## What the docs change
 
 - [Phases](17-phases.md#encounters): 8, 8 and 16 encounters by phase, each with its pair, and the roll that keeps an encounter off a walked path twice. [Merc lives](17-phases.md#merc-lives) and [road rewards](17-phases.md#road-rewards).
-- [The bestiary](13-bestiary.md#monsters-for-the-pairs): the 32 new monsters, their art and the large size. [Its mini-bosses](13-bestiary.md#mini-bosses) gain a line: Elite areas field none. Its elite affixes go.
+- [The bestiary](13-bestiary.md#monsters-for-the-pairs): the 32 new monsters, their art and the large size. [Its mini-bosses](13-bestiary.md#mini-bosses) gain a line: Elite areas field none. Their fixed modifiers become skills, and the old monster modifier list moves to area effects.
 - [The level director](15-director.md#difficulty-rating): the rating 8 floor, and the strength signal without monster levels.
 - [Overview](01-overview.md#difficulty-rating): the rating and which ratings are open.
 
@@ -413,26 +405,43 @@ Endless is the only place monsters scale. Phase `n` repeats phase `r = ((n − 1
 - **Encounter variety:** encounters roll per area, and the roll never depends on the pool's size (maintainer, 2026-11-30).
 - **Elite areas:** no mini-boss and no champion. The extra large pack, the extra area effects and the elite large monster are the challenge (maintainer, 2026-11-30, revised 2026-12-01).
 - **Lives and no permanent death:** settled 2026-12-01. See [lives](#lives).
-- **No elite affixes:** monsters roll none (maintainer, 2026-12-01).
+- **One modifier system:** area effects (orchestrator's pick, 2026-12-01). Monsters carry no modifier of their own, mini-bosses included. They keep their own skills.
+- **Level scale:** mercs start at level 1 and every fight area and boss gives 2 levels, as in Aghanim's Labyrinth (maintainer, 2026-12-01).
+- **No raises:** no Temple raising, no Resurrection item and no raise card (maintainer, 2026-12-01).
+- **Souls:** every merc fall feeds one soul. The scaling is retuned so many falls stay winnable (maintainer, 2026-12-01).
+- **No hiring:** the Guild House party is the run's party (maintainer, 2026-12-01).
+- **Endless is dropped** (maintainer, 2026-12-01).
+- **Second draft answers (maintainer, 2026-12-01):** an Elite area does not double its chest. A merc that stands up is fully healed. Shortcuts leave the story run. An elite large monster keeps its stat boost. An Event may follow a Labyrinth area. Monster stat bands stay and the sim tunes them. Elite areas roll no area effect at ratings 0 and 1.
 - **The trap field:** rolls only in stone encounters, and the rating's trap damage covers it (maintainer, 2026-12-01).
 - **Three phases of 5 areas:** 4 fight columns and a boss or the tomb (orchestrator, 2026-12-01).
+- **The dip after a boss:** the budget starts again at 24 each phase (gate default, 2026-11-30).
+- **Mini-bosses:** they stand only in their base monster's encounter (gate default, 2026-11-30).
 - **Penitent Slinger:** the Pilgrim Road's small monster. The Cloister keeps the Penitent.
-- **Traps at 100% from rating 7:** settled. From rating 7 a full-health merc dies to one trap hit. This replaces the 2026-11-29 "40%, no instant kill" rule for ratings 7 and 8 only (maintainer, 2026-11-30).
+- **Traps at 100% from rating 7:** settled. From rating 7 a full-health merc dies to one trap hit (maintainer, 2026-11-30).
 - **The saved rating:** keeping the highest open rating between runs is not meta progression, since it gives no power (maintainer, 2026-11-30).
 
 ## Open choices
 
-- **Stat bands:** every number in [stat bands](#stat-bands), the boss rows and the Creditor's stats are first guesses. The follow-up sim tunes them.
-- **Monster bands at the new levels:** the monster bands were set for levels 5 to 10, 11 to 16 and 17 to 22. The party now has 5 to 9, 10 to 14 and 15 to 19. Scaling by `(L + 9) / (L_old + 9)` gives 0.95, 0.92 and 0.90. Proposed: keep the bands and let the sim decide, since the pairs' stats are not written yet.
-- **The 32 new monsters and 12 new encounters:** first guesses for the maintainer to cut, rename or redraw.
-- **The dip after a boss:** the budget starts again at 24 each phase. The other choice is to start each phase where the last one ended less one column. Proposed: keep the restart.
-- **Mini-bosses:** they stand only in their base monster's encounter, which drops the "from phase 2" gate. They keep their fixed affixes, as [phases](17-phases.md#open-choices) proposes.
-- **Large monster numbers:** 8 threat and the captain's call of 2 every 12 seconds are first guesses.
-- **Weights:** small 1, large 5, elite +5, boss 30.
-- **Elite area effects:** an Elite area rolls one more effect only from rating 2. At ratings 0 and 1 it has its mutator and no effect.
-- **Hired mercs:** join at the lowest merc's level. The other choice is the typical level for the column.
-- **The Creditor's effect at rating 7:** "bosses" here includes the Creditor.
-- **Links with a locked rating:** start at the highest open rating. The other choice is to let a link start any rating, which opens the ladder to anyone with a link.
-- **No rewards by rating:** the Labyrinth's gold cut at Sorcerer is left out.
-- **Draw order:** the extra Elite of rating 3 and the area effects draw after the encounter roll. A seed keeps its map across ratings. Old saves keep their maps, since rating 1 adds no draw.
-- **Lives details:** the stand-up health, raises and the Elite Lives chest are open in [phases](17-phases.md#open-choices).
+Each is a question about rules, structure or feel.
+
+- **The Creditor and rating 7:** does the boss area effect of rating 7 apply to the Creditor? An area effect is a buff on the enemies of an area.
+- **Links with a locked rating:** a shared seed link may carry a rating the player has not opened. The choices are to start at the highest open rating, or to let any link start any rating. A seed link is a URL that starts one fixed map.
+- **Rewards by rating:** should higher ratings pay more, as the Labyrinth cuts gold at its Sorcerer tier? The proposal is no, so the rating changes only the challenge.
+- **New monsters and encounters:** the 32 new monsters and 12 new encounters are for the maintainer to cut, rename or redraw. An encounter is the named set of one area's look, layout and monster pair.
+- **Down at the reveal:** what happens to a merc with no life that is down when the Creditor appears. It can rise on the Creditor's side, as in doc 10. It can also stand up on the party's side. The reveal is the Creditor's first appearance in the tomb.
+
+## First guesses (tuned by fit nodes)
+
+The maintainer does not approve these. The fit nodes and the run sim tune them.
+
+- **Levels per area:** 2 for every fight area and boss.
+- **Stat bands:** every number in [stat bands](#stat-bands).
+- **Boss rows:** both rows in [bosses](#bosses).
+- **The Creditor:** its stats and the souls curve (60% cap, 0.96 step).
+- **Area effects:** every number in [area effects](#area-effects), and the count per rating.
+- **Large monsters:** 8 threat, and the captain's call of 2 every 12 seconds.
+- **Weights:** small 1, large 5, elite +5, boss 30, mini-boss 10.
+- **Threat budget:** `24 + 12 × index`, times 1.4 in an Elite area.
+- **Elite stat boost:** the boost of today's elite.
+- **Draw order:** the extra Elite of rating 3 and the area effects draw after the encounter roll, so a seed keeps its map across ratings.
+- **Lives details:** stand-up time and the Lives chest size are in [phases](17-phases.md#first-guesses-tuned-by-fit-nodes).

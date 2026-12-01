@@ -1,6 +1,6 @@
 # Phases
 
-Second draft for the maintainer's review, 2026-12-01. It designs the three phases of the story run. It covers the encounters, the Labyrinth areas, the Events, the road rewards, merc lives and the boss at the end of each phase. It follows the decisions "Road rewards and merc lives" and "Three phases, act 3 style" in `docs/roadmaps/writbearer/GOAL.md` (2026-12-01). Where they differ, they replace the first draft of this doc and "Four phases and run length" (2026-11-30).
+Third draft for the maintainer's review, 2026-12-01. It designs the three phases of the story run. It covers the encounters, the Labyrinth areas, the Events, the road rewards, merc lives and the boss at the end of each phase. It follows the decisions "Road rewards and merc lives" and "Three phases, act 3 style" in `docs/roadmaps/writbearer/GOAL.md`, with their third round (2026-12-01). Where they differ, they replace the earlier drafts of this doc and "Four phases and run length" (2026-11-30).
 
 ## Summary
 
@@ -88,7 +88,7 @@ A column is a set of areas the party can choose between. Every path crosses ever
 
 - **Labyrinth columns:** 3 in phase 1, 4 in phase 2 and 3 in phase 3. That is 10, as Aghanim's trap depths 1-2 to 1-4, 2-1 to 2-4 and 3-1 to 3-3.
 - **Events may follow:** only columns 1 to 3 are source columns of random Events. Column 4 leads to the boss, or in phase 3 to the Camp.
-- **Levels:** a party gains exactly 1 level in every column and for every boss. The tomb gives none. See [levels over a run](18-difficulty.md#levels-over-a-run).
+- **Levels:** a party gains exactly 2 levels in every column and for every boss. The tomb gives none. See [levels over a run](18-difficulty.md#levels-over-a-run).
 
 ## Phases
 
@@ -257,13 +257,12 @@ Each of phases 1 and 2 rolls its boss from a pool of 5, from the `map` stream. T
 | The Ossuary Bishop | 2 | The capital's dead lie outside its walls, in the necropolis he keeps. |
 | The Usurper | 2 | He holds the Old King's crown, and the guard's terraces are his. It moves from the old phase 3. |
 
-- **Endless only:** the Hollowed Saint and the Faceless Regent are Hollowed, who appear only inside the walls. No phase fits them, so they are rolled only in endless.
+- **Parked:** the Hollowed Saint and the Faceless Regent are Hollowed, who appear only inside the walls. No phase fits them, so they leave the pools until a phase does. The bestiary notes them as parked.
 - **Stats:** a moved boss takes its new phase's boss stats. See [bosses](18-difficulty.md#bosses).
 - **Legendaries:** a story run gives 3: the start and the bosses of phases 1 and 2. Nothing sells a legendary, and the Creditor gives none.
 - **Field look:** each boss field takes the look of the encounter named in its phase's section.
 - **Built today:** the Brood Mother, the `Gatekeeper`, the Abbess and the Hollowed Saint. `resolveBoss` falls back to the first built boss of a pool. Check which of the moved bosses are built.
 - **Pools in code:** `POOLS` in `src/content/bosses/index.ts` becomes two pools of 5. The order of ids inside a pool decides old seeds' rolls, so three-phases records the change in its outcome.
-- **Endless:** a phase 3 repeat ends at a boss rolled from every boss but the Creditor: 12 bosses. See [endless](18-difficulty.md#endless).
 
 ## Phase 3 and the tomb
 
@@ -363,7 +362,6 @@ An Event follows Aghanim's event rooms. It stands between two columns, and the p
 
 - **Always:** every area of phase 3's column 4 leads to a Camp Event, and the Camp leads to the tomb.
 - **Not random:** this Camp does not use the chance table.
-- **Endless:** a phase 3 repeat ends at a boss. It has no guaranteed Camp.
 
 ### Story event lists by phase
 
@@ -396,7 +394,7 @@ A fight's chest holds one of three things: Gold, Items or Lives. The signpost an
 
 - **Not rewards any more:** Cards, Materials and Respite. Players are not drawn to Cards or Materials, and a well-built healer fills Respite's place. Cards and Materials still drop from monsters as items do today. Only the road reward kind goes.
 - **Different at a fork:** two roads from one fork never show the same reward. A fork has at most 3 exits and 3 kinds, so the rule always holds. A Labyrinth area counts as a road with its own kind.
-- **Elite areas:** an Elite area doubles its road reward, and gives an elite offer instead of a common. An Elite Lives chest gives 8 lives.
+- **Elite areas:** an Elite area gives an elite offer instead of a common. Its chest is the same as a Fight area's and is not doubled. An Elite Lives chest gives 4 lives.
 - **Stream:** the reward rolls from the `map` stream, so the map and the signposts agree.
 
 ## Merc lives
@@ -430,22 +428,19 @@ Every merc has lives, as in Aghanim's Labyrinth. The bearer has none: its death 
 
 ### Standing up
 
-- **After 10 seconds:** a merc that spent a life stands up at 50% health and keeps its mana. This is a first guess.
-- **After the area:** a merc with no life stands up when the area is cleared, at 30% health. This is a first guess.
+- **After 10 seconds:** a merc that spent a life stands up fully healed and keeps its mana.
+- **After the area:** a merc with no life stands up fully healed when the area is cleared.
 - **Camp healing:** a Camp heals every merc and the bearer to full health and mana, or half the missing amount at rating 7. No merc is down at a Camp, since the area before it was cleared and stood every merc up. A Camp gives no lives.
-- **Raises:** the Cleric's Resurrection and a raise item stand a down merc up at once. They refund the life spent for that fall. They stand up a merc with no life without a life spent.
 
-### Hiring in the middle of a run
+### No hiring
 
-- **New mercs:** a merc hired after the Guild House, in a Town Event, by a wanderer or by an Event, starts with the starting lives of the rating. Lives are not pooled.
-- **Level:** it joins at the level of the lowest merc, as in [experience per area](18-difficulty.md#experience-per-area).
-- **Dismissed mercs:** a merc that leaves takes its lives with it.
-- **Open:** whether anyone is hired after the Guild House is an open question in GOAL.md.
+- **The party:** the party picked at the Guild House is the run's party. No Town, Camp, wanderer or Event hires a merc.
+- **Lives:** every merc holds its own lives from the start, and none leaves the run.
 
 ### Other places lives touch
 
-- **Temple:** the Temple no longer raises a dead merc, since none stays dead. It keeps its other services.
-- **Creditor's souls:** the souls count falls with no life left. See [open choices](#open-choices).
+- **No raising:** the Temple does not raise a merc, since none stays down. The Resurrection item and the raise card are gone with it. The Temple keeps its other services.
+- **Creditor's souls:** every fall feeds one soul, with a life or without. See [souls](18-difficulty.md#souls).
 - **No losses bonus:** it means no merc went down, in any area.
 
 ## Regalia
@@ -469,10 +464,9 @@ Docs 11, 13 and 14 name the old layers. Read them as phases, in order, unless th
 | The Marches | Phase 1 | The Abbess is in phase 1. |
 | The Rift Road | Phase 2 | The Ossuary Bishop is in phase 2. |
 | The Drowned Undercroft | Phase 3 | The Abbess and the Ossuary Bishop are not in phase 3. The Drowned Choir is a phase 1 boss. |
-| The Sunken Crown | Phase 3 | Its monsters join the Drowned Undercroft's. The Usurper is a phase 2 boss. The Hollowed Saint and the Faceless Regent are endless only. |
+| The Sunken Crown | Phase 3 | Its monsters join the Drowned Undercroft's. The Usurper is a phase 2 boss. The Hollowed Saint and the Faceless Regent are parked. |
 
-- **Elite affixes:** none. Monsters roll no affixes. See [difficulty](18-difficulty.md#elite-areas).
-- **Mini-bosses:** phases 1 and 2 use the four of their old layer. Phase 3 uses those of the Drowned Undercroft and the Sunken Crown. Elite areas field no mini-boss. Mini-bosses appear only in ordinary areas, as doc 13 says. Their fixed affixes are part of the mini-boss, not a roll. See [open choices](#open-choices).
+- **Mini-bosses:** phases 1 and 2 use the four of their old layer. Phase 3 uses those of the Drowned Undercroft and the Sunken Crown. Elite areas field no mini-boss. Mini-bosses appear only in ordinary areas, as doc 13 says. They keep their own skills and carry no other modifier.
 - **Ground patches:** the counts of `GROUND` in `src/gen/stage/ground.ts` are the phase defaults. An encounter may set its own, as its row says.
 
 ## New in this doc
@@ -483,23 +477,32 @@ Docs 11, 13 and 14 name the old layers. Read them as phases, in order, unless th
 
 ## Open choices
 
-The three-phases design leaves these to the maintainer. Each has a proposed answer. The maintainer's decisions of 2026-12-01 settled the rest. They are listed in [settled](#settled).
+Each is a question about rules, structure or feel.
 
-- **Mini-boss affixes:** monsters roll no affixes, but the 7 mini-bosses of `src/content/minibosses.ts` carry fixed affixes. Proposed: keep them. They are part of each named monster, and removing them leaves 7 plain large monsters.
-- **Elite large monster:** with no affixes, an elite large monster needs a definition. Proposed: it keeps today's elite stat boost and its floor label "Elite", with no affix. Its weight stays 5 more than a large monster.
-- **Elite Lives chest:** an Elite area doubles its road reward, so a Lives chest gives 8. Proposed: keep 8. The Elite is a harder fight, and lives are the only recovery. The sim checks that rating 8 stays beatable with it.
-- **Standing up:** a life stands a merc up at 50% health, and an area clear at 30%. Proposed: keep these first guesses and tune them in the sim.
-- **Raises and lives:** a raise refunds the life spent for that fall. Proposed: yes, so the Cleric's Resurrection keeps a use.
-- **Creditor's souls:** doc 10 counts each merc that died. With lives, a merc falls in most fights. Proposed: count only falls with no life left, since those are the falls that cost the party something.
-- **Events after Labyrinth areas:** a Labyrinth area may lead into an Event. Proposed: yes. It keeps the chance equal for every path, and the Event holds the choice as usual.
-- **Shortcuts:** doc 11 has paths that skip areas. A skipped column would skip a level. Proposed: drop shortcuts from the story run.
-- **A Camp at a phase 3 repeat in endless:** proposed: none guaranteed. The boss follows the last fight, as in phases 1 and 2.
-- **Step 5 of the roll:** phase 1's column 4 can use up a pool of 8 in the worst case. Proposed: accept it, and have the roll's test report how often step 5 fires. Add a ninth encounter to phase 1 if it fires in more than 1% of maps.
+- **Cleric replacements:** the Cleric's Resurrection and Martyr legendaries stood on raises, so they need new ideas. A legendary is the top upgrade tier, which changes what a spell does. Job design picks the replacements.
+- **The tavern without hiring:** a Town is an Event with shops, and its tavern sold mercs. What should the tavern offer now?
+- **The paymaster:** a Waystation is the rest stop before phases 2 and 3, and its paymaster takes wages from each merc. Should wages stay now that the party never changes?
+- **Down at the reveal:** what a merc with no life does when the Creditor appears. See [difficulty](18-difficulty.md#open-choices).
 
-### Settled
+## First guesses (tuned by fit nodes)
 
-- **Open choices of the first draft:** answered by the maintainer on 2026-12-01. 3 legendaries, with nothing selling one. The Drowned Choir goes to phase 1, the Usurper to phase 2, and the Hollowed Saint and the Faceless Regent are endless only. Encounter names show on the map and the signpost. The trap field rolls only in stone encounters. The rating's trap damage covers every trap. The Labyrinth bonus gold is +50% and +25%. The Abbess stays in phase 1. The Necropolis does not take Ritual.
-- **Trap field:** pressure plates and pits roll in 45% of fights in stone encounters only: the Cliff Terraces, Chasm Bridges, Ember Kilns, Barracks, Armory, Throne Halls, Royal Crypts and Reliquary (`FIELD_CHANCE` in `src/gen/stage/hazards.ts`). The Vault's ring and the Labyrinth area's traps are the other traps. See [the rating](18-difficulty.md#the-rating).
+The maintainer does not approve these. The fit nodes and the run sim tune them.
+
+- **Stand-up:** a merc with a life stands up after 10 seconds.
+- **Lives chest:** 4 lives, in an Elite area as well.
+- **Events:** the chance per area in [source columns](#source-columns-and-chances), and the kind weights.
+- **Labyrinth bonus gold:** +50% for no merc down and +25% for no trap hit.
+- **Trap field:** 45% of fights in stone encounters.
+- **Camp at rating 7:** heals half of the missing amount.
+- **Roll step 5:** the roll's test reports how often it fires. Phase 1 gets a ninth encounter if it fires in more than 1% of maps.
+
+## Settled
+
+- **Open choices of the first draft:** answered by the maintainer on 2026-12-01. 3 legendaries, with nothing selling one. The Drowned Choir goes to phase 1 and the Usurper to phase 2. The Hollowed Saint and the Faceless Regent are parked. Encounter names show on the map and the signpost. The trap field rolls only in stone encounters. The rating's trap damage covers every trap. The Labyrinth bonus gold is +50% and +25%. The Abbess stays in phase 1. The Necropolis does not take Ritual.
+- **Trap field:** pressure plates and pits roll in stone encounters only: the Cliff Terraces, Chasm Bridges, Ember Kilns, Barracks, Armory, Throne Halls, Royal Crypts and Reliquary (`FIELD_CHANCE` in `src/gen/stage/hazards.ts`). The Vault's ring and the Labyrinth area's traps are the other traps. See [the rating](18-difficulty.md#the-rating).
 - **Camps and Towns:** they are Events, not areas. Ambush is no longer an objective.
-- **No elite affixes:** monsters roll none.
+- **One modifier system:** area effects. Monsters carry no modifier of their own. See [area effects](18-difficulty.md#area-effects).
+- **No raises, no hiring, no endless:** decided on 2026-12-01.
+- **Level scale:** mercs start at level 1 and gain 2 levels per fight area and boss.
+- **Second draft answers:** an Elite area does not double its chest. A merc that stands up is fully healed. Shortcuts leave the story run. An elite large monster keeps its stat boost. An Event may follow a Labyrinth area. Monster stat bands stay and the sim tunes them.
 - **Areas per phase:** 5, decided by the orchestrator and kept here. The maintainer keeps the Camp before the tomb.
