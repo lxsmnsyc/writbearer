@@ -55,9 +55,14 @@ describe('the monster registry', () => {
   });
 
   it('an unbuilt kind has no template and never spawns', () => {
-    expect(isBuilt('rotwood')).toBe(false);
-    expect(templateOf('rotwood')).toBeUndefined();
-    expect(() => spawnMonster(new Sim(1), 'rotwood', 0, 0)).toThrow();
+    // The first kind no group file has built yet
+    const unbuilt = PAIR_KINDS.find((kind) => !MONSTER_DEFS.has(kind));
+    expect(unbuilt).toBeDefined();
+    if (unbuilt) {
+      expect(isBuilt(unbuilt)).toBe(false);
+      expect(templateOf(unbuilt)).toBeUndefined();
+      expect(() => spawnMonster(new Sim(1), unbuilt, 0, 0)).toThrow();
+    }
   });
 
   // Every def in a group file, whichever pairs node has landed.

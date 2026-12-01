@@ -352,7 +352,7 @@ describe('the encounter data', () => {
     }
     const all = pairOf(encounterById('cloister'));
     expect([all.largeStandsIn, all.smallStandsIn]).toEqual([false, false]);
-    expect(pairOf(encounterById('blightedWood')).largeStandsIn).toBe(true);
+    expect(pairOf(encounterById('blightedWood'), () => false).largeStandsIn).toBe(true);
     expect(pairOf(encounterById('blightedWood'), () => true).large).toBe('rotwood');
   });
 

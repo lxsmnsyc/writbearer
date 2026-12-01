@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import RNG from '../../src/core/rng';
-import { MONSTERS, type MonsterKind } from '../../src/content/roster';
+import { type MonsterKind, isBuilt } from '../../src/content/roster';
 import {
   BOSS_LOOK,
   ENCOUNTERS,
@@ -17,7 +17,7 @@ import { THREAT, threatOf } from '../../src/gen/stage/threat';
 import type { AreaPlan, Stage } from '../../src/gen/stage/types';
 
 const SEEDS = [1, 2, 3, 4, 5];
-const built = (kind: string): boolean => kind in MONSTERS;
+const built = isBuilt;
 
 // A fight of an encounter at a column of its phase
 function fightAt(

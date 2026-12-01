@@ -1,5 +1,5 @@
 // The 32 encounters of doc 17, and what reads them.
-import { MONSTERS } from '../../content/roster';
+import { isBuilt } from '../../content/roster';
 import PHASE_1 from './phase1';
 import PHASE_2 from './phase2';
 import PHASE_3 from './phase3';
@@ -34,9 +34,6 @@ export function encounterById(id: EncounterId): EncounterDef {
   }
   return def;
 }
-
-// Until monster-registry lands, a monster is built when MONSTERS has it.
-const isBuilt = (kind: string): boolean => kind in MONSTERS;
 
 /**
  * The pair an area fields: the encounter's own monsters, or for each one not
