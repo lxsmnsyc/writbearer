@@ -33,7 +33,7 @@ Two bosses of different phases (doc 17 "Bosses"). The Drowned Reeve is a phase 1
 
 ## Orchestrator changes (2026-11-30)
 
-- Boss pools are by phase (doc 17), stats are fixed in doc 18's boss bands, and `spawn` takes no level (`contracts/boss-def.change-request.md`, phases-core and boss-stats).
+- Boss pools are by phase (doc 17), stats are fixed in doc 18's boss bands, and `spawn` takes no level (`reviews/boss-def-change-request-2-done.md`, phases-core and boss-stats).
 
 ## Orchestrator changes (2026-12-01)
 

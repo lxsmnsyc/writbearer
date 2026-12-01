@@ -53,7 +53,8 @@ function spawnSaint(sim: Sim, x: number, z: number): Unit {
 const HOLLOWED_SAINT: BossDef = {
   id: 'hollowedSaint',
   name: 'The Hollowed Saint',
-  phase: 2,
+  // Parked: in no pool and on no stat row. The phase only satisfies the type.
+  phase: 1,
   template: MONSTERS.hollowedSaint,
   spawn: spawnSaint,
   card: CARD_BY_MONSTER.hollowedSaint,

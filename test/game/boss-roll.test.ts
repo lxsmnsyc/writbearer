@@ -12,7 +12,7 @@ const LAST = AREAS_PER_LAYER - 1;
 
 describe('boss roll on the map', () => {
   it('leaves the layer map and the saved streams as they were', () => {
-    for (let layer = 0; layer < 4; layer++) {
+    for (let layer = 0; layer < 2; layer++) {
       const streams = new RunStreams(`map-${layer}`);
       const plain = generateLayerMap(streams.area(1, Stream.Map, layer), 2, false, layer);
       const before = streams.save();

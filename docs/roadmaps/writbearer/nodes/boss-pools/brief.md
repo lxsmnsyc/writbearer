@@ -1,7 +1,7 @@
 ---
 id: boss-pools
 title: "Two boss pools of 5, with the moved bosses on their new rows"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 98169
 owns:
   - src/content/bosses/index.ts
   - test/sim/boss-pool.test.ts

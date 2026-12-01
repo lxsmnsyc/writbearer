@@ -18,8 +18,9 @@ export interface BossDef {
   // Also the monster kind: the key of its template in MONSTERS
   id: string;
   name: string;
-  // The phase whose pool it belongs to, from 0, and whose band its stats sit in
-  phase: 0 | 1 | 2;
+  // The phase whose pool it belongs to, from 0, and whose row its stats sit in.
+  // Phase 3 has no pool. A parked boss (the Hollowed Saint) is in no pool.
+  phase: 0 | 1;
   template: Template;
   spawn(sim: Sim, x: number, z: number): Unit;
   // A field variant: a bridge, islands

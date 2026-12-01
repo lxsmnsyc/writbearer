@@ -1,7 +1,7 @@
 # Change request: boss-def v3 to v4
 
 - From node: boss-pools
-- Status: open
+- Status: done
 
 ## Problem
 
@@ -25,4 +25,4 @@ None. The node waits for the request to be accepted.
 
 ## Decision
 
-<Filled in by the orchestrator: accepted or rejected, and why.>
+Accepted and applied by boss-pools as boss-def v4.

@@ -9,20 +9,20 @@ import type { BossDef } from './types';
 
 export type { BossDef } from './types';
 
-/** Every built boss, by id. A boss pair adds its defs here. */
+/** Every built boss, by id, the parked Hollowed Saint too. A boss pair adds its defs here. */
 export const BOSSES: ReadonlyMap<string, BossDef> = new Map(
   [BROOD_MOTHER, GATEKEEPER, ABBESS, HOLLOWED_SAINT].map((def) => [def.id, def]),
 );
 
 /**
- * The designed four bosses of each of phases 1 to 3 (doc 17 "Bosses"), fixed
- * so a seed keeps its meaning as bosses land. Phase 4 has none. Each pool
- * holds at least one built boss; the others fall back to it.
+ * The designed five bosses of each of phases 1 and 2 (doc 17 "Bosses"), fixed
+ * so a seed keeps its meaning as bosses land. Phase 3 has none: its last area
+ * is the tomb. The Hollowed Saint and the Faceless Regent are parked, in no
+ * pool. Each pool holds at least one built boss; the others fall back to it.
  */
 export const POOLS: readonly (readonly string[])[] = [
-  ['broodMother', 'drownedReeve', 'lanternEater', 'abbess'],
-  ['gatekeeper', 'siegeCrew', 'bridgeWarden', 'ossuaryBishop'],
-  ['drownedChoir', 'hollowedSaint', 'usurper', 'facelessRegent'],
+  ['broodMother', 'drownedReeve', 'lanternEater', 'abbess', 'drownedChoir'],
+  ['gatekeeper', 'siegeCrew', 'bridgeWarden', 'ossuaryBishop', 'usurper'],
 ];
 
 /** The stream area the roll uses: `BOSS_ROLL + depth`. */
@@ -47,7 +47,7 @@ export function resolveBoss(
 }
 
 /**
- * Rolls a phase's boss from its pool of four.
+ * Rolls a phase's boss from its pool of five.
  * Pass `streams.area(1, Stream.Map, BOSS_ROLL + depth)`, so no other stream
  * moves.
  */
