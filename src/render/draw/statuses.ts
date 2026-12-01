@@ -19,6 +19,7 @@ import {
 } from '../../sim/statuses';
 import { TITHED } from '../../content/monsters/p1b/tithe-bailiff';
 import { RELIC_HELD } from '../../content/monsters/p4b/reliquary-bearer';
+import { COURTED } from '../../content/monsters/p4a/hollowed-noble';
 import { TEMPERED } from '../../content/monsters/p4b/royal-armorer';
 import { BRANDED } from '../../content/monsters/p3b/inquisitor';
 import type Unit from '../../sim/unit';
@@ -51,6 +52,7 @@ export const STATUS_COLOR: Record<string, string> = {
   [BRANDED.id]: C.blood,
   [RELIC_HELD.id]: C.gold,
   [TEMPERED.id]: C.bone,
+  [COURTED.id]: C.gold,
 };
 
 /** Statuses that build up, by id, to read their thresholds. */
@@ -86,6 +88,11 @@ export function drawStatuses(s: Scene, u: Unit, x: number, z: number, time: numb
       // A gold cross over the head: a relic holds this one at 1 health.
       ctx.fillRect(b.x - 1, top - 7, 2, 6);
       ctx.fillRect(b.x - 3, top - 5, 6, 2);
+    } else if (st.def.id === COURTED.id) {
+      // Gold pips over the head, one for each Courtier that fell, up to ten.
+      for (let i = 0; i < Math.min(st.stacks, 10); i++) {
+        ctx.fillRect(b.x - 10 + i * 2, top - 3, 1, 2);
+      }
     } else if (st.def.id === TEMPERED.id) {
       // Plates over the head, one for each gift of armor.
       for (let i = 0; i < st.stacks; i++) {

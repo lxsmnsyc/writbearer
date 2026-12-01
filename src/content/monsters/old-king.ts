@@ -94,7 +94,7 @@ const OLD_KING = {
   // there. Spectral, so a plain blow loses a third of its force.
   // Phase 3, large: the Royal Crypts.
   revenantKnight: fixedStats(
-    { hp: 1350, attack: [92, 92], armor: 90, accuracy: 36, evasion: 26 },
+    { hp: 1650, attack: [98, 106], armor: 92, accuracy: 38, evasion: 27 },
     {
       name: 'Revenant Knight',
       range: Range.Melee,
@@ -109,7 +109,7 @@ const OLD_KING = {
   // close, and neither stun nor fear takes hold of it (set up in guard-steps).
   // Phase 3, large: the Throne Halls.
   gildedEffigy: fixedStats(
-    { hp: 1350, attack: [92, 92], armor: 90, accuracy: 36, evasion: 26 },
+    { hp: 2000, attack: [104, 112], armor: 98, accuracy: 37, evasion: 25 },
     {
       name: 'Gilded Effigy',
       range: Range.Melee,

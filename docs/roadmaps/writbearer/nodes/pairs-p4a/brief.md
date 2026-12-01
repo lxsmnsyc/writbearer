@@ -1,7 +1,7 @@
 ---
 id: pairs-p4a
 title: "Phase 3 palace pairs: Palace Plazas, Throne Halls, Cathedral of the Seal, Royal Crypts"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 230000
 owns:
   - src/content/monsters/defs/p4a.ts
   - src/content/monsters/p4a/**
