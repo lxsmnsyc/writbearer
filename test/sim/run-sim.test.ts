@@ -28,7 +28,7 @@ import {
 
 describe('the run sim', () => {
   it('reports one row per phase over 4 seeds of 1 phase', () => {
-    const r = runSet(['vanguard', 'ranger', 'cleric'], 4, 1, 8);
+    const r = runSet(['vanguard', 'ranger', 'cleric'], 4, 1, 5);
     expect(r.runs).toBe(4);
     expect(r.rows).toHaveLength(1);
     const [row] = r.rows;
@@ -60,10 +60,10 @@ describe('the run sim', () => {
   }, 60000);
 
   it('spreads any number of areas over the map, the boss last', () => {
-    expect(Array.from({ length: 8 }, (_, a) => columnOf(a, 8))).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
-    expect(columnOf(5, 6)).toBe(7);
-    expect(columnOf(9, 10)).toBe(7);
-    expect(Math.max(...Array.from({ length: 9 }, (_, a) => columnOf(a, 10)))).toBe(6);
+    expect(Array.from({ length: 5 }, (_, a) => columnOf(a, 5))).toEqual([0, 1, 2, 3, 4]);
+    expect(columnOf(5, 6)).toBe(4);
+    expect(columnOf(9, 10)).toBe(4);
+    expect(Math.max(...Array.from({ length: 9 }, (_, a) => columnOf(a, 10)))).toBe(3);
   });
 
   it('in focus mode builds the spell that holds a legendary', () => {
@@ -83,11 +83,11 @@ describe('the run sim', () => {
   });
 
   it('holds an area to a share of the budget growth through the director scale', () => {
-    expect(threatScale(6)).toBe(1);
+    expect(threatScale(3)).toBe(1);
     expect(threatScale(0, 0)).toBe(1);
-    // The budget is 24 + 6 per column of a phase: 60 at column 7
-    expect(threatScale(6, 0)).toBeCloseTo(24 / 60);
-    expect(threatScale(6, 0.5)).toBeCloseTo(42 / 60);
+    // The budget is 24 + 6 per column of a phase: 42 at column 4
+    expect(threatScale(3, 0)).toBeCloseTo(24 / 42);
+    expect(threatScale(3, 0.5)).toBeCloseTo(33 / 42);
   });
 
   it('ends the last phase at the Creditor with final, the same for the same seed', () => {
@@ -112,15 +112,15 @@ describe('the run sim', () => {
     expect(a.runAreas).toBe(8);
   }, 60000);
 
-  it('walks the last phase of the story as the game does: 6 columns from index 25, the tomb at 31', () => {
-    expect(tombIndexOf(4)).toBe(31);
-    expect(tombIndexOf(1)).toBe(8);
-    expect(areasOf(3, 8)).toBe(6);
-    expect(areasOf(2, 8)).toBe(8);
-    expect(indexOf(3, 0)).toBe(25);
-    expect(indexOf(3, 5)).toBe(30);
-    expect(indexOf(1, 7)).toBe(15);
-    expect(Array.from({ length: 6 }, (_, a) => columnOf(a, 6, 6))).toEqual([0, 1, 2, 3, 4, 5]);
+  it('walks the last phase of the story as the game does: 4 columns from index 10, the tomb at 14', () => {
+    expect(tombIndexOf(3)).toBe(14);
+    expect(tombIndexOf(1)).toBe(5);
+    expect(areasOf(2, 5)).toBe(4);
+    expect(areasOf(1, 5)).toBe(5);
+    expect(indexOf(2, 0)).toBe(10);
+    expect(indexOf(2, 3)).toBe(13);
+    expect(indexOf(1, 4)).toBe(9);
+    expect(Array.from({ length: 4 }, (_, a) => columnOf(a, 4, 4))).toEqual([0, 1, 2, 3]);
   });
 
   it('hands potions to the mercs and keeps one healing potion for the bearer', () => {

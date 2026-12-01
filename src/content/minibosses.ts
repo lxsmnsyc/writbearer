@@ -110,7 +110,7 @@ export const MINI_BOSSES: Record<MiniBossId, MiniBoss> = {
 
 /** The mini-bosses a layer may hold. */
 export const miniBossesOf = (layer: number): MiniBoss[] =>
-  Object.values(MINI_BOSSES).filter((m) => m.layer === layer % 4);
+  Object.values(MINI_BOSSES).filter((m) => m.layer === layer);
 
 /** The mini-bosses built on a monster of an encounter's pair: it lands by its base monster alone. */
 export const miniBossesBy = (kinds: readonly string[]): MiniBoss[] =>

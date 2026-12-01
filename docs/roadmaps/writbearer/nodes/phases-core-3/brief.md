@@ -1,7 +1,7 @@
 ---
 id: phases-core-3
 title: "Three phases of 5 areas, the tomb at the end of phase 3"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 387300
 owns:
   - src/gen/layers.ts
   - src/game/game/areas.ts

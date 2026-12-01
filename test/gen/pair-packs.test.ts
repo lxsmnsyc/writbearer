@@ -32,16 +32,15 @@ function fightAt(
   return generateStage(new RNG(seed * 1000 + index), index, plan);
 }
 
-// The columns a phase's fights lie in: phase 4 opens with the Waystation
-const columnsOf = (phase: number): number[] =>
-  [1, 2, 3, 4, 5, 6, 7].filter((c) => phase < 3 || c >= 2);
+// The columns a phase's fights lie in
+const COLUMNS = [1, 2, 3, 4];
 
 describe('areaBudget', () => {
-  it('is 24 at column 1 and 60 at column 7 of every phase', () => {
-    for (let phase = 0; phase < 6; phase++) {
+  it('is 24 at column 1 and 42 at column 4 of every phase', () => {
+    for (let phase = 0; phase < 3; phase++) {
       expect(areaBudget(phase * AREAS_PER_LAYER, false)).toBe(24);
-      expect(areaBudget(phase * AREAS_PER_LAYER + 6, false)).toBe(60);
-      expect(areaBudget(phase * AREAS_PER_LAYER + 6, true)).toBeCloseTo(84);
+      expect(areaBudget(phase * AREAS_PER_LAYER + 3, false)).toBe(42);
+      expect(areaBudget(phase * AREAS_PER_LAYER + 3, true)).toBeCloseTo(58.8);
     }
   });
 });
@@ -50,7 +49,7 @@ describe('areaBudget', () => {
 function* cases(): Generator<{ phase: number; column: number; seed: number; id: EncounterId }> {
   for (const [phase, defs] of ENCOUNTERS.entries()) {
     for (const def of defs) {
-      for (const column of columnsOf(phase)) {
+      for (const column of COLUMNS) {
         for (const seed of SEEDS) {
           yield { phase, column, seed, id: def.id };
         }
@@ -134,7 +133,7 @@ describe('pair packs', () => {
   });
 
   it('rolls the lair elite affixes by phase', () => {
-    const stage = fightAt(1, 1, 5, 'siegeLines');
+    const stage = fightAt(1, 1, 4, 'siegeLines');
     expect(stage.packs[1].affixes).toHaveLength(2);
   });
 

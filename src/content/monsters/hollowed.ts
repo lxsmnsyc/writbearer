@@ -10,7 +10,7 @@ const HOLLOWED = {
   // in dread-steps).
   // Phase 3, large: the Hollowed Warrens.
   whisperer: fixedStats(
-    { hp: 1000, attack: [68, 72], armor: 70, accuracy: 27, evasion: 20 },
+    { hp: 1350, attack: [92, 92], armor: 70, accuracy: 36, evasion: 25 },
     {
       name: 'Whisperer',
       range: Range.Melee,
@@ -23,9 +23,9 @@ const HOLLOWED = {
   // A Hollowed in a hood with long claws. It starts hidden and stalks the
   // bearer, strikes from 2 tiles and vanishes again (set up in dread-steps,
   // driven by ai/skulker).
-  // Phase 4, large: the Dark Gardens.
+  // Phase 3, large: the Dark Gardens.
   skulker: fixedStats(
-    { hp: 1250, attack: [82, 90], armor: 90, accuracy: 36, evasion: 26 },
+    { hp: 1350, attack: [92, 92], armor: 90, accuracy: 36, evasion: 26 },
     {
       name: 'Skulker',
       range: Range.Melee,

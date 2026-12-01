@@ -37,6 +37,7 @@ import {
 } from './route';
 import { beginEvent } from './encounter';
 import { restoreAll } from '../../sim/strip';
+import { markEntry } from '../../sim/progress';
 import { persist } from './saving';
 import { OFFER_STREAM, queueOffers } from '../offers';
 
@@ -59,6 +60,9 @@ export const names = (units: { name: string }[]): string => units.map((u) => u.n
 // Lays out the current stage around the party. An area joined ahead was
 // laid out and filled when it was joined.
 export function enter(g: GameState, joined = false): void {
+  for (const m of g.mercs()) {
+    markEntry(m);
+  }
   if (!joined) {
     g.boss = enterStage(g.sim, g.stage);
   }

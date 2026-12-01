@@ -73,7 +73,7 @@ describe('stage generation', () => {
 
   it('places a Church site, a lair with an elite deeper in, and keeps packs off the entrance', () => {
     for (const seed of SEEDS) {
-      const s = stageFor(seed, 4);
+      const s = stageFor(seed, 13);
       expect(s.props.some((p) => p.kind === 'altar')).toBe(true);
       expect(s.packs.some((p) => p.kinds.includes('cantor'))).toBe(true);
       expect(s.packs.some((p) => p.elite >= 0)).toBe(true);

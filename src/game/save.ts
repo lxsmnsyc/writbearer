@@ -25,8 +25,8 @@ import { Store, deleteRecord, readRecord, writeRecord } from './store';
 // and the position of each random stream. Loading it resumes at the area's
 // entrance. It is deleted when the run ends.
 
-/** Bumped when the shape of a save changes. Older saves are not loaded. */
-export const SAVE_VERSION = 3;
+/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas). Older saves are not loaded. */
+export const SAVE_VERSION = 4;
 
 export interface ItemSave {
   base: string;
@@ -298,7 +298,7 @@ export function writeSave(save: RunSave): void {
 /**
  * Whether what the store holds is a save this version of the game reads. A
  * save from the removed endless mode is not: its areas lie past the story's
- * four phases.
+ * three phases. A save before the three phases is also not read (version 4).
  */
 export const isSave = (value: unknown): value is RunSave =>
   typeof value === 'object' &&

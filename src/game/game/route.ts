@@ -26,13 +26,13 @@ const TOWN_LAYERS = 2;
 // How often an ordinary fight from the Rift Road down holds a mini-boss
 const MINI_BOSS_CHANCE = 0.25;
 
-// Whether the story's last phase is on: no boss, and a tomb below the Camp.
+// Whether the story's last phase is on: no boss, and the tomb below its last column.
 export function inTombPhase(g: GameState): boolean {
   return phaseOf(g.stageIndex) === TOMB_PHASE;
 }
 
 // Whether an area is the last of its map, where the way down is: the boss's,
-// or the Camp above the tomb.
+// or any area of the last column in the tomb's phase.
 function endsMap(g: GameState, node: MapNode): boolean {
   return node.kind === 'boss' || g.node?.column === g.map.columns.length - 1;
 }
@@ -75,7 +75,7 @@ export function rollMap(g: GameState): void {
   for (const roll of MAP_ROLLS) {
     roll(rng, g.map, ctx);
   }
-  // The last phase has no boss: its map ends on the Camp above the tomb.
+  // The last phase has no boss: its map ends on the way down to the tomb.
   if (!tomb) {
     // The boss is rolled apart from the map's own stream, so no node shifts.
     g.map.columns[AREAS_PER_LAYER - 1][0].boss = rollBoss(
@@ -98,10 +98,10 @@ export function region(g: GameState): string {
   return PHASES[Math.min(phase, PHASES.length - 1)].name;
 }
 
-// The map column an index in the run stands for. The last phase's column 1
-// is its Waystation, so its map starts a column late.
+// The map column an index in the run stands for. A Waystation shares the
+// index of its phase's column 1.
 export function columnAt(g: GameState): number {
-  const column = (g.stageIndex % AREAS_PER_LAYER) - (inTombPhase(g) ? 1 : 0);
+  const column = g.stageIndex % AREAS_PER_LAYER;
   return Math.min(Math.max(column, 0), g.map.columns.length - 1);
 }
 
@@ -109,7 +109,7 @@ export function columnAt(g: GameState): number {
 export function goTo(g: GameState, column: number, row: number): void {
   g.node = { column, row };
   g.path.push({ column, row });
-  g.stageIndex = phaseOf(g.stageIndex) * AREAS_PER_LAYER + column + (inTombPhase(g) ? 1 : 0);
+  g.stageIndex = phaseOf(g.stageIndex) * AREAS_PER_LAYER + column;
 }
 
 // Builds the area the party is in, as the map has it, or as `kind`.

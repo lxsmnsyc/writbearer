@@ -121,15 +121,14 @@ export interface Levers {
   rest?: boolean;
 }
 
-// The columns of the story's last phase: the map has no boss and ends on a
-// Camp, two columns short of a full phase (TOMB_SHORT, src/gen/graph.ts:419), and its areas
-// stand one index higher, after the Waystation (src/game/game/route.ts)
-const TOMB_COLUMNS = AREAS_PER_LAYER - 2;
+// The columns of the story's last phase: the map has no boss and ends on the way
+// down to the tomb, one column short of a full phase (TOMB_SHORT, src/gen/graph.ts).
+const TOMB_COLUMNS = AREAS_PER_LAYER - 1;
 // Towns stand in the first phases only (TOWN_LAYERS, src/game/game/route.ts:21)
 const TOWN_PHASES = 2;
 
 /**
- * The tomb's stage index: 31 after the 4 phases of the story, as the game has
+ * The tomb's stage index: 14 after the 3 phases of the story, as the game has
  * it. With fewer phases, the index after the last arena.
  */
 export const tombIndexOf = (phases: number): number =>
@@ -143,8 +142,7 @@ export function areasOf(phase: number, areasPerPhase: number): number {
 }
 
 /** The stage index of an area of a phase, by its map column. */
-export const indexOf = (phase: number, column: number): number =>
-  phase * AREAS_PER_LAYER + column + (phase === TOMB_PHASE ? 1 : 0);
+export const indexOf = (phase: number, column: number): number => phase * AREAS_PER_LAYER + column;
 
 /**
  * The share of its usual threat an area holds when the budget grows by
@@ -882,7 +880,7 @@ export function simulateRun(options: RunOptions): RunResult {
     });
 
   for (let phase = 0; phase < phases && end === 'won'; phase++) {
-    // The story's last phase has no boss: its map ends on a Camp, and the
+    // The story's last phase has no boss: its map ends on the way down, and the
     // tomb lies below it
     const inTomb = phase === TOMB_PHASE;
     const mapRng = streams.area(1, Stream.Map, phase);
@@ -1103,7 +1101,7 @@ export function simulateRun(options: RunOptions): RunResult {
         pickUpgrades(m, clearTier(node.kind, node.objective ?? 'hunt'), upgradeRng, mode);
       }
     }
-    // The story's last phase ends on its Camp: the stair to the tomb
+    // The story's last phase ends at the stair to the tomb
     if (inTomb && end === 'won') {
       result.reachedBoss = true;
       const lv = living();

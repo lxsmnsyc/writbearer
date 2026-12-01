@@ -5,7 +5,7 @@ import { Side } from '../../sim/types';
 import type { Item } from '../../sim/item';
 import type { Stage } from '../../gen/stage';
 import { typicalLevel } from '../../gen/layers';
-import { topUp } from '../../sim/progress';
+import { levelAtEntry, topUp } from '../../sim/progress';
 import { areaDrained, closeArea } from '../spawn-steps/xp';
 import {
   CHALLENGE_NAME,
@@ -205,7 +205,8 @@ function reportArea(g: GameState, kind: Objective, bonus: boolean | null): void 
     g.pack.items.reduce((n, i) => n + potion(i), 0) +
     g.mercs().reduce((n, m) => n + m.belt.reduce((k, i) => k + potion(i), 0), 0);
   const mercs = g.mercs().filter((m) => m.alive);
-  const level = mercs.reduce((n, m) => n + m.level, 0) / Math.max(1, mercs.length);
+  // The level the party came in with, since kills in the area have paid since
+  const level = mercs.reduce((n, m) => n + levelAtEntry(m), 0) / Math.max(1, mercs.length);
   g.director.endArea({
     health: max > 0 ? hp / max : 0,
     potions,

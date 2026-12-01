@@ -1,10 +1,10 @@
 import type Unit from './unit';
 
 // The level a monster with written stats resists buildup as, by phase. A
-// monster has no level and no stat points, so this stands in for both: each
-// gives about the mean buildup threshold monsters of the phase had at its
-// middle column when they still had levels (126, 144, 160 and 178).
-const MONSTER_RESIST = [13, 22, 30, 39];
+// monster has no level and no stat points, so this stands in for both. The
+// middle party levels of the phases are about 7, 17 and 27. The old numbers
+// ran at about 1.5 a level, and phase 1 keeps its old 13. These are first guesses.
+const MONSTER_RESIST = [13, 26, 40];
 
 /**
  * The level that raises a unit's buildup thresholds by 2 a level: its own

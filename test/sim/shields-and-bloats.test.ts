@@ -83,7 +83,7 @@ describe('the Hollow Shieldbearer', () => {
   });
 
   it('stands in the Rift Road’s packs', () => {
-    expect(kinds(12).has('hollowShieldbearer')).toBe(true);
+    expect(kinds(8).has('hollowShieldbearer')).toBe(true);
   });
 });
 
@@ -125,6 +125,6 @@ describe('the Bloat', () => {
   });
 
   it('stands in the Marches’ packs from the third area', () => {
-    expect(kinds(4).has('bloat')).toBe(true);
+    expect(kinds(3).has('bloat')).toBe(true);
   });
 });

@@ -1,7 +1,7 @@
 # Change request: phases v1 to v2
 
 - From node: phases-core-3
-- Status: open
+- Status: done (applied by phases-core-3, 2026-12-01)
 
 ## Problem
 
@@ -26,8 +26,8 @@ Used by area-xp, monster-stats, boss-stats, pair-packs, encounter-roll-16, boss-
 
 ## Workaround in place
 
-None. The node waits for the request to be accepted.
+None. Applied by phases-core-3.
 
 ## Decision
 
-<Filled in by the orchestrator: accepted or rejected, and why.>
+Accepted. phases is now v2, and monster-def is v4.

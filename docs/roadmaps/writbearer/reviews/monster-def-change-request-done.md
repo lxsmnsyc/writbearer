@@ -1,7 +1,7 @@
 # Change request: monster-def v3 to v4
 
 - From node: phases-core-3
-- Status: open
+- Status: done (applied by phases-core-3, 2026-12-01)
 
 ## Problem
 
@@ -21,8 +21,8 @@ Used by monster-registry, every pairs node (`pairs-p1a` to `pairs-p4b`), be-deep
 
 ## Workaround in place
 
-None. The node waits for the request to be accepted.
+None. Applied by phases-core-3.
 
 ## Decision
 
-<Filled in by the orchestrator: accepted or rejected, and why.>
+Accepted. phases is now v2, and monster-def is v4.

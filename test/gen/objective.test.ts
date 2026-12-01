@@ -63,7 +63,7 @@ describe('a Hunt', () => {
       ['combat', 3],
       ['elite', 4],
     ] as const) {
-      const stage = generateStage(new RNG(7), 4, { kind, ahead: ['combat'], objective: 'hunt' });
+      const stage = generateStage(new RNG(7), 3, { kind, ahead: ['combat'], objective: 'hunt' });
       expect(stage.packs.filter((p) => p.marked !== undefined)).toHaveLength(want);
       const sim = new Sim(1);
       spawnParty(sim, stage, ['vanguard']);
@@ -100,7 +100,7 @@ describe('a Hunt', () => {
 
 describe('a Horde', () => {
   it('waits for the bearer to move on, then sends rising waves until all are beaten', () => {
-    const stage = generateStage(new RNG(3), 5, {
+    const stage = generateStage(new RNG(3), 3, {
       kind: 'combat',
       ahead: ['combat'],
       objective: 'horde',
@@ -137,7 +137,7 @@ describe('a Horde', () => {
   });
 
   it('sends the next wave when its time is up, even with the last one standing', () => {
-    const stage = generateStage(new RNG(3), 5, {
+    const stage = generateStage(new RNG(3), 3, {
       kind: 'combat',
       ahead: ['combat'],
       objective: 'horde',
@@ -156,7 +156,7 @@ describe('a Horde', () => {
   });
 
   it('shows where each wave comes on the ground first, and what it is in the badge', () => {
-    const stage = generateStage(new RNG(3), 5, {
+    const stage = generateStage(new RNG(3), 3, {
       kind: 'combat',
       ahead: ['combat'],
       objective: 'horde',
@@ -234,7 +234,7 @@ describe('a Labyrinth', () => {
 
   it('holds more and quicker traps when the director scales it up', () => {
     const at = (scale: number): Stage =>
-      generateStage(new RNG(4), 5, {
+      generateStage(new RNG(4), 3, {
         kind: 'combat',
         ahead: ['combat'],
         objective: 'maze',

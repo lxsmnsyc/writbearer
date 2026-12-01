@@ -16,8 +16,8 @@ export interface MonsterDef {
   // From PAIR_KINDS
   kind: PairKind;
   name: string;
-  // The phase whose stat band it sits in, 0 to 3
-  phase: 0 | 1 | 2 | 3;
+  // The phase whose stat band it sits in, 0 to 2
+  phase: 0 | 1 | 2;
   size: Size;
   faction: 'blight' | 'drowned' | 'church' | 'guard' | 'hollowed';
   // Built with fixedStats

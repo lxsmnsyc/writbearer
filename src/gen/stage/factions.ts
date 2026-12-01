@@ -141,9 +141,6 @@ export function lairPack(index: number, layer: number): MonsterKind[] {
   if (layer === 2) {
     return ['cantor', 'penitent', 'penitent', 'penitent', 'penitent', 'husk', 'husk'];
   }
-  if (layer === 3) {
-    return ['hollowed', 'hollowed', 'hollowed', 'hollowed', 'penitent', 'penitent'];
-  }
   if (index < 2) {
     return ['husk', 'husk', 'husk', 'husk', 'husk', 'husk'];
   }

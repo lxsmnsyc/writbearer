@@ -124,3 +124,16 @@ export function gainXp(unit: Unit, xp: number): number {
   }
   return gained;
 }
+
+// The level each merc had on entering the current area
+const enteredAt = new WeakMap<Unit, number>();
+
+/** Records a merc's level as the party enters an area. */
+export function markEntry(merc: Unit): void {
+  enteredAt.set(merc, merc.level);
+}
+
+/** A merc's level on entering the current area, or its level now if none was recorded. */
+export function levelAtEntry(merc: Unit): number {
+  return enteredAt.get(merc) ?? merc.level;
+}

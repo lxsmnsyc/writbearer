@@ -69,7 +69,7 @@ describe('Events on the map', () => {
   });
 
   it('are small safe fields with the Event’s scenery round where it happens', () => {
-    const stage = generateStage(new RNG(3), 4, {
+    const stage = generateStage(new RNG(3), 3, {
       kind: 'event',
       ahead: ['combat', 'camp'],
       scene: ['altar', 'candle', 'banner'],

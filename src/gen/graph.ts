@@ -422,20 +422,20 @@ export function seenAs(node: MapNode): MapNode {
   };
 }
 
-// Columns the last phase's map lacks: its Waystation and its tomb.
-const TOMB_SHORT = 2;
+// The columns the last phase's map lacks: the boss's, since the tomb is not a map area.
+const TOMB_SHORT = 1;
 
-// The columns a layer's Town may stand in.
-const TOWN_COLUMNS = [3, 4];
+// The columns a layer's Town may stand in, from 0: before the column that
+// holds the Camp ahead of the boss.
+const TOWN_COLUMNS = [1, 2];
 
 /**
  * Rolls a layer's map from the `map` stream. `opening` is how many areas
  * its first column has: 2 below a Waystation, 1 where the run begins. A
- * layer with a `town` has one Town, in its fourth or fifth column. `depth`
- * is the layer, counting from 0. With `tomb`, the map
- * is the story's last phase: 5 fight columns and a Camp, two columns short
- * of a full phase, since the Waystation and the tomb are columns of their own.
- * The Camp's one area holds the stair down to the tomb, and there is no boss.
+ * layer with a `town` has one Town, in its second or third column. `depth`
+ * is the layer, counting from 0. A layer has 5 columns: 4 of fights, then
+ * the boss. With `tomb`, the map is the story's last phase: the 4 fight
+ * columns only, and every area of the last one leads down to the tomb.
  */
 export function generateLayerMap(
   rng: RNG,
@@ -444,19 +444,25 @@ export function generateLayerMap(
   depth = 0,
   tomb = false,
 ): LayerMap {
-  const size = tomb ? AREAS_PER_LAYER - TOMB_SHORT : AREAS_PER_LAYER;
-  const last = size - 1;
-  const plan = layPlan(rng, opening, size);
+  const plan = layPlan(rng, opening, AREAS_PER_LAYER);
   const columns: MapNode[][] = plan.cells.map((cells, c) =>
     cells.map((cell, row) => ({
       row,
       kind: kindFor(rng, c),
-      next: c < last ? plan.next[c][row] : [],
+      next: c < AREAS_PER_LAYER - 1 ? plan.next[c][row] : [],
       cell,
     })),
   );
+  if (tomb) {
+    // The plan's last column is the boss's room, which the tomb phase lacks.
+    columns.length = AREAS_PER_LAYER - TOMB_SHORT;
+    for (const node of columns[columns.length - 1]) {
+      node.next = [];
+    }
+  }
+  const last = columns.length - 1;
   // No road joins two Camps, two Elites or two Events: a fight comes between them.
-  for (let c = 1; c < last; c++) {
+  for (let c = 1; c < (tomb ? columns.length : last); c++) {
     for (const [j, node] of columns[c].entries()) {
       const before = columns[c - 1].filter((n) => n.next.includes(j));
       if (node.kind !== 'combat' && before.some((n) => n.kind === node.kind)) {
@@ -467,32 +473,33 @@ export function generateLayerMap(
   if (town) {
     rng.pick(columns[rng.pick(TOWN_COLUMNS)]).kind = 'town';
   }
-  columns[last][0].kind = tomb ? 'camp' : 'boss';
-  const beforeBoss = columns[last - 1];
   if (tomb) {
-    // The last column is the Camp, so none stands before it.
-    for (const node of beforeBoss) {
-      if (node.kind === 'camp') {
+    // Only fights lead down to the tomb. The Camp before it is event-nodes'.
+    for (const node of columns[last]) {
+      if (node.kind !== 'combat' && node.kind !== 'elite') {
         node.kind = 'combat';
       }
     }
-  }
-  // The party can always rest before the boss.
-  for (const node of beforeBoss) {
-    if (node.kind === 'elite') {
-      node.kind = 'combat';
-    }
-  }
-  if (!tomb && !beforeBoss.some((n) => n.kind === 'camp')) {
-    rng.pick(beforeBoss).kind = 'camp';
-  }
-  beforeBoss.forEach((node, j) => {
-    for (const n of columns[last - 2]) {
-      if (node.kind === 'camp' && n.kind === 'camp' && n.next.includes(j)) {
-        n.kind = 'combat';
+  } else {
+    columns[last][0].kind = 'boss';
+    const beforeBoss = columns[last - 1];
+    // The party can always rest before the boss.
+    for (const node of beforeBoss) {
+      if (node.kind === 'elite') {
+        node.kind = 'combat';
       }
     }
-  });
+    if (!beforeBoss.some((n) => n.kind === 'camp')) {
+      rng.pick(beforeBoss).kind = 'camp';
+    }
+    beforeBoss.forEach((node, j) => {
+      for (const n of columns[last - 2]) {
+        if (node.kind === 'camp' && n.kind === 'camp' && n.next.includes(j)) {
+          n.kind = 'combat';
+        }
+      }
+    });
+  }
   // Every fight has an objective. The run opens on a Hunt, the gentlest.
   columns.forEach((column, c) => {
     for (const node of column) {

@@ -78,11 +78,11 @@ describe('monster stats', () => {
     }
   });
 
-  it('gives a monster the same stats in column 1 and column 7 of a phase', () => {
+  it('gives a monster the same stats in column 1 and column 4 of a phase', () => {
     for (const kind of writtenKinds()) {
-      for (const phase of [0, 1, 2, 3]) {
+      for (const phase of [0, 1, 2]) {
         const first = spawnIn(kind, phase * AREAS_PER_LAYER);
-        const last = spawnIn(kind, phase * AREAS_PER_LAYER + 6);
+        const last = spawnIn(kind, phase * AREAS_PER_LAYER + 3);
         expect(statsOf(last), kind).toEqual(statsOf(first));
         expect(statsOf(first), kind).toEqual(statsOf(spawnIn(kind, null)));
       }
@@ -114,7 +114,7 @@ describe('monster stats', () => {
   });
 
   it('leaves a monster of any story phase as written', () => {
-    const story = spawnIn('husk', 3 * AREAS_PER_LAYER + 6);
+    const story = spawnIn('husk', 2 * AREAS_PER_LAYER + 3);
     expect(statsOf(story)).toEqual(statsOf(spawnIn('husk', null)));
   });
 
@@ -145,12 +145,12 @@ describe('monster stats', () => {
     expect(statsOf(home)).toEqual(statsOf(own));
   });
 
-  it('keeps buildup thresholds near the old ones, rising by phase', () => {
+  it('keeps buildup thresholds near the old ones, rising by phase (three phases)', () => {
     const at = (kind: Kind): number => STUN.threshold?.(spawnIn(kind, null)) ?? 0;
     expect(at('husk')).toBe(126);
-    expect(at('crawler')).toBe(144);
-    expect(at('penitent')).toBe(160);
-    expect(at('skulker')).toBe(178);
+    expect(at('crawler')).toBe(152);
+    expect(at('penitent')).toBe(180);
+    expect(at('skulker')).toBe(180);
   });
 
   it('shows no level in a monster’s compendium entry', () => {

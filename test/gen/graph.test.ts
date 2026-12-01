@@ -19,6 +19,34 @@ describe('a layer map', () => {
     }
   });
 
+  it('has 5 columns in every phase and ends in a boss, or in the way down to the tomb', () => {
+    for (const seed of SEEDS) {
+      for (const depth of [0, 1, 2]) {
+        const tomb = depth === 2;
+        const { columns } = generateLayerMap(
+          new RNG(seed),
+          depth === 0 ? 1 : 2,
+          depth < 2,
+          depth,
+          tomb,
+        );
+        // The tomb is the fifth area of its phase, below the last column
+        expect(columns).toHaveLength(tomb ? AREAS_PER_LAYER - 1 : AREAS_PER_LAYER);
+        expect(columns[0]).toHaveLength(depth === 0 ? 1 : 2);
+        const last = columns.at(-1)!;
+        if (tomb) {
+          expect(last.every((n) => n.next.length === 0 && n.kind !== 'boss')).toBe(true);
+        } else {
+          expect(last.map((n) => n.kind)).toEqual(['boss']);
+        }
+        // Every road leads on: no area but the last column's is a dead end
+        for (const column of columns.slice(0, -1)) {
+          expect(column.every((n) => n.next.length > 0)).toBe(true);
+        }
+      }
+    }
+  });
+
   it('gives every area a way in and at most two ways out, each to a room beside it', () => {
     for (const seed of SEEDS) {
       const { columns, start } = generateLayerMap(new RNG(seed));
@@ -146,7 +174,7 @@ describe('areas on the map', () => {
   });
 
   it('make a Camp safe, with a fire to rest by', () => {
-    const stage = generateStage(new RNG(5), 4, { kind: 'camp', ahead: ['combat', 'elite'] });
+    const stage = generateStage(new RNG(5), 2, { kind: 'camp', ahead: ['combat', 'elite'] });
     expect(stage.packs).toHaveLength(0);
     expect(stage.rest).toBeDefined();
     expect(stage.exits).toHaveLength(2);

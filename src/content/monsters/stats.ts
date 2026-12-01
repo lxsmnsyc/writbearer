@@ -55,7 +55,7 @@ export interface StatBand {
   evasion: Band;
 }
 
-/** Doc 18, "Stat bands": a band per size for each phase, indexed by phase 0 to 3. */
+/** Doc 18, "Stat bands": a band per size for each phase, indexed by phase 0 to 2. */
 export const STAT_BANDS: readonly { small: StatBand; large: StatBand }[] = [
   {
     small: {
@@ -75,50 +75,34 @@ export const STAT_BANDS: readonly { small: StatBand; large: StatBand }[] = [
   },
   {
     small: {
-      hp: [60, 330],
-      attack: [16, 60],
+      hp: [70, 400],
+      attack: [19, 73],
       armor: [10, 50],
-      accuracy: [16, 24],
-      evasion: [9, 18],
+      accuracy: [21, 29],
+      evasion: [14, 23],
     },
     large: {
-      hp: [750, 1350],
-      attack: [55, 86],
+      hp: [900, 1650],
+      attack: [67, 105],
       armor: [50, 80],
-      accuracy: [20, 24],
-      evasion: [9, 14],
+      accuracy: [25, 29],
+      evasion: [14, 19],
     },
   },
   {
     small: {
-      hp: [80, 440],
-      attack: [20, 75],
+      hp: [110, 600],
+      attack: [27, 100],
       armor: [20, 70],
-      accuracy: [22, 30],
-      evasion: [15, 24],
+      accuracy: [32, 40],
+      evasion: [25, 34],
     },
     large: {
-      hp: [1000, 1800],
-      attack: [68, 108],
+      hp: [1350, 2450],
+      attack: [92, 147],
       armor: [70, 100],
-      accuracy: [26, 30],
-      evasion: [15, 20],
-    },
-  },
-  {
-    small: {
-      hp: [100, 550],
-      attack: [25, 90],
-      armor: [30, 90],
-      accuracy: [28, 36],
-      evasion: [21, 30],
-    },
-    large: {
-      hp: [1250, 2250],
-      attack: [82, 130],
-      armor: [90, 120],
-      accuracy: [32, 36],
-      evasion: [21, 26],
+      accuracy: [36, 40],
+      evasion: [25, 30],
     },
   },
 ];

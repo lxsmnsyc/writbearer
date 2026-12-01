@@ -10,7 +10,7 @@ const DROWNED = {
   // area (set up in dread-steps).
   // Phase 3, large: the Flooded Cellars. Its attack is never used.
   drownedBell: fixedStats(
-    { hp: 1000, attack: [68, 68], armor: 70, accuracy: 26, evasion: 15 },
+    { hp: 1350, attack: [92, 92], armor: 70, accuracy: 36, evasion: 25 },
     {
       name: 'Drowned Bell',
       range: Range.Melee,
