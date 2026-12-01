@@ -17,7 +17,7 @@ depends_on:
 
 ## Goal
 
-Settle the reward choice (one of three against one per road), phase-suited recruit gear, the Iron Company and Pale Choir set bonuses, the missing unique effects (Widow's Lantern reveal, Rimecaller), equipment shown on the figure, and a Recipes section in the compendium.
+Settle the reward choice (settled: one kind per road, Gold, Items or Lives, `road-rewards`), phase-suited starter gear (no merc is hired mid-run, `no-hiring`), the Iron Company and Pale Choir set bonuses, the missing unique effects (Widow's Lantern reveal, Rimecaller), equipment shown on the figure, and a Recipes section in the compendium.
 
 ## Context
 

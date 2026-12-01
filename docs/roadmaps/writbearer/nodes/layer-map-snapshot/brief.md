@@ -23,14 +23,20 @@ owns:
 shared: []
 reserves: []
 provides: []
-depends_on: []
+depends_on:
+  - on: event-nodes
+    kind: hard
+    why: the snapshot is taken once the last map roll (encounters, Labyrinth areas, Events) has landed
+  - on: road-rewards
+    kind: hard
+    why: reward kinds are drawn with the map
 ---
 
 # Snapshot of layer maps by seed
 
 ## Goal
 
-A test that hashes `generateLayerMap` (`src/gen/graph.ts`) for a few seeds and every layer, as `test/gen/stage-snapshot.test.ts` does for stages, so a change that adds an RNG draw before an existing one shows in the snapshot diff. Then the rule in `src/gen/CLAUDE.md` is checked by a test, and the prose can go.
+A test that hashes `generateLayerMap` (`src/gen/graph.ts`) for a few seeds and every phase, as `test/gen/stage-snapshot.test.ts` does for stages, so a change that adds an RNG draw before an existing one shows in the snapshot diff. Then the rule in `src/gen/CLAUDE.md` is checked by a test, and the prose can go.
 
 ## Context
 
@@ -39,7 +45,7 @@ A test that hashes `generateLayerMap` (`src/gen/graph.ts`) for a few seeds and e
 
 ## Acceptance
 
-- [ ] `test/gen/map-snapshot.test.ts` covers seeds 1 to 4 and each layer, including an endless phase.
+- [ ] `test/gen/map-snapshot.test.ts` covers seeds 1 to 4 and each of the 3 phases, at ratings 1 and 3. There is no endless phase.
 - [ ] Moving `rollMastery` before `rollMutators` on a scratch change fails the test.
 - [ ] Remove the bullet in `src/gen/CLAUDE.md` (or delete the file if it is the only one).
 - [ ] Fast check passes: `pnpm typecheck && pnpm lint && pnpm test`.

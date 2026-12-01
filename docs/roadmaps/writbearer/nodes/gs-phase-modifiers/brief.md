@@ -20,10 +20,10 @@ depends_on:
 
 ## Goal
 
-Night, rain, plague, war zone and faction control as modifiers on a whole phase, and endless mode raising them over time.
+Night, rain, plague, war zone and faction control as modifiers on a whole phase. Endless mode is dropped (`no-endless`), so nothing raises them over time. A run has 3 phases, so each modifier is set per phase.
 
 ## Context
 
-- Source: `docs/design/01-overview.md#phases, #endless-mode`
+- Source: `docs/design/01-overview.md#phases` (`#endless-mode` is dropped)
 - Items: `../../COVERAGE.md`, entries with target `gs-phase-modifiers`.
 - Weather: `cc-el-weather` (could) adds `setWeather`; when refining, decide whether phase modifiers call it (a dependency would promote it to should).

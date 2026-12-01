@@ -14,7 +14,7 @@ depends_on: []
 
 ## Goal
 
-Smoke bomb, flare, caltrops, bandage, and a resurrection item the bearer can use on a corpse.
+Smoke bomb, flare, caltrops and bandage. The resurrection item the bearer could use on a corpse is dropped: nothing raises a merc (`no-raises`), and mercs stand up by lives (`merc-lives`).
 
 ## Context
 

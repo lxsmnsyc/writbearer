@@ -17,13 +17,16 @@ depends_on:
   - on: be-corpse-raisers
     kind: hard
     why: the Bishop raises corpses (`raise()` with a kind and level)
+  - on: boss-pools
+    kind: contract
+    via: boss-def
 ---
 
 # The Ossuary Bishop and the Usurper
 
 ## Goal
 
-The Undercroft's and the Crown's second bosses. The Bishop raises every body as Husks, then Revenants; the Usurper copies the strongest merc's last skill, steals buffs and takes a merc for 6 s at half health.
+Two phase 2 bosses (doc 17 "Bosses"). The Ossuary Bishop raises monster corpses as Husks, then Revenants, and never raises a party merc (`no-raises`). The Usurper moved from the old phase 3 to phase 2: it copies the strongest merc's last skill, steals buffs and takes a merc for 6 s at half health. Both take phase 2's boss row (doc 18 "Bosses").
 
 ## Context
 
@@ -36,3 +39,8 @@ The Undercroft's and the Crown's second bosses. The Bishop raises every body as 
 ## Orchestrator changes (2026-11-30)
 
 - Boss pools are by phase (doc 17), stats are fixed in doc 18's boss bands, and `spawn` takes no level (`contracts/boss-def.change-request.md`, phases-core and boss-stats).
+
+## Orchestrator changes (2026-12-01)
+
+- Both bosses are in phase 2's pool of 5 (`boss-pools`). The Usurper's stats are rewritten inside phase 2's row.
+- A taken merc is a merc with lives: control ends on stage change and save as before, and a merc with no life that falls stays down until the area clears.

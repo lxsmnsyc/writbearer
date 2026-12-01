@@ -1,5 +1,7 @@
 # Three phases: impact list
 
+This list was applied to the roadmap on 2026-12-01, with the fourth-round changes: the design is settled (so `three-phases-design` is not a node), the Guild House shows 6 recruits (`six-recruits`), the Town has no tavern (`no-hiring`), wages stay, a merc down in the tomb stays down and never fights for the Creditor (`creditor-retune`), rating 7's boss effect also applies to the Creditor (`creditor-retune`), a locked-rating seed link plays at the highest open rating (`rating-ui`), higher ratings pay no more, every fight column opens at least 3 encounters (`encounter-roll-16` test), and the Cleric's Resurrection and Martyr legendaries get replacements (`no-raises`, `cleric-legendaries`). `fit-three` is the rewritten `fit-story`. `four-phases` stays dropped. Area effects: `area-effects` builds all 20, including Enchanted, Multishot, Bound and Teleport. Boss pools are `boss-pools`, not `phases-core-3`. Seven change requests are in `contracts/`. `builds.md` and `job-hooks.md` need no change.
+
 Third draft, 2026-12-01. This lists what the decisions "Road rewards and merc lives" and "Three phases, act 3 style" (`GOAL.md`, Decisions), with their third round, change outside the design docs. The design is in `docs/design/17-phases.md`, `docs/design/18-difficulty.md` and `docs/design/01-overview.md`. No code, brief or contract is changed by this draft. Every number below is a first guess that the fit nodes tune.
 
 The numbers the code needs:

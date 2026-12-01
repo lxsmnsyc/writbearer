@@ -14,13 +14,16 @@ depends_on:
   - on: bp-ground
     kind: contract
     via: boss-field
+  - on: boss-pools
+    kind: contract
+    via: boss-def
 ---
 
 # The Drowned Reeve and the Siege Crew
 
 ## Goal
 
-The Marches' and the Rift Road's second bosses. The Reeve raises water that joins at half health and calls Husks from it; the Siege Crew mans a ballista guarded by archers.
+Two bosses of different phases (doc 17 "Bosses"). The Drowned Reeve is a phase 1 boss: it raises water that joins at half health and calls Husks from it. The Siege Crew is a phase 2 boss: it mans a ballista guarded by archers. Each takes the stat row of its phase (doc 18 "Bosses").
 
 ## Context
 
@@ -31,3 +34,7 @@ The Marches' and the Rift Road's second bosses. The Reeve raises water that join
 ## Orchestrator changes (2026-11-30)
 
 - Boss pools are by phase (doc 17), stats are fixed in doc 18's boss bands, and `spawn` takes no level (`contracts/boss-def.change-request.md`, phases-core and boss-stats).
+
+## Orchestrator changes (2026-12-01)
+
+- The Reeve is in phase 1's pool, the Siege Crew in phase 2's (`boss-pools`).
