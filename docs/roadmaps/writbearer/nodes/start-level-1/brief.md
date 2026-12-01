@@ -1,7 +1,7 @@
 ---
 id: start-level-1
 title: "Start at level 1 and give 2 levels per area"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 190000
 owns:
   - src/sim/progress.ts
   - src/game/spawn-steps/xp.ts

@@ -20,7 +20,7 @@ interface AreaXp {
   at: number;
 }
 
-// Kills never give a whole level, so the clear's top-up is always one level
+// Kills never give the whole area, so the clear always has some left to fill
 const KILLS_MOST = 1 - 1e-6;
 // What a wave's mini-boss escort weighs, as a guess: escorts are 3 to 5 small monsters
 const ESCORT_WEIGHT = 4;

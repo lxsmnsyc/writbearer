@@ -1,7 +1,7 @@
 # Change request: area-xp v1 to v2
 
 - From node: start-level-1
-- Status: open
+- Status: applied
 
 ## Problem
 
@@ -25,4 +25,4 @@ None. The node waits for the request to be accepted.
 
 ## Decision
 
-<Filled in by the orchestrator: accepted or rejected, and why.>
+Applied by start-level-1 as area-xp v2, as the brief directs. Contract frozen.

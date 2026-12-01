@@ -49,9 +49,11 @@ function runOptions(): GameOptions {
     ?.split(',')
     .filter((k): k is Offer['kind'] => (HIREABLE as readonly string[]).includes(k));
   const area = Number(params.get('area'));
+  const level = Number(params.get('level'));
   return {
     seed: params.get('seed') ?? undefined,
     party,
+    level: Number.isInteger(level) && level > 0 ? level : undefined,
     area: Number.isInteger(area) && area > 0 ? area : undefined,
     station: params.has('station'),
     tomb: params.has('tomb'),

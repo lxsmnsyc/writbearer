@@ -11,6 +11,7 @@ import { enterStage } from '../../src/game/stage';
 import { itemLevel } from '../../src/gen/layers';
 import { type AreaPlan, type Stage, generateStage } from '../../src/gen/stage';
 import {
+  LEVELS_PER_AREA,
   XP_WEIGHT,
   areaWeight,
   gainShare,
@@ -106,14 +107,15 @@ describe('experience weights', () => {
     expect(killShare(units[0], 50)).toBeCloseTo(0.2);
   });
 
-  it('give a merc a share of its own next level, at any level', () => {
+  it("give a merc a share of the area's levels, at any level", () => {
     const sim = new Sim(1);
     const low = spawnMerc(sim, 'vanguard', 5, 0, 0);
     const high = spawnMerc(sim, 'vanguard', 20, 0, 0);
     gainShare(low, 0.25);
     gainShare(high, 0.25);
-    expect(low.xp / xpToNext(5)).toBeCloseTo(0.25);
-    expect(high.xp / xpToNext(20)).toBeCloseTo(0.25);
+    // A quarter of the area's 2 levels is half a bar
+    expect(low.xp / xpToNext(5)).toBeCloseTo(0.25 * LEVELS_PER_AREA);
+    expect(high.xp / xpToNext(20)).toBeCloseTo(0.25 * LEVELS_PER_AREA);
   });
 
   it('are set by the spawn step on what the area placed, and on nothing else', () => {
@@ -131,36 +133,69 @@ describe('experience weights', () => {
 });
 
 describe('experience per area', () => {
-  it('gives each living merc exactly one level for a full clear', () => {
+  it('gives each living merc exactly 2 levels for a full clear', () => {
     const { sim, g, mercs } = area();
     const before = mercs.map((m) => m.level);
     for (const m of monsters(sim)) {
       slay(sim, m);
     }
-    // Kills fill the bar and no more
-    expect(mercs.map((m) => m.level)).toEqual(before);
-    for (const m of mercs) {
-      expect(m.xp / xpToNext(m.level)).toBeGreaterThan(0.9);
+    // Kills fill the area's levels and no more: the clear fills the last sliver
+    for (const [i, m] of mercs.entries()) {
+      expect(m.level + m.xp / xpToNext(m.level) - before[i]).toBeGreaterThan(1.99);
+      expect(m.level - before[i]).toBeLessThanOrEqual(LEVELS_PER_AREA);
     }
     checkObjective(g);
-    expect(mercs.map((m) => m.level)).toEqual(before.map((l) => l + 1));
+    expect(mercs.map((m) => m.level)).toEqual(before.map((l) => l + LEVELS_PER_AREA));
     expect(mercs.map((m) => m.xp)).toEqual([0, 0]);
   });
 
-  it('gives each living merc exactly one level for a bare clear', () => {
+  it('gives every merc exactly 2 levels for a bare clear, a fallen one too', () => {
     const { g, mercs } = area();
     mercs[1].alive = false;
     checkObjective(g);
-    expect(mercs[0].level).toBe(8);
-    expect(mercs[1].level).toBe(7);
+    expect(mercs[0].level).toBe(7 + LEVELS_PER_AREA);
+    expect(mercs[1].level).toBe(7 + LEVELS_PER_AREA);
+  });
+
+  it('tops up a merc that fell mid-area to the same level as the others', () => {
+    const { sim, g, mercs } = area();
+    const [a, b] = monsters(sim);
+    slay(sim, a);
+    mercs[1].alive = false;
+    slay(sim, b);
+    checkObjective(g);
+    expect(mercs[0].level).toBe(7 + LEVELS_PER_AREA);
+    expect(mercs[1].level).toBe(7 + LEVELS_PER_AREA);
+  });
+
+  it('forgets an area that was never cleared when the next one starts', () => {
+    const { sim, mercs, g: first } = area();
+    // Kills fill most of the area's levels, but nobody clears it
+    for (const m of monsters(sim)) {
+      slay(sim, m);
+    }
+    expect(mercs[0].level).toBeGreaterThan(7);
+    // The party leaves without a clear: what stood in the area is gone
+    for (const m of monsters(sim)) {
+      sim.units.delete(m);
+    }
+    const stage = generateStage(new RNG(4), 4, { kind: 'combat', ahead: ['combat'] });
+    enterStage(sim, stage);
+    const before = mercs[0].level;
+    const g = run(sim, first.bearer, stage);
+    for (const m of monsters(sim).filter((u) => u.alive && u.side === Side.Monster)) {
+      slay(sim, m);
+    }
+    checkObjective(g);
+    expect(mercs[0].level).toBe(before + LEVELS_PER_AREA);
   });
 
   it('tops a merc up from any point in its bar', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'vanguard', 5, 0, 0);
     gainShare(merc, 0.4);
-    expect(topUp(merc)).toBe(1);
-    expect(merc.level).toBe(6);
+    expect(topUp(merc)).toBe(LEVELS_PER_AREA);
+    expect(merc.level).toBe(5 + LEVELS_PER_AREA);
     expect(merc.xp).toBe(0);
   });
 
@@ -178,7 +213,7 @@ describe('experience per area', () => {
     expect(merc.xp).toBe(0);
   });
 
-  it('pays nothing for kills after the clear, and the next clear gives one level', () => {
+  it('pays nothing for kills after the clear, and the next clear gives 2 levels', () => {
     const first = area();
     const [a, b] = [...first.sim.units].filter((u) => u.side === Side.Monster && !u.still);
     slay(first.sim, a);
@@ -196,11 +231,11 @@ describe('experience per area', () => {
       slay(first.sim, m);
     }
     checkObjective(g);
-    expect(first.mercs[0].level).toBe(level + 1);
+    expect(first.mercs[0].level).toBe(level + LEVELS_PER_AREA);
     expect(first.mercs[0].xp).toBe(0);
   });
 
-  it('keeps paying kills after a failed Escort, and fills exactly one level', () => {
+  it('keeps paying kills after a failed Escort, and fills exactly 2 levels', () => {
     const { sim, g, mercs } = area();
     const [a, b] = monsters(sim);
     slay(sim, a);
@@ -216,7 +251,7 @@ describe('experience per area', () => {
       slay(sim, m);
     }
     checkObjective(g);
-    expect(mercs[0].level).toBe(8);
+    expect(mercs[0].level).toBe(7 + LEVELS_PER_AREA);
     expect(mercs[0].xp).toBe(0);
   });
 

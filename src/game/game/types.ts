@@ -61,6 +61,8 @@ export interface GameOptions {
   party?: Offer['kind'][];
   // Starts in this area of the run, from 1, for tests and playtesting
   area?: number;
+  // The level the party starts at, for browser tests: `?level=5`
+  level?: number;
   // Starts at the Waystation before that area instead
   station?: boolean;
   // Starts in the Creditor's tomb, at the end of the run

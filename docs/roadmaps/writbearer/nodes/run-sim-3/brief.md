@@ -97,3 +97,5 @@ A large test support file with many changed rules. L.
 - Numbers here are first guesses. The fit nodes tune them. Do not ask the maintainer to approve a number.
 - The sim's faults are fixed first. The bearer takes no scaling.
 - `test/sim/run-sim.test.ts` skips "keeps the bearer alive behind a Vanguard" (seed S12) since no-raises: with no Temple raise a fallen merc stays down in the old sim. Turn it back on once the sim plays lives.
+- `test/support/run-sim.ts` still tops up only living mercs at a clear. The game tops up every merc, fallen or not (start-level-1). Match the game.
+- Report phase 1 gold against the first Waystation's wages (start gold 180, wages 130 a merc at level 9). Flag it, do not tune it here.

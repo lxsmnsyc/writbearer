@@ -122,7 +122,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   }
   g.views = new Views();
   g.effects = new Effects(g.sim, g.views);
-  g.bearer = spawnParty(g.sim, g.stage, g.options.party ?? []);
+  g.bearer = spawnParty(g.sim, g.stage, g.options.party ?? [], g.options.level);
   if (save) {
     g.bearer.hp = save.bearer.hp;
     g.bearer.mana = save.bearer.mana;

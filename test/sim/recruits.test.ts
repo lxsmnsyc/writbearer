@@ -26,7 +26,7 @@ describe('offers', () => {
   it('start a run with five recruits by slot: a guard, a striker, a support, five jobs, a fighter', () => {
     for (let i = 0; i < 200; i++) {
       const seed = `S${i}`;
-      const offers = rollStartingOffers(new RunStreams(seed).get(1, Stream.Recruits), 5);
+      const offers = rollStartingOffers(new RunStreams(seed).get(1, Stream.Recruits), START_LEVEL);
       const kinds = offers.map((o) => o.kind);
       expect(offers, seed).toHaveLength(STARTING_OFFERS);
       expect(new Set(kinds).size, seed).toBe(STARTING_OFFERS);
@@ -50,7 +50,7 @@ describe('offers', () => {
 
   it('draw the same recruits for the same seed, and every job over many seeds', () => {
     const roll = (seed: string): string[] =>
-      rollStartingOffers(new RunStreams(seed).get(1, Stream.Recruits), 5).map(
+      rollStartingOffers(new RunStreams(seed).get(1, Stream.Recruits), START_LEVEL).map(
         (o) => `${o.kind}:${o.name}:${o.traits.join('+')}`,
       );
     const seen = new Set<string>();
@@ -69,7 +69,7 @@ describe('offers', () => {
     const rng = new RNG(5);
     const seen = new Set<string>();
     for (let i = 0; i < 300; i++) {
-      seen.add(rollOffer(rng, 5).kind);
+      seen.add(rollOffer(rng, START_LEVEL).kind);
     }
     expect(seen).toEqual(new Set(HIREABLE));
   });
@@ -91,7 +91,7 @@ describe('offers', () => {
 
   it('ask a greedy merc for more', () => {
     const rng = new RNG(3);
-    const offers = Array.from({ length: 300 }, () => rollOffer(rng, 5));
+    const offers = Array.from({ length: 300 }, () => rollOffer(rng, START_LEVEL));
     const greedy = offers.find((o) => o.traits.length === 1 && o.traits[0] === 'greedy')!;
     const plain = offers.find((o) => o.traits.length === 1 && o.traits[0] === 'brave')!;
     expect(greedy.wage).toBeGreaterThan(plain.wage);

@@ -146,12 +146,13 @@ export function checkObjective(g: GameState): void {
   layChest(g, o.kind, better);
 }
 
-// A cleared fight area tops each living merc up to its next level.
+// A cleared fight area tops every merc up to the area's levels, fallen ones too.
 function levelMercs(g: GameState): void {
   // Kills after the clear pay nothing
   closeArea(g.stage);
   for (const m of g.mercs()) {
-    if (m.alive && topUp(m) > 0) {
+    // A fallen merc is topped up too: it stands up at the clear at the party's level
+    if (topUp(m) > 0) {
       g.effects.levelUp(m);
       g.hooks.onChange?.();
     }
