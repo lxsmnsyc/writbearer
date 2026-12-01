@@ -18,7 +18,7 @@ Draft. Six jobs to add to the fourteen in [mercenaries](05-mercenaries.md#jobs).
 | Berserker | Melee area damage | Neutral, Fire | A two-handed axe as long as its body | Diablo 2's Barbarian, rAthena's Lord Knight | Warcries that weaken monsters and buff the party. Loses Discipline as it rages. |
 | Monk | Melee burst | Neutral, Spectral | Huge wrapped fists and a ring of prayer beads | rAthena's Monk and Champion, Diablo 3's Monk | Spirit spheres as a second resource. Snaps to the bearer in an instant. |
 | Sage | Element support | Fire, Frost, Storm, Earth | A giant open book | rAthena's Sage and Professor | Gives allies' weapons an element. Cancels enemy spells and ground warnings. |
-| Medium | Souls and spirits | Spectral | A funeral bell as big as its head | rAthena's Soul Linker, Darkest Dungeon's Occultist | Spectral damage. Buffs each job in its own way. Lays dead mercs to rest so the Creditor cannot raise them. |
+| Medium | Souls and spirits | Spectral | A funeral bell as big as its head | rAthena's Soul Linker, Darkest Dungeon's Occultist | Spectral damage. Buffs each job in its own way. Open question: its rites were built on raised mercs, which are gone. See [the Medium](#medium). |
 | Arbalist | Planted ranged damage | Neutral, Earth | A crossbow on a stand, behind a tall shield | rAthena's Gunslinger, Diablo 3's Demon Hunter | Gets stronger the longer it holds still. Shoots whatever comes near the bearer. |
 
 - Each signature shape is large and simple, so the job reads from its silhouette at 384×216.
@@ -163,7 +163,9 @@ The game has a full element table, but only gear decides who hits with what. The
 
 Spectral. Someone who speaks with the dead and rings them to rest.
 
-The lore gives souls weight: every merc death feeds the Creditor, and dead mercs rise against the party at the end. The Medium is the job that works with that system on purpose.
+The lore gives souls weight: every fall feeds the Creditor. The Medium is the job that works with that system on purpose.
+
+Open question: this job was designed when dead mercs could be raised, and the Creditor raised the ones left dead. Now mercs have lives, nothing raises a merc and the Creditor raises none. Kaizel (a linked ally rising) and Last Rites (laying a dead merc to rest) no longer fit as written. No doc says what they become. The job is an outline and stays one until the maintainer answers.
 
 **Links**: binding spirits to allies, as rAthena's Soul Linker.
 
@@ -176,7 +178,7 @@ The lore gives souls weight: every merc death feeds the Creditor, and dead mercs
 **Rites**: the dead and the Creditor's count.
 
 1. Toll (A): rings the bell. Spectral damage around it, with Dread buildup on Occult enemies.
-2. Last Rites (A): lays a dead merc to rest. It can never be raised, by a Cleric or by the Creditor. The soul does not count for the Creditor at the end.
+2. Last Rites (A): lays a dead merc to rest. It can never be raised, by a Cleric or by the Creditor. The soul does not count for the Creditor at the end. Open question: see above. Open question: see above.
 3. Speak with the Dead (P): earlier bearers' remains and some Events offer an extra choice.
 4. Grave Ward (P): mercs near the Medium are harder to tear apart, so more bodies can be raised.
 5. Requiem (P, capstone): in the final fight, each merc laid to rest during the run weakens the Creditor.
@@ -190,7 +192,7 @@ The lore gives souls weight: every merc death feeds the Creditor, and dead mercs
 5. Haunt (P, capstone): an enemy it kills leaves a spirit that fights for the party for a few seconds.
 
 - Needs from the engine: buffs that depend on the target's job, a way to mark a corpse as laid to rest, and monsters switching sides for a while.
-- Last Rites is a real choice. It costs a merc that could be raised. It saves a soul the Creditor would use.
+- Last Rites was a real choice when a merc could be raised. Open question: see above.
 
 ## Arbalist
 
@@ -258,16 +260,16 @@ Zones on the ground already exist. See `src/sim/zone.ts`.
 
 ## Starting offers
 
-In the story, the Guild House is the only place to hire. So its five recruits must cover a party and still vary from run to run. The player hires up to four of them.
+In the story, the Guild House is the only place to hire. So its six recruits must cover a party and still vary from run to run. The player hires up to four of them.
 
 | Recruit | Drawn from | In the game so far |
 |---|---|---|
 | A guard | Vanguard, Warden, Monk | Vanguard, Warden |
 | A striker | Ranger, Duelist, Arcanist, Berserker, Arbalist, Sellsword | Ranger, Sellsword, Duelist, Arcanist |
 | A support | Cleric, Sage, Medium, Bard, Lamplighter | Cleric |
-| Two more | Any job, the outlines included once they are built | Any of the seven |
+| Three more | Any job, the outlines included once they are built | Any of the seven |
 
 - No two recruits share a job.
 - The road out still needs a recruit that can kill what attacks the bearer. A guard or a striker counts.
-- The deserter Event and endless mode's wandering mercs draw from every hireable job.
+- Nothing else hires: no deserter, wandering merc, Camp or Town. Open question: whether the jobs beyond the first seven are offered at the Guild House once they are built.
 - Every job is available from the first run. There are no unlocks.

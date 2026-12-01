@@ -1,7 +1,7 @@
 ---
 id: docs-sync
 title: "Bring design docs 01 to 15 in line with the three phases"
-status: todo
+status: done
 priority: should
 type: docs
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 240799
 owns:
   - docs/design/01-overview.md
   - docs/design/02-tech-stack.md

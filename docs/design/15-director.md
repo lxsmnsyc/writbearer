@@ -75,11 +75,11 @@ Left 4 Dead's director changes only pacing. Ours does both, at two time scales:
 | Signal | What it says |
 |---|---|
 | Party health | Health and mana of the living at the end of the area, as a share of their maximum. |
-| Losses | Mercs dead in the area and over the run. |
+| Losses | Mercs that fell in the area and over the run, with or without a life. |
 | Potions | Potions drunk, and potions left on the belts and in the pack. |
 | Pace | How long the area took against its objective's usual time. |
 | Bonus record | How many bonus challenges the party has met so far. |
-| Party strength | Levels and gear against the depth's expected level. |
+| Party strength | Levels and gear against the typical merc level of the area's phase and column. |
 
 ## What it populates
 
@@ -88,7 +88,7 @@ Our gauntlets map onto Left 4 Dead's layers:
 | Layer | Ours | Paced |
 |---|---|---|
 | Wanderers | The packs laid at generation, standing where they are until the party wakes them. | Thinned during Relax, only where no one has seen them. A pack the party has seen is never moved or thinned. |
-| Mobs | Waves: a Horde's, a Ritual's, an Ambush's, and new waves in a Hunt or an Escort. Timer, size and where are the director's. | Yes |
+| Mobs | Waves: a Horde's, a Ritual's, and new waves in a Hunt or an Escort. Timer, size and where are the director's. | Yes |
 | Specials | Single harassers on their own timers: archers, captains, Horn-Bearers. | Yes |
 | Bosses | Elites and mini-bosses, placed along the flow at generation, dealt from a shuffled deck with no kind twice in a row. | No |
 | Items | Relief: blossoms, potions and chests, at spots the generator lays out. The director picks which exist. | Yes, after a hard stretch |
@@ -119,7 +119,6 @@ Each kind of gauntlet has key points: the places in its layout that the director
 | Vault | The vault, its ring of traps, and the lair. |
 | Ritual | The sigils, and where waves come from round each. |
 | Collapse | The falling edge, the route ahead of it, and where packs stand across it. |
-| Ambush | The fire, and where the groups wait round it. |
 
 ## The Labyrinth, reworked
 
@@ -128,7 +127,7 @@ The Labyrinth stops being a maze. As Aghanim's Labyrinth's obstacle rooms, it is
 - It has a start and an end, and on average a single path between them, the way Left 4 Dead's maps have an escape route.
 - The path may branch, but every branch rejoins it, so the party always ends up in the same place.
 - **It has no monsters.** Its challenge is the traps: the player times the bearer's moves through them. No packs stand in it and no waves come.
-- Branches hold something worth the detour: a chest, or a shortcut past traps. None is a dead end.
+- Branches hold something worth the detour: a chest, or a way round a trap. None is a dead end.
 - Traps stand along the path, at key points the director can use. The flow along the path places them.
 - The gates and levers stay, laid along the path instead of hidden in a maze.
 - Its traps are the gauntlets design's, with the flamethrowers, pressure plates and arrow launchers to come. See [traps](14-gauntlets.md#the-labyrinth).
@@ -140,6 +139,7 @@ What changes with it:
 - The Labyrinth no longer rolls the Thorough bonus, since there is nothing to kill.
 - It rolls no mutator that works on monsters, such as Blood moon, Volatile and Restless dead. Darkness still applies.
 - A Labyrinth mini-boss or stalker, as the gauntlets design planned, no longer fits, and is dropped.
+- The Labyrinth is its own map area, beside a fight. It rolls no area effects. See [Labyrinth areas](17-phases.md#labyrinth-areas).
 
 ## Rules it keeps
 
@@ -158,7 +158,7 @@ What changes with it:
 1. Intensity for each party member, the standing over the run, and a debug overlay that shows both and the current phase. Done.
 2. Flow over each area's open cells, and spawn, boss and relief spots in the generator for the open field gauntlets. Done.
 3. The pacing phases for the Horde: wave timing from intensity, wave size growing since the last, spawn spots out of sight and mostly behind. Done.
-4. The same for the other gauntlets with waves: Ritual and Ambush, then new waves in Hunts and Escorts. Done.
+4. The same for the other gauntlets with waves: Ritual, then new waves in Hunts and Escorts. Done.
 5. Difficulty from standing, inside the depth's bounds. Done.
 6. Bosses dealt along the flow from a shuffled deck, once mini-bosses exist. Done.
 7. The Labyrinth reworked as a monster-free obstacle course of traps along a main path, its traps paced by the director. Done, without flamethrowers, pressure plates and arrow launchers.
@@ -174,41 +174,40 @@ All eight steps are in (`src/game/director.ts`, `src/sim/flow.ts`). The director
   - A monster dying within 6 tiles adds up to 0.06, less the farther away.
   - It decays by 0.05 a second, but not while an aware monster is going for that member.
 - **Pacing:** the party's highest intensity, the bearer's counted double.
-- **Phases:** build up until pacing reaches 0.75; sustain for 3 to 5 seconds; fade until pacing falls below 0.75; relax for 30 to 45 seconds, or until the bearer has walked 25 tiles; then build up again. Where the party holds its ground, in a Horde, a Ritual or an Ambush, the relax is 10 to 15 seconds, since a party holding ground never walks on to end it early. The timed phases roll from their own `director` stream.
+- **Phases:** build up until pacing reaches 0.75; sustain for 3 to 5 seconds; fade until pacing falls below 0.75; relax for 30 to 45 seconds, or until the bearer has walked 25 tiles; then build up again. Where the party holds its ground, in a Horde or a Ritual, the relax is 10 to 15 seconds, since a party holding ground never walks on to end it early. The timed phases roll from their own `director` stream.
 - **Standing:** from -1 to 1, saved with the run. When an area's objective is done, each part of how it went is scored from -1 to 1, and their mean moves the standing 40% of the way toward it.
   - Health of the living party: 60% scores 0, full health 1.
-  - Mercs lost in the area: -0.5 each.
+  - Mercs that fell in the area: -0.5 each.
   - Potions left in the pack and on the belts: 4 scores 0, 8 or more 1.
   - Pace, where the objective has a Swift time: the usual time is 1.2 times it, and finishing in no time scores 1.
   - The bonus challenge: met 0.5, failed -0.25, none left out.
-  - Strength: the mercs' mean level against three above the depth's monsters, a third for each level.
+  - Strength: the mercs' mean level against the typical merc level of the area's phase and column, a third for each level. Monsters have no level.
 - **Flow:** the walking distance from the entrance to every tile of an area, worked out over the world's nav when the party enters it, stepping across corners only where both sides are open. A point whose tile's middle is blocked takes its nearest reachable neighbour's. The overlay shows the bearer's progress: its flow against the area's farthest tile.
 - **Key points** (`laySpots` in `src/gen/stage.ts`), on every open field, each on open ground the entrance can reach and clear of the places:
   - Spawn spots: one in each 8 by 8 tile cell where one fits, at most 16, none within 6 tiles of the entrance.
   - Boss spots: 35%, 60% and 85% of the way along the first road, 3 tiles to one side, or the other, or a little along.
   - Relief spots: 4 beside the roads, at least 6 tiles apart, nearer the road where there is no room, as on a bridge.
-  - An Ambush's spawn spots are its groups', and it has two relief spots by the fire. The Labyrinth has none.
+  - The Labyrinth has none.
 - **The Horde, paced** (`Pace` in `src/game/objective.ts`):
   - A wave still comes when its time is up, or 2 seconds after the last is beaten, but not while the director is in a lull: sustain peak, peak fade or relax. Its badge then says the next wave is gathering.
   - A wave is 60% of its full size right after the last, growing to full over 30 seconds. Its leader always comes. The badge shows the next wave at the size it would come now.
   - It comes from a spawn spot no one in the party can see, either beyond 9 tiles in the dark or behind something, at least 8 tiles from all of them and at most 30 from the bearer, and not one of the last two used. Three times in four it is behind the bearer on the flow, when there is one. With none valid, it comes from the wave's own spot on the edge.
   - A Horde keeps its number of waves.
 - **Waves rush the party:** a wave or mob that comes out of sight goes for where the bearer was as it came, as Left 4 Dead's mobs do, and fights whoever it finds.
-- **Mobs** in Hunts and Escorts: three, rolled with the area, each 15% of its threat from the layer's packs. Each comes 60 to 120 seconds after the last, or after the area begins, but only while the director is building up, and only once there is a spawn spot it can come from. They are shown on the ground first.
+- **Mobs** in Hunts and Escorts: three, rolled with the area, each 15% of its threat, from the encounter's pair. Each comes 60 to 120 seconds after the last, or after the area begins, but only while the director is building up, and only once there is a spawn spot it can come from. They are shown on the ground first.
 - **The Ritual:** its waves keep the Ritual's own beat, as Left 4 Dead's crescendo events ignore pacing, but come from where the director chooses.
-- **The Ambush:** left as it is. Its groups are a set piece, as Left 4 Dead's bosses are, and pacing does not touch them.
 - Spawn spots on floor that has fallen in a Collapse are passed over.
 - **Difficulty from standing:** each fight is built with its threat budget, and so its packs, waves and mobs, scaled by 1 plus a quarter of the standing: from 0.75 for a party struggling most to 1.25 for one winning most easily. An Elite fight is never scaled below 1. The fight's scale is set as it is built, from the standing then, so it holds for the whole area. The overlay shows it.
 - **The boss deck** (`bossHand` in `src/gen/stage.ts`): each fight with packs deals a card to each of its boss spots, in order along the flow, from the `layout` stream.
   - The deck holds one elite, the fight's mini-boss if it has one, and nothing for the rest. No kind is dealt twice in a row.
   - An Elite fight's mini-boss is always dealt to its farthest spot, so the fight ends on it.
-  - Elites are dealt from the Marches' third area, or in any Elite fight. Before then, every card is nothing.
-  - An elite card stands a pack of the layer's at its spot, led by its strongest monster as an elite with rolled affixes.
+  - Elites are dealt from fight column 3, or in any Elite area. Before then, every card is nothing.
+  - An elite card stands a pack of the encounter's at its spot, led by its large monster as an elite large monster. Monsters roll no affixes.
   - Wandering packs within 6 tiles of a dealt elite or mini-boss are cleared, so the area holds about the same threat. The site's keepers, the lair, the watch on the way and marked quarry stay.
-  - A Horde's mini-boss still leads its last wave. The Labyrinth, the Ritual and the Ambush deal no cards.
+  - A Horde's mini-boss still leads its last wave. The Labyrinth and the Ritual deal no cards.
   - The overlay lists the cards dealt.
 - **The Labyrinth** (`generateMaze` in `src/gen/stage.ts`):
-  - One main path of cells runs east from the entrance to the column before the hall, turning up or down the rows on the way. Branches, two and three from the Rift Road down, each leave the path and rejoin it 3 to 7 cells further along, through cells the path does not use. Every other cell is walled off and holds a heap of rubble.
+  - One main path of cells runs east from the entrance to the column before the hall, turning up or down the rows on the way. Branches, two and three from phase 2 on, each leave the path and rejoin it 3 to 7 cells further along, through cells the path does not use. Every other cell is walled off and holds a heap of rubble.
   - It has no monsters, no waves and no mobs.
   - Traps stand spread along the path in order along the flow, the first two cells kept clear: 7, one more each two areas, three more in an Elite fight, times the director's scale. Each trap's beat is its usual period divided by the scale, so a party struggling gets fewer and slower traps. The scale is 0.75 to 1.25, and never below 1 in an Elite fight.
   - The first branch holds a chest behind a trap. Each other branch is a way round: the stretch of path it skips gets one more trap.

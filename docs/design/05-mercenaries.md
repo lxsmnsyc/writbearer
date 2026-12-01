@@ -5,33 +5,25 @@
 - Up to 4 active mercs and 2 on the bench.
 - Four keeps the AI readable and the screen clear. It still leaves room for a tank, a damage dealer, a support and one flexible slot.
 - The bench can only be swapped at a Camp or a Town.
-- The run starts at the Guild House with 5 recruits rolled from the seed, drawn by slot. The player hires up to 4 of them.
+- The run starts at the Guild House with 6 recruits rolled from the seed, drawn by slot. The player picks up to 4 of them as the party.
 
-### Recruiting window
+### Recruiting
 
-Mercs can only be recruited in phases 1 and 2. Phases 3 and 4 are for building the party the player already has.
+Mercs are recruited once, at the Guild House, before phase 1. The player picks the party from the 6 recruits.
 
-| Phase | Focus |
-|---|---|
-| 1 | Gather mercs. Taverns, wandering mercs and events offer recruits. |
-| 2 | Finish the roster. The last chance to recruit. |
-| 3 | Build: gear, cards, refines, skill points. No recruits. |
-| 4 | Build and prepare for the final fight. No recruits. |
-
-- In phases 3 and 4, no tavern, wandering merc or event offers a recruit.
-- A merc lost in phases 3 or 4 cannot be replaced. Dismissing one shrinks the party for good. Resurrection matters more.
-- Contracts can still be renewed in phases 3 and 4.
-- The lore gives the reason: below the Rift Road, no one is left to hire.
-- Endless mode has no story. It offers recruits in every phase, since the party has no other way to replace losses.
+- No tavern, wandering merc, Camp, Town or Event offers a recruit in any phase.
+- A merc never leaves for good by falling, so nothing needs replacing. See [lives and falling](#lives-and-falling).
+- The lore gives the reason: below the rim, no one is left to hire.
+- The run has no endless mode, so no mode offers recruits in every phase.
+- Open question: the bench holds 2 mercs, and the Guild House lets the player hire only 4 of the 6. No doc says whether the bench is filled from the recruits left over, or goes.
 
 ### In the game so far
 
-- A run begins at the Guild House at the rim, before the first phase: a small, lit, safe field where five recruits wait, rolled from the `recruits` stream. The same seed gives the same recruits. They are drawn by slot: a guard, a striker, a support and two more of any job, five different jobs, each under a different name (see [starting offers](12-new-jobs.md#starting-offers)). Clicking one walks the bearer over to talk to it. The player hires up to four; the fifth stays at the Guild House. The Guild pays for the first hired; the others cost their wage from the Guild's purse of 300 gold, three wages of a level 6 merc. A quartermaster's stall sells potions. The road east into the first phase opens once a fighter has joined, any job but the Cleric: a Cleric alone cannot kill what attacks the bearer.
+- A run begins at the Guild House at the rim, before the first phase: a small, lit, safe field where six recruits wait, rolled from the `recruits` stream. The same seed gives the same recruits. They are drawn by slot: a guard, a striker, a support and three more of any job, six different jobs, each under a different name (see [starting offers](12-new-jobs.md#starting-offers)). Clicking one walks the bearer over to talk to it. The player hires up to four; the other two stay at the Guild House. Hiring costs the merc's wage from the start gold. A quartermaster's stall sells potions. The road east into the first phase opens once a fighter has joined, any job but the Cleric: a Cleric alone cannot kill what attacks the bearer. Mercs start at level 1.
 - All seven starting jobs are offered: Vanguard and Warden (guards), Ranger, Sellsword, Duelist and Arcanist (strikers), and Cleric (support). Each offer has a name, 1 or 2 traits and a wage.
-- In the story, no one is hired after the Guild House: no wandering mercs by fires, and none at Camps or Towns. Losses are made good at a Temple, or not at all. In endless mode an area may hold a wandering merc by a campfire, 60% of the time, and Camps and Towns have one, of any hireable job. Clicking it opens its offer. Hiring costs its wage in gold. The party holds 4 mercs at most, living or dead.
+- In the story, no one is hired after the Guild House: no wandering mercs by fires, and none at Camps, Towns or Events. There is no tavern, and no Temple to make good a loss. No merc is lost for good, so none needs replacing. The party holds 4 mercs at most.
 - Traits in the game: Brave (dread never takes hold), Cowardly (runs from the nearest enemy below 25% health), Greedy (×1.5 wage), Loyal (stays closer, chases 2 tiles less, ×0.9 wage), Glory-seeker (goes for elites first), Veteran (one more target priority, ×1.2 wage), Bloodthirsty (chases 3 tiles further) and Devout (dread builds up at half the rate). Drunkard and Hates a job wait for morale.
-- The Cleric's Mercy branch is in the game up to Resurrection, and Smite opens Inquisition. Sanctuary waits for Ward to have magical damage to absorb.
-- A killing blow of 30% of max health or more, or a critical one, tears the body apart. A torn merc cannot be resurrected.
+- The Cleric's Mercy branch is in the game, and Smite opens Inquisition. The Cleric has no resurrection. Sanctuary waits for Ward to have magical damage to absorb.
 - For tests, `?party=vanguard,ranger` skips the pick, `?seed=` fixes the run and `?area=8` starts in that area, and `?station` starts at the Waystation before it.
 
 ## Wages and contracts
@@ -43,10 +35,10 @@ Mercs can only be recruited in phases 1 and 2. Phases 3 and 4 are for building t
 
 ### In the game so far
 
-- Wages are paid at the Guild's Waystation at the top of each layer, after the first. The first layer's wages are the hiring price.
-- A merc asks its level's wage, 40 gold plus 10 per level, scaled by its traits: Greedy ×1.5, Veteran ×1.2, Loyal ×0.9. Dead mercs ask nothing.
+- Wages are paid at the Guild's Waystation at the top of each phase, after the first. The first phase's wages are the hiring price.
+- A merc asks its level's wage, 40 gold plus 10 per level, scaled by its traits: Greedy ×1.5, Veteran ×1.2, Loyal ×0.9. A merc that is down asks nothing.
 - Walking up to the paymaster's post opens the ledger. Each wage is paid once per Waystation.
-- Being paid lifts a merc's morale by 10. A living merc left unpaid when the party takes the road on loses 40 morale and 10 Discipline.
+- Being paid lifts a merc's morale by 10. A merc left unpaid when the party takes the road on loses 40 morale and 10 Discipline.
 - Not yet: contracts that last several phases, and betrayal.
 
 ### Morale
@@ -67,7 +59,7 @@ Morale is how a merc feels about the job, from 0 to 100. Every merc starts at 60
 | Rest at a Camp | +10 |
 | An elite slain | +4 |
 | A boss slain | +15 |
-| A fellow merc dies | -10 |
+| A fellow merc falls | -10 |
 | Dread takes hold | -8 |
 
 - A Loyal merc loses half as much.
@@ -243,32 +235,26 @@ Rolled when the merc is recruited. They cannot be changed.
 - Toggles choose what to do. A utility score chooses where to stand.
 - The score weighs safety, distance to the citizen, distance to the target and flanking angle.
 
-## Death and resurrection
+## Lives and falling
 
-Based on rAthena, where a dead character stays on the ground until it is resurrected.
+Every merc has lives. The rules are in [merc lives](17-phases.md#merc-lives) and [difficulty](18-difficulty.md#lives). This section keeps the merc's side of them.
 
-- At 0 health a merc dies. Its corpse stays where it fell.
-- A dead merc stays dead until it is resurrected. There is no timer.
-- Ways to resurrect:
-  - The Cleric's Resurrection skill.
-  - A resurrection item, based on rAthena's Yggdrasil Leaf. The citizen uses it while standing next to the corpse. A merc can also use one from its belt.
-  - A Temple in a Town, for gold.
-- When the party leaves a stage, its dead mercs come along. They still take a party slot.
-- Dead mercs draw no wage. Their contract still counts down.
-- If a contract ends while the merc is dead, the merc is gone for good.
-- A resurrected merc comes back with low health and may gain an injury.
-- If every merc is dead, the citizen goes on alone until a merc is resurrected or the citizen dies.
-
-### Injuries
-
-- An injury is a lasting penalty that a Temple can treat.
-- Scars from injuries can add small bonuses too, such as fear resistance.
+- At 0 health a merc falls. Its body stays where it fell.
+- With a life, the merc spends 1 and stands up after 10 seconds, fully healed.
+- With none, the merc stays down until the area is cleared, then stands up fully healed.
+- No merc is lost for good, and nothing raises one. There is no resurrection skill, item or Temple service.
+- A merc that is down when the party leaves an area stands up at the clear, so every merc comes along.
+- Starting lives follow the rating: 4 at rating 0, 3 at 1 and 2, 2 at 3 and 4, 1 at 5 to 7 and 0 at 8. A Lives road reward gives 4 lives, which the player assigns.
+- If every merc is down, the citizen goes on alone until the area is cleared or the citizen dies. The area never fails because the mercs fell.
+- Every fall feeds the Creditor one soul. See [souls](18-difficulty.md#souls).
+- Open question: a torn body (a killing blow of 30% of max health or more, or a critical one) could not be resurrected. No doc says whether a torn merc stands up. `merc-lives` settles it.
+- Open question: injuries came from resurrection, and a Temple treated them. The Temple is gone. No doc says whether injuries stay.
 
 ## Jobs are permanent
 
 - As in Inotia, a merc keeps its job for life. There are no job changes.
-- The only way to change the party is to dismiss a merc and recruit another.
-- A dismissed merc leaves with what it has equipped. The player can unequip it first at a Camp or Town.
+- The party is the one the player picked at the Guild House. Nothing recruits a replacement, so dismissing a merc shrinks the party for good.
+- A dismissed merc leaves with what it has equipped. The player can unequip it first at a Camp.
 - A dismissed merc does not come back in the same run.
 
 ## Jobs
@@ -284,12 +270,12 @@ Based on rAthena, where a dead character stays on the ground until it is resurre
 | Cleric | Healer | Radiant | Heals, cleanses, Ward barriers. |
 | Bard | Support | Neutral | Auras. Restores morale. Raises Discipline of others. |
 | Alchemist | Utility | Venom, Fire | Uses belt items at double strength. Crafts potions at camp. |
-| Sapper | Control | Fire, Earth | Bombs. Breaks walls. Opens shortcuts in stages. |
+| Sapper | Control | Fire, Earth | Bombs. Breaks walls. |
 | Beastmaster | Pet | Earth | The pet takes half a party slot. |
 | Scout | Recon | Neutral | Reveals hidden map nodes. Disarms traps. |
 | Hexblade | Debuff | Occult | Curses. Lifesteal. |
 | Necromancer | Summons | Occult | Raises dead enemies. Morale penalty with Clerics. |
 
 - Every job is available from the first run.
-- The 5 recruits at the start of a run come from the simpler jobs: Sellsword, Vanguard, Warden, Duelist, Ranger, Arcanist and Cleric.
-- The other jobs appear later through taverns, events and wandering mercs.
+- The 6 recruits at the start of a run come from the simpler jobs: Sellsword, Vanguard, Warden, Duelist, Ranger, Arcanist and Cleric.
+- The other jobs have no way into a run now that nothing hires after the Guild House. Open question: where they are offered, or whether they wait for a later milestone.

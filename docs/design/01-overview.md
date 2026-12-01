@@ -27,7 +27,7 @@ Closest references:
 
 ```
 Run (seed)
-  Phase 1..N        a biome with modifiers
+  Phase 1..3        a biome with modifiers
     Stage graph     a layered graph of 5 columns of areas, with Events between them
       Stage         an area of the world, joined seamlessly to the next
 ```
@@ -46,11 +46,12 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 
 - Areas: Fight, Elite, Labyrinth and Boss. A fight's objective is Hunt, Horde, Vault, Escort, Collapse or Ritual.
 - Labyrinth: an area of traps and no monsters, with the elite-tier offer. See [Labyrinth areas](17-phases.md#labyrinth-areas).
-- Events, between two columns and not areas: the 8 story events, Camp (rest, reorganize the party, swap the bench, craft) and Town (merchant, blacksmith, temple; phases 1 and 2 only). See [Events](17-phases.md#events).
+- Events, between two columns and not areas: the 8 story events, Camp (rest, reorganize the party, swap the bench, craft) and Town (merchant and blacksmith; phases 1 and 2 only; no tavern and no Temple). See [Events](17-phases.md#events).
 - Road rewards: Gold, Items or Lives. See [road rewards](17-phases.md#road-rewards).
 - Refugee: an extra NPC to escort for a reward.
 - Shrine: a buff, or a stronger buff with a curse. Shrines are the Creditor's altars. See [lore](10-lore.md#the-creditors-strength).
 - Treasure.
+- Gone: Ambush, shortcuts, the tavern and the endless mode.
 
 ### Stages
 
@@ -91,7 +92,7 @@ No items, recipes, gold or currency carry over.
 
 The compendium records what the player has discovered. It unlocks no power. It carries the player's knowledge from run to run.
 
-- Mercs met: each merc recruited or met, with its job, traits and portrait.
+- Mercs met: each merc offered at the Guild House or met, with its job, traits and portrait.
 - Monsters beaten: each monster kind, with its race, element, skills and card.
 - Items acquired: bases, uniques, set pieces, cards and recipes.
 - Each section shows how much of it the player has found.
@@ -102,7 +103,7 @@ The UI hides details the player has not discovered in any run yet.
 
 | Entry | Hidden until | What shows before that |
 |---|---|---|
-| Monster | The player beats that monster kind once | Name and model. Race, element, level, weak points, skills and card show as "?". |
+| Monster | The player beats that monster kind once | Name and model. Race, element, weak points, skills and card show as "?". |
 | Boss | The player beats that boss once | Name and model. Its mechanics show as "?". |
 | Card | The player acquires it once | Its name, once seen in a drop. Its effect shows as "?" until picked up. |
 | Unique or set piece | The player acquires it once | The compendium shows its silhouette. Its value ranges appear after the first copy. |
@@ -120,7 +121,7 @@ The UI hides details the player has not discovered in any run yet.
 - **Uniques:** a silhouette ("A unique Flanged Mace.") until one is acquired, then its name, value ranges and lore.
 - **Cards:** "?" until one drops, then its name with its effect as "?" until one is acquired.
 - **Gear:** each base acquired. **Runs:** how each run ended.
-- Anything in the pack or worn counts as acquired, with the cards set in it. Raised mercs are not monsters.
+- Anything in the pack or worn counts as acquired, with the cards set in it.
 - Something found for the first time is written at once; kill counts a second later, or as the page closes. Nothing is written until the stored record is read, so it is never replaced. Runs started at a chosen place through the address record nothing.
 
 ### Seeds
@@ -133,11 +134,10 @@ The UI hides details the player has not discovered in any run yet.
 - The player picks a rating from 0 to 8 before a run. Rating 1 is the default, and rating 0 is an easy mode. See [difficulty](18-difficulty.md#the-rating).
 - Ratings 0 and 1 are open from the first run. Beating the Creditor at rating N opens N+1.
 - The compendium keeps the highest open rating. A rating gives no power, so it does not break the rule of no meta progression above.
-- A fight area gives each living merc one level when cleared. See [experience per area](18-difficulty.md#experience-per-area).
+- A fight area and a boss give each living merc 2 levels when cleared. See [experience per area](18-difficulty.md#experience-per-area).
 
 ## Tone
 
 - Adult. Mercs are paid killers with vices.
-- Injuries leave lasting scars.
-- Unpaid mercs desert or betray the citizen.
+- Unpaid mercs desert or betray the citizen. Open question: wages stay, but no doc says how a desertion works now that no merc is lost for good and none is hired after the Guild House.
 - Occult enemies can corrupt mercs.
