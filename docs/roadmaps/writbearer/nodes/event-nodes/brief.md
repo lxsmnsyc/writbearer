@@ -106,3 +106,4 @@ Touches the map, the game flow, the signpost and saves. Coupling and blast radiu
 
 - Numbers here are first guesses. The fit nodes tune them. Do not ask the maintainer to approve a number.
 - Events pay no level and take no column.
+- rating-gen leaves out the column before a boss when it turns a Fight into rating 3's extra Elite, because the Camp before a boss still stood there. About 12% of phase maps then get no extra Elite. When the Camp leaves the map, let `addRatingElite` (`src/gen/map-rolls/rating-elite.ts`) use that column again and tighten its test to an extra Elite on every map.

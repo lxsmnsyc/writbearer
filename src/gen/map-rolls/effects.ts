@@ -98,7 +98,7 @@ function countFor(node: MapNode, rating: Rating): number {
     return rules.fightEffects;
   }
   if (node.kind === 'elite') {
-    return rules.fightEffects + (rating >= ELITE_FROM ? ELITE_EXTRA : 0);
+    return rules.fightEffects + (rating >= ELITE_FROM ? ELITE_EXTRA : 0) + rules.extraEffects;
   }
   return 0;
 }

@@ -1,7 +1,7 @@
 ---
 id: rating-gen
 title: Rating 3 extra Elite and rating 6 extra area effect on Elite areas
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 89061
 owns:
   - src/gen/map-rolls/rating-elite.ts
   - test/gen/rating-gen.test.ts

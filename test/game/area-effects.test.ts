@@ -85,17 +85,18 @@ describe('rolling area effects', () => {
   });
 
   it('gives an Elite area 1 more than a Fight area from rating 2', () => {
-    for (const [rating, fight] of [
-      [2, 1],
-      [3, 1],
-      [4, 2],
-      [6, 3],
-      [8, 4],
+    // The third column is the 1 more that rating 6 and up add for an Elite area (rating-gen)
+    for (const [rating, fight, extra] of [
+      [2, 1, 0],
+      [3, 1, 0],
+      [4, 2, 0],
+      [6, 3, 1],
+      [8, 4, 1],
     ]) {
       for (const seed of SEEDS) {
         for (const node of rolled(seed, rating).flat()) {
           if (node.kind === 'elite' && node.objective !== 'maze') {
-            expect(node.effects).toHaveLength(fight + 1);
+            expect(node.effects).toHaveLength(fight + 1 + extra);
           }
           if (isFight(node)) {
             expect(node.effects).toHaveLength(fight);
@@ -123,7 +124,11 @@ describe('rolling area effects', () => {
         expect(columns.columns.flat().every((n) => n.effects === undefined)).toBe(true);
       }
       const strip = (columns: MapNode[][]): string =>
-        JSON.stringify(columns.flat().map((n) => ({ ...n, effects: undefined })));
+        JSON.stringify(
+          columns
+            .flat()
+            .map((n) => ({ ...n, effects: undefined, kind: undefined, mutators: undefined })),
+        );
       expect(strip(rolled(seed, 4))).toBe(strip(map.columns));
       expect(strip(rolled(seed, 8))).toBe(strip(map.columns));
     }
