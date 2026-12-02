@@ -144,6 +144,8 @@ Objectives by phase:
 
 This keeps the old limits: Escort in the Marches and the Rift Road, Collapse on the Rift Road, Ritual from the Undercroft down.
 
+The Silence is dropped (maintainer, 2026-12-02). No map rolls it and no encounter lists it.
+
 ### Phase 1 encounters
 
 | Encounter | Opens | Pair (large, small) | Look | Layout | Objectives |
@@ -338,7 +340,7 @@ An Event follows Aghanim's event rooms. It stands between two columns, and the p
 | Kind | What it is | Phases |
 |---|---|---|
 | The 8 story events | The text choices of `src/content/events.ts`, listed below. | By list |
-| Camp | Rest and heal, swap the bench, drill, and the bearer's dreams. | 1 to 3 |
+| Camp | Rest and heal, drill, and the bearer's dreams. | 1 to 3 |
 | Town | Shops: merchant, blacksmith and temple. | 1 and 2 |
 
 - **Kind weights:** a story Event weighs 1, a Camp 2 and a Town 2. A phase 3 Event can be a story Event or a Camp.
@@ -438,6 +440,8 @@ Every merc has lives, as in Aghanim's Labyrinth. The bearer has none: its death 
 
 - **The party:** the run starts with mercenary selection at the Guild House: 6 recruits, and the player picks the party from them. That party is the run's party. No Town, Camp, wanderer or Event hires a merc.
 - **Lives:** every merc holds its own lives from the start, and none leaves the run.
+- **No bench:** the 2 recruits not hired leave once the party leaves the Guild House (maintainer, 2026-12-02).
+- **No desertion:** a merc whose morale breaks stays in the party. Broken morale keeps half of its Discipline in a fight (maintainer, 2026-12-02). See [morale](05-mercenaries.md#morale).
 
 ### Other places lives touch
 
@@ -500,4 +504,5 @@ The maintainer does not approve these. The fit nodes and the run sim tune them.
 - **Level scale:** mercs start at level 1 and gain 2 levels per fight area and boss.
 - **Second draft answers:** an Elite area does not double its chest. A merc that stands up is fully healed. Shortcuts leave the story run. An elite large monster keeps its stat boost. An Event may follow a Labyrinth area. Monster stat bands stay and the sim tunes them.
 - **Fourth round (maintainer, 2026-12-01):** job design replaces the Cleric's Resurrection and Martyr legendaries. The Guild House offers 6 recruits and the Town loses its tavern. Wages stay. A merc down in the tomb stays down, and the Creditor collects its soul. Every fight column opens at least 3 encounters. The 32 new monsters and 12 new encounters stay.
+- **Fifth round (maintainer, 2026-12-02):** no bench and no desertion. The Silence is dropped. Restless dead rise only from monster bodies. An item's level comes from its fight area. Lore is not a road reward: story text goes in Events, with a choice.
 - **Areas per phase:** 5, decided by the orchestrator and kept here. The maintainer keeps the Camp before the tomb.

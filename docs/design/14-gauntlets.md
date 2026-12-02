@@ -23,7 +23,7 @@ As Hades's doors. Each signpost shows the objective and the reward.
 | Items | An item of Magic quality or better, for a job in the party. |
 | Lives | 4 lives, which the player gives to mercs. See [merc lives](17-phases.md#merc-lives). |
 
-Cards, Materials and Respite are not road rewards any more. Cards and Materials still drop from monsters. Respite's place is a healer's. A Lore reward (a piece of the Old King's regalia or an earlier bearer's remains, only where the lore places one) stays open.
+Cards, Materials and Respite are not road rewards any more. Cards and Materials still drop from monsters. Respite's place is a healer's. Lore is not a road reward either (maintainer, 2026-12-02): story text goes in [Events](17-phases.md#events), where it comes with a choice.
 
 - The reward is rolled from the `map` stream, so the map and the signposts agree.
 - The phase map shows each area's reward icon beside its objective.
@@ -53,7 +53,6 @@ As Aghanim's Labyrinth's room grades. Each gauntlet has one bonus challenge, sho
 | No losses | No merc dies. |
 | Swift | The objective is done within a set time. |
 | Thorough | Every pack in the area is dead. |
-| Silent | No horn is blown and no bell is rung. |
 | In order | The marked monsters of a Hunt die in the order shown. |
 
 In the game so far (`src/game/bonus.ts`):
@@ -64,7 +63,7 @@ In the game so far (`src/game/bonus.ts`):
 - Thorough counts the living monsters inside the area's rectangle when the objective is done.
 - The badge shows the challenge, how it stands, and what it added once met.
 - Meeting it doubles the chest's gold and adds nothing else. The old extras (a Rare item, a second card, twice the materials, raising a merc) are gone with the reward kinds they topped up.
-- Silent is in, for the Silence. In order is not in yet: it needs the Hunt's order shown.
+- In order is not in yet: it needs the Hunt's order shown. Silent went with the Silence.
 
 ### Mutators
 
@@ -75,7 +74,7 @@ As Aghanim's Labyrinth's room modifiers. A gauntlet may roll one mutator. An Eli
 | Darkness | The party's light is halved. |
 | Fog | No one sees past 4 tiles, monsters included. |
 | Blood moon | Monsters below half health deal more damage. |
-| Restless dead | Bodies not torn apart rise as Husks after 10 seconds, the party's dead too. |
+| Restless dead | Monster bodies not torn apart rise as Husks after 10 seconds. Nothing rises from a merc's body. |
 | Volatile | Monsters burst when they die, shown on the ground first. |
 | Alarmed | Every pack has a Horn-Bearer, and horn posts stand on the field. |
 | Shield wall | Every pack has a Shieldbearer. |
@@ -96,7 +95,7 @@ In the game so far (`src/game/mutators.ts`):
 - Darkness halves the party's sight and the bearer's lantern.
 - Blood moon: a monster below half health deals 30% more damage to the party.
 - Volatile: a dying monster leaves a 1.6 tile warning that strikes the party for 15% of health after 1 second.
-- Restless dead: a monster body not torn apart rises as an aware Husk after 10 seconds, and can no longer be raised. A Husk that rose does not rise again. A fallen merc is never raised. Open question: the old text said the party's dead rose too, and a Respite stopped it. Respite is gone, and no doc says what happens to a fallen merc's body under this mutator.
+- Restless dead: a monster body not torn apart rises as an aware Husk after 10 seconds, and can no longer be raised. A Husk that rose does not rise again. Nothing rises from a merc's or a refugee's body (maintainer, 2026-12-02).
 
 ### Mini-bosses
 
@@ -179,7 +178,6 @@ More traps to come, after Aghanim's Labyrinth's:
 |---|---|---|---|
 | Escort | Refugees follow the bearer. Reach the exit with at least half of them alive. | Phases 1 and 2 | The Refugee node in the [overview](01-overview.md#stage-node-types). |
 | Vault | A locked vault on the field. Its key is on a mini-boss, and traps guard it. Opening it is the reward. | All | The Treasure node. |
-| Silence | Horn posts stand across the field. Destroy every post before its Horn-Bearer reaches it. | None now | The alarms in [stages](11-stages.md#alarms). |
 | Ritual | The bearer must stand on three sigils in turn, 15 seconds each. Waves come while it stands. | Phase 3 | Aghanim's Labyrinth's hold-the-point rooms. The bearer breaking the Church's sigils is a clue to the twist. |
 | Collapse | The floor falls away from the west. Reach the exit before it does. Packs stand in the way. | Phase 2 | The Bridge-Warden's fight, on a smaller scale. |
 
@@ -214,13 +212,7 @@ More traps to come, after Aghanim's Labyrinth's:
   - A monster on ground that falls is lost. One of the party is hurt for 20% of its health and scrambles back onto standing ground. A merc that is down is carried along.
   - Done once the bearer is within 4 tiles of an exit. The floor stops falling then.
   - It rolls Untouched, No losses, Swift (90 seconds) or Thorough.
-- The Silence is in too (`src/game/alarms.ts`):
-  - It is in no encounter's objective list now. See [kinds by phase](#kinds-by-phase).
-  - Three horn posts stand across the open field, four in an Elite area, at spawn spots at least 14 tiles from the entrance and 12 from each other. Every pack but the Church's has a Horn-Bearer.
-  - A horn post is a still monster: it never acts, the mercs can break it, and it pays and drops nothing.
-  - Once its pack wakes, a Horn-Bearer runs for the nearest post still standing, and takes another if that one breaks. If it gets there, it blows the horn once, and a fresh pack, 15% of the area's threat, comes from where the director chooses, shown on the ground for 3 seconds.
-  - Done once every post in the area is broken.
-  - It rolls Silent, Untouched, No losses or Swift, 150 seconds. Silent fails once a horn is blown, anywhere.
+- The Silence is gone (maintainer, 2026-12-02). Its horn posts and Horn-Bearers stay for the Alarmed mutator and the Horn of the Road.
 - A phase offers four or five kinds. The Hunt, the Horde and the Labyrinth stay the most common.
 
 ## Kinds by phase
@@ -231,17 +223,17 @@ More traps to come, after Aghanim's Labyrinth's:
 | 2 | Hunt, Horde, Vault, Escort, Collapse. The Labyrinth in columns 1 to 4. |
 | 3 | Hunt, Horde, Vault, Ritual. The Labyrinth in columns 1 to 3. |
 
-The lists are those of [phases](17-phases.md#encounters): each encounter lists the objectives it takes. Open question: the Silence is built (`src/game/alarms.ts`) but is in no encounter's list, so it never rolls. No doc says whether it stays.
+The lists are those of [phases](17-phases.md#encounters): each encounter lists the objectives it takes.
 
 ## Order to build in
 
 1. Rewards on the road. It changes how every fork is chosen, and needs only the chest and the signposts. Done: Gold, Items and Lives.
-2. The bonus challenge. Most checks already exist, such as the Labyrinth's no-hit check. Done, without Silent and In order.
+2. The bonus challenge. Most checks already exist, such as the Labyrinth's no-hit check. Done, without In order.
 3. Wave warnings and the next wave in the Horde's badge. Done.
 4. Arrows to marked monsters, and marked monsters that run. Done.
 5. Mutators, starting with Darkness, Blood moon, Volatile and Restless dead. Those four are done.
 6. The Labyrinth as its own area, with a key, gates and new traps. Done, without gas vents.
-7. New kinds: Escort and Vault first, then Silence, Ritual and Collapse. All are done. Ambush is gone.
+7. New kinds: Escort and Vault first, then Ritual and Collapse. All are done. Ambush and the Silence are gone.
 8. The level director, which tunes each gauntlet to how the party is doing, and key points in each layout for it to use. See [the level director](15-director.md).
 
 ## Open questions

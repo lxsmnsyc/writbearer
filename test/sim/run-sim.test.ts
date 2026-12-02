@@ -199,10 +199,10 @@ describe('the run sim', () => {
   }, 180000);
 
   it('replays a lost seed and reports the choice that won it', () => {
-    // Seed S5 (S2 until fit-parties changed how the bearer leaves a warning)
-    const lost = simulateRun({ seed: 'S5', party: [...STANDARD], phases: 3, replay: false });
+    // Seed S1 (S5 until the Silence left the maps and items took the area's level)
+    const lost = simulateRun({ seed: 'S1', party: [...STANDARD], phases: 3, replay: false });
     expect(lost.won).toBe(false);
-    const run = simulateRun({ seed: 'S5', party: [...STANDARD], phases: 3 });
+    const run = simulateRun({ seed: 'S1', party: [...STANDARD], phases: 3 });
     expect(run.replay).not.toBeNull();
     expect(run.firstTry).toBe(false);
     expect(run.won).toBe(true);

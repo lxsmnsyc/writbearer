@@ -1,8 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import RNG from '../../src/core/rng';
-import ObjectiveRun from '../../src/game/objective';
-import { enterStage, spawnParty } from '../../src/game/stage';
-import { generateStage } from '../../src/gen/stage';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { encounterById, pairOf } from '../../src/gen/encounters';
 import { raisedBy } from '../../src/sim/raise';
@@ -218,28 +214,6 @@ describe('the war banner', () => {
     const blown = alarms.update(sim, DT, ['husk'], null);
     expect(blown).toBe(0);
     expect(herald.alarm).toBeNull();
-  });
-
-  it('is not counted by a Silence objective, which ends once the horn posts are broken', () => {
-    const stage = generateStage(new RNG(3), 10, {
-      kind: 'combat',
-      ahead: ['combat'],
-      objective: 'silence',
-    });
-    const sim = new Sim(1);
-    enterStage(sim, stage);
-    spawnParty(sim, stage, []);
-    const objective = new ObjectiveRun('silence', stage);
-    for (const post of sim.living(Side.Monster).filter((u) => u.kind === 'hornPost')) {
-      post.hp = 0;
-      post.lastBlow = { value: 1, flags: 0 };
-      post.die(null);
-    }
-    const captain = spawnMonster(sim, 'siegeCaptain', sim.bearer?.x ?? 10, sim.bearer?.z ?? 10);
-    captain.aware = true;
-    run(sim, 2);
-    expect(sim.living(Side.Monster).some((u) => u.kind === 'warBanner')).toBe(true);
-    expect(objective.update(sim, DT)).toBe(true);
   });
 });
 

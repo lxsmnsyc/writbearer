@@ -505,8 +505,6 @@ function goalOf(
   switch (objective) {
     case 'hunt':
       return nearest([...sim.units].filter((u) => u.marked && u.alive));
-    case 'silence':
-      return nearest(sim.living(Side.Monster).filter((u) => u.kind === 'hornPost'));
     case 'ritual':
       return (stage.rites ?? []).find((r) => r.broken !== true) ?? null;
     case 'vault':
@@ -1203,10 +1201,11 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
     if (!fellTurned(dead)) {
       for (const item of rollDrops(
         lootRng,
-        itemLevel(areaIndex) + (dead.rank === Rank.Boss || dead.named ? 1 : 0),
+        itemLevel(areaIndex),
         dead.rank,
         dead.bounty,
         sim,
+        itemLevel(areaIndex) + (dead.rank === Rank.Boss || dead.named ? 1 : 0),
       )) {
         if (item.base.type === ItemType.Gold || item.base.potion) {
           pack.add(item);

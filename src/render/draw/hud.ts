@@ -44,7 +44,7 @@ export function drawStandUps(s: Scene, f: Frame, fog: Fogs): void {
 // end of a run.
 export default function drawHud(out: CanvasRenderingContext2D, f: Frame): void {
   out.font = '600 17px Inter, system-ui, sans-serif';
-  // A notice, such as who deserted, shows above the party for a while.
+  // A notice, such as who goes on unpaid, shows above the party for a while.
   if (f.notice) {
     out.textAlign = 'center';
     const y = H * SCALE - 132;

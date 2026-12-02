@@ -119,15 +119,15 @@ function pickFor(
 
 /**
  * An area's objective follows its encounter's theme. A room keeps its
- * objective when the encounter lists it, and a Silence room always does.
- * Otherwise it takes one of the encounter's objectives that the depth
- * allows, each as likely as the others, rolls its challenge again and swaps
- * the mutators the new objective does not allow for ones it does, keeping the
- * count where the pool has enough.
+ * objective when the encounter lists it. Otherwise it takes one of the
+ * encounter's objectives that the depth allows, each as likely as the
+ * others, rolls its challenge again and swaps the mutators the new objective
+ * does not allow for ones it does, keeping the count where the pool has
+ * enough.
  */
 function fitObjective(rng: RNG, node: MapNode, def: EncounterDef, depth: number): void {
   const was = node.objective!;
-  if (was === 'silence' || def.objectives.includes(was)) {
+  if (def.objectives.includes(was)) {
     return;
   }
   const allowed = objectivesFor(depth);

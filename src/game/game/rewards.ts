@@ -85,15 +85,17 @@ export const REWARDS: Record<Reward, RewardDef> = {
 
 // What a fight's chest holds: an item, gold and potions, and its reward,
 // with its gold doubled if the bonus challenge was met. An Elite area's chest is the same.
+// Its items take `level`, and its gold and potions `purse`.
 export function spoilsOf(
   g: GameState,
   reward: Reward,
   rng: RNG,
   level: number,
   better: boolean,
+  purse = level,
 ): Item[] {
-  const gold = rollGold(rng, level);
-  const out = [rollItem(rng, level, Rank.Elite, {}, g.sim), gold, rollPotion(rng, level, 2)];
+  const gold = rollGold(rng, purse);
+  const out = [rollItem(rng, level, Rank.Elite, {}, g.sim), gold, rollPotion(rng, purse, 2)];
   // A met challenge pays twice the chest's gold, whatever the reward
   if (better) {
     gold.quantity *= 2;

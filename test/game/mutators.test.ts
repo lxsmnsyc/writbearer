@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { spawnMerc, spawnMonster } from '../../src/content/roster';
+import { spawnMerc, spawnMonster, spawnRefugee } from '../../src/content/roster';
 import RNG from '../../src/core/rng';
 import MutatorRun, { BURST, RISE_AFTER } from '../../src/game/mutators';
 import { generateLayerMap } from '../../src/gen/graph';
@@ -85,5 +85,22 @@ describe('a mutator', () => {
     expect(risen[0].torn).toBe(false);
     run.update(RISE_AFTER + 1);
     expect(sim.living(Side.Monster)).toHaveLength(0);
+  });
+
+  it('Restless dead: nothing rises from a merc’s or a refugee’s body', () => {
+    const sim = new Sim(1);
+    const run = new MutatorRun(sim);
+    run.set(['restless']);
+    const crawler = spawnMonster(sim, 'crawler', 0, 0);
+    const merc = spawnMerc(sim, 'vanguard', 5, 10, 0);
+    const refugee = spawnRefugee(sim, 5, -10, 0);
+    for (const body of [merc, refugee]) {
+      body.hp = 1;
+      crawler.hit(body, { kind: DamageKind.True, fixed: 1 });
+      expect(body.alive).toBe(false);
+      expect(body.torn).toBe(false);
+    }
+    run.update(RISE_AFTER + 1);
+    expect(sim.living(Side.Monster)).toEqual([crawler]);
   });
 });

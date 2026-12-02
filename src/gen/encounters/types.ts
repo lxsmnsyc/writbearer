@@ -118,7 +118,7 @@ export interface EncounterDef {
   small: PairMonster;
   // Built monsters of the same faction for a pair that is not built
   standIn: { large: MonsterKind; small: MonsterKind };
-  // Doc 17's objectives column. Silence is in none: a Silence room takes any.
+  // Doc 17's objectives column
   objectives: readonly Objective[];
   // Stone ground: the encounter may hold a trap field (doc 17 "Trap field")
   stone?: boolean;

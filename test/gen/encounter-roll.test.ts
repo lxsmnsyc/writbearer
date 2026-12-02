@@ -193,7 +193,7 @@ describe('the encounter roll', () => {
         const def = encounterById(node.encounter!);
         expect(def.phase).toBe(phase);
         expect(opensAt(def, column)).toBe(true);
-        expect(node.objective === 'silence' || def.objectives.includes(node.objective)).toBe(true);
+        expect(def.objectives).toContain(node.objective);
       }
     }
   });
@@ -272,8 +272,6 @@ describe('the encounter roll', () => {
         const was = bare.columns[column][row];
         if (was.objective !== node.objective) {
           changed += 1;
-          // The run's opening Hunt and a Silence keep theirs
-          expect(was.objective).not.toBe('silence');
           expect(objectivesFor(phase)).toContain(node.objective);
         }
         // The count holds where the pool allows
@@ -337,9 +335,7 @@ describe('the encounter roll', () => {
         if (node.encounter) {
           const def = grown[0].find((d) => d.id === node.encounter)!;
           expect(opensAt(def, column)).toBe(true);
-          expect(node.objective === 'silence' || def.objectives.includes(node.objective!)).toBe(
-            true,
-          );
+          expect(def.objectives).toContain(node.objective);
         }
       }
     }
@@ -406,7 +402,6 @@ describe('the encounter data', () => {
       for (const def of defs) {
         expect(def.phase).toBe(phase);
         expect(def.objectives).toContain('hunt');
-        expect(def.objectives).not.toContain('silence');
       }
     }
   });

@@ -78,23 +78,16 @@ export default function watchSim(g: GameState): void {
         [
           ...rollDrops(
             g.streams.get(1, Stream.Loot),
-            lootLevel(g, event.source),
+            lootLevel(g),
             event.source.rank,
             event.source.bounty,
             g.sim,
+            purseLevel(g, event.source),
           ),
           ...rollCards(g.streams.get(1, Stream.Loot), event.source.kind, event.source.rank),
           ...[
-            rollUnique(
-              g.streams.get(1, Stream.Loot),
-              lootLevel(g, event.source),
-              event.source.rank,
-            ),
-            rollSetPiece(
-              g.streams.get(1, Stream.Loot),
-              lootLevel(g, event.source),
-              event.source.rank,
-            ),
+            rollUnique(g.streams.get(1, Stream.Loot), lootLevel(g), event.source.rank),
+            rollSetPiece(g.streams.get(1, Stream.Loot), lootLevel(g), event.source.rank),
           ].filter((i) => i !== null),
         ],
         event.source,
@@ -121,8 +114,17 @@ export default function watchSim(g: GameState): void {
   });
 }
 
-// The item level of a monster's drops: the area's, and a level more for a boss or a mini-boss
-export function lootLevel(g: GameState, monster: Unit): number {
+/**
+ * The item level of every item dropped or found in a chest in the area
+ * the party is in: the fight area's level, whatever dropped it.
+ */
+export function lootLevel(g: Pick<GameState, 'stageIndex'>): number {
+  return itemLevel(g.stageIndex);
+}
+
+// The level of a monster's gold and potions: the area's, and a level more
+// for a boss or a mini-boss
+export function purseLevel(g: Pick<GameState, 'stageIndex'>, monster: Unit): number {
   return itemLevel(g.stageIndex) + (monster.rank === Rank.Boss || monster.named ? 1 : 0);
 }
 

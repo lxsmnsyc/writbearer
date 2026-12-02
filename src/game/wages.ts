@@ -1,13 +1,5 @@
 import { wageOf } from '../content/recruits';
-import {
-  Morale,
-  PAID,
-  UNPAID,
-  UNPAID_DISCIPLINE,
-  moraleOf,
-  shiftDiscipline,
-  shiftMorale,
-} from '../sim/morale';
+import { PAID, UNPAID, UNPAID_DISCIPLINE, shiftDiscipline, shiftMorale } from '../sim/morale';
 import type Sim from '../sim/sim';
 import { Side } from '../sim/types';
 import type Unit from '../sim/unit';
@@ -65,18 +57,4 @@ export class Payroll {
     }
     return unpaid;
   }
-}
-
-/**
- * Mercs whose morale is broken desert as the party takes a road on, with
- * what they wear. Returns those who left.
- */
-export function desert(sim: Sim): Unit[] {
-  const gone = sim
-    .living(Side.Party)
-    .filter((u) => u !== sim.bearer && moraleOf(u) === Morale.Broken);
-  for (const merc of gone) {
-    sim.units.delete(merc);
-  }
-  return gone;
 }

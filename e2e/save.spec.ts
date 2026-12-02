@@ -53,6 +53,7 @@ test('a run is saved as it enters the first area, and can be continued after a r
   while (await offer.isVisible()) {
     await offer.getByRole('button').first().click();
   }
+  // The recruits not hired leave once the party leaves the Guild House.
   await expect
     .poll(async () => (await canvas.getAttribute('data-recruits')) ?? '', { timeout: 30000 })
     .toBe('');
@@ -98,4 +99,6 @@ test('a run is saved as it enters the first area, and can be continued after a r
   const party = page.getByRole('navigation', { name: 'Party' });
   await expect(party.getByRole('button')).toHaveCount(1);
   await expect(party.getByRole('button').first()).toContainText(name);
+  // The recruits not hired stayed at the Guild House: there is no bench.
+  expect((await canvas.getAttribute('data-recruits')) ?? '').toBe('');
 });

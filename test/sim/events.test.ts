@@ -14,7 +14,7 @@ import { generateLayerMap } from '../../src/gen/graph';
 import { placeEvents } from '../../src/gen/map-rolls/events';
 import { potionStack } from '../../src/gen/loot';
 import { generateStage } from '../../src/gen/stage';
-import type { Item } from '../../src/sim/item';
+import { type Item, ItemType } from '../../src/sim/item';
 import Sim from '../../src/sim/sim';
 import { Side } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
@@ -235,5 +235,26 @@ describe('the Events', () => {
     }
     const poor = begin('deserter', 1, 0);
     expect(poor.play.choices[0].why?.()).toMatch(/gold/);
+  });
+});
+
+describe('Event equipment', () => {
+  it('rolls at the area’s item level, as every drop does', () => {
+    const picks: [string, string][] = [
+      ['deadBearer', 'Search'],
+      ['cellar', 'Dig'],
+      ['deserter', 'Buy'],
+    ];
+    for (const [id, label] of picks) {
+      for (let seed = 1; seed <= 5; seed++) {
+        const s = begin(id, seed);
+        choose(s.play, label);
+        const gear = s.given.filter((i) => i.base.type < ItemType.Gold);
+        expect(gear.length, id).toBeGreaterThan(0);
+        for (const item of gear) {
+          expect(item.itemLevel, id).toBe(5);
+        }
+      }
+    }
   });
 });

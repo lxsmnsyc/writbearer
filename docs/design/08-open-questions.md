@@ -5,7 +5,7 @@
 - Lore details. The twist is decided. See [lore](10-lore.md#open-choices).
 - Stage questions. See [stages](11-stages.md).
 - Final numbers for the element table, Discipline thresholds and refine rates.
-- Open questions of the three-phase plan: the bench, desertion without hiring, injuries, torn bodies, the Priest NPC, curse removal, how item level is set without monster levels, and where the jobs beyond the first seven are offered. Each sits in the doc that raises it, as an "Open question" line.
+- Open questions of the three-phase plan: injuries, torn bodies, the Priest NPC, curse removal, and where the jobs beyond the first seven are offered. The bench, desertion and item level were answered on 2026-12-02. Each sits in the doc that raises it, as an "Open question" line.
 
 ## Answered
 

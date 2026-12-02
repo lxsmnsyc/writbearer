@@ -189,7 +189,6 @@ export function checkBoss(g: GameState): void {
 export function soundAlarms(g: GameState): void {
   const blown = g.alarms.update(g.sim, TICK, g.stage.hornPack, g.director);
   if (blown > 0) {
-    g.bonus?.blown();
     g.shake = Math.max(g.shake, 2);
     g.say('A horn sounds. A fresh pack marches in.');
   }

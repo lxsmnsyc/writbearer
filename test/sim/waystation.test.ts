@@ -4,13 +4,16 @@ import { spawnMerc, spawnMonster } from '../../src/content/roster';
 import { RunStreams, Stream } from '../../src/core/seed';
 import { Pack, Vault, storeInVault, takeFromVault } from '../../src/game/inventory';
 import { spawnParty } from '../../src/game/stage';
-import { Payroll, desert } from '../../src/game/wages';
+import { Payroll } from '../../src/game/wages';
+import { leave } from '../../src/game/game/areas';
+import type GameState from '../../src/game/game/state';
 import {
   MORALE_START,
   Morale,
   PAID,
   UNPAID,
   UNPAID_DISCIPLINE,
+  effectiveDiscipline,
   moraleOf,
   shiftMorale,
 } from '../../src/sim/morale';
@@ -57,15 +60,36 @@ describe('wages', () => {
     expect(maren.morale).toBe(before.maren + UNPAID);
     expect(maren.discipline).toBe(before.discipline + UNPAID_DISCIPLINE);
     expect(moraleOf(maren)).toBe(Morale.Low);
-    // Low, not broken: it stays, sullen.
-    expect(desert(sim)).toEqual([]);
-    // A second unpaid wage breaks it, and it deserts.
+    // A second unpaid wage breaks it.
+    const low = effectiveDiscipline(maren);
     shiftMorale(maren, UNPAID);
-    expect(desert(sim)).toEqual([maren]);
-    const party = [...sim.units].filter((u) => u.side === Side.Party);
-    expect(party).toContain(odo);
-    expect(party).toContain(dead);
-    expect(party).not.toContain(maren);
+    expect(moraleOf(maren)).toBe(Morale.Broken);
+    expect(effectiveDiscipline(maren)).toBeLessThan(low);
+  });
+
+  it('never cost the party a merc: a broken one goes on with it into the next area', () => {
+    const sim = new Sim(1);
+    spawnParty(sim, station(), []);
+    const maren = spawnMerc(sim, 'ranger', 10, 3, 11, undefined, { name: 'Maren' });
+    maren.morale = 0;
+    expect(moraleOf(maren)).toBe(Morale.Broken);
+    // Only what leaving reads before the road: reading the stage stops the
+    // walk on, since the next area needs the whole game.
+    class Stop extends Error {}
+    const said: string[] = [];
+    const g = {
+      sim,
+      hooks: {},
+      say: (text: string) => said.push(text),
+      get stage(): never {
+        throw new Stop();
+      },
+    } as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
+    expect(() => {
+      leave(g, 0);
+    }).toThrow(Stop);
+    expect(sim.living(Side.Party)).toContain(maren);
+    expect(said).toEqual([]);
   });
 });
 

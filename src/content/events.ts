@@ -19,7 +19,7 @@ export interface EventScene {
   rng: RNG;
   sim: Sim;
   pack: Pack;
-  // The level of the area's monsters
+  // The area's item level. Equipment rolls at it, as every drop does.
   level: number;
   // Where it happens
   at: { x: number; z: number };
@@ -125,7 +125,7 @@ export const EVENTS: readonly EventDef[] = [
           label: 'Search the body',
           pick: () => {
             scene.give([
-              rollItem(scene.rng, scene.level + 2, Rank.Elite, {}, scene.sim),
+              rollItem(scene.rng, scene.level, Rank.Elite, {}, scene.sim),
               rollGold(scene.rng, scene.level + 2),
             ]);
             for (const m of mercsOf(scene.sim)) {
@@ -308,8 +308,8 @@ export const EVENTS: readonly EventDef[] = [
               m.hp = Math.max(1, m.hp - m.derived.maxHp * 0.25);
             }
             scene.give([
-              rollItem(scene.rng, scene.level + 1, Rank.Elite, {}, scene.sim),
-              rollItem(scene.rng, scene.level + 1, Rank.Elite, {}, scene.sim),
+              rollItem(scene.rng, scene.level, Rank.Elite, {}, scene.sim),
+              rollItem(scene.rng, scene.level, Rank.Elite, {}, scene.sim),
             ]);
             gather(scene.pack.materials, new Map([['iron', 2]]));
             return 'The rubble falls on the diggers twice before it gives. What it hid lies on the floor.';
@@ -337,7 +337,7 @@ export const EVENTS: readonly EventDef[] = [
             why: goldWhy(scene, price),
             pick: () => {
               scene.pack.gold -= price;
-              scene.give([rollItem(scene.rng, scene.level + 1, Rank.Elite, {}, scene.sim)]);
+              scene.give([rollItem(scene.rng, scene.level, Rank.Elite, {}, scene.sim)]);
               return 'He hands it over without looking up. It lies by the fire.';
             },
           },

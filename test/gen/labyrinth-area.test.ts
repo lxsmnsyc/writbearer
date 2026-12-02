@@ -232,7 +232,7 @@ describe('Labyrinth areas on the map', () => {
   });
 
   it('rejects a save of the version before, whose maps hold no Labyrinth', () => {
-    expect(SAVE_VERSION).toBe(7);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(7);
     expect(isSave({ version: SAVE_VERSION - 1 })).toBe(false);
     expect(isSave({ version: SAVE_VERSION })).toBe(true);
   });

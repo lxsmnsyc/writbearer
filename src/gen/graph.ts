@@ -15,12 +15,12 @@ export type EventKind = 'event' | 'camp' | 'town';
  * What a fight area asks of the party before its exits open, as Aghanim's
  * Labyrinth's rooms: slay the marked monsters, hold out against waves,
  * see refugees across the field, or take a key from the lair to open a
- * vault, break three sigils in turn while waves come, outrun a falling floor
- * to an exit, or break the horn posts before the Horn-Bearers reach them.
+ * vault, break three sigils in turn while waves come, or outrun a falling
+ * floor to an exit.
  * The Labyrinth is not an objective: it is an area kind of its own
  * (`NodeKind`).
  */
-export type Objective = 'hunt' | 'horde' | 'escort' | 'vault' | 'ritual' | 'collapse' | 'silence';
+export type Objective = 'hunt' | 'horde' | 'escort' | 'vault' | 'ritual' | 'collapse';
 
 /** What a stage asks of the party: an objective, or the Labyrinth's maze. */
 export type RunKind = Objective | 'labyrinth';
@@ -33,7 +33,6 @@ export const OBJECTIVE_NAME: Record<RunKind, string> = {
   vault: 'Vault',
   ritual: 'Ritual',
   collapse: 'Collapse',
-  silence: 'Silence',
 };
 
 /**
@@ -55,7 +54,7 @@ export const REWARD_NAME: Record<Reward, string> = {
  * A fight's bonus challenge, as Aghanim's Labyrinth's room grades. Meeting
  * it upgrades the reward. Failing it loses only the upgrade.
  */
-export type Challenge = 'untouched' | 'noLosses' | 'swift' | 'thorough' | 'silent';
+export type Challenge = 'untouched' | 'noLosses' | 'swift' | 'thorough';
 
 /**
  * The challenges each objective can roll. A Horde's field is empty, so it
@@ -68,7 +67,6 @@ export const CHALLENGES: Record<Objective, readonly Challenge[]> = {
   vault: ['untouched', 'noLosses', 'swift', 'thorough'],
   ritual: ['untouched', 'noLosses', 'swift'],
   collapse: ['untouched', 'noLosses', 'swift', 'thorough'],
-  silence: ['silent', 'untouched', 'noLosses', 'swift'],
 };
 
 export const CHALLENGE_NAME: Record<Challenge, string> = {
@@ -76,7 +74,6 @@ export const CHALLENGE_NAME: Record<Challenge, string> = {
   noLosses: 'No losses',
   swift: 'Swift',
   thorough: 'Thorough',
-  silent: 'Silent',
 };
 
 /**
@@ -341,14 +338,12 @@ export const OBJECTIVES: readonly Objective[] = [
   'vault',
   'ritual',
   'collapse',
-  'silence',
 ];
 
 // The layers that have Escorts: refugees flee down the Marches and the
 // Rift Road, and no one lives below to flee. Rituals come from the
-// Undercroft down, where the Church's sigils are. Collapses and Silences
-// are the Rift Road's, where the road clings to the chasm's walls and the
-// Old King's guard keeps watch.
+// Undercroft down, where the Church's sigils are. Collapses are the Rift
+// Road's, where the road clings to the chasm's walls.
 const ESCORT_LAYERS = 2;
 const RITUAL_FROM = 2;
 const COLLAPSE_LAYER = 1;
@@ -359,8 +354,7 @@ export const objectivesFor = (depth: number): readonly Objective[] =>
     (o) =>
       (o !== 'escort' || depth < ESCORT_LAYERS) &&
       (o !== 'ritual' || depth >= RITUAL_FROM) &&
-      (o !== 'collapse' || depth === COLLAPSE_LAYER) &&
-      (o !== 'silence' || depth === COLLAPSE_LAYER),
+      (o !== 'collapse' || depth === COLLAPSE_LAYER),
   );
 
 // The columns the last phase's map lacks: the boss's, since the tomb is not a map area.

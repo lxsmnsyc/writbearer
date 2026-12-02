@@ -4,11 +4,13 @@ import RNG from '../../src/core/rng';
 import { RunStreams } from '../../src/core/seed';
 import { setArea, spawnTagged } from '../../src/game/area-spawn';
 import { checkObjective } from '../../src/game/game/fight';
-import watchSim, { lootLevel } from '../../src/game/game/listeners';
+import watchSim, { lootLevel, purseLevel } from '../../src/game/game/listeners';
 import type GameState from '../../src/game/game/state';
 import { Pack } from '../../src/game/inventory';
 import { enterStage } from '../../src/game/stage';
 import { itemLevel } from '../../src/gen/layers';
+import { rollDrops } from '../../src/gen/loot';
+import { ItemType } from '../../src/sim/item';
 import { type AreaPlan, type Stage, generateStage } from '../../src/gen/stage';
 import {
   LEVELS_PER_AREA,
@@ -296,32 +298,50 @@ describe('experience per area', () => {
 });
 
 describe('depth from phase and column', () => {
-  it('keeps the item level of every placed monster as its level was', () => {
+  it('gives every item of an area the area’s level, whatever dropped it', () => {
     for (const index of [0, 3, 9, 17, 24, 30]) {
       const { sim, stage } = area(index);
+      const g = { stageIndex: stage.index } as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
+      expect(lootLevel(g)).toBe(itemLevel(index));
       for (const m of monsters(sim)) {
-        const g = { stageIndex: stage.index } as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
-        // Monsters have no level now (monster-stats); the old one was 2 + index
-        expect(lootLevel(g, m)).toBe(2 + index + (m.rank === Rank.Boss || m.named ? 1 : 0));
+        // Gold and potions keep the level they had: 2 + index, a level more for a boss
+        expect(purseLevel(g, m)).toBe(2 + index + (m.rank === Rank.Boss || m.named ? 1 : 0));
       }
       expect(itemLevel(index)).toBe(2 + index);
     }
   });
 
-  it('adds a level for a boss and for a mini-boss', () => {
+  it('gives a boss’s and a mini-boss’s items the area’s level, and their gold a level more', () => {
     const g = { stageIndex: 7 } as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
     const boss = area(7, { kind: 'boss', ahead: ['down'], boss: 'broodMother' });
     const bosses = monsters(boss.sim).filter((m) => m.rank === Rank.Boss);
     expect(bosses.length).toBeGreaterThan(0);
     for (const m of bosses) {
-      expect(lootLevel(g, m)).toBe(itemLevel(7) + 1);
+      expect(lootLevel(g)).toBe(itemLevel(7));
+      expect(purseLevel(g, m)).toBe(itemLevel(7) + 1);
     }
     const mini = area(10, { objective: 'hunt', miniBoss: 'shieldOath' }, 4);
     const named = monsters(mini.sim).filter((m) => m.named);
     expect(named.length).toBeGreaterThan(0);
     for (const m of named) {
-      expect(lootLevel({ stageIndex: 10 } as unknown as GameState, m)).toBe(itemLevel(10) + 1); // oxlint-disable-line typescript/no-unsafe-type-assertion
+      expect(purseLevel({ stageIndex: 10 }, m)).toBe(itemLevel(10) + 1);
       expect(xpWeight(m)).toBe(XP_WEIGHT.miniBoss);
     }
+  });
+
+  it('drops a boss’s equipment at the area’s level, not above it', () => {
+    const g = { stageIndex: 7 } as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
+    const sim = new Sim(1);
+    const rng = new RNG(3);
+    let seen = 0;
+    for (let i = 0; i < 20; i++) {
+      for (const item of rollDrops(rng, lootLevel(g), Rank.Boss, 1, sim, itemLevel(7) + 1)) {
+        if (item.base.type < ItemType.Gold) {
+          seen++;
+          expect(item.itemLevel).toBe(itemLevel(7));
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 });

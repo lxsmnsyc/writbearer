@@ -46,7 +46,7 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 
 - Areas: Fight, Elite, Labyrinth and Boss. A fight's objective is Hunt, Horde, Vault, Escort, Collapse or Ritual.
 - Labyrinth: an area of traps and no monsters, with the elite-tier offer. See [Labyrinth areas](17-phases.md#labyrinth-areas).
-- Events, between two columns and not areas: the 8 story events, Camp (rest, reorganize the party, swap the bench, craft) and Town (merchant and blacksmith; phases 1 and 2 only; no tavern and no Temple). See [Events](17-phases.md#events).
+- Events, between two columns and not areas: the 8 story events, Camp (rest, reorganize the party, craft) and Town (merchant and blacksmith; phases 1 and 2 only; no tavern and no Temple). See [Events](17-phases.md#events).
 - Road rewards: Gold, Items or Lives. See [road rewards](17-phases.md#road-rewards).
 - Refugee: an extra NPC to escort for a reward.
 - Shrine: a buff, or a stronger buff with a curse. Shrines are the Creditor's altars. See [lore](10-lore.md#the-creditors-strength).
@@ -139,5 +139,5 @@ The UI hides details the player has not discovered in any run yet.
 ## Tone
 
 - Adult. Mercs are paid killers with vices.
-- Unpaid mercs desert or betray the citizen. Open question: wages stay, but no doc says how a desertion works now that no merc is lost for good and none is hired after the Guild House.
+- Unpaid mercs lose heart and follow fewer orders. No merc deserts: a merc whose morale breaks stays in the party, weakened.
 - Occult enemies can corrupt mercs.

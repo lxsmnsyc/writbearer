@@ -34,7 +34,6 @@ import { warn } from '../sim/warning';
 //   moves on, toward the exits. It is done once the bearer reaches an exit.
 //   Whoever the floor falls under falls: a monster is lost, and one of the
 //   party is hurt and scrambles back onto the ground still standing.
-// - A Silence is done once every horn post in the area is broken.
 // - A Ritual is done once the bearer has stood on each of its three sigils
 //   in turn for long enough. A wave comes as it steps onto each, and
 //   another halfway through. Stepping off pauses the sigil, but keeps what
@@ -148,9 +147,6 @@ export default class ObjectiveRun {
   }
 
   private met(sim: Sim): boolean {
-    if (this.kind === 'silence') {
-      return this.postsLeft(sim) === 0;
-    }
     if (this.kind === 'collapse') {
       const bearer = sim.bearer;
       return (
@@ -224,12 +220,6 @@ export default class ObjectiveRun {
     this.mobNext++;
     this.mobClock = 0;
     this.summon(sim, { kinds: mob.kinds, from, delay: 0, elite: -1 });
-  }
-
-  // The area's horn posts still standing
-  private postsLeft(sim: Sim): number {
-    const area = rectOf(this.stage);
-    return sim.living(Side.Monster).filter((u) => u.kind === 'hornPost' && inRect(area, u)).length;
   }
 
   // The floor falls a little further, a tile at a time, once the bearer
@@ -444,10 +434,6 @@ export default class ObjectiveRun {
     }
     if (this.done) {
       return 'Done. The way on is open.';
-    }
-    if (this.kind === 'silence') {
-      const all = this.stage.posts?.length ?? 0;
-      return `Break the horn posts before the Horn-Bearers reach them: ${all - this.postsLeft(sim)} of ${all}`;
     }
     if (this.kind === 'collapse') {
       if (!this.started) {

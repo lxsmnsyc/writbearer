@@ -17,7 +17,7 @@ import { CHALLENGES, type RunKind } from '../../gen/graph';
 import { placeBeyond } from '../../gen/place';
 import Flow from '../../sim/flow';
 import { type Rect, inRect } from '../../sim/nav';
-import { Payroll, desert } from '../wages';
+import { Payroll } from '../wages';
 import ObjectiveRun from '../objective';
 import { BLOSSOM_REACH } from '../footing';
 import Hazards from '../hazards';
@@ -131,12 +131,8 @@ export function enter(g: GameState, joined = false): void {
 // The party sets out by an exit. A road on joins the next area beyond it,
 // to walk into. The way down to the next layer is taken at once.
 export function leave(g: GameState, exit: number): void {
-  // Mercs whose morale broke stay behind.
-  const gone = desert(g.sim);
-  if (gone.length > 0) {
-    g.say(`${names(gone)} ${gone.length > 1 ? 'desert' : 'deserts'} the party.`);
-    g.hooks.onChange?.();
-  }
+  // A merc whose morale broke goes on with the party. Broken morale keeps
+  // half of its Discipline in a fight, and nothing more.
   if (g.stage.exits[exit]?.ahead === 'down') {
     descend(g, exit);
   } else {

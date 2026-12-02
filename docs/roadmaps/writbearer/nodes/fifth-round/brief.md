@@ -1,7 +1,7 @@
 ---
 id: fifth-round
 title: Fifth-round rules: no desertion, no Silence, area item level, no Lore road
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-02
-spent:
+spent: 303316
 owns:
   - docs/roadmaps/writbearer/nodes/fifth-round/
 shared:

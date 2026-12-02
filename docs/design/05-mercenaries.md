@@ -2,9 +2,8 @@
 
 ## Party size
 
-- Up to 4 active mercs and 2 on the bench.
+- Up to 4 mercs. There is no bench (maintainer, 2026-12-02).
 - Four keeps the AI readable and the screen clear. It still leaves room for a tank, a damage dealer, a support and one flexible slot.
-- The bench can only be swapped at a Camp or a Town.
 - The run starts at the Guild House with 6 recruits rolled from the seed, drawn by slot. The player picks up to 4 of them as the party.
 
 ### Recruiting
@@ -15,11 +14,11 @@ Mercs are recruited once, at the Guild House, before phase 1. The player picks t
 - A merc never leaves for good by falling, so nothing needs replacing. See [lives and falling](#lives-and-falling).
 - The lore gives the reason: below the rim, no one is left to hire.
 - The run has no endless mode, so no mode offers recruits in every phase.
-- Open question: the bench holds 2 mercs, and the Guild House lets the player hire only 4 of the 6. No doc says whether the bench is filled from the recruits left over, or goes.
+- The 2 recruits not hired leave once the party leaves the Guild House.
 
 ### In the game so far
 
-- A run begins at the Guild House at the rim, before the first phase: a small, lit, safe field where six recruits wait, rolled from the `recruits` stream. The same seed gives the same recruits. They are drawn by slot: a guard, a striker, a support and three more of any job, six different jobs, each under a different name (see [starting offers](12-new-jobs.md#starting-offers)). Clicking one walks the bearer over to talk to it. The player hires up to four; the other two stay at the Guild House. Hiring costs the merc's wage from the start gold. A quartermaster's stall sells potions. The road east into the first phase opens once a fighter has joined, any job but the Cleric: a Cleric alone cannot kill what attacks the bearer. Mercs start at level 1.
+- A run begins at the Guild House at the rim, before the first phase: a small, lit, safe field where six recruits wait, rolled from the `recruits` stream. The same seed gives the same recruits. They are drawn by slot: a guard, a striker, a support and three more of any job, six different jobs, each under a different name (see [starting offers](12-new-jobs.md#starting-offers)). Clicking one walks the bearer over to talk to it. The player hires up to four; the other two stay at the Guild House and are gone once the party leaves it. Hiring costs the merc's wage from the start gold. A quartermaster's stall sells potions. The road east into the first phase opens once a fighter has joined, any job but the Cleric: a Cleric alone cannot kill what attacks the bearer. Mercs start at level 1.
 - All seven starting jobs are offered: Vanguard and Warden (guards), Ranger, Sellsword, Duelist and Arcanist (strikers), and Cleric (support). Each offer has a name, 1 or 2 traits and a wage.
 - In the story, no one is hired after the Guild House: no wandering mercs by fires, and none at Camps, Towns or Events. There is no tavern, and no Temple to make good a loss. No merc is lost for good, so none needs replacing. The party holds 4 mercs at most.
 - Traits in the game: Brave (dread never takes hold), Cowardly (runs from the nearest enemy below 25% health), Greedy (×1.5 wage), Loyal (stays closer, chases 2 tiles less, ×0.9 wage), Glory-seeker (goes for elites first), Veteran (one more target priority, ×1.2 wage), Bloodthirsty (chases 3 tiles further) and Devout (dread builds up at half the rate). Drunkard and Hates a job wait for morale.
@@ -29,7 +28,7 @@ Mercs are recruited once, at the Guild House, before phase 1. The player picks t
 ## Wages and contracts
 
 - Each merc asks for pay at the start of each phase.
-- An unpaid merc loses morale. Low morale leads to ignoring toggles, then deserting, then betrayal.
+- An unpaid merc loses morale and Discipline. Low morale leads to ignoring orders. No merc deserts (maintainer, 2026-12-02).
 - Each contract lasts a number of phases. When it ends, the player renews it or the merc leaves.
 - Wages are the main brake on party size.
 
@@ -63,7 +62,7 @@ Morale is how a merc feels about the job, from 0 to 100. Every merc starts at 60
 | Dread takes hold | -8 |
 
 - A Loyal merc loses half as much.
-- A merc whose morale is Broken deserts as the party takes a road on, with what it wears. One unpaid wage leaves a merc Low; a second, or a bad fight on top, breaks it.
+- A merc whose morale is Broken stays in the party. It keeps half of its Discipline in a fight, so it follows fewer of the player's target priorities. One unpaid wage leaves a merc Low; a second, or a bad fight on top, breaks it.
 - The party bar shows Low and Broken morale under a merc's name. The merc sheet shows its morale and Discipline.
 
 ## Stats

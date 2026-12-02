@@ -151,7 +151,7 @@ Runtime data for one copy.
 interface ItemCopy {
   uid: number;
   base: ItemId;
-  itemLevel: number;          // level of the stage or monster that dropped it
+  itemLevel: number;          // level of the fight area it was found in
   quality: Quality;
   baseRolls: Record<string, number>; // rolled damage or armor within the base range
   affixes: { id: AffixId; values: number[] }[];
@@ -213,7 +213,7 @@ A squad set uses the same idea, but counts pieces across the whole party instead
 Rules:
 
 - Each piece has its own fixed stats, which only help the merc wearing it.
-- A piece counts toward its set while a living merc in the active party wears it. Bench mercs and fallen mercs do not count.
+- A piece counts toward its set while a living merc in the active party wears it. Fallen mercs do not count.
 - Set bonuses apply to the whole party, and some apply to the citizen.
 - Bonuses unlock at 2 pieces, 3 pieces and the full set.
 - Two pieces of the same set on one merc count once. This pushes the player to spread the set.
@@ -461,7 +461,7 @@ Breaking is the riskier choice. A +7 Normal item with 4 cards is the result of a
 
 ## Requirements and item level
 
-- Item level comes from the stage or monster level. Open question: monsters have no level now (see [difficulty](18-difficulty.md#monster-strength)), so no doc says what sets item level.
+- Item level comes from the fight area's level, whatever dropped it (maintainer, 2026-12-02). See [difficulty](18-difficulty.md#monster-strength).
 - Affixes can only roll when the item level is at least the affix level.
 - Base tiers unlock with item level: Normal, then Exceptional, then Elite.
 - STR and DEX requirements apply to mercs. See [mercenaries](05-mercenaries.md#requirements).

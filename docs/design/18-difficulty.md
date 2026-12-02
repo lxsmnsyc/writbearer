@@ -383,7 +383,8 @@ The phase 1 row keeps the numbers set for four level-9 mercs. The phase 2 row sc
 
 - **Templates:** each monster's template holds its stats for its phase. `hpPerLevel` and the level parts of `deriveStats` are not read for monsters. A build node may keep `level` at 1 and write the stats straight, or store them as finished numbers.
 - **Spawn:** `spawnMonster` in `src/content/spawn.ts` takes no level.
-- **Gone:** `monsterLevel(index)` in `src/gen/stage/packs.ts`. `areaBudget` takes the column in the phase. `src/game/game/smith.ts` needs an item level from the phase and column instead.
+- **Gone:** `monsterLevel(index)` in `src/gen/stage/packs.ts`. `areaBudget` takes the column in the phase.
+- **Item level (maintainer, 2026-12-02):** an item's level comes from its fight area's level: `itemLevel(index)` in `src/gen/layers.ts`, 2 plus the area's index in the run. Every item dropped or found in a chest in an area takes it, a boss's and a mini-boss's too. Gold and potions keep their own levels: a level more from a boss or a mini-boss, two more in a chest. Events give equipment at the same level, and the smith and the bench craft at it.
 
 ### What the player sees
 
