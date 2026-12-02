@@ -40,3 +40,7 @@ The Medium job: themes Links, Rites, Haunting (doc 12), drawn as 4 spells, 1 inn
 
 - Source: `docs/design/12-new-jobs.md#medium`
 - Items: `../../COVERAGE.md`, entries with target `mj-medium`.
+
+## Maintainer decision (2026-12-02)
+
+Mercs have lives and never die for good, so raising adds little. The Medium's skills work with the souls of fallen monsters instead, for example spending them to shield the bearer or to call a spirit that fights for a short time (`GOAL.md`, fifth round).
