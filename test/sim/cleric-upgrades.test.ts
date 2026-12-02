@@ -8,6 +8,7 @@ import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { DEFAULT_TOGGLES, type Toggles } from '../../src/sim/ai';
 import { type Upgrade, cannotPick, isBuilt, pickUpgrade, tierOf } from '../../src/sim/builds';
 import { SimEvents } from '../../src/sim/events';
+import { castLinked } from '../../src/sim/links';
 import Sim from '../../src/sim/sim';
 import { type Skill, SkillMode } from '../../src/sim/skill';
 import { SEAR } from '../../src/sim/statuses';
@@ -15,7 +16,7 @@ import { DamageKind, DamagePriority, Race, Rank, ValuePriority } from '../../src
 import type Unit from '../../src/sim/unit';
 import { setRank } from '../support/build';
 
-// The Cleric's spells, innate, 10 legendaries and its common and elite lines.
+// The Cleric's spells, innate, 12 legendaries and its common and elite lines.
 
 const SPELLS = ['ward', 'heal', 'sacredGround', 'smite'];
 
@@ -106,20 +107,19 @@ const breakWard = (from: Unit, to: Unit): void => {
 };
 
 describe('the Cleric upgrades', () => {
-  it('has 10 legendaries, 3 for each spell, all built, and lines that start with cl', () => {
+  it('has 12 legendaries, 3 for each spell, all built, and lines that start with cl', () => {
     const { upgrades, spells } = JOBS.cleric;
     expect(upgrades).toBe(CLERIC_UPGRADES);
     const legendaries = upgrades.filter((u) => tierOf(u) === 'legendary');
-    expect(legendaries).toHaveLength(10);
+    expect(legendaries).toHaveLength(12);
     for (const u of upgrades) {
       expect(isBuilt(u), u.id).toBe(true);
       expect(u.id.startsWith('cl'), u.id).toBe(true);
       expect(u.describe(5, 2), u.id).not.toBe('');
       expect(u.describe(5), u.id).not.toBe('');
     }
-    // Heal holds only Wrath until cleric-legendaries restores its other two
     for (const s of spells) {
-      expect(legendaries.filter((u) => u.spell === s.id)).toHaveLength(s.id === 'heal' ? 1 : 3);
+      expect(legendaries.filter((u) => u.spell === s.id)).toHaveLength(3);
     }
   });
 
@@ -358,6 +358,153 @@ describe('Heal legendaries', () => {
     expect(bearer.hp).toBeGreaterThan(50);
     expect(hpLost(near)).toBeGreaterThan(0);
     expect(hpLost(far)).toBe(0);
+  });
+
+  it('Chain Mend mends the 2 nearest hurt allies near the target for half, and not Wrath', () => {
+    const { sim, cleric, bearer } = clericWith(['clWrath', 'clChainMend']);
+    const a = spawnMerc(sim, 'vanguard', 10, 1, 1);
+    const b = spawnMerc(sim, 'vanguard', 10, 2, 1);
+    const c = spawnMerc(sim, 'vanguard', 10, 3, 1);
+    const far = spawnMerc(sim, 'vanguard', 10, 9, 9);
+    const foeA = foe(sim, 2, 0);
+    for (const p of [bearer, a, b, c, far]) {
+      p.hp = 10;
+    }
+    spell(cleric, 'heal').release(cleric, bearer, sim);
+    const healed = bearer.hp - 10;
+    expect(healed).toBeGreaterThan(0);
+    // Health is whole, so each share is rounded
+    expect(Math.abs(a.hp - 10 - healed * 0.5)).toBeLessThanOrEqual(1);
+    expect(Math.abs(b.hp - 10 - healed * 0.5)).toBeLessThanOrEqual(1);
+    // Only 2 allies, the nearest; and none out of reach
+    expect(c.hp).toBe(10);
+    expect(far.hp).toBe(10);
+    // One strike, from the main heal only
+    expect(Math.abs(hpLost(foeA) - healed * 1.5)).toBeLessThanOrEqual(1);
+  });
+
+  it('Chain Mend skips a full-health ally and does nothing without Chain Mend', () => {
+    const plain = clericWith(null);
+    const a0 = spawnMerc(plain.sim, 'vanguard', 10, 1, 1);
+    a0.hp = 10;
+    plain.bearer.hp = 10;
+    spell(plain.cleric, 'heal').release(plain.cleric, plain.bearer, plain.sim);
+    expect(a0.hp).toBe(10);
+    const { sim, cleric, bearer } = clericWith('clChainMend');
+    const full = spawnMerc(sim, 'vanguard', 10, 1, 1);
+    const hurt = spawnMerc(sim, 'vanguard', 10, 2, 1);
+    hurt.hp = 10;
+    bearer.hp = 10;
+    spell(cleric, 'heal').release(cleric, bearer, sim);
+    expect(full.hp).toBe(full.derived.maxHp);
+    expect(hurt.hp).toBeGreaterThan(10);
+  });
+
+  it('Triage grows a Heal with the missing health', () => {
+    // A tall target, so no heal reaches its full health
+    const heal = (ids: string[], share: number): number => {
+      const { sim, cleric } = clericWith(ids);
+      setRank(cleric, 'heal', 1);
+      const tank = spawnMerc(sim, 'vanguard', 20, 1, 1);
+      tank.derived.maxHp = 5000;
+      tank.hp = 5000 * share;
+      const before = tank.hp;
+      spell(cleric, 'heal').release(cleric, tank, sim);
+      return tank.hp - before;
+    };
+    const plain = heal([], 0.5);
+    expect(plain).toBeGreaterThan(0);
+    expect(Math.abs(heal(['clTriage'], 0.5) - plain * 1.5)).toBeLessThanOrEqual(1);
+    expect(Math.abs(heal(['clTriage'], 0.1) - plain * 1.9)).toBeLessThanOrEqual(1);
+    // A target at full health gets no growth
+    expect(heal(['clTriage'], 1)).toBe(0);
+  });
+
+  it('Triage skips the cooldown on an ally below 30%, once per ally every 6 s', () => {
+    const { sim, cleric, bearer } = clericWith('clTriage');
+    const low = (): void => {
+      bearer.hp = 5;
+      cleric.skillCooldowns.set('heal', 2.5);
+    };
+    low();
+    spell(cleric, 'heal').release(cleric, bearer, sim);
+    expect(cleric.skillCooldowns.get('heal')).toBe(0);
+    // Again within 6 s: the cooldown stays
+    low();
+    spell(cleric, 'heal').release(cleric, bearer, sim);
+    expect(cleric.skillCooldowns.get('heal')).toBe(2.5);
+    // After 6 s it skips again
+    sim.run(6.1);
+    low();
+    spell(cleric, 'heal').release(cleric, bearer, sim);
+    expect(cleric.skillCooldowns.get('heal')).toBe(0);
+    // An ally above 30% keeps the cooldown
+    sim.run(6.1);
+    bearer.hp = bearer.derived.maxHp * 0.6;
+    cleric.skillCooldowns.set('heal', 2.5);
+    spell(cleric, 'heal').release(cleric, bearer, sim);
+    expect(cleric.skillCooldowns.get('heal')).toBe(2.5);
+  });
+
+  it('Triage leaves a running cooldown alone on a linked Heal', () => {
+    const { cleric, bearer } = clericWith(['clTriage', 'clMendingWard']);
+    bearer.hp = 5;
+    cleric.skillCooldowns.set('heal', 2.5);
+    castLinked(cleric, 'heal', bearer);
+    expect(cleric.skillCooldowns.get('heal')).toBe(2.5);
+  });
+
+  it('the 3 legendaries act on the whole Heal in all 6 pick orders', () => {
+    const ids = ['clWrath', 'clChainMend', 'clTriage'];
+    const orders: string[][] = [];
+    for (const a of ids) {
+      for (const b of ids) {
+        for (const c of ids) {
+          if (new Set([a, b, c]).size === 3) {
+            orders.push([a, b, c]);
+          }
+        }
+      }
+    }
+    expect(orders).toHaveLength(6);
+    const run = (order: string[]): number[] => {
+      const { sim, cleric } = clericWith(order);
+      setRank(cleric, 'heal', 1);
+      const tank = spawnMerc(sim, 'vanguard', 20, 1, 1);
+      const side = spawnMerc(sim, 'vanguard', 20, 2, 1);
+      tank.derived.maxHp = 5000;
+      side.derived.maxHp = 5000;
+      tank.hp = 500;
+      side.hp = 100;
+      const e = foe(sim, 1, 4, 'crawler');
+      spell(cleric, 'heal').release(cleric, tank, sim);
+      return [tank.hp, side.hp, hpLost(e)];
+    };
+    const first = run(orders[0]);
+    // Triage grew the heal, and the others follow it
+    expect(first[1]).toBeGreaterThan(100);
+    expect(first[2]).toBeGreaterThan(0);
+    for (const order of orders) {
+      expect(run(order), order.join(' ')).toEqual(first);
+    }
+  });
+
+  it('no Heal legendary raises a merc or gives a life', () => {
+    const { sim, cleric, bearer } = clericWith(['clWrath', 'clChainMend', 'clTriage']);
+    const ally = spawnMerc(sim, 'vanguard', 10, 1, 1);
+    const lives = [cleric.lives, bearer.lives, ally.lives];
+    ally.lives = 0;
+    ally.hp = 1;
+    ally.hit(ally, { kind: DamageKind.True, fixed: 99999 });
+    expect(ally.alive).toBe(false);
+    bearer.hp = 1;
+    for (let i = 0; i < 5; i++) {
+      spell(cleric, 'heal').release(cleric, ally, sim);
+      spell(cleric, 'heal').release(cleric, bearer, sim);
+    }
+    sim.run(10);
+    expect(ally.alive).toBe(false);
+    expect([cleric.lives, bearer.lives, ally.lives]).toEqual([lives[0], lives[1], 0]);
   });
 });
 

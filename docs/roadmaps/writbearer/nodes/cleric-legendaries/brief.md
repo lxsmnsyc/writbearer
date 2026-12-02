@@ -1,7 +1,7 @@
 ---
 id: cleric-legendaries
 title: "Cleric: two new Heal legendaries"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -14,15 +14,15 @@ land: auto
 size: M
 risk: low
 spike: false
-verify: pnpm vitest run test/sim/cleric-legendaries.test.ts test/sim/builds.test.ts
+verify: pnpm vitest run test/sim/cleric-upgrades.test.ts test/sim/builds.test.ts
 exclusive: []
 fulfilled_by:
 gate: true
 added: 2026-12-01
-spent:
+spent: 169757
 owns:
   - src/content/jobs/cleric/upgrades.ts
-  - test/sim/cleric-legendaries.test.ts
+  - test/sim/cleric-upgrades.test.ts
   - docs/roadmaps/writbearer/nodes/cleric-legendaries/
 shared:
   - docs/design/16-builds.md
@@ -64,10 +64,10 @@ Design two new legendaries for the Cleric's Heal, in place of Resurrection and M
 ## Acceptance
 
 - [ ] Doc 16 lists the two legendaries with their text.
-- [ ] Each legendary changes how Heal works, as its text says (`test/sim/cleric-legendaries.test.ts`, one test each).
+- [ ] Each legendary changes how Heal works, as its text says (`test/sim/cleric-upgrades.test.ts`, one test each).
 - [ ] A Cleric can hold all 3 Heal legendaries at once, and every one is offered (1000 seeds, `test/sim/builds.test.ts`).
 - [ ] No legendary raises a merc or gives lives (test).
-- [ ] `pnpm vitest run test/sim/cleric-legendaries.test.ts test/sim/builds.test.ts`
+- [ ] `pnpm vitest run test/sim/cleric-upgrades.test.ts test/sim/builds.test.ts`
 - [ ] Fast check passes: `pnpm typecheck && pnpm lint && pnpm test`
 
 ## Sizing

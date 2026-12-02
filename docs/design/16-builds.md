@@ -165,9 +165,14 @@ One common: about 8% of the rank-1 value. An elite: twice that.
 | Spell | Legendaries |
 |---|---|
 | Ward | **Host Ward:** Wards the whole party, at 50% of the pool each. **Reflecting Ward** (damage): a Ward that breaks bursts on enemies within 2 tiles for the damage it absorbed. **Mending Ward** (link): a Ward that breaks casts Heal on its holder. |
-| Heal | Two slots are open: Resurrection and Martyr are removed from the game (raises are gone, commit 5e75adb), and the `cleric-legendaries` node replaces them. **Wrath** (damage, link): each Heal also strikes the nearest enemy of the healed ally for the healed amount as Radiant damage, with Smite's bonus against Undead and Occult. |
+| Heal | **Wrath** (damage, link): each Heal also strikes the nearest enemy of the healed ally for the healed amount as Radiant damage, with Smite's bonus against Undead and Occult. **Chain Mend:** each Heal also mends the 2 hurt allies nearest the target, within 4 tiles of it, for 50% of the healed amount each. **Triage:** a Heal grows by 1% for each 1% of health the target is missing. A Heal on an ally below 30% health starts no cooldown, once per ally every 6 s, if it restored health. Chain Mend and Wrath follow the whole Heal, Triage included, in any pick order. The extra mends do not trigger Wrath. |
 | Sacred Ground | **Hallowed Field** (damage): covers the whole area, heals every ally, and burns every enemy for 20 + 2r% Radiant damage a second, doubled on Undead and Occult. **Sanctuary:** no ally inside can drop below 1 health. **Bulwark of Faith** (link): the Wards of allies inside refill every second. |
 | Smite | **Exorcism:** destroys any non-boss Undead or Occult below 30%, and it explodes against others of its kind. **Judgement:** also strikes every enemy that hurt an ally in the last 3 s. **Holy Ground** (link): a kill lays a small Sacred Ground for 3 s. |
+
+**Alternates (Cleric, Heal).** Not built: the two first picks were chosen by the designer. The maintainer left the pick to the designer (2026-12-02). All numbers are first guesses.
+
+- **Overflow** (for Chain Mend): healing past full health goes to the hurt ally with the lowest share of health within 6 tiles, instead of being lost. It spreads a big heal with no extra targets. It suits a high-rank Heal on a party that is mostly healthy.
+- **Benediction** (for Triage): a healed ally deals 20% more damage and moves 15% faster for 5 s. The buff rides on the Heal the AI already casts. It opens a damage-support Cleric.
 
 #### Lines
 
@@ -440,8 +445,8 @@ The 4 spells alone: Ward before the blow, Heal after it, Sacred Ground for a lon
 | | | Wall of Faith | Also puts a barrier on the target's tile that stops the next 2 + 0.5r melee blows on anyone in it. | Wall of Faith |
 | | | Twin Ward | Casts on the two allies in most danger. Each gets 60% of the pool. | New |
 | Heal | 40 + 20r health, plus magic attack, on one ally or the bearer | Renew | Becomes a heal over time: 8 + 3r health a second for 6 s. 12 mana, 5 s cooldown. | Renew |
-| | | (open) | Resurrection is removed from the game. The `cleric-legendaries` node replaces this slot. | |
-| | | (open) | Martyr is removed from the game. The `cleric-legendaries` node replaces this slot. | |
+| | | Chain Mend | Each Heal also mends the 2 hurt allies nearest the target, within 4 tiles of it, for 50% of the healed amount each. The extra mends do not trigger Wrath. | New |
+| | | Triage | A Heal grows by 1% for each 1% of health the target is missing. A Heal on an ally below 30% health starts no cooldown, once per ally every 6 s. | New |
 | Sacred Ground | 2.2 tiles for 8 s, healing 6 + 2.5r a second, plus a quarter of magic attack | Veil | Becomes a 2.5-tile veil around the bearer for 4 + 0.5r s. It stops ranged physical hits inside. It does not heal. 18 mana, 15 s cooldown. | Veil |
 | | | Consecrate | The ground also burns enemies inside for 40 + 5r% Radiant magic damage a second. | Consecrate |
 | | | Pilgrim's Rest | Allies inside also regain 2 mana a second and 0.5 morale a second. | New |

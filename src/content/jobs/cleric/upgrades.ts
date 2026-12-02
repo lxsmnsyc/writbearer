@@ -1,7 +1,7 @@
 import type { Lifecycle } from '../../../core/lifecycle';
 import type { Upgrade } from '../../../sim/builds';
 import { SimEvents, type UnitDamageEvent } from '../../../sim/events';
-import { castLinked, countOf } from '../../../sim/links';
+import { castLinked, countOf, isLinkedCast } from '../../../sim/links';
 import type Sim from '../../../sim/sim';
 import { strike } from '../../../sim/sim';
 import type { Passive, Skill } from '../../../sim/skill';
@@ -246,33 +246,99 @@ function mendLine(amount: number): (spell: Skill, count: number) => Partial<Skil
   });
 }
 
-/** Wrath. Each Heal also strikes the nearest enemy of the healed ally for the healed amount. */
-const wrath = (spell: Skill): Partial<Skill> => ({
+// Chain Mend and Triage numbers, first guesses
+const CHAIN_REACH = 4;
+const CHAIN_COUNT = 2;
+const CHAIN_SHARE = 0.5;
+const TRIAGE_BELOW = 0.3;
+const TRIAGE_GAP = 6;
+
+// When each Cleric last skipped a cooldown on each ally
+const TRIAGED = new WeakMap<Unit, Map<Unit, number>>();
+
+// The Clerics inside a Heal now, so only the outermost patch runs the three
+// legendaries. They then act on the whole Heal in any pick order.
+const MENDING = new WeakSet<Unit>();
+
+/** Wrath. The strike on the nearest enemy of the healed ally, for the healed amount. */
+function wrathStrike(u: Unit, target: Unit, healed: number): void {
+  let nearest: Unit | null = null;
+  for (const e of hostiles(u)) {
+    if (
+      e.alive &&
+      e.distanceTo(target) <= WRATH_REACH &&
+      (!nearest || e.distanceTo(target) < nearest.distanceTo(target))
+    ) {
+      nearest = e;
+    }
+  }
+  if (nearest) {
+    strike(u, nearest, {
+      kind: DamageKind.Magical,
+      element: Element.Radiant,
+      range: Range.Ranged,
+      fixed: healed * wrathShare(u) * (isBane(nearest) ? baneOf(u) : 1),
+      flags: DamageFlags.Skill,
+    });
+  }
+}
+
+/** Chain Mend. Mends the 2 hurt allies nearest the target, within 4 tiles of it. */
+function chainMend(u: Unit, target: Unit, healed: number): void {
+  const near: Unit[] = [];
+  for (const p of u.sim.living(u.side)) {
+    if (p !== target && p.hp < p.derived.maxHp && p.distanceTo(target) <= CHAIN_REACH) {
+      near.push(p);
+    }
+  }
+  near.sort((a, b) => a.distanceTo(target) - b.distanceTo(target));
+  for (const p of near.slice(0, CHAIN_COUNT)) {
+    u.heal(p, healed * CHAIN_SHARE);
+  }
+}
+
+/**
+ * The 3 legendaries of Heal. Each one's patch is this one wrapper: the
+ * outermost runs, after every line, and does what the Cleric holds. Triage
+ * grows the Heal first, then Chain Mend and Wrath read the whole Heal.
+ */
+const healLegendaries = (spell: Skill): Partial<Skill> => ({
   release(u, target, sim) {
-    const before = target?.hp ?? 0;
-    spell.release(u, target, sim);
-    if (!target?.alive || target.hp <= before) {
+    if (MENDING.has(u) || !target?.alive) {
+      spell.release(u, target, sim);
       return;
     }
-    const healed = target.hp - before;
-    let nearest: Unit | null = null;
-    for (const e of hostiles(u)) {
-      if (
-        e.alive &&
-        e.distanceTo(target) <= WRATH_REACH &&
-        (!nearest || e.distanceTo(target) < nearest.distanceTo(target))
-      ) {
-        nearest = e;
+    MENDING.add(u);
+    try {
+      const share = target.hp / target.derived.maxHp;
+      const before = target.hp;
+      spell.release(u, target, sim);
+      if (target.hp <= before) {
+        return;
       }
-    }
-    if (nearest) {
-      strike(u, nearest, {
-        kind: DamageKind.Magical,
-        element: Element.Radiant,
-        range: Range.Ranged,
-        fixed: healed * wrathShare(u) * (isBane(nearest) ? baneOf(u) : 1),
-        flags: DamageFlags.Skill,
-      });
+      if (n(u, 'clTriage') > 0) {
+        u.heal(target, (target.hp - before) * (1 - share));
+        // A linked cast starts no cooldown, so it has none to skip
+        const seen = TRIAGED.get(u) ?? new Map<Unit, number>();
+        TRIAGED.set(u, seen);
+        if (
+          share < TRIAGE_BELOW &&
+          !isLinkedCast(u, spell.id) &&
+          sim.time - (seen.get(target) ?? -Infinity) >= TRIAGE_GAP
+        ) {
+          seen.set(target, sim.time);
+          u.skillCooldowns.set(spell.id, 0);
+        }
+      }
+      const healed = target.hp - before;
+      if (n(u, 'clChainMend') > 0) {
+        chainMend(u, target, healed);
+      }
+      if (n(u, 'clWrath') > 0) {
+        wrathStrike(u, target, healed);
+      }
+    } finally {
+      MENDING.delete(u);
     }
   },
 });
@@ -586,7 +652,25 @@ const CLERIC_UPGRADES: Upgrade[] = [
     damage: true,
     describe: () =>
       'Each Heal also strikes the nearest enemy of the healed ally for the healed amount as Radiant damage, with the bonus of Smite against the Undead and the Occult.',
-    patch: (spell) => wrath(spell),
+    patch: (spell) => healLegendaries(spell),
+  },
+  {
+    id: 'clChainMend',
+    spell: 'heal',
+    tier: 'legendary',
+    name: 'Chain Mend',
+    describe: () =>
+      `Each Heal also mends the ${CHAIN_COUNT} hurt allies nearest the target, within ${CHAIN_REACH} tiles of it, for ${pct(CHAIN_SHARE)} of the healed amount each.`,
+    patch: (spell) => healLegendaries(spell),
+  },
+  {
+    id: 'clTriage',
+    spell: 'heal',
+    tier: 'legendary',
+    name: 'Triage',
+    describe: () =>
+      `A Heal grows by 1% for each 1% of health the target is missing. A Heal on an ally below ${pct(TRIAGE_BELOW)} health starts no cooldown, once per ally every ${TRIAGE_GAP} s.`,
+    patch: (spell) => healLegendaries(spell),
   },
   {
     id: 'clDeepMend',

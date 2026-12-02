@@ -106,6 +106,25 @@ function pick(m: Unit, id: string): void {
 
 const roundTrip = <T>(value: T): T => structuredClone(value);
 
+describe('the Cleric legendaries in the build model', () => {
+  it('holds all 3 Heal legendaries at once, and offers each (1,000 seeds)', () => {
+    const cleric = spawnMerc(new Sim(1), 'cleric', 10, 0, 0);
+    const heal = JOBS.cleric.upgrades.filter((u) => u.spell === 'heal' && u.tier === 'legendary');
+    expect(heal.map((u) => u.id).sort()).toEqual(['clChainMend', 'clTriage', 'clWrath']);
+    const seen = new Set<string>();
+    for (let seed = 0; seed < 1000; seed++) {
+      for (const u of offerTier(cleric, 'legendary', new RNG(seed))) {
+        seen.add(u.id);
+      }
+    }
+    for (const u of heal) {
+      expect(seen.has(u.id), u.id).toBe(true);
+      expect(pickUpgrade(cleric, u), u.id).toBeNull();
+    }
+    expect(legendariesOf(cleric, 'heal')).toHaveLength(LEGENDARY_CAP);
+  });
+});
+
 describe('the build model', () => {
   afterEach(() => {
     useUpgrades(UPGRADES);
