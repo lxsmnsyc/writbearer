@@ -6,6 +6,7 @@ import type { Prop } from '../../gen/stage';
 import { rollGold, rollItem, rollPotion } from '../../gen/loot';
 import type { GroundItem } from '../inventory';
 import type GameState from './state';
+import { itemLevel } from '../../gen/layers';
 import { spoilsOf } from './rewards';
 
 // The bearer picks up an item, or opens a chest, from this close.
@@ -15,6 +16,8 @@ const CHEST_REACH = 1.3;
 const CHEST_PICK = 1.1;
 // A chest holds this many pieces of equipment, rolled as an elite's drop.
 const CHEST_ITEMS = 3;
+// A chest's gold and potions are rolled this many levels above the area's item level.
+const CHEST_PURSE = 2;
 // How near a click must land to an item, in frame pixels, to pick it up.
 const PICK_PIXELS = 8;
 
@@ -46,18 +49,20 @@ export function loot(g: GameState): void {
       p.open = true;
       g.opening = null;
       const rng = g.streams.get(1, Stream.Loot);
-      const level = 4 + g.stageIndex;
+      // Its items take the area's level, as every drop does.
+      const level = itemLevel(g.stageIndex);
+      const purse = level + CHEST_PURSE;
       if (p.holds) {
         const extra = Array.from({ length: p.extra ?? 0 }, () =>
           rollItem(rng, level, Rank.Elite, {}, g.sim),
         );
-        g.scatter([...spoilsOf(g, p.holds, rng, level, p.better === true), ...extra], p);
+        g.scatter([...spoilsOf(g, p.holds, rng, level, p.better === true, purse), ...extra], p);
         continue;
       }
       const items = Array.from({ length: CHEST_ITEMS }, () =>
         rollItem(rng, level, Rank.Elite, {}, g.sim),
       );
-      g.scatter([...items, rollGold(rng, level), rollPotion(rng, level, 2)], p);
+      g.scatter([...items, rollGold(rng, purse), rollPotion(rng, purse, 2)], p);
     }
   }
 }

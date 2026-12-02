@@ -8,7 +8,7 @@ Draft. Improvements to the fight areas: the Hunt, the Horde and the Labyrinth, a
 - **Every area pays the same way.** A chest and gold appear at the end. Playing well and playing badly pay the same, except the Labyrinth's no-hit bonus.
 - **Areas of one kind play alike.** Two Hunts differ only in where the packs stand.
 - **The Horde gives no warning.** Waves walk in from the edges with no sign of where or what.
-- **The Labyrinth is only walking.** Its packs sit in dead ends, so the shortest route skips most of them.
+- **Elite areas are harder.** They have more threat, an extra large pack and extra area effects. They give each merc an elite upgrade offer.
 - **Elite areas are harder and pay more.** They have more threat and an elite. They pay double the road reward and give each merc an elite upgrade offer.
 
 ## Changes to every gauntlet
@@ -20,33 +20,30 @@ As Hades's doors. Each signpost shows the objective and the reward.
 | Reward | What the chest holds |
 |---|---|
 | Gold | A large pile of gold. |
-| Arms | An item of Magic quality or better, for a job in the party. |
-| Cards | A monster card from the area's monsters. |
-| Materials | Crafting materials, and a Smith's Blessing in the deeper layers. |
-| Respite | The party is healed when it is done, and the dead are not torn apart while the area lasts. |
-| Lore | A piece of the Old King's regalia or an earlier bearer's remains. Only where the lore places one. |
+| Items | An item of Magic quality or better, for a job in the party. |
+| Lives | 4 lives, which the player gives to mercs. See [merc lives](17-phases.md#merc-lives). |
+
+Cards, Materials and Respite are not road rewards any more. Cards and Materials still drop from monsters. Respite's place is a healer's. Lore is not a road reward either (maintainer, 2026-12-02): story text goes in [Events](17-phases.md#events), where it comes with a choice.
 
 - The reward is rolled from the `map` stream, so the map and the signposts agree.
-- The layer map shows each area's reward icon beside its objective.
-- No two roads from one fork offer the same reward.
-- An Elite area pays its reward twice: twice the gold, or two chests' worth of items.
+- The phase map shows each area's reward icon beside its objective.
+- No two roads from one fork offer the same reward. A Labyrinth area counts as a road with its own reward.
+- An Elite area's chest is the same as a Fight area's. It is not doubled. An Elite Lives chest gives 4 lives.
 - Every cleared area also gives each living merc an upgrade offer, outside the reward: a common, or an elite in an Elite area and the Labyrinth. See [builds](16-builds.md).
 
 In the game so far (`src/gen/graph.ts`, `Game.spoilsOf`):
 
 - Every chest holds an elite's item, gold and two potions. The reward adds to that.
 - Gold: the pile is four times as large.
-- Arms: two more items, Magic or better, each made for the job of a living merc where a base of the level is.
-- Cards: the card of a monster in the area, or a gem if none has one.
-- Materials: 2 Iron, 1 each of Chitin, Bone and Rags, and 2 of one essence go in the pouch. From the Undercroft down, a Smith's Blessing too.
-- Respite: the party's dead are not torn apart while the party is in the area. When the objective is done, every living member is healed to full health and mana.
+- Items: two more items, Magic or better, each made for the job of a merc on its feet where a base of the level is.
+- Lives: 4 lives go to a pool, and the player gives them out one at a time. See [merc lives](17-phases.md#merc-lives).
 - Lore is not in yet. No regalia or remains are placed so far.
 
 ### Bonus challenge
 
 As Aghanim's Labyrinth's room grades. Each gauntlet has one bonus challenge, shown in the objective badge from the start.
 
-- Meeting it upgrades the reward: more gold, a better item, a second card.
+- Meeting it upgrades the reward: more gold.
 - Failing it only loses the upgrade. The objective still opens the exits.
 - The Labyrinth's "the bearer takes no hit" becomes one of these.
 
@@ -56,7 +53,6 @@ As Aghanim's Labyrinth's room grades. Each gauntlet has one bonus challenge, sho
 | No losses | No merc dies. |
 | Swift | The objective is done within a set time. |
 | Thorough | Every pack in the area is dead. |
-| Silent | No horn is blown and no bell is rung. |
 | In order | The marked monsters of a Hunt die in the order shown. |
 
 In the game so far (`src/game/bonus.ts`):
@@ -66,19 +62,19 @@ In the game so far (`src/game/bonus.ts`):
 - Swift is 150 seconds for a Hunt and 120 for a Labyrinth, from when the party enters.
 - Thorough counts the living monsters inside the area's rectangle when the objective is done.
 - The badge shows the challenge, how it stands, and what it added once met.
-- Meeting it gives twice the gold, one Arms item of Rare or better, a second card, twice the materials, or for a Respite, raises the party's untorn dead.
-- Silent is in, for the Silence. In order is not in yet: it needs the Hunt's order shown.
+- Meeting it doubles the chest's gold and adds nothing else. The old extras (a Rare item, a second card, twice the materials, raising a merc) are gone with the reward kinds they topped up.
+- In order is not in yet: it needs the Hunt's order shown. Silent went with the Silence.
 
 ### Mutators
 
-As Aghanim's Labyrinth's room modifiers. From the Rift Road down, a gauntlet may roll one mutator. An Elite gauntlet always rolls one, and two in the Sunken Crown. The mutator shows on the signpost.
+As Aghanim's Labyrinth's room modifiers. A gauntlet may roll one mutator. An Elite area always rolls one. The mutator shows on the signpost. Area effects are a different system and also show there. See [area effects](18-difficulty.md#area-effects).
 
 | Mutator | What it does |
 |---|---|
 | Darkness | The party's light is halved. |
 | Fog | No one sees past 4 tiles, monsters included. |
 | Blood moon | Monsters below half health deal more damage. |
-| Restless dead | Bodies not torn apart rise as Husks after 10 seconds, the party's dead too. |
+| Restless dead | Monster bodies not torn apart rise as Husks after 10 seconds. Nothing rises from a merc's body. |
 | Volatile | Monsters burst when they die, shown on the ground first. |
 | Alarmed | Every pack has a Horn-Bearer, and horn posts stand on the field. |
 | Shield wall | Every pack has a Shieldbearer. |
@@ -93,23 +89,24 @@ In the game so far (`src/game/mutators.ts`):
 
 - Darkness, Blood moon, Volatile, Restless dead and Alarmed are in. The other five are not yet.
 - Alarmed: two horn posts stand on the field and every pack but the Church's has a Horn-Bearer. It is rolled only for Hunts, Escorts, Vaults and Collapses, whose packs wait to be woken.
-- An ordinary fight from the Rift Road down has one 30% of the time. An Elite always has one, from the first layer. From the Sunken Crown down, an Elite has two.
+- An ordinary fight has one 30% of the time. An Elite area always has one. Mutators keep their own rolls and are not part of the rating.
 - The signpost shows them on a line under the objective. The map shows them in red under the area's name. The badge shows them as chips, with what each does on hover.
 - Each mutator adds one elite's item to the chest.
 - Darkness halves the party's sight and the bearer's lantern.
 - Blood moon: a monster below half health deals 30% more damage to the party.
 - Volatile: a dying monster leaves a 1.6 tile warning that strikes the party for 15% of health after 1 second.
-- Restless dead: a body not torn apart rises as an aware Husk after 10 seconds, and can no longer be raised. A Husk that rose does not rise again. A Respite keeps the party's dead from rising.
+- Restless dead: a monster body not torn apart rises as an aware Husk after 10 seconds, and can no longer be raised. A Husk that rose does not rise again. Nothing rises from a merc's or a refugee's body (maintainer, 2026-12-02).
 
 ### Mini-bosses
 
-Elite gauntlets end on a mini-boss. Ordinary gauntlets have one about one time in four, from the Rift Road down. See [mini-bosses](13-bestiary.md#mini-bosses).
+Elite areas field no mini-boss. An ordinary Hunt, Escort, Vault or Collapse has one about one time in four. See [mini-bosses](13-bestiary.md#mini-bosses).
 
 ### Elite gauntlets
 
-- Elite affixes on every elite. See [elite affixes](13-bestiary.md#elite-affixes).
-- One mutator, and a mini-boss.
-- The reward is always at least Rare, and doubled.
+- No affixes. An Elite area rolls extra area effects and fields an elite large monster. See [Elite areas](18-difficulty.md#elite-areas).
+- No mutator rule of its own here: mutators roll as in the table above.
+- No mini-boss.
+- The chest is the same as a Fight area's. It is not doubled.
 - Each living merc picks an elite upgrade on clearing it.
 
 ## The Hunt
@@ -142,18 +139,16 @@ Today: 4 to 6 waves from three edges, every 20 seconds, or 2 seconds after the l
 
 ## The Labyrinth
 
-Today: a maze of low walls, traps in the corridors, packs in dead ends, and a hall at the far end.
+The Labyrinth is its own area on the map, not an objective. It stands beside a fight in the same column, so the choice is optional. See [Labyrinth areas](17-phases.md#labyrinth-areas). It is an obstacle course with a start, an end and on average one path between them, with branches that rejoin it. It has no monsters: its challenge is the traps, which the player times the bearer's moves through. It gives the elite-tier offer, a level, a chest and bonus gold for no merc down and for no trap hit. See [the level director](15-director.md#the-labyrinth-reworked).
 
-Planned: the Labyrinth becomes an obstacle course with a start, an end and on average one path between them, with branches that rejoin it. It has no monsters: its challenge is the traps, which the player times the bearer's moves through. So its key, its stalker and its Thorough bonus change or go. See [the level director](15-director.md#the-labyrinth-reworked).
-
-- **A key to the hall.** The hall's gate is locked. Its key is carried by a pack in the maze, so the party must fight at least once.
-- **Levers and gates.** Some corridors are closed by gates. A lever elsewhere opens them. Some levers open a shortcut back to the entrance side.
+- **A key to the hall.** The hall's gate is locked. Its key lies on the way.
+- **Levers and gates.** Some corridors are closed by gates. A lever elsewhere opens them.
 - **More traps, with patterns.** Each trap keeps a fixed rhythm, so the player can learn its timing.
 
 | Trap | What it does |
 |---|---|
-| Spike grate | Today's trap. A square that strikes on a rhythm, for 40% of max health. |
-| Fire vent | Today's trap. A circle of fire on a rhythm, for 40% of max health. |
+| Spike grate | A square that strikes on a rhythm, for the rating's trap damage. |
+| Fire vent | A circle of fire on a rhythm, for the rating's trap damage. |
 | Arrow slit | Fires a bolt along a corridor, shown as a line first. |
 | Swinging blade | Sweeps across a corridor, back and forth. |
 | Falling floor | A square of floor that drops away after it is stepped on, shown first. It stays open, which can cut a route. |
@@ -168,32 +163,27 @@ More traps to come, after Aghanim's Labyrinth's:
 | Arrow launcher | A launcher at one end of a path that shoots arrows down it, each a projectile that flies its length. It reaches much farther than an arrow slit, which strikes only its own corridor. |
 
 - In the game so far, reworked as [the level director](15-director.md#the-labyrinth-reworked) asks:
-  - No monsters. The Labyrinth rolls no Thorough bonus, and no mutator but Darkness.
+  - No monsters. The Labyrinth area rolls no Thorough bonus, no mutator and no area effect. Its traps follow the rating's trap damage: 25% of max health at rating 0, 40% at 1, 60% from 3 and 100% at 7.
   - The key lies on the way, in a way round or two thirds along the path. The bearer picks it up by walking over it, and the hall's gate opens.
-  - One gate across the path, two from area 9 down, each outside every branch so no branch goes round it. Its lever stands on the path before it. The bearer pulls a lever by walking up to it. Shortcut levers are not in yet.
-  - Arrow slits, swinging blades and falling floors are in. Gas vents are not, since zones need an owner. The Marches have spikes, vents and arrow slits. Blades and falling floors come from the Rift Road down.
+  - One gate across the path, two from the second phase on, each outside every branch so no branch goes round it. Its lever stands on the path before it. The bearer pulls a lever by walking up to it.
+  - Arrow slits, swinging blades and falling floors are in. Gas vents are not, since zones need an owner. Phase 1 has spikes, vents and arrow slits. Blades and falling floors come in phase 2 and after.
   - A floor falls in only in a cell the maze stays connected without, so a pit never cuts the only way.
-- **The stalker.** From the Rift Road down, some Labyrinths hold a mini-boss that walks the maze toward the bearer from the start. It cannot be killed until the hall. It can be slowed with snares and doors.
 - **Darkness.** The maze's walls block light as they block sight. Lanterns on the walls light parts of it.
-- **Kinds of maze.** Each Labyrinth rolls one:
-  - **Ruins:** today's low walls.
-  - **Catacomb:** narrow corridors, more traps, packs of the dead in alcoves. The Undercroft and the Crown.
-  - **Hedge:** dead hedges that can be burned with Fire. The Marches.
+- **Its look.** A Labyrinth area takes the look of an encounter of its phase and replaces the layout with the maze. See [Labyrinth areas](17-phases.md#labyrinth-areas).
+- Gone: the stalker mini-boss, the packs in dead ends and the kinds of maze (Ruins, Catacomb, Hedge). A Labyrinth area fields no monster and no mini-boss.
 
 ## New kinds of gauntlet
 
 | Gauntlet | Objective | Where | Inspired by |
 |---|---|---|---|
-| Escort | Refugees follow the bearer. Reach the exit with at least half of them alive. | Marches, Rift Road | The Refugee node in the [overview](01-overview.md#stage-node-types). |
+| Escort | Refugees follow the bearer. Reach the exit with at least half of them alive. | Phases 1 and 2 | The Refugee node in the [overview](01-overview.md#stage-node-types). |
 | Vault | A locked vault on the field. Its key is on a mini-boss, and traps guard it. Opening it is the reward. | All | The Treasure node. |
-| Silence | Horn posts stand across the field. Destroy every post before its Horn-Bearer reaches it. | Rift Road | The alarms in [stages](11-stages.md#alarms). |
-| Ritual | The bearer must stand on three sigils in turn, 15 seconds each. Waves come while it stands. | Undercroft, Crown | Aghanim's Labyrinth's hold-the-point rooms. The bearer breaking the Church's sigils is a clue to the twist. |
-| Collapse | The floor falls away from the west. Reach the exit before it does. Packs stand in the way. | Rift Road | The Bridge-Warden's fight, on a smaller scale. |
-| Ambush | The area looks like a safe Camp. Packs surround the party once the bearer reaches the fire. | All | The Ambush node. |
+| Ritual | The bearer must stand on three sigils in turn, 15 seconds each. Waves come while it stands. | Phase 3 | Aghanim's Labyrinth's hold-the-point rooms. The bearer breaking the Church's sigils is a clue to the twist. |
+| Collapse | The floor falls away from the west. Reach the exit before it does. Packs stand in the way. | Phase 2 | The Bridge-Warden's fight, on a smaller scale. |
 
 - Each new kind keeps the rules above: a reward on the road, a bonus challenge, mutators and mini-bosses.
 - In the game so far, the Escort is in (`src/game/objective.ts`, `thinkWard` in `src/sim/ai.ts`):
-  - It is rolled as often as the other three in the Marches and on the Rift Road, and never below.
+  - It is rolled as often as the other three in phases 1 and 2, and never in phase 3.
   - Five refugees wait in a ring just inside the entrance, six in an Elite area. They are on a side of their own, so nothing that counts the party's mercs counts them. They are drawn small, hooded and robed in plain cloth, with a pale health bar.
   - A refugee waits until the bearer comes within 6 tiles, then follows it. With an aware monster within 2.5 tiles, it moves to the far side of the bearer from it. It steps out of warnings and never fights.
   - Monsters go for refugees as they go for the party.
@@ -201,14 +191,14 @@ More traps to come, after Aghanim's Labyrinth's:
   - It fails once fewer than half are left alive. The exits open, but there is no chest, no gold and no bonus.
   - It rolls Untouched, No losses or Swift, 150 seconds.
 - The Vault is in too:
-  - It is rolled on every layer, as often as the others.
+  - It is rolled in every phase, as often as the others.
   - A stone strongroom stands on the half of the field away from the lair, on cleared ground. Its door faces the way in where it can.
-  - Six traps ring it 3.6 tiles out, eight from the Undercroft down: spike grates and fire vents in turn, each on its own beat, so there is a way through.
+  - Six traps ring it 3.6 tiles out, eight in phase 3: spike grates and fire vents in turn, each on its own beat, so there is a way through.
   - The lair's leader carries the key, shown over its head. It drops where it dies, and the bearer takes it by walking over it.
   - Done once the bearer brings the key to the door. The vault opens, and its chest stands at the door with two more items than the reward would give, and twice the gold.
   - The key is on the area's mini-boss when it has one, or else on the lair's leader.
 - The Ritual is in too:
-  - It is rolled from the Undercroft down, as often as the others, and never above.
+  - It is rolled in phase 3 only, as often as the others.
   - Three blood sigils stand across the open field, one in each third, west to east. The field has no packs.
   - The bearer breaks them in that order by standing within 2.2 tiles of the middle for 15 seconds each. Stepping off pauses the sigil but keeps what was done.
   - A wave comes as the bearer steps onto each sigil, and another halfway through. Each shows on the ground 3 seconds first, from the field's edge, as a Horde's do. The waves share the area's threat budget and rise in strength, the last led by an elite once deep enough.
@@ -216,46 +206,34 @@ More traps to come, after Aghanim's Labyrinth's:
   - Done once the third sigil breaks. Monsters still standing are left to the party.
   - It rolls Untouched, No losses or Swift, 150 seconds.
 - The Collapse is in too:
-  - It is rolled on the Rift Road only, as often as the others.
+  - It is rolled in phase 2 only, as often as the others.
   - The open field with its packs. 3 seconds after the bearer walks 6 tiles from the entrance, the floor starts falling away from the entrance's edge toward the exits, half a tile a second, a fifth faster in an Elite area. It falls a whole tile at a time and stops at 68% of the way across, short of every exit.
   - The fallen floor is black whatever the light, with a ragged lip of rock at its edge. The next tile to fall is washed red, with a pulsing crack where it will break.
-  - A monster on ground that falls is lost. One of the party is hurt for 20% of its health and scrambles back onto standing ground. The party's dead are carried along.
+  - A monster on ground that falls is lost. One of the party is hurt for 20% of its health and scrambles back onto standing ground. A merc that is down is carried along.
   - Done once the bearer is within 4 tiles of an exit. The floor stops falling then.
   - It rolls Untouched, No losses, Swift (90 seconds) or Thorough.
-- The Ambush is in too:
-  - It is never rolled as an objective. Instead, from the fourth column on, a fight has a 12% chance to be an Ambush, unless a road joins it to a Camp. So the map never shows two Camps joined.
-  - On the map and on its signpost it is a Camp: no objective, reward, bonus or mutators. It rolls no mutators. Once the party has been there, the map shows it as it was.
-  - It is laid out as a Camp: a small field with a fire in the middle. There is no badge and the exits look open, but they are shut.
-  - Once the bearer comes within 6 tiles of the fire or 5 of an exit, it springs: three groups, four in an Elite area, come from all round the fire, 9 tiles out, shown on the ground for 1.2 seconds. They hold most of a fight's threat.
-  - Done once every one of them is dead. The chest appears by the fire, and the fire then rests the party as a Camp's does.
-  - It rolls Untouched or No losses, shown once it springs.
-- The Silence is in too (`src/game/alarms.ts`):
-  - It is rolled on the Rift Road only, as often as the others.
-  - Three horn posts stand across the open field, four in an Elite area, at spawn spots at least 14 tiles from the entrance and 12 from each other. Every pack but the Church's has a Horn-Bearer.
-  - A horn post is a still monster: it never acts, the mercs can break it, and it pays and drops nothing.
-  - Once its pack wakes, a Horn-Bearer runs for the nearest post still standing, and takes another if that one breaks. If it gets there, it blows the horn once, and a fresh pack, 15% of the area's threat, comes from where the director chooses, shown on the ground for 3 seconds.
-  - Done once every post in the area is broken.
-  - It rolls Silent, Untouched, No losses or Swift, 150 seconds. Silent fails once a horn is blown, anywhere.
-- A layer offers four or five kinds. The Hunt, the Horde and the Labyrinth stay the most common.
+- The Silence is gone (maintainer, 2026-12-02). Its horn posts and Horn-Bearers stay for the Alarmed mutator and the Horn of the Road.
+- A phase offers four or five kinds. The Hunt, the Horde and the Labyrinth stay the most common.
 
-## Kinds by layer
+## Kinds by phase
 
-| Layer | Gauntlets |
+| Phase | Gauntlets |
 |---|---|
-| Marches | Hunt, Horde, Labyrinth (Hedge), Escort |
-| Rift Road | Hunt, Horde (Breach), Labyrinth, Silence, Collapse |
-| Undercroft | Hunt, Horde (Rising), Labyrinth (Catacomb), Vault, Ritual |
-| Sunken Crown | Hunt, Horde, Labyrinth (Catacomb), Ritual, Ambush |
+| 1 | Hunt, Horde, Escort, Vault. The Labyrinth in columns 2 to 4. |
+| 2 | Hunt, Horde, Vault, Escort, Collapse. The Labyrinth in columns 1 to 4. |
+| 3 | Hunt, Horde, Vault, Ritual. The Labyrinth in columns 1 to 3. |
+
+The lists are those of [phases](17-phases.md#encounters): each encounter lists the objectives it takes.
 
 ## Order to build in
 
-1. Rewards on the road. It changes how every fork is chosen, and needs only the chest and the signposts. Done, without Lore.
-2. The bonus challenge. Most checks already exist, such as the Labyrinth's no-hit check. Done, without Silent and In order.
+1. Rewards on the road. It changes how every fork is chosen, and needs only the chest and the signposts. Done: Gold, Items and Lives.
+2. The bonus challenge. Most checks already exist, such as the Labyrinth's no-hit check. Done, without In order.
 3. Wave warnings and the next wave in the Horde's badge. Done.
 4. Arrows to marked monsters, and marked monsters that run. Done.
 5. Mutators, starting with Darkness, Blood moon, Volatile and Restless dead. Those four are done.
-6. The Labyrinth's key, gates and new traps. Done, without shortcut levers and gas vents.
-7. New kinds: Escort and Vault first, then Silence, Ritual, Collapse and Ambush. All six are done.
+6. The Labyrinth as its own area, with a key, gates and new traps. Done, without gas vents.
+7. New kinds: Escort and Vault first, then Ritual and Collapse. All are done. Ambush and the Silence are gone.
 8. The level director, which tunes each gauntlet to how the party is doing, and key points in each layout for it to use. See [the level director](15-director.md).
 
 ## Open questions

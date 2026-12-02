@@ -1,18 +1,33 @@
 // A naive whole-run simulation, headless and with no DOM: a party walks one
-// path through each phase's map, fights each fight area, rests at Camps and
-// ends each phase on its boss. It reports how hard each phase was. See
-// docs/roadmaps/writbearer/nodes/run-sim/brief.md.
+// path through each of the three phases' maps, plays each area (a fight, a
+// Labyrinth, or a boss), meets the Events between columns and ends the story at
+// the Creditor in the tomb. It reports how hard each phase was. See
+// docs/roadmaps/writbearer/nodes/run-sim-3/brief.md.
 //
-// It heals as the game does: Camps, the Respite road reward, blossoms on the
-// ground, healing potions from drops, chests and the starter pack (handed to
-// the mercs' belts), and a Town's Market. The mercs go ahead of
-// the bearer, which keeps behind them.
+// It plays the game's own rules wherever it can call them: the map rolls, the
+// stage and objective code, the Labyrinth's traps, levers and gates, the
+// lives and stand-up rules of merc-lives, the clear's level top-up for every
+// merc, the Camp's rating share of healing, and the story Events' own choices.
+// The mercs go ahead of the bearer, which keeps behind them.
 //
-// What it leaves out, as the brief allows: Events, equipment from loot,
-// wages, morale, mutators' effects, the level director (every fight at its
-// usual threat, and no relief blossoms), the bonus challenges and
-// Horn-Bearers' alarms. A Labyrinth is counted as cleared without play. A
-// Vault's key is taken the moment its holder dies.
+// What it leaves out: equipment from loot, wages and morale (the gold the
+// party holds at each Waystation is reported against the wages), mutators'
+// effects, the level director (every fight at its usual threat, and no relief
+// blossoms), the bonus challenges and Horn-Bearers' alarms. A Vault's key is
+// taken the moment its holder dies.
+//
+// Choices the sim makes, as a fixed policy:
+// - Road: a Labyrinth when one is offered and the rating's traps are under a
+//   full health bar, else a Lives road, else at random.
+// - Event: the first choice the party can afford. A Camp heals the rating's
+//   share of missing health and mana. A Town buys healing draughts.
+// - Lives chest: each life to the merc with the fewest.
+//
+// A lost seed is replayed from the area it failed in, with the party as it
+// entered (the run is deterministic, so the sim plays it again to that
+// point), under other choices: target priority, spacing around the bearer,
+// upgrade picks and the Labyrinth road. It counts as unbeatable only when
+// every variation loses.
 //
 // Loot it skips or orders differently from the game:
 // - Monster drops roll `rollDrops` once per kill on the run's loot stream,
@@ -21,9 +36,8 @@
 //   draws differ from the game's (src/game/game/listeners.ts).
 // - A fight's chest is not laid on the floor: on a clear the party gets a
 //   potion stack of 2, one pile of gold, the chest-side pile and the Gold
-//   reward's multiplier, without the chest's item, the Arms and Cards and
-//   Materials fills, the Vault's extra items or the bonus challenge's
-//   upgrade (src/game/game/pickups.ts, rewards.ts).
+//   reward's multiplier, without the chest's item or the Items fill
+//   (src/game/game/pickups.ts, rewards.ts).
 // - Every drop and chest is picked up, and a full pack refuses an item.
 // - Towns sell healing draughts only, and sell nothing of the party's.
 import { EventPriority } from '../../src/core/event-emitter';
@@ -31,9 +45,19 @@ import type RNG from '../../src/core/rng';
 import { RunStreams, Stream } from '../../src/core/seed';
 import { BOSS_ROLL, rollBoss } from '../../src/content/bosses/index';
 import { reveal } from '../../src/content/creditor';
+import { pickEvent } from '../../src/content/events';
 import { BASE_BY_ID, STARTER_PACK } from '../../src/content/items';
+import { wageOf } from '../../src/content/recruits';
 import Footing from '../../src/game/footing';
+import Hazards from '../../src/game/hazards';
+import { LabyrinthGold } from '../../src/game/bonus';
+import { startLives } from '../../src/game/lives';
 import { Pack, packToBelt } from '../../src/game/inventory';
+import { DEFAULT_RATING, type Rating, rulesFor, setRating } from '../../src/game/rating';
+import { START_GOLD } from '../../src/game/game/state';
+import { LIVES_CHEST } from '../../src/game/game/rewards';
+import { workWalkUps } from '../../src/game/game/walkups';
+import type GameState from '../../src/game/game/state';
 import { buy } from '../../src/game/town';
 import { ItemType } from '../../src/sim/item';
 import { potionStack, rollDrops, rollGold, rollPotion } from '../../src/gen/loot';
@@ -43,19 +67,14 @@ import { spawnBearer, spawnMerc } from '../../src/content/roster';
 import ObjectiveRun from '../../src/game/objective';
 import { bossGives, clearTier } from '../../src/game/offers';
 import { START_LEVEL, carryParty, enterStage, wakeBoss } from '../../src/game/stage';
-import {
-  type LayerMap,
-  type MapNode,
-  type Objective,
-  type Reward,
-  generateLayerMap,
-} from '../../src/gen/graph';
+import { type EventKind, type MapNode, type RunKind, generateLayerMap } from '../../src/gen/graph';
 import { AREAS_PER_LAYER, LAYERS, TOMB_PHASE, itemLevel, typicalLevel } from '../../src/gen/layers';
 import { MAP_ROLLS } from '../../src/gen/map-rolls';
 import {
   type AreaPlan,
   type Stage,
   areaBudget,
+  floorOf,
   generateStage,
   generateTomb,
 } from '../../src/gen/stage';
@@ -68,14 +87,15 @@ import {
   pickUpgrade,
   raise,
 } from '../../src/sim/builds';
-import { DEFAULT_TOGGLES, Stance, setToggles } from '../../src/sim/ai/orders';
+import { Shout, cry } from '../../src/sim/shout';
+import { DEFAULT_TOGGLES, Priority, Stance, setToggles } from '../../src/sim/ai/orders';
 import { SimEvents } from '../../src/sim/events';
 import { gainShare, topUp } from '../../src/sim/progress';
 import { areaDrained, closeArea, takeKillShare } from '../../src/game/spawn-steps/xp';
 import { fellTurned } from '../../src/sim/control';
 import Sim, { TICK } from '../../src/sim/sim';
 import { restoreAll } from '../../src/sim/strip';
-import { Rank, Side } from '../../src/sim/types';
+import { DamageFlags, DamagePriority, Rank, Side } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 import dodge from './dodge';
 
@@ -91,16 +111,25 @@ export interface RunOptions {
   seed: string;
   // 1 to 4 jobs
   party: readonly JobKind[];
+  // Phases to play, 1 to 3. The tomb follows the third.
   phases: number;
-  areasPerPhase: number;
+  // The difficulty rating, 0 to 8 (default 1)
+  rating?: Rating;
   // Default `random`
   pick?: PickMode;
+  // Replays a lost seed under other choices (default true)
+  replay?: boolean;
+  // Sets the Labyrinth policy of the first try: always, never, or by health (default)
+  labyrinth?: Choice['labyrinth'];
   // Gets a line for each fight area as it ends, to follow a run
   trace?: (line: string) => void;
-  // Told each time the party heals by a road reward or a Town: `respite` or `town`
-  notes?: (what: 'respite' | 'town') => void;
+  // Told each time the party visits a Town
+  notes?: (what: 'town') => void;
   // Gets the trace of a lost run, as a block of lines
   losses?: (block: string) => void;
+  // Told of every hit on the bearer in the first try: the attacker's kind,
+  // the damage, and how far off the nearest living merc stood
+  hits?: (kind: string, damage: number, nearest: number | null) => void;
   // Sim-only overrides, none of them a game number
   levers?: Levers;
 }
@@ -110,22 +139,84 @@ export interface RunOptions {
  * make a party fit for the Creditor. None changes `src/`.
  */
 export interface Levers {
-  // The last phase ends in the tomb at the Creditor instead of a pool boss,
-  // and every pool boss gives a legendary
-  final?: boolean;
   // The share of today's threat budget growth per area an area keeps: 1 is
   // the game's, 0 holds every area to the first area's budget (default 1)
   threat?: number;
-  // Heals the living to full before every area, as an upper bound on the
-  // Life road rewards, potions and Towns the sim leaves out
+  // Heals every merc and the bearer to full before every area, as an upper
+  // bound on the Life road rewards, potions and Towns the sim leaves out
   rest?: boolean;
 }
 
-// The columns of the story's last phase: the map has no boss and ends on the way
-// down to the tomb, one column short of a full phase (TOMB_SHORT, src/gen/graph.ts).
-const TOMB_COLUMNS = AREAS_PER_LAYER - 1;
-// Towns stand in the first phases only (TOWN_LAYERS, src/game/game/route.ts:21)
-const TOWN_PHASES = 2;
+/**
+ * The choices a run makes where the game leaves them to the player. The base
+ * choice plays first; a lost seed is replayed under each variation in turn.
+ */
+export interface Choice {
+  name: string;
+  // The mercs' target priorities and stance
+  priorities: Priority[];
+  stance: Stance;
+  // How far behind the mercs the bearer stands, and how far from them it may stray
+  behind: number;
+  stray: number;
+  // How a merc picks its upgrade card, or null for the run's own mode, and
+  // which upgrade stream it draws from (0 is the run's first)
+  pick: PickMode | null;
+  stream: number;
+  // Whether the party takes a Labyrinth when one is offered: always, never,
+  // or by the base policy (when the party is under half its health, at any rating)
+  labyrinth: 'always' | 'never' | null;
+}
+
+// How far behind the party's front the bearer keeps while monsters are up,
+// and how far from the mercs it may stray, so they still guard it (a merc
+// chases only what is near the bearer)
+const BEHIND = 7;
+const STRAY = 9;
+
+// The base policy takes a Labyrinth when the party is below this share of its
+// health: the Labyrinth holds no monsters, so it is the way to go on hurt
+const LABYRINTH_BELOW = 0.5;
+
+const BASE: Choice = {
+  name: 'base',
+  priorities: DEFAULT_TOGGLES.priorities,
+  stance: Stance.Advance,
+  behind: BEHIND,
+  stray: STRAY,
+  pick: null,
+  stream: 0,
+  labyrinth: null,
+};
+
+const LOWEST: Priority[] = [Priority.AttackingBearer, Priority.LowestHealth, Priority.Nearest];
+const CASTERS: Priority[] = [
+  Priority.AttackingBearer,
+  Priority.Casters,
+  Priority.LowestHealth,
+  Priority.Nearest,
+];
+
+/** The other choices a lost seed is replayed under, in order. */
+export const VARIATIONS: readonly Choice[] = [
+  { ...BASE, name: 'target the lowest health', priorities: LOWEST },
+  { ...BASE, name: 'target casters, then the lowest health', priorities: CASTERS },
+  { ...BASE, name: 'tight guard around the bearer', stance: Stance.Guard, behind: 2, stray: 3 },
+  { ...BASE, name: 'near spacing behind the mercs', behind: 4, stray: 6 },
+  { ...BASE, name: 'other upgrade picks', pick: 'focus', stream: 1 },
+  { ...BASE, name: 'always take the Labyrinth', labyrinth: 'always' },
+  { ...BASE, name: 'never take the Labyrinth', labyrinth: 'never' },
+  {
+    ...BASE,
+    name: 'lowest health, tight guard, other picks',
+    priorities: LOWEST,
+    stance: Stance.Guard,
+    behind: 2,
+    stray: 3,
+    pick: 'focus',
+    stream: 2,
+  },
+];
 
 /**
  * The tomb's stage index: 14 after the 3 phases of the story, as the game has
@@ -135,11 +226,6 @@ export const tombIndexOf = (phases: number): number =>
   phases > TOMB_PHASE
     ? TOMB_PHASE * AREAS_PER_LAYER + AREAS_PER_LAYER - 1
     : phases * AREAS_PER_LAYER;
-
-/** The areas a phase walks: the story's last phase has fewer columns. */
-export function areasOf(phase: number, areasPerPhase: number): number {
-  return phase === TOMB_PHASE ? Math.min(areasPerPhase, TOMB_COLUMNS) : areasPerPhase;
-}
 
 /** The stage index of an area of a phase, by its map column. */
 export const indexOf = (phase: number, column: number): number => phase * AREAS_PER_LAYER + column;
@@ -159,12 +245,12 @@ export function threatScale(index: number, threat = 1): number {
 /** What happened at the Creditor, for a run that reached the tomb. */
 export interface FinalResult {
   beat: boolean;
-  // Mean level of the living mercs as the seal breaks, and how many
+  // Mean level of the mercs as the seal breaks, how many stand, and the lives left
   mercLevel: number;
   alive: number;
-  // Mercs that died over the run, and of those the ones that rose for it
+  lives: number;
+  // Falls over the run, each a soul for the Creditor
   souls: number;
-  raised: number;
   // Seconds from the seal breaking to the end
   time: number;
 }
@@ -175,40 +261,66 @@ export type Cleared = 'played' | 'cap' | 'skipped';
 /** What happened in one phase of one run. */
 export interface PhaseResult {
   phase: number;
+  // Whether it reached the boss (the Creditor, for the last phase) and beat it
   reachedBoss: boolean;
   beatBoss: boolean;
   bossId: string;
-  // Mean level of the living mercs as the boss fight begins
+  // Mean level of the mercs as the boss fight begins
   mercLevelAtBoss: number | null;
-  // Share of the party's mercs alive as the boss fight begins
-  aliveAtBoss: number | null;
+  // Lives the mercs hold as the boss fight begins
+  livesAtBoss: number | null;
+  // Falls in the phase, each spending a life or staying down
   mercsLost: number;
   // The bearer's lowest health share over the phase
   bearerLow: number;
-  // Seconds of sim time spent in fight areas and the boss arena
+  // Seconds of sim time spent in areas, Events and the boss arena
   fightTime: number;
+  // Gold in the pack as the phase's Waystation opens, and the wages it asks of the mercs
+  goldIn: number | null;
+  wagesDue: number | null;
   // Fight areas by objective and how each was cleared
-  objectives: { objective: Objective | 'boss'; cleared: Cleared }[];
+  objectives: { objective: RunKind | 'boss'; cleared: Cleared }[];
+}
+
+/** A lost seed's replay: where it was lost and which choice, if any, won it. */
+export interface Replay {
+  phase: number;
+  area: number;
+  objective: RunKind | 'boss';
+  // The variations tried, and the one that won, or null when none did
+  tried: string[];
+  won: string | null;
 }
 
 /** One run: its phases, as far as it got, and why it ended. */
 export interface RunResult {
   seed: string;
   party: readonly JobKind[];
+  rating: Rating;
   phases: PhaseResult[];
+  // Whether the run was won, on its first try or under a variation
   won: boolean;
+  // Whether it was won on the first try
+  firstTry: boolean;
   end: 'won' | 'bearer' | 'party' | 'boss-time';
   // Where a lost run ended: the phase from 1 and the area's objective
-  endAt: { phase: number; objective: Objective | 'boss' } | null;
-  // The Creditor fight, when the run had one and reached it
+  endAt: { phase: number; objective: RunKind | 'boss' } | null;
+  // The Creditor fight, when the run reached it
   final: FinalResult | null;
   // Where and why a lost run was lost, null for a win
   loss: LossTrace | null;
+  // Set for a seed lost on its first try
+  replay: Replay | null;
+  // Fight areas that hit the cap with the objective not done. These are sim
+  // faults: the party could not finish the area.
+  capped: { phase: number; area: number; objective: RunKind }[];
 }
 
 // How long a fight area or a boss fight may last before the sim gives up
-const AREA_CAP = 180;
+const AREA_CAP = 900;
 const BOSS_CAP = 300;
+// The Creditor's fight may run longer: it heals itself and the party cannot flee it
+const TOMB_CAP = 600;
 // Streams of the path choices and the upgrade picks, apart from the game's
 const PATH_STREAM = 9000;
 const UPGRADE_STREAM = 9100;
@@ -218,20 +330,39 @@ const MINI_STREAM = 9200;
 const MINI_BOSS_CHANCE = 0.25;
 // How far from the boss the bearer keeps, as bosses.test.ts does
 const BOSS_DISTANCE = 5;
-// A Gold reward's chest pile is this many times a monster's, and an Elite area
-// pays its road reward this many times over (GOLD_PILE and ELITE_TIMES in
+// After this long in an area, or this long with no change in health on either
+// side while an enemy is awake, the player widens the mercs' leash so they go
+// after a caster that keeps its distance, and the bearer follows behind them
+const PUSH_AFTER = 90;
+const STALL_TIME = 20;
+const PUSH_CHASE = 16;
+// The bearer's reaction time to what it sees, flee and dodge included
+const REACTION = 0.4;
+// The potions the pack keeps beyond the mercs' belts; a player carries about this many
+const POTION_KEEP = 12;
+// The Creditor drinks the pack's healing potions below 40% (tomb.ts), so a party
+// that knows it carries few into the tomb
+const TOMB_KEEP = 4;
+// The boss's adds this near the bearer send it back behind the mercs
+const BOSS_ADDS = 9;
+// A Gold reward's chest pile is this many times a monster's (GOLD_PILE in
 // src/game/game/rewards.ts, not exported)
 const GOLD_PILE = 4;
-const ELITE_TIMES = 2;
 // A loss shows attrition when the mercs came in below this share of their
 // health, and underleveling when they were this many levels under `typicalLevel`
 const ATTRITION_BELOW = 0.6;
 const UNDERLEVELED_BY = 3;
+// The stream ids an area's row and an Event add to its index, as route.ts has
+// them, and how long an Event's fight may last
+const AREA_ROW_STREAM = 100;
+const EVENT_STREAM = 50;
+const EVENT_CAP = 60;
 // The bearer drinks from the pack below this share of its health
-const DRINK_BELOW = 0.4;
+const DRINK_BELOW = 0.6;
+// The Creditor drinks from the pack below this share, as src/game/game/tomb.ts has it
+const CREDITOR_DRINKS = 0.4;
 // The tomb's layout stream and how near the sarcophagus the seal breaks, as
-// src/game/game/areas.ts and tomb.ts have them. The Creditor drinks from
-// the pack below the same share as the bearer.
+// src/game/game/areas.ts and tomb.ts have them.
 const TOMB_STREAM = 2000;
 const TOMB_REACH = 2.4;
 // How long the bearer may walk to the sarcophagus before the seal breaks
@@ -284,42 +415,86 @@ export function spendShards(merc: Unit): void {
 }
 
 /**
- * The map column an area of a phase stands for: the boss's last, the rest
- * spread over the columns before it. With 8 areas each area is its column;
- * with fewer some columns are skipped, with more some are met twice. Monster
- * levels follow the column, so the boss's level does not move with the count.
- * `columns` is 6 for the story's last phase.
+ * The road the party takes from `from` into the next column, or into the first
+ * column when `from` is null. One draw is always taken from `rng`, so a choice
+ * never moves the draws after it. The policy: a Labyrinth when one is offered
+ * and `labyrinth` says so, else a Lives road, else the draw.
  */
-export function columnOf(area: number, areas: number, columns = AREAS_PER_LAYER): number {
-  const last = columns - 1;
-  if (area >= areas - 1) {
-    return last;
+export function chooseRoad(
+  column: readonly MapNode[],
+  from: MapNode | null,
+  rng: RNG,
+  labyrinth: boolean,
+): MapNode {
+  const rows = from ? from.next : column.map((_, row) => row);
+  // Without the policy, a Labyrinth is left alone when a fight stands beside it
+  const fights: number[] = [];
+  for (const row of rows) {
+    if (column[row].kind !== 'labyrinth') {
+      fights.push(row);
+    }
   }
-  return Math.min(last - 1, Math.floor((area * last) / Math.max(1, areas - 1)));
+  const open = labyrinth || fights.length === 0 ? rows : fights;
+  const drawn = open[rng.pick(open.map((_, i) => i))];
+  if (labyrinth) {
+    for (const row of rows) {
+      if (column[row].kind === 'labyrinth') {
+        return column[row];
+      }
+    }
+  }
+  for (const row of fights) {
+    if (column[row].reward === 'lives') {
+      return column[row];
+    }
+  }
+  return column[drawn];
 }
 
-// The path through a phase's map: one node per area, the next picked at
-// random among the roads on, or among the column when columns repeat or skip.
-function walkPath(map: LayerMap, areas: number, rng: RNG): MapNode[] {
-  const path: MapNode[] = [];
-  let prev: { col: number; node: MapNode } | null = null;
-  for (let a = 0; a < areas; a++) {
-    const col = columnOf(a, areas, map.columns.length);
-    const column = map.columns[col];
-    let node: MapNode;
-    if (prev && col === prev.col + 1) {
-      node = column[rng.pick(prev.node.next)];
-    } else {
-      node = rng.pick(column);
+// Whether the bearer can walk to a spot now: a key behind a gate whose lever
+// is not yet pulled cannot be reached, and the bearer would stand before it
+function canWalkTo(sim: Sim, bearer: Unit, at: { x: number; z: number }): boolean {
+  const end = sim.nav?.path({ x: bearer.x, z: bearer.z }, at).at(-1);
+  return end === undefined ? false : Math.hypot(end.x - at.x, end.z - at.z) < 2;
+}
+
+// Where the bearer goes in a Labyrinth: the nearer of the key on the way and
+// a lever not yet pulled, among those it can reach, then the hall at the far end.
+function labyrinthGoal(sim: Sim, bearer: Unit, stage: Stage): { x: number; z: number } {
+  const wanted: { x: number; z: number }[] = [];
+  for (const p of stage.props) {
+    if (p.kind === 'key' && p.open !== true) {
+      wanted.push(p);
     }
-    path.push(node);
-    prev = { col, node };
   }
-  return path;
+  for (const gate of stage.gates ?? []) {
+    if (gate.open !== true && gate.lever) {
+      wanted.push(gate.lever);
+    }
+  }
+  let best: { x: number; z: number } | null = null;
+  let bestD = Infinity;
+  for (const at of wanted) {
+    const d = Math.hypot(at.x - bearer.x, at.z - bearer.z);
+    if (d < bestD && canWalkTo(sim, bearer, at)) {
+      best = at;
+      bestD = d;
+    }
+  }
+  const hall = stage.goal;
+  if (best) {
+    return best;
+  }
+  return hall ? { x: (hall.x0 + hall.x1) / 2, z: (hall.z0 + hall.z1) / 2 } : stage.exit;
 }
 
 // Where the bearer heads in a fight, by its objective, or null to hold.
-function goalOf(sim: Sim, stage: Stage, objective: Objective): { x: number; z: number } | null {
+function goalOf(
+  sim: Sim,
+  stage: Stage,
+  objective: RunKind,
+  pushing = false,
+): { x: number; z: number } | null {
   const bearer = sim.bearer!;
   const nearest = (units: Unit[]): Unit | null =>
     units.sort((a, b) => a.distanceTo(bearer) - b.distanceTo(bearer)).at(0) ?? null;
@@ -330,8 +505,6 @@ function goalOf(sim: Sim, stage: Stage, objective: Objective): { x: number; z: n
   switch (objective) {
     case 'hunt':
       return nearest([...sim.units].filter((u) => u.marked && u.alive));
-    case 'silence':
-      return nearest(sim.living(Side.Monster).filter((u) => u.kind === 'hornPost'));
     case 'ritual':
       return (stage.rites ?? []).find((r) => r.broken !== true) ?? null;
     case 'vault':
@@ -339,29 +512,26 @@ function goalOf(sim: Sim, stage: Stage, objective: Objective): { x: number; z: n
         return stage.vault.door;
       }
       return nearest([...sim.units].filter((u) => u.bearsKey && u.alive)) ?? middle;
-    case 'ambush':
-      return stage.rest ?? middle;
     case 'horde':
-      return middle;
+      // The middle while the waves come, then the last of them, wherever a
+      // caster that does not come to the party stands
+      return (pushing ? nearest(sim.living(Side.Monster)) : null) ?? middle;
+    case 'labyrinth':
+      return labyrinthGoal(sim, bearer, stage);
     default:
       // Escort and Collapse: on to the exit
       return stage.exit;
   }
 }
 
-// How far behind the party's front the bearer keeps while monsters are up,
-// and how far from the mercs it may stray, so they still guard it (a merc
-// chases only what is near the bearer)
-const BEHIND = 4;
-const STRAY = 6;
 // A monster up within this many tiles of the bearer keeps it behind the
 // mercs, who chase what is within 7 tiles of the bearer
 const GUARD_RANGE = 14;
 // A monster going for the bearer from within this many tiles sends the bearer
 // running, to the best of this many directions, this many tiles a step
-const CLOSE = 6;
+const CLOSE = 10;
 const FLEE_DIRECTIONS = 12;
-const FLEE_STEP = 4;
+const FLEE_STEP = 6;
 // The party heads for a blossom when it is below this share of its health
 const HURT_BELOW = 0.65;
 // How far off a blossom may be and still be worth the walk
@@ -381,13 +551,86 @@ function nearestBlossom(stage: Stage, bearer: Unit): { x: number; z: number } | 
   return best;
 }
 
+// A monster this close to the bearer, going for it, makes the bearer call
+// the mercs: Focus on the one nearest it, or Rally when they stand far off
+const SHOUT_RANGE = 9;
+const RALLY_FAR = 6;
+
+// The bearer's shouts, as a player gives them: it marks the monster on it
+// that is nearest, and gathers the mercs when none is near the bearer.
+function shoutOrders(sim: Sim): void {
+  const bearer = sim.bearer;
+  if (!bearer?.alive) {
+    return;
+  }
+  const on = sim
+    .living(Side.Monster)
+    .filter((m) => m.aware && !m.still && m.target === bearer && m.distanceTo(bearer) < SHOUT_RANGE)
+    .sort((a, b) => a.distanceTo(bearer) - b.distanceTo(bearer));
+  if (on.length === 0) {
+    return;
+  }
+  // Step 1: mark the nearest monster that goes for the bearer
+  if (cry(sim, Shout.Focus, on[0]) === null) {
+    return;
+  }
+  // Step 2: with Focus spent, gather the mercs if they stand far from the bearer
+  let far = 0;
+  const mercs = sim.living(Side.Party).filter((m) => m !== bearer);
+  for (const m of mercs) {
+    far += m.distanceTo(bearer) > RALLY_FAR ? 1 : 0;
+  }
+  if (far > 0) {
+    cry(sim, Shout.Rally);
+  }
+}
+
+// The bearer leaves a warning by the shortest open way, and leaves a
+// monster's burning ground too
+const SHORTEST = { shortest: true };
+
+// How far ahead of a Collapse's falling edge the bearer keeps, in tiles: the
+// edge takes a tile every 2 seconds, and a player sees it coming
+const COLLAPSE_MARGIN = 3;
+
+// A spot moved onto the floor a Collapse leaves standing, this margin clear
+// of its edge. Any other area leaves the spot as it is.
+function keepAhead(stage: Stage, at: { x: number; z: number }): { x: number; z: number } {
+  const c = stage.collapse;
+  if (!c) {
+    return at;
+  }
+  const r = floorOf(stage);
+  const out = { x: at.x, z: at.z };
+  if (c.dir.x > 0) {
+    out.x = Math.max(out.x, r.x0 + COLLAPSE_MARGIN);
+  } else if (c.dir.x < 0) {
+    out.x = Math.min(out.x, r.x1 - COLLAPSE_MARGIN);
+  } else if (c.dir.z > 0) {
+    out.z = Math.max(out.z, r.z0 + COLLAPSE_MARGIN);
+  } else {
+    out.z = Math.min(out.z, r.z1 - COLLAPSE_MARGIN);
+  }
+  return out;
+}
+
 // Steers the bearer for a tick. While a monster is up, the bearer stands
 // behind the mercs, on the far side of them from the monsters and near
 // enough that they guard it. Otherwise it walks to the goal, with the mercs
 // on Advance ahead of it, or to a blossom when the party is hurt. Out of any
 // warning on the ground either way.
-function steer(sim: Sim, stage: Stage, goal: { x: number; z: number } | null): void {
+function steer(
+  sim: Sim,
+  stage: Stage,
+  goal: { x: number; z: number } | null,
+  choice: Choice,
+  push = false,
+): void {
   const bearer = sim.bearer!;
+  // In a Collapse the bearer keeps ahead of the falling edge, wherever it goes
+  function go(at: { x: number; z: number }): void {
+    dodge(sim, bearer, keepAhead(stage, at), SHORTEST);
+  }
   const mercs = sim.living(Side.Party).filter((m) => m !== bearer);
   const up = sim.living(Side.Monster).filter((m) => m.aware && !m.still);
   const foe = up.sort((a, b) => a.distanceTo(bearer) - b.distanceTo(bearer)).at(0);
@@ -419,9 +662,17 @@ function steer(sim: Sim, stage: Stage, goal: { x: number; z: number } | null): v
       }
     }
     if (best) {
-      dodge(sim, bearer, best);
+      go(best);
       return;
     }
+  }
+  // In a stalled fight the bearer does not hold behind the mercs: it walks on
+  // to the goal, or to the nearest awake enemy, and the mercs ahead of it
+  // meet whatever waits there. The flee above still applies.
+  if (push) {
+    const at = goal ?? foe;
+    go(at ? { x: at.x, z: at.z } : { x: bearer.x, z: bearer.z });
+    return;
   }
   if (foe && mercs.length > 0 && foe.distanceTo(bearer) < GUARD_RANGE) {
     // Behind the mercs' middle, on the line from the monster through it
@@ -434,8 +685,8 @@ function steer(sim: Sim, stage: Stage, goal: { x: number; z: number } | null): v
     for (const m of mercs) {
       near = Math.min(near, m.distanceTo(bearer));
     }
-    const reach = near > STRAY ? 0.5 : BEHIND;
-    dodge(sim, bearer, { x: cx + (dx / d) * reach, z: cz + (dz / d) * reach });
+    const reach = near > choice.stray ? 0.5 : choice.behind;
+    go({ x: cx + (dx / d) * reach, z: cz + (dz / d) * reach });
     return;
   }
   const party = sim.living(Side.Party);
@@ -448,11 +699,11 @@ function steer(sim: Sim, stage: Stage, goal: { x: number; z: number } | null): v
   if (max > 0 && hp / max < HURT_BELOW) {
     const blossom = nearestBlossom(stage, bearer);
     if (blossom) {
-      dodge(sim, bearer, blossom);
+      go(blossom);
       return;
     }
   }
-  dodge(sim, bearer, goal ?? { x: bearer.x, z: bearer.z });
+  go(goal ?? { x: bearer.x, z: bearer.z });
 }
 
 // A mini-boss for a fight, as the game picks one: always in an Elite fight,
@@ -466,7 +717,7 @@ function pickMiniBoss(
   met: Set<MiniBossId>,
 ): MiniBossId | undefined {
   const o = plan.objective;
-  if (!o || o === 'maze' || o === 'ambush' || o === 'ritual') {
+  if (!o || o === 'labyrinth' || o === 'ritual') {
     return undefined;
   }
   const elite = plan.kind === 'elite';
@@ -515,9 +766,9 @@ function traceLine(
 }
 
 // The tomb, as the game plays it: the bearer walks to the sarcophagus, the
-// seal breaks, the bearer becomes the Creditor with the run's souls, the
-// dead that were not torn rise on its side, and the living mercs fight it.
-// The Creditor drinks what the pack still holds below 40% health.
+// seal breaks, the bearer becomes the Creditor with the run's souls, and the
+// mercs fight it. A merc with a life stands up after its wait; one with none
+// stays down. The Creditor drinks what the pack still holds below 40% health.
 function playFinal(
   sim: Sim,
   streams: RunStreams,
@@ -534,15 +785,14 @@ function playFinal(
   const tomb = stage.tomb!;
   let t = 0;
   for (; t < TOMB_WALK_CAP && bearer.distanceTo(tomb) > TOMB_REACH; t += TICK) {
-    dodge(sim, bearer, tomb);
+    dodge(sim, bearer, tomb, SHORTEST);
     sim.tick();
   }
-  const living = mercs.filter((m) => m.alive);
   const r = reveal(sim, bearer, souls);
   const c = r.creditor;
   let fight = 0;
-  for (; fight < BOSS_CAP && c.alive && sim.living(Side.Party).length > 0; fight += TICK) {
-    if (c.hp < c.derived.maxHp * DRINK_BELOW) {
+  for (; fight < TOMB_CAP && c.alive && mercsStanding(mercs); fight += TICK) {
+    if (c.hp < c.derived.maxHp * CREDITOR_DRINKS) {
       const potion = pack.healingPotion();
       if (potion && c.drink(potion)) {
         pack.tidy();
@@ -550,18 +800,87 @@ function playFinal(
     }
     sim.tick();
   }
+  const standing = mercs.filter((m) => m.alive);
   return {
     result: {
       beat: !c.alive,
-      mercLevel: living.reduce((n, m) => n + m.level, 0) / Math.max(1, living.length),
-      alive: living.length,
+      mercLevel: meanLevel(mercs),
+      alive: standing.length,
+      lives: livesOf(mercs),
       souls,
-      raised: r.raised.length,
       time: fight,
     },
     t: t + fight,
-    capped: c.alive && sim.living(Side.Party).length > 0,
+    capped: c.alive && mercsStanding(mercs),
   };
+}
+
+/**
+ * Stands up every merc still down, at full health: those with no life, which
+ * stay down until an area is cleared, and those still waiting on one. As
+ * `standAtClear` does in src/game/lives.ts. Returns how many rose.
+ */
+export function standUpAll(mercs: readonly Unit[]): number {
+  let rose = 0;
+  for (const m of mercs) {
+    if (!m.alive && m.standUp()) {
+      rose++;
+    }
+  }
+  return rose;
+}
+
+// Whether any merc is up or on its way up, so the fight is not lost yet.
+function mercsStanding(mercs: readonly Unit[]): boolean {
+  for (const m of mercs) {
+    if (m.alive || m.standIn >= 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// The mean level of the mercs, down or not.
+function meanLevel(mercs: readonly Unit[]): number {
+  let n = 0;
+  for (const m of mercs) {
+    n += m.level;
+  }
+  return n / Math.max(1, mercs.length);
+}
+
+// The lives the mercs hold between them.
+function livesOf(mercs: readonly Unit[]): number {
+  let n = 0;
+  for (const m of mercs) {
+    n += m.lives;
+  }
+  return n;
+}
+
+// The health of every unit on both sides, to see whether a fight moves.
+function healthOf(sim: Sim): number {
+  let n = 0;
+  for (const u of sim.units) {
+    if (u.alive && u.side !== Side.Ward) {
+      n += u.hp;
+    }
+  }
+  return n;
+}
+
+// Drops the potions the pack holds beyond `keep` units, the weakest healing
+// first: a player carries only so many, and the Creditor drinks what is left.
+function trimPotions(pack: Pack, keep: number): void {
+  const stacks = pack.items
+    .filter((i) => i.base.potion !== undefined)
+    .sort((a, b) => (b.base.potion?.health ?? 0) - (a.base.potion?.health ?? 0));
+  let room = keep;
+  for (const stack of stacks) {
+    stack.quantity = Math.min(stack.quantity, room);
+    room -= stack.quantity;
+  }
+  pack.tidy();
 }
 
 // The potions the party holds: the pack's and every merc's belt.
@@ -612,25 +931,12 @@ export function visitTown(pack: Pack): void {
   }
 }
 
-// The living back to full health and mana, as a Camp's fire does in `rest`
-// (src/game/game/station.ts, line 79) and the Respite reward does in `done`
-// (src/game/game/rewards.ts, REWARDS.respite).
-function mend(sim: Sim): void {
+// The living regain `share` of their missing health and mana, as a Camp's
+// fire does in `rest` (src/game/game/station.ts)
+function mend(sim: Sim, share = 1): void {
   for (const u of sim.living(Side.Party)) {
-    u.hp = u.derived.maxHp;
-    u.mana = u.derived.maxMana;
-  }
-}
-
-/**
- * What a road reward does the moment its objective is done, as the game has
- * it: Respite mends the living. The bonus challenge's raising of the dead
- * is left out, since the sim plays no challenges. The chest's gold and
- * potions are the sim's own to roll.
- */
-export function payReward(sim: Sim, reward: Reward | undefined): void {
-  if (reward === 'respite') {
-    mend(sim);
+    u.hp += Math.ceil((u.derived.maxHp - u.hp) * share);
+    u.mana += Math.ceil((u.derived.maxMana - u.mana) * share);
   }
 }
 
@@ -640,8 +946,10 @@ export interface LossTrace {
   phase: number;
   // The area's place on the phase's walk, from 1, and its stage index
   area: number;
+  // How many areas the run had entered, the tomb's fight included: where a replay starts
+  step: number;
   index: number;
-  objective: Objective | 'boss';
+  objective: RunKind | 'boss';
   // The level the game expects of a party here (`typicalLevel`)
   typical: number;
   // Who dealt the last blow to the unit that ended the run, and whether it
@@ -694,6 +1002,7 @@ function traceLoss(o: {
   seed: string;
   phase: number;
   area: number;
+  step: number;
   index: number;
   objective: LossTrace['objective'];
   level: number;
@@ -736,6 +1045,7 @@ function traceLoss(o: {
     seed: o.seed,
     phase: o.phase,
     area: o.area,
+    step: o.step,
     index: o.index,
     objective: o.objective,
     typical: o.level,
@@ -749,9 +1059,52 @@ function traceLoss(o: {
   };
 }
 
-/** Plays one run through and reports each phase it reached. */
+/**
+ * Plays one run through and reports each phase it reached. A seed lost on its
+ * first try is replayed from the area it failed in under each variation of the
+ * choices (`VARIATIONS`), and is won if any of them wins it. `replay` on the
+ * result says which choice won, or that none did.
+ */
 export function simulateRun(options: RunOptions): RunResult {
-  const { party, areasPerPhase } = options;
+  const first = playRun(options, BASE, Infinity);
+  if (first.won || options.replay === false || first.loss === null) {
+    return first;
+  }
+  const { loss } = first;
+  const replay: Replay = {
+    phase: loss.phase,
+    area: loss.area,
+    objective: loss.objective,
+    tried: [],
+    won: null,
+  };
+  // The replays say nothing: the first try's trace and notes stand for the seed
+  const quiet: RunOptions = { ...options, trace: undefined, notes: undefined, losses: undefined };
+  for (const choice of VARIATIONS) {
+    replay.tried.push(choice.name);
+    const run = playRun(quiet, choice, loss.step);
+    if (run.won) {
+      replay.won = choice.name;
+      return { ...run, firstTry: false, replay };
+    }
+  }
+  return { ...first, replay };
+}
+
+// An Event the party owes a visit: after the area at this index and row
+interface Owed {
+  kind: EventKind;
+  phase: number;
+  index: number;
+  row: number;
+}
+
+// Plays one run under `choice` from step `from` on: the base choice before
+// that, so a replay is the first try up to the area it failed in.
+function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
+  const { party } = options;
+  const rating = options.rating ?? DEFAULT_RATING;
+  const rules = rulesFor(rating);
   const mode = options.pick ?? 'random';
   const levers = options.levers ?? {};
   const phases = Math.min(options.phases, LAYERS.length);
@@ -759,37 +1112,69 @@ export function simulateRun(options: RunOptions): RunResult {
   let final: FinalResult | null = null;
   const streams = new RunStreams(options.seed);
   const sim = new Sim(streams.get(1, Stream.Combat));
-  const upgradeRng = streams.area(1, Stream.Director, UPGRADE_STREAM);
+  setRating(sim, rating);
+  const upgradeRngs = [0, 1, 2].map((i) =>
+    streams.area(1, Stream.Director, UPGRADE_STREAM + i * 10),
+  );
   const lootRng = streams.get(1, Stream.Loot);
   const bearer = spawnBearer(sim, 2, 2);
   const mercs = party.map((job, i) => {
     const m = spawnMerc(sim, job, START_LEVEL, 3, 2 + i);
+    m.lives = startLives(sim);
     spendShards(m);
-    // The mercs walk ahead of the bearer, so the monsters meet them first
-    setToggles(m, { ...DEFAULT_TOGGLES, stance: Stance.Advance });
     return m;
   });
   const living = (): Unit[] => mercs.filter((m) => m.alive);
   // The starter pack's potions: one healing potion stays for the bearer and
   // the rest go on the mercs' belts
   const pack = new Pack();
+  pack.gold = START_GOLD;
   for (const [id, n] of STARTER_PACK) {
     pack.add(potionStack(BASE_BY_ID.get(id)!, n));
   }
   stockBelts(sim, bearer, pack, mercs);
+  // How many areas the run has entered, and the choice in force for the next
+  let step = 0;
+  const base: Choice = { ...BASE, labyrinth: options.labyrinth ?? null };
+  const active = (): Choice => (step >= from ? choice : base);
   // The fight area the party is in, for the Vault's key
   let current: Stage | null = null;
   // The index of that area, for the level its loot rolls at
   let areaIndex = 0;
+  // The Labyrinth the party is in, for its bonus gold
+  let labyrinthGold: LabyrinthGold | null = null;
   // The last unit of the party to fall, for the loss trace
   const fall: { last: Fall | null } = { last: null };
+  const { hits } = options;
+  if (hits && choice === BASE) {
+    sim.on(SimEvents.UnitDamage, DamagePriority.Post, (e) => {
+      if (e.target !== bearer || e.value <= 0) {
+        return;
+      }
+      let nearest: number | null = null;
+      for (const m of mercs) {
+        if (m.alive) {
+          nearest = Math.min(nearest ?? Infinity, m.distanceTo(bearer));
+        }
+      }
+      // An area hit is told apart from a blow, and one that burns or bleeds from both
+      let kind = e.source === bearer ? 'ground' : e.source.kind;
+      if (e.flags & DamageFlags.DoT) {
+        kind += ' (over time)';
+      } else if (e.flags & DamageFlags.AoE) {
+        kind += ' (area)';
+      }
+      hits(kind, e.value, nearest);
+    });
+  }
   // A kill's share of a level to every living merc, as the game does
   sim.on(SimEvents.UnitDies, EventPriority.Post, (e) => {
     const dead = e.source;
     if (dead.bearsKey && current?.vault) {
       current.vault.key = true;
     }
-    // Every merc that dies over the run is a soul for the Creditor.
+    // Every merc that falls over the run is a soul for the Creditor, with a
+    // life to stand up with or without.
     if (dead.side === Side.Party) {
       const near = sim
         .living(Side.Party)
@@ -805,6 +1190,7 @@ export function simulateRun(options: RunOptions): RunResult {
       };
       if (dead !== bearer) {
         souls++;
+        labyrinthGold?.lost();
       }
     }
     if (dead.side !== Side.Monster || dead.still) {
@@ -815,10 +1201,11 @@ export function simulateRun(options: RunOptions): RunResult {
     if (!fellTurned(dead)) {
       for (const item of rollDrops(
         lootRng,
-        itemLevel(areaIndex) + (dead.rank === Rank.Boss || dead.named ? 1 : 0),
+        itemLevel(areaIndex),
         dead.rank,
         dead.bounty,
         sim,
+        itemLevel(areaIndex) + (dead.rank === Rank.Boss || dead.named ? 1 : 0),
       )) {
         if (item.base.type === ItemType.Gold || item.base.potion) {
           pack.add(item);
@@ -832,21 +1219,65 @@ export function simulateRun(options: RunOptions): RunResult {
       }
     }
   });
-  // The clear tops each merc up to its next level, as the game does
-  const levelUp = (group: readonly Unit[]): void => {
-    for (const m of group) {
+  // Every merc still down stands up at full health, as the game does at a
+  // clear and as an area is entered (src/game/lives.ts)
+  const standAll = (): void => {
+    standUpAll(mercs);
+  };
+  // The clear tops each merc up to its next level, the fallen too, and stands
+  // up every merc still down, as `levelMercs` does in src/game/game/fight.ts
+  const levelUp = (): void => {
+    for (const m of mercs) {
       if (topUp(m) > 0) {
         spendShards(m);
       }
     }
+    standAll();
+  };
+  // Each living merc takes a card of a tier, by the choice in force
+  const offer = (tier: UpgradeTier): void => {
+    const now = active();
+    for (const m of living()) {
+      pickUpgrades(m, tier, upgradeRngs[now.stream], now.pick ?? mode);
+    }
+  };
+  // A Lives chest's lives, each to the merc with the fewest
+  const giveLives = (n: number): void => {
+    for (let i = 0; i < n && mercs.length > 0; i++) {
+      let fewest = mercs[0];
+      for (const m of mercs) {
+        if (m.lives < fewest.lives) {
+          fewest = m;
+        }
+      }
+      fewest.addLife();
+    }
   };
   const footing = new Footing();
   const met = new Set<MiniBossId>();
+  const eventsSeen = new Set<string>();
   const results: PhaseResult[] = [];
+  const capped: RunResult['capped'] = [];
   let end: RunResult['end'] = 'won';
   let endAt: RunResult['endAt'] = null;
   let loss: LossTrace | null = null;
-  const over = (): boolean => !bearer.alive || living().length === 0;
+  // The run is over when the bearer falls, or every merc is down for good
+  const over = (): boolean => !bearer.alive || !mercsStanding(mercs);
+  // Whether the party takes a Labyrinth if one is offered: by the choice in
+  // force, or when the party is under half its health
+  const takesLabyrinth = (): boolean => {
+    const now = active().labyrinth;
+    if (now !== null) {
+      return now === 'always';
+    }
+    let hp = 0;
+    let max = 0;
+    for (const u of [bearer, ...mercs]) {
+      hp += Math.max(0, u.hp);
+      max += u.derived.maxHp;
+    }
+    return hp / max < LABYRINTH_BELOW;
+  };
   // The party as it stands, and the trace of a run lost now
   const snapshot = (): LossTrace['entering'] =>
     [bearer, ...mercs].map((u) => ({
@@ -868,6 +1299,7 @@ export function simulateRun(options: RunOptions): RunResult {
       seed: options.seed,
       phase: phase + 1,
       area: area + 1,
+      step,
       index,
       objective: what,
       level: typicalLevel(index),
@@ -878,111 +1310,267 @@ export function simulateRun(options: RunOptions): RunResult {
       timeout,
       creditor,
     });
+  // The phase being played, for the bearer's low and the time
+  let result: PhaseResult;
+
+  // Puts the party into a stage as the game does: stand up, hand out the
+  // potions, move the party, lay the stage into the sim.
+  const enter = (stage: Stage): Unit | null => {
+    const now = active();
+    standAll();
+    for (const m of mercs) {
+      setToggles(m, { ...DEFAULT_TOGGLES, stance: now.stance, priorities: now.priorities });
+    }
+    stockBelts(sim, bearer, pack, mercs);
+    trimPotions(pack, POTION_KEEP);
+    carryParty(sim, stage);
+    restoreAll(sim);
+    return enterStage(sim, stage);
+  };
+  // Plays a stage on for a tick at a time until it is done, the boss is dead,
+  // the run is over or the cap is reached: steering the bearer, drinking,
+  // working the levers and keys, the traps and the ground as the game does.
+  const play = (
+    stage: Stage,
+    objective: ObjectiveRun | null,
+    boss: Unit | null,
+    cap: number,
+  ): { t: number; done: boolean } => {
+    const hazards = stage.hazards
+      ? new Hazards(
+          stage,
+          (h) => {
+            // A floor that gave way stays a pit
+            stage.props.push({ kind: 'pit', x: h.x, z: h.z, r: 1, seed: 0.5 });
+            sim.obstacles.push({ x: h.x, z: h.z, r: 1 });
+            sim.setWorld(sim.floor);
+          },
+          () => labyrinthGold?.struck(),
+        )
+      : null;
+    // What the walk-ups read of the game's state: the bearer, the stage and the sim
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    const g = { bearer, stage, sim, say: () => undefined } as unknown as GameState;
+    let t = 0;
+    let done = false;
+    // The health on both sides, and when it last changed
+    let health = -1;
+    let moved = 0;
+    let widened = false;
+    // What the bearer was ordered the last REACTION seconds, oldest first
+    const orders: ({ x: number; z: number } | null)[] = [];
+    for (let tick = 0; t < cap && !over(); t += TICK, tick++) {
+      if (tick % 10 === 0) {
+        const now = healthOf(sim);
+        // A stall is a fight that does not move: nothing awake, nothing to wait out
+        if (
+          Math.abs(now - health) > 1 ||
+          !sim.living(Side.Monster).some((m) => m.aware && !m.still)
+        ) {
+          health = now;
+          moved = t;
+        }
+      }
+      const stalled = t - moved > STALL_TIME;
+      if (boss) {
+        const d = bearer.distanceTo(boss) || 1;
+        const home = {
+          x: boss.x - ((boss.x - bearer.x) / d) * BOSS_DISTANCE,
+          z: boss.z - ((boss.z - bearer.z) / d) * BOSS_DISTANCE,
+        };
+        // Behind the mercs while the boss's adds are on the bearer, else near the boss
+        let adds = false;
+        for (const m of sim.living(Side.Monster)) {
+          adds = adds || (m !== boss && m.aware && !m.still && m.distanceTo(bearer) < BOSS_ADDS);
+        }
+        if (adds) {
+          steer(sim, stage, home, active());
+        } else {
+          dodge(sim, bearer, home, SHORTEST);
+        }
+        wakeBoss(sim, boss);
+      } else {
+        // A stalled fight: the mercs' leash is widened until the area is done
+        const pushing = (t > PUSH_AFTER || stalled) && objective !== null;
+        const goal = objective ? goalOf(sim, stage, objective.kind, pushing) : null;
+        steer(sim, stage, goal, active(), pushing);
+        if (pushing && !widened) {
+          widened = true;
+          for (const m of mercs) {
+            setToggles(m, {
+              ...DEFAULT_TOGGLES,
+              stance: active().stance,
+              priorities: active().priorities,
+              chase: PUSH_CHASE,
+            });
+          }
+        }
+      }
+      shoutOrders(sim);
+      // The bearer acts on what it saw a moment ago
+      orders.push(bearer.order ? { ...bearer.order } : null);
+      if (orders.length > REACTION / TICK) {
+        bearer.order = orders.shift() ?? null;
+      } else {
+        bearer.order = null;
+      }
+      if (objective?.update(sim, TICK, null) === true) {
+        done = true;
+      }
+      // In a Labyrinth the bearer drinks sooner, so a second trap does not
+      // find it under what one trap takes
+      const drinkBelow =
+        stage.kind === 'labyrinth' ? Math.min(0.9, rules.trapShare + 0.2) : DRINK_BELOW;
+      const potion =
+        bearer.hp < bearer.derived.maxHp * drinkBelow ? pack.healingPotion() : undefined;
+      if (potion && bearer.drink(potion)) {
+        pack.tidy();
+      }
+      footing.update(sim, TICK, [stage]);
+      sim.tick();
+      workWalkUps(g);
+      hazards?.update(sim, TICK);
+      result.bearerLow = Math.min(result.bearerLow, Math.max(0, bearer.hp) / bearer.derived.maxHp);
+      let finished = sim.living(Side.Monster).length === 0;
+      if (boss) {
+        finished = !boss.alive;
+      } else if (objective) {
+        finished = done;
+      }
+      if (finished) {
+        break;
+      }
+    }
+    return { t, done };
+  };
+  // A story Event, as the game plays it: the stage is entered, the Event rolls
+  // from its own stream, the party takes the first choice it can, and fights
+  // what comes out of it.
+  const playEvent = (due: Owed): void => {
+    const area = due.index + AREA_ROW_STREAM * due.row + EVENT_STREAM;
+    const rng = streams.area(1, Stream.Events, area);
+    const def = pickEvent(rng, due.phase, eventsSeen);
+    eventsSeen.add(def.id);
+    const stage = generateStage(streams.area(1, Stream.Layout, area), due.index, {
+      kind: 'event',
+      ahead: ['combat'],
+      biome: due.phase,
+      scene: def.props,
+      rating,
+    });
+    enter(stage);
+    const at = stage.event;
+    if (!at) {
+      return;
+    }
+    const scene = def.begin({
+      rng,
+      sim,
+      pack,
+      level: itemLevel(due.index),
+      at,
+      give: () => undefined,
+    });
+    for (const c of scene.choices) {
+      if (c.why?.() ?? null) {
+        continue;
+      }
+      c.pick();
+      break;
+    }
+    result.fightTime += play(stage, null, null, EVENT_CAP).t;
+  };
+  // What the party does at the Event after an area
+  const meet = (due: Owed | undefined): void => {
+    if (!due) {
+      return;
+    }
+    if (due.kind === 'camp') {
+      // The living regain the rating's share of what they lack
+      mend(sim, rules.campHeal);
+      stockBelts(sim, bearer, pack, mercs);
+    } else if (due.kind === 'town') {
+      visitTown(pack);
+      options.notes?.('town');
+      stockBelts(sim, bearer, pack, mercs);
+    } else {
+      playEvent(due);
+    }
+  };
 
   for (let phase = 0; phase < phases && end === 'won'; phase++) {
     // The story's last phase has no boss: its map ends on the way down, and the
     // tomb lies below it
     const inTomb = phase === TOMB_PHASE;
     const mapRng = streams.area(1, Stream.Map, phase);
-    const map = generateLayerMap(mapRng, phase === 0 ? 1 : 2, phase < TOWN_PHASES, phase, inTomb);
+    const map = generateLayerMap(mapRng, phase === 0 ? 1 : 2, phase, inTomb);
     for (const roll of MAP_ROLLS) {
-      roll(mapRng, map, { phase, rating: 1 });
+      roll(mapRng, map, { phase, rating });
     }
     const bossId = inTomb
       ? 'creditor'
       : rollBoss(streams.area(1, Stream.Map, BOSS_ROLL + phase), phase);
-    const areas = areasOf(phase, areasPerPhase);
-    const path = walkPath(map, areas, streams.area(1, Stream.Map, PATH_STREAM + phase));
-    // With `final` before the last phase, the last phase ends at the
-    // Creditor, not a pool boss.
-    const atTomb = levers.final === true && phase === phases - 1 && !inTomb;
-    const result: PhaseResult = {
+    const pathRng = streams.area(1, Stream.Map, PATH_STREAM + phase);
+    result = {
       phase,
       reachedBoss: false,
       beatBoss: false,
-      bossId: atTomb ? 'creditor' : bossId,
+      bossId,
       mercLevelAtBoss: null,
-      aliveAtBoss: null,
+      livesAtBoss: null,
       mercsLost: 0,
       bearerLow: bearer.hp / bearer.derived.maxHp,
       fightTime: 0,
+      goldIn: phase > 0 ? pack.gold : null,
+      wagesDue: phase > 0 ? mercs.reduce((n, m) => n + wageOf(m), 0) : null,
       objectives: [],
     };
     results.push(result);
     const soulsBefore = souls;
-    // The run's start gives each living merc a legendary.
+    // The run's start gives each merc a legendary.
     if (phase === 0) {
-      for (const m of living()) {
-        pickUpgrades(m, 'legendary', upgradeRng, mode);
-      }
+      offer('legendary');
     }
-    for (const [a, node] of path.entries()) {
-      const col = columnOf(a, areas, map.columns.length);
+    // The Event the party owes on leaving an area
+    let owed: Owed | undefined;
+    let prev: MapNode | null = null;
+    for (const [col, column] of map.columns.entries()) {
+      step++;
+      const a = col;
       const index = indexOf(phase, col);
       if (levers.rest === true) {
         mend(sim);
       }
-      if (node.kind === 'camp') {
-        // The living rest back to full health and mana. The dead stay dead.
-        mend(sim);
-        stockBelts(sim, bearer, pack, mercs);
-        continue;
-      }
-      if (node.kind === 'town') {
-        visitTown(pack);
-        options.notes?.('town');
-        stockBelts(sim, bearer, pack, mercs);
-        continue;
-      }
-      if (node.kind === 'event') {
-        continue;
-      }
-      const isBoss = node.kind === 'boss';
-      if (isBoss) {
-        result.reachedBoss = true;
-        const lv = living();
-        result.mercLevelAtBoss = lv.reduce((n, m) => n + m.level, 0) / Math.max(1, lv.length);
-        result.aliveAtBoss = lv.length / Math.max(1, mercs.length);
-      }
-      if (isBoss && atTomb) {
-        const entering = snapshot();
-        const f = playFinal(sim, streams, phases, souls, pack, mercs);
-        final = f.result;
-        result.fightTime += f.t;
-        options.trace?.(
-          `phase ${phase + 1} tomb: ${Math.round(f.result.time)} s, ${f.result.beat ? 'sealed' : 'risen'}, ${f.result.souls} souls, ${f.result.raised} raised`,
-        );
-        if (f.result.beat) {
-          result.beatBoss = true;
-          result.objectives.push({ objective: 'boss', cleared: 'played' });
-        } else {
-          end = f.capped ? 'boss-time' : 'party';
-          endAt = { phase: phase + 1, objective: 'boss' };
-          loss = lose(phase, a, index, 'boss', entering, f.capped, true);
-        }
+      // The Event after the area before this one holds the road choice
+      meet(owed);
+      const node = chooseRoad(column, prev, pathRng, takesLabyrinth());
+      prev = node;
+      owed = node.event && { kind: node.event, phase, index, row: node.row };
+      if (over()) {
+        end = bearer.alive ? 'party' : 'bearer';
+        endAt = { phase: phase + 1, objective: 'hunt' };
+        loss = lose(phase, a, index, 'hunt', snapshot(), false);
         break;
       }
-      // A Labyrinth needs the bearer through its traps and gates: counted
-      // as cleared without play. It holds no packs.
-      if (node.objective === 'maze') {
-        result.objectives.push({ objective: 'maze', cleared: 'skipped' });
-        levelUp(living());
-        for (const m of living()) {
-          pickUpgrades(m, 'elite', upgradeRng, mode);
-        }
-        continue;
+      const isBoss = node.kind === 'boss';
+      const isLabyrinth = node.kind === 'labyrinth';
+      if (isBoss) {
+        result.reachedBoss = true;
+        result.mercLevelAtBoss = meanLevel(mercs);
+        result.livesAtBoss = livesOf(mercs);
       }
       const plan: AreaPlan = {
         kind: node.kind,
-        ahead: isBoss ? ['down'] : ['combat'],
-        objective: node.objective,
+        ahead: isBoss || (inTomb && col === map.columns.length - 1) ? ['down'] : ['combat'],
+        objective: isLabyrinth ? 'labyrinth' : node.objective,
         biome: phase,
         mutators: node.mutators,
         boss: isBoss ? bossId : undefined,
         encounter: node.encounter,
         effects: node.effects,
+        rating,
       };
-      const area = index + 100 * node.row;
+      const area = index + AREA_ROW_STREAM * node.row;
       plan.miniBoss = pickMiniBoss(streams, plan, phase, area, met);
       if (levers.threat !== undefined && levers.threat !== 1) {
         plan.scale = threatScale(index, levers.threat);
@@ -990,61 +1578,24 @@ export function simulateRun(options: RunOptions): RunResult {
       const stage = generateStage(streams.area(1, Stream.Layout, area), index, plan);
       current = stage;
       areaIndex = index;
+      labyrinthGold = isLabyrinth ? new LabyrinthGold() : null;
       // What the party is as it enters, for the loss trace
       const entering = snapshot();
-      stockBelts(sim, bearer, pack, mercs);
-      carryParty(sim, stage);
-      restoreAll(sim);
-      const boss = enterStage(sim, stage);
-      // A Respite area spares the party's dead from being torn apart
-      sim.spared = node.reward === 'respite' && stage.objective !== undefined;
+      const boss = enter(stage);
       const objective = stage.objective ? new ObjectiveRun(stage.objective, stage) : null;
-      const cap = isBoss ? BOSS_CAP : AREA_CAP;
-      let t = 0;
-      let done = false;
-      for (; t < cap && !over(); t += TICK) {
-        if (boss) {
-          const d = bearer.distanceTo(boss) || 1;
-          const home = {
-            x: boss.x - ((boss.x - bearer.x) / d) * BOSS_DISTANCE,
-            z: boss.z - ((boss.z - bearer.z) / d) * BOSS_DISTANCE,
-          };
-          dodge(sim, bearer, home);
-          wakeBoss(sim, boss);
-        } else if (objective) {
-          steer(sim, stage, goalOf(sim, stage, objective.kind));
-        }
-        if (objective?.update(sim, TICK, null) === true) {
-          done = true;
-        }
-        const potion =
-          bearer.hp < bearer.derived.maxHp * DRINK_BELOW ? pack.healingPotion() : undefined;
-        if (potion && bearer.drink(potion)) {
-          pack.tidy();
-        }
-        footing.update(sim, TICK, [stage]);
-        sim.tick();
-        result.bearerLow = Math.min(
-          result.bearerLow,
-          Math.max(0, bearer.hp) / bearer.derived.maxHp,
-        );
-        if (boss ? !boss.alive : done) {
-          break;
-        }
-      }
+      const { t, done } = play(stage, objective, boss, isBoss ? BOSS_CAP : AREA_CAP);
       result.fightTime += t;
       current = null;
       // A failed Escort still levels the party when every monster the area rolled died
       const drained = areaDrained(stage);
       // Given up or cleared, the area pays no more kills
       closeArea(stage);
-      sim.spared = false;
       options.trace?.(
         traceLine(phase, a, node, t, boss ? !boss.alive : done, sim, [bearer, ...mercs]),
       );
       if (over()) {
         end = bearer.alive ? 'party' : 'bearer';
-        const what = isBoss ? 'boss' : (node.objective ?? 'hunt');
+        const what = isBoss ? 'boss' : (plan.objective ?? 'hunt');
         endAt = { phase: phase + 1, objective: what };
         loss = lose(phase, a, index, what, entering, false);
         break;
@@ -1058,73 +1609,79 @@ export function simulateRun(options: RunOptions): RunResult {
         }
         result.beatBoss = true;
         result.objectives.push({ objective: 'boss', cleared: 'played' });
-        levelUp(living());
-        // With `final`, every pool boss gives a legendary: the last phase
-        // has none, as the Creditor ends it.
-        const gives = levers.final === true || bossGives(index);
-        for (const m of gives ? living() : []) {
-          pickUpgrades(m, 'legendary', upgradeRng, mode);
+        levelUp();
+        if (bossGives(index)) {
+          offer('legendary');
         }
         continue;
       }
-      result.objectives.push({
-        objective: node.objective ?? 'hunt',
-        cleared: done ? 'played' : 'cap',
-      });
-      // A cleared area gives each living merc a level; a capped one does not. A
-      // failed Escort gives one only when the kills filled the area (fight.ts).
-      levelUp(done && (objective?.failed !== true || drained) ? living() : []);
+      const kind = isLabyrinth ? 'labyrinth' : (node.objective ?? 'hunt');
+      result.objectives.push({ objective: kind, cleared: done ? 'played' : 'cap' });
+      if (!done) {
+        capped.push({ phase: phase + 1, area: a + 1, objective: kind });
+      }
+      // A cleared area levels every merc and stands the fallen up; a capped one
+      // does not. A failed Escort levels them only when the kills filled the
+      // area (fight.ts).
+      if (done && (objective?.failed !== true || drained)) {
+        levelUp();
+      }
       if (done && objective?.failed !== true) {
-        // The road reward's Respite mends the party, and the chest holds
-        // potions and gold
-        payReward(sim, node.reward);
-        if (node.reward === 'respite') {
-          options.notes?.('respite');
-        }
         // The chest's potions and gold: a stack of 2 and a pile at the chest's
         // level 4 + index (src/game/game/pickups.ts, spoilsOf in rewards.ts),
-        // and the pile laid beside it at 6 + index, two in a Vault
-        // (layChest in rewards.ts). The Gold reward multiplies the chest's
-        // pile by GOLD_PILE, and an Elite area doubles it (ELITE_TIMES).
-        const times = node.kind === 'elite' ? ELITE_TIMES : 1;
+        // and the pile laid beside it at 6 + index, two in a Vault (layChest in
+        // rewards.ts). The Gold reward multiplies the chest's pile by
+        // GOLD_PILE. A Labyrinth pays more of the road gold for a clean run.
         const chestGold = rollGold(lootRng, 4 + index);
         if (node.reward === 'gold') {
-          chestGold.quantity *= GOLD_PILE * times;
+          chestGold.quantity *= GOLD_PILE;
         }
         const piles = node.objective === 'vault' ? 2 : 1;
         const beside = Array.from({ length: piles }, () => rollGold(lootRng, 6 + index));
+        for (const pile of beside) {
+          pile.quantity = Math.round(pile.quantity * (1 + (labyrinthGold?.share ?? 0)));
+        }
         for (const item of [rollPotion(lootRng, 4 + index, 2), chestGold, ...beside]) {
           pack.add(item);
         }
-      }
-      for (const m of living()) {
-        pickUpgrades(m, clearTier(node.kind, node.objective ?? 'hunt'), upgradeRng, mode);
+        if (node.reward === 'lives') {
+          giveLives(LIVES_CHEST);
+        }
+        offer(clearTier(node.kind));
       }
     }
-    // The story's last phase ends at the stair to the tomb
+    // The Camp before the tomb, and the way down to it
+    if (end === 'won') {
+      meet(owed);
+    }
     if (inTomb && end === 'won') {
+      step++;
       result.reachedBoss = true;
-      const lv = living();
-      result.mercLevelAtBoss = lv.reduce((n, m) => n + m.level, 0) / Math.max(1, lv.length);
-      result.aliveAtBoss = lv.length / Math.max(1, mercs.length);
-      if (levers.final === true) {
-        const entering = snapshot();
-        const f = playFinal(sim, streams, phases, souls, pack, mercs);
-        final = f.result;
-        result.fightTime += f.t;
-        options.trace?.(
-          `phase ${phase + 1} tomb: ${Math.round(f.result.time)} s, ${f.result.beat ? 'sealed' : 'risen'}, ${f.result.souls} souls, ${f.result.raised} raised`,
-        );
-        if (f.result.beat) {
-          result.beatBoss = true;
-          result.objectives.push({ objective: 'boss', cleared: 'played' });
-        } else {
-          end = f.capped ? 'boss-time' : 'party';
-          endAt = { phase: phase + 1, objective: 'boss' };
-          loss = lose(phase, areas, tombIndexOf(phases), 'boss', entering, f.capped, true);
-        }
-      } else {
+      result.mercLevelAtBoss = meanLevel(mercs);
+      result.livesAtBoss = livesOf(mercs);
+      const entering = snapshot();
+      trimPotions(pack, TOMB_KEEP);
+      const f = playFinal(sim, streams, phases, souls, pack, mercs);
+      final = f.result;
+      result.fightTime += f.t;
+      options.trace?.(
+        `phase ${phase + 1} tomb: ${Math.round(f.result.time)} s, ${f.result.beat ? 'sealed' : 'risen'}, ${f.result.souls} souls`,
+      );
+      if (f.result.beat) {
         result.beatBoss = true;
+        result.objectives.push({ objective: 'boss', cleared: 'played' });
+      } else {
+        end = f.capped ? 'boss-time' : 'party';
+        endAt = { phase: phase + 1, objective: 'boss' };
+        loss = lose(
+          phase,
+          map.columns.length,
+          tombIndexOf(phases),
+          'boss',
+          entering,
+          f.capped,
+          true,
+        );
       }
     }
     result.mercsLost = souls - soulsBefore;
@@ -1135,12 +1692,16 @@ export function simulateRun(options: RunOptions): RunResult {
   return {
     seed: options.seed,
     party,
+    rating,
     phases: results,
     won: end === 'won',
+    firstTry: end === 'won',
     end,
     endAt,
     final,
     loss,
+    replay: null,
+    capped,
   };
 }
 
@@ -1151,30 +1712,46 @@ export interface PhaseRow {
   entered: number;
   reached: number;
   beat: number;
-  // Over the runs that reached the boss: the living mercs' mean level and
-  // the share of the party alive
+  // Over the runs that reached the boss: the mercs' mean level and the lives
+  // they held between them
   meanMercLevel: number | null;
-  meanAliveAtBoss: number | null;
+  meanLives: number | null;
   // Means over the runs that entered the phase, null if none did
   meanMercsLost: number | null;
   meanBearerLow: number | null;
   meanFightTime: number | null;
+  // Gold in the pack as the phase's Waystation opened, and the wages it asked
+  meanGoldIn: number | null;
+  meanWagesDue: number | null;
 }
 
 /** A run set's report: a row per phase, and how each objective was cleared. */
 export interface Report {
   runs: number;
+  // Runs won, on the first try or under a variation
   won: number;
+  firstTryWon: number;
+  // Seeds lost on the first try, won by a variation, and lost under all of them
+  replayed: number;
+  savedByReplay: number;
+  unbeatable: number;
+  // The variations that won a replayed seed, by name
+  choices: Record<string, number>;
+  // The seeds lost under every variation, as `seed phase:area objective`
+  unbeatableAt: string[];
+  // Areas that hit the cap, as `seed phase:area objective`: sim faults
+  capped: string[];
+  // Labyrinth areas over the areas played, over every run
+  labyrinthShare: number;
   ends: Record<RunResult['end'], number>;
   rows: PhaseRow[];
   objectives: Record<string, Record<Cleared, number>>;
   // Lost runs by where they ended, as `phase:objective`
   losses: Record<string, number>;
-  // The Creditor fight, when the set had `final`
+  // The Creditor fight, over the runs that reached the tomb
   final: FinalRow | null;
-  // Areas a whole run walks, and the mean fight time of a run in seconds:
-  // over every run, and over the runs that reached the last boss
-  runAreas: number;
+  // The mean sim time of a run in seconds: over every run, and over the runs
+  // that reached the last boss
   meanRunTime: number;
   meanFullRunTime: number | null;
 }
@@ -1187,66 +1764,110 @@ export interface FinalRow {
   // Means over the runs that reached it, null if none did
   meanMercLevel: number | null;
   meanAlive: number | null;
+  meanLives: number | null;
   meanSouls: number | null;
-  meanRaised: number | null;
   meanTime: number | null;
 }
 
 const mean = (xs: number[]): number | null =>
   xs.length > 0 ? xs.reduce((n, x) => n + x, 0) / xs.length : null;
 
+// The values of a field over the phases that have it
+function present(here: readonly PhaseResult[], field: (p: PhaseResult) => number | null): number[] {
+  const out: number[] = [];
+  for (const p of here) {
+    const v = field(p);
+    if (v !== null) {
+      out.push(v);
+    }
+  }
+  return out;
+}
+
 /** Sums a set of runs into one report. */
-export function report(
-  runs: readonly RunResult[],
-  phases: number,
-  areasPerPhase: number = AREAS_PER_LAYER,
-  levers: Levers = {},
-): Report {
+export function report(runs: readonly RunResult[], phases: number): Report {
   const last = Math.min(phases, LAYERS.length) - 1;
   const rows: PhaseRow[] = [];
   const objectives: Report['objectives'] = {};
   const losses: Report['losses'] = {};
+  const choices: Report['choices'] = {};
   const ends: Report['ends'] = { won: 0, bearer: 0, party: 0, 'boss-time': 0 };
+  const capped: string[] = [];
+  const unbeatableAt: string[] = [];
+  let labyrinths = 0;
+  let areas = 0;
+  let firstTryWon = 0;
+  let replayed = 0;
+  let savedByReplay = 0;
   for (const r of runs) {
     ends[r.end]++;
+    if (r.firstTry) {
+      firstTryWon++;
+    }
+    if (r.replay) {
+      replayed++;
+      if (r.replay.won) {
+        savedByReplay++;
+        choices[r.replay.won] = (choices[r.replay.won] ?? 0) + 1;
+      } else {
+        unbeatableAt.push(`${r.seed} ${r.replay.phase}:${r.replay.area} ${r.replay.objective}`);
+      }
+    }
+    for (const c of r.capped) {
+      capped.push(`${r.seed} ${c.phase}:${c.area} ${c.objective}`);
+    }
     if (r.endAt) {
       const key = `${r.endAt.phase}:${r.endAt.objective}`;
       losses[key] = (losses[key] ?? 0) + 1;
     }
     for (const p of r.phases) {
       for (const o of p.objectives) {
+        areas++;
+        labyrinths += o.objective === 'labyrinth' ? 1 : 0;
         objectives[o.objective] ??= { played: 0, cap: 0, skipped: 0 };
         objectives[o.objective][o.cleared]++;
       }
     }
   }
-  for (let phase = 0; phase < Math.min(phases, LAYERS.length); phase++) {
-    const here = runs.flatMap((r) => r.phases.filter((p) => p.phase === phase));
+  for (let phase = 0; phase <= last; phase++) {
+    const here: PhaseResult[] = [];
+    for (const r of runs) {
+      for (const p of r.phases) {
+        if (p.phase === phase) {
+          here.push(p);
+        }
+      }
+    }
     const atBoss = here.filter((p) => p.reachedBoss);
     rows.push({
       phase: phase + 1,
       entered: here.length,
       reached: atBoss.length,
       beat: here.filter((p) => p.beatBoss).length,
-      meanMercLevel: mean(
-        atBoss.flatMap((p) => (p.mercLevelAtBoss === null ? [] : [p.mercLevelAtBoss])),
-      ),
-      meanAliveAtBoss: mean(atBoss.flatMap((p) => (p.aliveAtBoss === null ? [] : [p.aliveAtBoss]))),
+      meanMercLevel: mean(present(atBoss, (p) => p.mercLevelAtBoss)),
+      meanLives: mean(present(atBoss, (p) => p.livesAtBoss)),
       meanMercsLost: mean(here.map((p) => p.mercsLost)),
       meanBearerLow: mean(here.map((p) => p.bearerLow)),
       meanFightTime: mean(here.map((p) => p.fightTime)),
+      meanGoldIn: mean(present(here, (p) => p.goldIn)),
+      meanWagesDue: mean(present(here, (p) => p.wagesDue)),
     });
   }
-  const finals = runs.flatMap((r) => (r.final ? [r.final] : []));
+  const finals: FinalResult[] = [];
+  for (const r of runs) {
+    if (r.final) {
+      finals.push(r.final);
+    }
+  }
   const final: FinalRow | null =
-    levers.final === true
+    phases > TOMB_PHASE
       ? {
           reached: finals.length,
           beat: finals.filter((f) => f.beat).length,
           meanMercLevel: mean(finals.map((f) => f.mercLevel)),
           meanAlive: mean(finals.map((f) => f.alive)),
+          meanLives: mean(finals.map((f) => f.lives)),
           meanSouls: mean(finals.map((f) => f.souls)),
-          meanRaised: mean(finals.map((f) => f.raised)),
           meanTime: mean(finals.map((f) => f.time)),
         }
       : null;
@@ -1255,12 +1876,19 @@ export function report(
   return {
     runs: runs.length,
     won: ends.won,
+    firstTryWon,
+    replayed,
+    savedByReplay,
+    unbeatable: replayed - savedByReplay,
+    choices,
+    unbeatableAt,
+    capped,
+    labyrinthShare: areas > 0 ? labyrinths / areas : 0,
     ends,
     rows,
     objectives,
     losses,
     final,
-    runAreas: Math.min(phases, LAYERS.length) * areasPerPhase,
     meanRunTime: mean(runs.map(runTime)) ?? 0,
     meanFullRunTime: mean(full.map(runTime)),
   };
@@ -1279,25 +1907,30 @@ export function parseParty(text: string): JobKind[] {
   return party;
 }
 
+/** What a set of runs is asked to do, beyond its party, seed count and phases. */
+export interface SetOptions {
+  rating?: Rating;
+  pick?: PickMode;
+  levers?: Levers;
+  replay?: boolean;
+  trace?: (line: string) => void;
+  losses?: (block: string) => void;
+  hits?: RunOptions['hits'];
+}
+
 /** Runs a set of seeds and reports them. Seeds are `S1`, `S2` and on. */
 export function runSet(
   party: readonly JobKind[],
   seeds: number,
   phases: number,
-  areasPerPhase: number,
-  trace?: (line: string) => void,
-  pick: PickMode = 'random',
-  levers: Levers = {},
-  losses?: (block: string) => void,
+  extra: SetOptions = {},
 ): Report {
   const runs: RunResult[] = [];
   for (let s = 1; s <= seeds; s++) {
-    trace?.(`seed S${s}`);
-    runs.push(
-      simulateRun({ seed: `S${s}`, party, phases, areasPerPhase, trace, losses, pick, levers }),
-    );
+    extra.trace?.(`seed S${s}`);
+    runs.push(simulateRun({ seed: `S${s}`, party, phases, ...extra }));
   }
-  return report(runs, phases, areasPerPhase, levers);
+  return report(runs, phases);
 }
 
 const pct = (n: number | null, of: number): string =>
@@ -1307,19 +1940,21 @@ const fixed = (n: number | null, d = 1): string => (n === null ? '-' : n.toFixed
 /**
  * A report as a Markdown table, with its title. Shares of runs are of every
  * run in the set; the other columns are means over the runs in the phase.
+ * Every seed's result is its best: a lost seed counts as won when a variation
+ * won it. The phase 3 boss is the Creditor.
  */
 export function formatReport(title: string, r: Report): string {
   const lines = [
     `### ${title}`,
     '',
-    `${r.runs} runs, ${r.won} won. Ends: bearer died ${r.ends.bearer}, party died ${r.ends.party}, boss outlasted ${r.ends['boss-time']}.`,
+    `${r.runs} runs, ${r.won} won (${r.firstTryWon} on the first try, ${r.savedByReplay} by a replay under other choices). Ends: bearer died ${r.ends.bearer}, party died ${r.ends.party}, boss outlasted ${r.ends['boss-time']}.`,
     '',
-    '| Phase | Enter | Reach boss | Beat boss | Living merc level at boss | Mercs alive at boss | Mercs lost | Bearer low | Fight time (s) |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation | Wages due |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const row of r.rows) {
     lines.push(
-      `| ${row.phase} | ${pct(row.entered, r.runs)} | ${pct(row.reached, r.runs)} | ${pct(row.beat, r.runs)} | ${fixed(row.meanMercLevel)} | ${pct(row.meanAliveAtBoss, 1)} | ${fixed(row.meanMercsLost, 2)} | ${pct(row.meanBearerLow, 1)} | ${fixed(row.meanFightTime, 0)} |`,
+      `| ${row.phase} | ${pct(row.entered, r.runs)} | ${pct(row.reached, r.runs)} | ${pct(row.beat, r.runs)} | ${fixed(row.meanMercLevel)} | ${fixed(row.meanLives)} | ${fixed(row.meanMercsLost, 2)} | ${pct(row.meanBearerLow, 1)} | ${fixed(row.meanFightTime, 0)} | ${fixed(row.meanGoldIn, 0)} | ${fixed(row.meanWagesDue, 0)} |`,
     );
   }
   const cleared = Object.entries(r.objectives)
@@ -1328,18 +1963,25 @@ export function formatReport(title: string, r: Report): string {
   const lost = Object.entries(r.losses)
     .map(([at, n]) => `${at} ${n}`)
     .join(', ');
+  const won = Object.entries(r.choices)
+    .map(([name, n]) => `${name} ${n}`)
+    .join(', ');
   const f = r.final;
   if (f) {
     lines.push(
       '',
-      `Creditor: reached ${pct(f.reached, r.runs)}, beaten ${pct(f.beat, r.runs)} (${f.beat} of ${f.reached} that reached it). At the seal: living merc level ${fixed(f.meanMercLevel)}, mercs alive ${fixed(f.meanAlive)}, souls ${fixed(f.meanSouls)}, raised ${fixed(f.meanRaised)}, fight ${fixed(f.meanTime, 0)} s.`,
+      `Creditor: reached ${pct(f.reached, r.runs)}, beaten ${pct(f.beat, r.runs)} (${f.beat} of ${f.reached} that reached it). At the seal: merc level ${fixed(f.meanMercLevel)}, mercs up ${fixed(f.meanAlive)}, lives left ${fixed(f.meanLives)}, falls ${fixed(f.meanSouls)}, fight ${fixed(f.meanTime, 0)} s.`,
     );
   }
   lines.push(
     '',
-    `Run length: ${r.runAreas} areas. Fight time per run: ${fixed(r.meanRunTime / 60)} min over every run, ${r.meanFullRunTime === null ? '-' : `${fixed(r.meanFullRunTime / 60)} min`} over runs reaching the last boss.`,
+    `Replay: ${r.replayed} seeds lost on the first try; ${r.savedByReplay} won by a variation, ${r.unbeatable} unbeatable (every variation lost). Winning choices: ${won || 'none'}. A win by a variation can be combat luck: another choice only changes how the fights run. A seed lost under all 8 variations is the strong signal.`,
+    `Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Waystations or menus): ${fixed(r.meanRunTime / 60)} min over every run, ${r.meanFullRunTime === null ? '-' : `${fixed(r.meanFullRunTime / 60)} min`} over runs reaching the last boss. The target is 45 to 60 minutes of play.`,
+    `Unbeatable seeds (failed area, phase:area): ${r.unbeatableAt.length > 0 ? r.unbeatableAt.join(', ') : 'none'}.`,
+    `Labyrinth share: ${pct(r.labyrinthShare, 1)} of the areas played.`,
+    `Capped areas (sim faults, the party could not finish them within the cap): ${r.capped.length}${r.capped.length > 0 ? `: ${r.capped.join(', ')}` : ''}.`,
   );
   lines.push('', `Objectives played/at cap/skipped: ${cleared}`);
-  lines.push(`Lost at phase:area: ${lost || 'none'}`);
+  lines.push(`Lost at phase:objective: ${lost || 'none'}`);
   return lines.join('\n');
 }

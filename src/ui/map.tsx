@@ -3,6 +3,7 @@ import { Dynamic } from 'solid-js/web';
 import type Game from '../game/game';
 import {
   type Cell,
+  type EventKind,
   MUTATOR_NAME,
   type MapNode,
   type NodeKind,
@@ -22,21 +23,30 @@ interface Props {
 const NAME: Record<NodeKind, string> = {
   combat: 'Fight',
   elite: 'Elite',
-  camp: 'Camp',
-  event: 'Event',
-  town: 'Town',
+  labyrinth: 'Labyrinth',
   boss: 'Boss',
 };
 
-// Elites and the boss in red, Camps in gold, Events in violet, Towns in
-// teal, fights in grey.
+// An Event after an area, by its kind
+const EVENT_NAME: Record<EventKind, string> = {
+  event: 'Event',
+  camp: 'Camp',
+  town: 'Town',
+};
+
+// Elites and the boss in red, fights in grey.
 const KIND_COLOR: Record<NodeKind, string> = {
   combat: '#a3a3a3',
   elite: '#f87171',
+  labyrinth: '#fb923c',
+  boss: '#ef4444',
+};
+
+// Camps in gold, Events in violet, Towns in teal
+const EVENT_COLOR: Record<EventKind, string> = {
   camp: '#e8b04a',
   event: '#a78bfa',
   town: '#2dd4bf',
-  boss: '#ef4444',
 };
 
 // A fight by its objective, the rest by their kind
@@ -45,11 +55,8 @@ const iconOf = (node: MapNode): IconName => node.objective ?? node.kind;
 // What a fight pays, by a small icon beside it
 const REWARD_ICON: Record<Reward, IconName> = {
   gold: 'gold',
-  arms: 'armingSword',
-  cards: 'card',
-  materials: 'iron',
-  respite: 'heal',
-  mastery: 'mastery',
+  items: 'armingSword',
+  lives: 'life',
 };
 
 // An area's name on the map: a fight by its objective.
@@ -90,6 +97,8 @@ const HW = 58;
 const HH = 29;
 // How much of its cell a room fills, and the room kept round the plan
 const ROOM = 0.66;
+// A small room of an Event
+const EVENT_ROOM = 0.34;
 const PAD = 26;
 
 /**
@@ -143,7 +152,18 @@ export default function LayerMapPanel(props: Props): JSX.Element {
       (columns[state.at.column]?.[state.at.row]?.next.includes(row) ?? false)
     );
   };
-  // Every road, from the start's room or an area to the next
+  // Where an Event stands: halfway along the roads leaving its area, or one
+  // room east of the last column's areas, where the Camp before the tomb is
+  const eventAt = (node: MapNode, c: number): Cell => {
+    const rooms = node.next.map((j) => columns[c + 1][j].cell);
+    if (rooms.length === 0) {
+      return { x: node.cell.x + 0.5, y: node.cell.y };
+    }
+    const mx = rooms.reduce((sum, r) => sum + r.x, 0) / rooms.length;
+    const my = rooms.reduce((sum, r) => sum + r.y, 0) / rooms.length;
+    return { x: (node.cell.x + mx) / 2, y: (node.cell.y + my) / 2 };
+  };
+  // Every road, from the start's room or an area to the next, through its Event if it has one
   const roads = [
     ...columns[0].map((n, row) => ({
       a: start,
@@ -152,16 +172,36 @@ export default function LayerMapPanel(props: Props): JSX.Element {
       open: !state.at,
     })),
     ...columns.flatMap((column, c) =>
-      column.flatMap((n, r) =>
-        n.next.map((j) => ({
-          a: n.cell,
-          b: columns[c + 1][j].cell,
-          took: taken(c, r, j),
-          open: here(c, r),
-        })),
-      ),
+      column.flatMap((n, r) => {
+        const legs = n.next.map((j) => ({ j, b: columns[c + 1][j].cell }));
+        if (!n.event) {
+          return legs.map(({ j, b }) => ({
+            a: n.cell,
+            b,
+            took: taken(c, r, j),
+            open: here(c, r),
+          }));
+        }
+        const e = eventAt(n, c);
+        const through = n.next.some((j) => taken(c, r, j));
+        return [
+          { a: n.cell, b: e, took: through, open: here(c, r) },
+          ...legs.map(({ j, b }) => ({
+            a: e,
+            b,
+            took: taken(c, r, j),
+            open: here(c, r),
+          })),
+        ];
+      }),
     ),
   ];
+  // The Events, as small rooms of their own on those roads
+  const events = columns.flatMap((column, c) =>
+    column.flatMap((n, r) =>
+      n.event ? [{ kind: n.event, cell: eventAt(n, c), column: c, row: r }] : [],
+    ),
+  );
 
   return (
     <Panel
@@ -204,7 +244,7 @@ export default function LayerMapPanel(props: Props): JSX.Element {
                 const p = at(node.cell);
                 const boss = node.kind === 'boss';
                 const size = boss ? 24 : 18;
-                const label = `Area ${c() + 1}: ${nameOf(node)}${node.reward ? `, pays ${REWARD_NAME[node.reward].toLowerCase()}` : ''}${mutatorsOf(node) === '' ? '' : `, ${mutatorsOf(node)}`}`;
+                const label = `Area ${c() + 1}: ${nameOf(node)}${node.event ? `, then a ${EVENT_NAME[node.event]}` : ''}${node.reward ? `, pays ${REWARD_NAME[node.reward].toLowerCase()}` : ''}${mutatorsOf(node) === '' ? '' : `, ${mutatorsOf(node)}`}`;
                 return (
                   <g aria-label={label}>
                     <title>{label}</title>
@@ -248,6 +288,31 @@ export default function LayerMapPanel(props: Props): JSX.Element {
               }}
             </For>
           )}
+        </For>
+        <For each={events}>
+          {(event) => {
+            const p = at(event.cell);
+            const passed = crossed(event.column, event.row) && !here(event.column, event.row);
+            return (
+              <g aria-label={`Event: ${EVENT_NAME[event.kind]}`}>
+                <title>{`Event: ${EVENT_NAME[event.kind]}`}</title>
+                <polygon
+                  points={diamond(event.cell, EVENT_ROOM)}
+                  fill={passed ? '#2a2a2a' : '#0d0f14'}
+                  stroke={passed ? '#737373' : EVENT_COLOR[event.kind]}
+                  stroke-width={1.5}
+                />
+                <Dynamic
+                  component={ICONS[event.kind]}
+                  x={p.x - 7}
+                  y={p.y - 7}
+                  width={14}
+                  height={14}
+                  fill={passed ? '#737373' : EVENT_COLOR[event.kind]}
+                />
+              </g>
+            );
+          }}
         </For>
       </svg>
       <p class="mt-2 max-w-[640px] text-xs leading-relaxed text-neutral-500">

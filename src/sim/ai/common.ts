@@ -1,3 +1,5 @@
+import { canShoot } from '../line';
+import { Range } from '../types';
 import type Unit from '../unit';
 
 /** The unit of a list nearest to another, or null for an empty list. */
@@ -18,6 +20,11 @@ export function nearest(from: Unit, units: Unit[]): Unit | null {
 export function engage(u: Unit, target: Unit, dt: number): void {
   u.target = target;
   if (u.distanceTo(target) <= u.kit.reach) {
+    // A ranged attacker without a clear line moves to get one.
+    if (u.job.range === Range.Ranged && !canShoot(u, target)) {
+      u.travel(target.x, target.z, dt, 0.3);
+      return;
+    }
     u.face(target);
     u.startAttack(target);
   } else {

@@ -75,13 +75,6 @@ describe('an open field’s key points', () => {
     }
   });
 
-  it('gives an Ambush its groups’ spots and relief by the fire', () => {
-    const s = field(3, 'ambush');
-    const spawns = (s.spots ?? []).filter((p) => p.kind === 'spawn');
-    expect(spawns).toEqual((s.waves ?? []).map((w) => ({ kind: 'spawn', ...w.from })));
-    expect((s.spots ?? []).filter((p) => p.kind === 'relief')).toHaveLength(2);
-  });
-
   it('moves with its area as it is laid in the world', () => {
     const s = field(4, 'hunt');
     const first = { ...s.spots![0] };

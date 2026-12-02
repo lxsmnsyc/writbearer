@@ -2,6 +2,7 @@
 // field of an open fight.
 import RNG from '../../core/rng';
 import Nav, { type Spot } from '../../sim/nav';
+import { encounterById } from '../encounters';
 import type { EncounterId } from '../encounters/types';
 import type { Keep } from '../fields';
 import { adder } from './props';
@@ -55,22 +56,9 @@ export const TRAP_PERIOD: Record<HazardKind, number> = {
 // of each, and the room each keeps from roads, places and each other
 const FIELD_CHANCE = 0.45;
 
-// The stone encounters, the only ones that roll a trap field (doc 17,
-// "Trap field"). A new encounter rolls none until it is listed here.
-const STONE_ENCOUNTERS: ReadonlySet<EncounterId> = new Set<EncounterId>([
-  'cliffTerraces',
-  'chasmBridges',
-  'emberKilns',
-  'barracks',
-  'armory',
-  'throneHalls',
-  'royalCrypts',
-  'reliquary',
-]);
-
 /** Whether an encounter may hold a trap field. An area with no encounter holds none. */
 export function holdsTrapField(encounter: EncounterId | undefined): boolean {
-  return encounter !== undefined && STONE_ENCOUNTERS.has(encounter);
+  return encounter !== undefined && encounterById(encounter).stone === true;
 }
 const FIELD_SPREAD = 5.5;
 const FIELD_PLATES = [2, 3] as const;

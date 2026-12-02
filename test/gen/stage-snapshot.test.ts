@@ -11,7 +11,6 @@ import {
   generateStage,
   generateTomb,
   generateWaystation,
-  rollAffixes,
 } from '../../src/gen/stage';
 
 // Seeded stages must not change when the generator's code moves. Each case
@@ -105,7 +104,7 @@ describe('generated stages', () => {
     expect(out).toMatchSnapshot();
   });
 
-  it('boss hands and affixes are unchanged', () => {
+  it('boss hands are unchanged', () => {
     const out: Record<string, unknown> = {};
     for (const seed of SEEDS) {
       for (const spots of [0, 1, 3]) {
@@ -116,12 +115,6 @@ describe('generated stages', () => {
             bossHand(new RNG(seed), spots, index, false, false),
           ];
         }
-      }
-      for (const layer of [0, 1, 3]) {
-        out[`affixes/${seed}/${layer}`] = [
-          rollAffixes(new RNG(seed), layer, 2),
-          rollAffixes(new RNG(seed), layer, 5, true),
-        ];
       }
     }
     expect(hash(out)).toMatchSnapshot();

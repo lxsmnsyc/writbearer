@@ -103,14 +103,14 @@ From rAthena's Volcano, Deluge and Violent Gale.
 From Diablo 2.
 
 - A monster killed while Frozen shatters and leaves no corpse.
-- Without a corpse, enemy summoners cannot raise it, and enemy healers cannot resurrect it.
-- Mercs never shatter. The player cannot steer mercs out of danger, so losing a merc for good to a random Freeze would be too punishing.
+- Without a corpse, enemy summoners cannot raise it, and enemy healers cannot raise it.
+- Mercs never shatter. The player cannot steer mercs out of danger, so a random Freeze would be too punishing. A merc is never lost for good in any case.
 
 ## Corpses
 
-From rAthena, where a dead character stays on the ground until resurrected.
+From rAthena, where a dead character stays on the ground.
 
-- A dead merc's corpse stays where it fell until it is resurrected.
+- A fallen merc stays where it fell until it stands up. See [merc lives](17-phases.md#merc-lives).
 - Monster corpses stay until the stage ends. Enemy summoners and the Necromancer can use them.
 - Shattered monsters leave no corpse.
 

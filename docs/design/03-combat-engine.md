@@ -13,7 +13,7 @@ Combat runs on an event engine ported from the-fighting-game. Damage follows the
 ### Two kinds of events
 
 - `Check*` events ask a question. Listeners change a field on the event, and the caller reads the answer. Examples: `CheckHit`, `CheckSkillCost`, `CheckCastTime`, `CheckCastAllowed`, `CheckMonsterTarget`, `CheckBuildup`, `CheckStatusDuration`, `CheckItemRoll`, `CheckDropRate`.
-- `Unit*` events say something happened. Examples: `UnitDamage`, `UnitHeal`, `UnitSkillHit`, `UnitDies`, `UnitResurrected`.
+- `Unit*` events say something happened. Examples: `UnitDamage`, `UnitHeal`, `UnitSkillHit`, `UnitDies`, `UnitRevived`.
 
 The `Check*` list comes from wAthena's hooks (`skill_cost`, `cast_time`, `cast_allowed`, `monster_target`, `status_chance`, `status_duration`, `item_roll`, `drop_rate`).
 
@@ -245,8 +245,9 @@ Based on `battle_calc_damage` in rAthena, where status effects absorb hits.
 
 - Health goes down by the final value, rounded down, at least 0.
 - `NonLethal` stops at 1 health.
-- At 0 health, a unit dies. A merc leaves a corpse until it is resurrected. See [mercenaries](05-mercenaries.md#death-and-resurrection).
+- At 0 health, a unit dies. A merc falls and stands up again, after 10 seconds if it has a life, or when the area is cleared if it has none. See [merc lives](17-phases.md#merc-lives) and [mercenaries](05-mercenaries.md#lives-and-falling).
 - If the citizen dies, the run ends.
+- A ranged unit needs a clear line to shoot. With walls in the way, it walks to find one. Area spells that spot their target still fire through walls.
 
 ### Post
 

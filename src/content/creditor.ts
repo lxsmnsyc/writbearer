@@ -1,7 +1,5 @@
 import { type Skill, Targeting } from '../sim/skill';
 import { Morale, moraleOf } from '../sim/morale';
-import { Hunt } from '../sim/ai';
-import { canRaise } from '../sim/corpse';
 import type Sim from '../sim/sim';
 import { strike } from '../sim/sim';
 import { DREAD } from '../sim/statuses';
@@ -12,11 +10,19 @@ import { spawnMonster } from './roster';
 // The end of the run, from the lore: the seal breaks at the tomb, and the
 // bearer becomes the Creditor. The mercs fight it on their own.
 
-// Each soul fed to the Creditor over the run adds this share of its
-// health and damage.
-export const SOUL_SHARE = 6;
-// Health the raised dead come back with
-const RAISED_HEALTH = 0.6;
+// The most the souls add to the Creditor's health and damage, in percent,
+// and how much of the rest each soul leaves.
+export const SOUL_CAP = 60;
+export const SOUL_KEEP = 0.96;
+
+/**
+ * The percent the Creditor's health and damage grow by for `souls` souls:
+ * 60% x (1 - 0.96^souls). The first soul adds about 2.4%, 10 add 20%, and no
+ * run passes 60%.
+ */
+export function soulShare(souls: number): number {
+  return SOUL_CAP * (1 - SOUL_KEEP ** souls);
+}
 
 const COLLECT_RADIUS = 3;
 const COLLECT_RATIO = 160;
@@ -59,23 +65,21 @@ export const COLLECT: Skill = {
 /** Who stands where once the seal breaks. */
 export interface Reveal {
   creditor: Unit;
-  // Dead mercs the Creditor raised to its side
-  raised: Unit[];
   // Cowardly mercs whose nerve broke, gone from the fight
   fled: Unit[];
 }
 
 /**
  * The seal breaks. The bearer becomes the Creditor, with its fixed stats
- * and a share more for each soul the run fed it. Every merc that lies dead and was not torn apart rises on
- * its side; a Cowardly merc with low or broken morale runs. The living
+ * and a share more for the souls the run fed it. No fallen merc is raised; a
+ * Cowardly merc with low or broken morale runs. The living
  * fight on, with the orders and gear they were given; orders that guard the
  * bearer have nothing left to guard.
  */
 export function reveal(sim: Sim, bearer: Unit, souls: number): Reveal {
   const creditor = spawnMonster(sim, 'creditor', bearer.x, bearer.z);
   creditor.angle = bearer.angle;
-  const share = souls * SOUL_SHARE;
+  const share = soulShare(souls);
   creditor.setBonus('souls', [
     { stat: 'maxHp', percent: share },
     { stat: 'atkMin', percent: share },
@@ -97,13 +101,8 @@ export function reveal(sim: Sim, bearer: Unit, souls: number): Reveal {
   for (const m of fled) {
     sim.units.delete(m);
   }
-  const raised = mercs.filter((m) => canRaise(m));
-  for (const m of raised) {
-    m.revive(RAISED_HEALTH);
-    m.side = Side.Monster;
-    m.hunt = Hunt.Nearest;
-    m.aware = true;
-    m.heard = null;
-  }
-  return { creditor, raised, fled };
+  // A fallen merc is not raised and stays on the party's side. One with a
+  // life stands up after its wait as anywhere else; one with none stays down
+  // for the rest of the fight.
+  return { creditor, fled };
 }

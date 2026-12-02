@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { spawnMerc, spawnMonster } from '../../src/content/roster';
+import { spawnMerc, spawnMonster, spawnRefugee } from '../../src/content/roster';
 import RNG from '../../src/core/rng';
 import MutatorRun, { BURST, RISE_AFTER } from '../../src/game/mutators';
 import { generateLayerMap } from '../../src/gen/graph';
@@ -12,11 +12,10 @@ describe('mutators on the map', () => {
   it('are on every Elite, two from the last layer, and none on ordinary fights in the first', () => {
     for (const seed of SEEDS) {
       for (const depth of [0, 1, 3]) {
-        for (const node of generateLayerMap(new RNG(seed), 2, true, depth).columns.flat()) {
+        for (const node of generateLayerMap(new RNG(seed), 2, depth).columns.flat()) {
           const n = node.mutators?.length ?? 0;
           if (node.kind === 'elite') {
-            // A Labyrinth can roll only Darkness.
-            expect(n).toBe(depth >= 3 && node.objective !== 'maze' ? 2 : 1);
+            expect(n).toBe(depth >= 3 ? 2 : 1);
             expect(new Set(node.mutators).size).toBe(n);
           } else if (depth === 0 || !node.objective) {
             expect(n).toBe(0);
@@ -86,5 +85,22 @@ describe('a mutator', () => {
     expect(risen[0].torn).toBe(false);
     run.update(RISE_AFTER + 1);
     expect(sim.living(Side.Monster)).toHaveLength(0);
+  });
+
+  it('Restless dead: nothing rises from a merc’s or a refugee’s body', () => {
+    const sim = new Sim(1);
+    const run = new MutatorRun(sim);
+    run.set(['restless']);
+    const crawler = spawnMonster(sim, 'crawler', 0, 0);
+    const merc = spawnMerc(sim, 'vanguard', 5, 10, 0);
+    const refugee = spawnRefugee(sim, 5, -10, 0);
+    for (const body of [merc, refugee]) {
+      body.hp = 1;
+      crawler.hit(body, { kind: DamageKind.True, fixed: 1 });
+      expect(body.alive).toBe(false);
+      expect(body.torn).toBe(false);
+    }
+    run.update(RISE_AFTER + 1);
+    expect(sim.living(Side.Monster)).toEqual([crawler]);
   });
 });

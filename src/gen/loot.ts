@@ -328,8 +328,18 @@ export function potionStack(base: ItemBase, quantity: number): Item {
   return { ...plainItem(base), quantity };
 }
 
-/** What a monster of this rank and level drops, if anything. */
-export function rollDrops(rng: RNG, itemLevel: number, rank: Rank, bounty = 1, sim?: Sim): Item[] {
+/**
+ * What a monster of this rank drops, if anything. Its equipment takes
+ * `itemLevel`, and its gold and potions `purseLevel`.
+ */
+export function rollDrops(
+  rng: RNG,
+  itemLevel: number,
+  rank: Rank,
+  bounty = 1,
+  sim?: Sim,
+  purseLevel = itemLevel,
+): Item[] {
   const out: Item[] = [];
   if (rng.chance(DROP_CHANCE[rank])) {
     for (let i = 0; i < DROP_COUNT[rank]; i++) {
@@ -337,10 +347,10 @@ export function rollDrops(rng: RNG, itemLevel: number, rank: Rank, bounty = 1, s
     }
   }
   if (rng.chance(GOLD_CHANCE)) {
-    out.push(rollGold(rng, itemLevel, bounty));
+    out.push(rollGold(rng, purseLevel, bounty));
   }
   if (rng.chance(POTION_CHANCE)) {
-    out.push(rollPotion(rng, itemLevel));
+    out.push(rollPotion(rng, purseLevel));
   }
   return out;
 }

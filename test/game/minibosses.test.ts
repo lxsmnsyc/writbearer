@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { affixesOf } from '../../src/content/affixes';
 import { Floods, MINI_BOSSES, miniBossesOf, spawnMiniBoss } from '../../src/content/minibosses';
 import { spawnMonster } from '../../src/content/roster';
 import RNG from '../../src/core/rng';
@@ -21,12 +20,12 @@ const kill = (u: Unit): void => {
 
 describe('mini-bosses', () => {
   it('stand in every layer', () => {
-    for (const layer of [0, 1, 2, 3]) {
+    for (const layer of [0, 1, 2]) {
       expect(miniBossesOf(layer).length).toBeGreaterThan(0);
     }
   });
 
-  it('come named, stronger than an elite, with their affixes and escort', () => {
+  it('come named, stronger than an elite, with a skill and escort', () => {
     const sim = arena();
     const { boss, escort } = spawnMiniBoss(sim, MINI_BOSSES.bellRinger, 10, 10);
     const elite = spawnMonster(sim, 'penitent', 20, 20, { elite: true });
@@ -36,26 +35,7 @@ describe('mini-bosses', () => {
     // Doc 18: a mini-boss has 250% more health than its base, an elite 150%
     expect(boss.derived.maxHp).toBeGreaterThan(elite.derived.maxHp * 1.3);
     expect(escort).toHaveLength(3);
-    expect(affixesOf(sim).of(boss)).toEqual(['herald', 'might']);
-  });
-
-  it('The First Keeper’s Ward refills only while its Cantors live', () => {
-    const sim = arena();
-    const { boss, escort } = spawnMiniBoss(sim, MINI_BOSSES.firstKeeper, 10, 10);
-    const run = affixesOf(sim);
-    const most = run.wardOf(boss).most;
-    boss.hit(boss, {
-      kind: DamageKind.Magical,
-      fixed: Math.round(most / 2),
-      flags: DamageFlags.Redirected,
-    });
-    for (const c of escort.filter((u) => u.kind === 'cantor')) {
-      kill(c);
-    }
-    for (let t = 0; t < 6; t += 0.05) {
-      run.update(0.05);
-    }
-    expect(run.wardOf(boss).ward).toBeLessThan(most);
+    expect(boss.skills.map((k) => k.id)).toContain('toll');
   });
 
   it('The Last Herald calls the dead to its side, as a captain does', () => {

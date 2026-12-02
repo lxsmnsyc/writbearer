@@ -3,7 +3,7 @@ import type { EncounterId } from '../encounters/types';
 import type { MiniBossId } from '../../content/minibosses';
 import type { MonsterKind } from '../../content/roster';
 import type { Rect, Spot } from '../../sim/nav';
-import type { Mutator, NodeKind, Objective } from '../graph';
+import type { EventKind, Mutator, NodeKind, RunKind } from '../graph';
 import type { Plan } from '../fields';
 import type { BossCard } from './bosses';
 import type { Collapse } from './collapse';
@@ -27,7 +27,7 @@ export interface Ledge {
 
 /** What an area is, and where each of its exits leads, north first. */
 export interface AreaPlan {
-  kind: NodeKind | 'waystation' | 'tomb' | 'guild';
+  kind: NodeKind | EventKind | 'waystation' | 'tomb' | 'guild';
   ahead: Ahead[];
   // An Event's scenery, laid round where it happens
   scene?: readonly PropKind[];
@@ -35,7 +35,7 @@ export interface AreaPlan {
   biome?: number;
   // A fight's objective, and the objective and reward of each fight its
   // exits lead to
-  objective?: Objective;
+  objective?: RunKind;
   aheadFights?: readonly (Fight | undefined)[];
   // The edge each exit leaves by, in the order of `ahead`. East if absent.
   sides?: readonly ExitSide[];
@@ -102,7 +102,7 @@ export interface Stage {
   event?: Spot;
   // What the party must do before the exits open, and where the spoils
   // appear once it is done
-  objective?: Objective;
+  objective?: RunKind;
   reward?: Spot;
   // A Horde's waves, in the order they come
   waves?: Wave[];

@@ -1,7 +1,7 @@
 import type Unit from '../../sim/unit';
 import type { MonsterKind } from '../../content/roster';
 import type { Offer } from '../../content/recruits';
-import type { Objective } from '../../gen/graph';
+import type { RunKind } from '../../gen/graph';
 import type { BonusState } from '../bonus';
 import type { Rating } from '../rating';
 
@@ -73,8 +73,9 @@ export interface GameOptions {
   event?: string;
   // The difficulty rating, 0 to 8. 1 when absent.
   rating?: Rating;
-  // Gives the first fight this objective, for tests and playtesting
-  objective?: Objective;
+  // Gives the fights this objective, or 'labyrinth' to make them Labyrinth
+  // areas, for tests and playtesting
+  objective?: RunKind;
   // Shows the level director's key points on the ground, for tuning it
   director?: boolean;
 }

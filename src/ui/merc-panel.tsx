@@ -75,6 +75,9 @@ interface Props {
   onClose: () => void;
   // Opens the pack on this merc, to hand it gear
   onGear: () => void;
+  // Lives from a chest still to give, and the button that opens the screen to give them
+  spareLives: number;
+  onLives: () => void;
   // Called after a skill or stat point is spent
   onChange: () => void;
 }
@@ -114,6 +117,7 @@ export default function MercPanel(props: Props): JSX.Element {
   // A Veteran follows one more target priority.
   const maxPriorities = (): number =>
     MAX_PRIORITIES + (props.unit.traits.includes('veteran') ? 1 : 0);
+  const lives = (): number => (version() >= 0 ? props.unit.lives : 0);
   const level = (): number => (version() >= 0 ? props.unit.level : 0);
   // Morale and Discipline, and how many target priorities they let it follow
   const moraleName = (): string =>
@@ -200,6 +204,18 @@ export default function MercPanel(props: Props): JSX.Element {
           </p>
         </div>
         <div class="flex shrink-0 gap-1">
+          <Show when={props.spareLives > 0}>
+            <Button
+              tone="ghost"
+              size="sm"
+              onClick={() => {
+                props.onLives();
+              }}
+            >
+              <Icon name="life" class="size-4" />
+              {props.spareLives}
+            </Button>
+          </Show>
           <Button
             tone="ghost"
             size="sm"
@@ -260,6 +276,17 @@ export default function MercPanel(props: Props): JSX.Element {
         <span class="rounded-full bg-white/5 px-2 py-0.5 text-neutral-300 ring-1 ring-white/10">
           Morale {moraleName()}
         </span>
+        <Tip text="A fall spends one life, and the merc stands up after a short wait. With none, it stands up when the area is cleared.">
+          {(anchor) => (
+            <span
+              {...anchor}
+              class="flex items-center gap-1 rounded-full bg-white/5 px-2 py-0.5 text-neutral-300 ring-1 ring-white/10"
+            >
+              <Icon name="life" class="size-3" />
+              {lives()} {lives() === 1 ? 'life' : 'lives'}
+            </span>
+          )}
+        </Tip>
         <Tip text="Discipline sets how many target priorities it follows, and how fast it answers a shout.">
           {(anchor) => (
             <span

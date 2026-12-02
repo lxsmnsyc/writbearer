@@ -20,11 +20,11 @@ import { DEFAULT_TOGGLES, Priority } from '../../src/sim/ai';
 import { SimEvents } from '../../src/sim/events';
 import Sim from '../../src/sim/sim';
 import { DREAD } from '../../src/sim/statuses';
-import { DamageFlags, DamageKind, DamagePriority } from '../../src/sim/types';
+import { DamageFlags, DamagePriority } from '../../src/sim/types';
 
 describe('offers', () => {
-  it('start a run with five recruits by slot: a guard, a striker, a support, five jobs, a fighter', () => {
-    for (let i = 0; i < 200; i++) {
+  it('start a run with six recruits by slot: a guard, a striker, a support, six jobs, a fighter', () => {
+    for (let i = 0; i < 1000; i++) {
       const seed = `S${i}`;
       const offers = rollStartingOffers(new RunStreams(seed).get(1, Stream.Recruits), START_LEVEL);
       const kinds = offers.map((o) => o.kind);
@@ -97,12 +97,30 @@ describe('offers', () => {
     expect(greedy.wage).toBeGreaterThan(plain.wage);
   });
 
-  it('wait five at the Guild House, before the road into the first phase', () => {
+  it('wait six at the Guild House, before the road into the first phase', () => {
     const stage = generateGuild(new RNG(1), ['combat']);
     expect(stage.recruits).toHaveLength(STARTING_OFFERS);
     expect(stage.packs).toHaveLength(0);
     expect(stage.town).toBeDefined();
     expect(stage.exits).toHaveLength(1);
+  });
+
+  it('stand clear of each other and of the props at the Guild House', () => {
+    for (let i = 0; i < 50; i++) {
+      const stage = generateGuild(new RNG(i), ['combat']);
+      const spots = stage.recruits!;
+      const marks = stage.props;
+      const room: number[] = [];
+      for (const [a, spot] of spots.entries()) {
+        for (const other of spots.slice(a + 1)) {
+          room.push(Math.hypot(spot.x - other.x, spot.z - other.z) - 1.9);
+        }
+        for (const mark of marks) {
+          room.push(Math.hypot(spot.x - mark.x, spot.z - mark.z) - 1.2);
+        }
+      }
+      expect(Math.min(...room), `${i}`).toBeGreaterThan(0);
+    }
   });
 });
 
@@ -171,16 +189,6 @@ describe('the Cleric', () => {
     expect(bearer.hp).toBeGreaterThan(hp + 40);
   });
 
-  it('keeps the dead whole in a Respite area', () => {
-    const sim = new Sim(1);
-    sim.spared = true;
-    const ranger = spawnMerc(sim, 'ranger', 5, 0, 0);
-    const crawler = spawnMonster(sim, 'crawler', 20, 0);
-    crawler.hit(ranger, { kind: DamageKind.True, fixed: 10000 });
-    expect(ranger.alive).toBe(false);
-    expect(ranger.torn).toBe(false);
-  });
-
   it('smites the Undead harder', () => {
     const sim = new Sim(1);
     const cleric = spawnMerc(sim, 'cleric', 5, 0, 0);
@@ -194,5 +202,21 @@ describe('the Cleric', () => {
     cleric.startCast(SMITE, soldier);
     sim.run(SMITE.windup + 0.05);
     expect(ratios[0]).toBe(120 * 1.5);
+  });
+
+  it('stand inside the first frame, round the bearer start', () => {
+    // The frame is 384 by 216 pixels, centered on the bearer. A tile is 32 by
+    // 16, so a floor offset (dx, dz) lands at ((dx - dz) * 16, (dx + dz) * 8)
+    // pixels. A figure is up to 40 pixels tall and a label 45 pixels wide each side.
+    for (let i = 0; i < 20; i++) {
+      const stage = generateGuild(new RNG(i), ['combat']);
+      for (const spot of stage.recruits!) {
+        const dx = spot.x - stage.entrance.x;
+        const dz = spot.z - stage.entrance.z;
+        expect(Math.abs((dx - dz) * 16) + 45).toBeLessThanOrEqual(192);
+        expect((dx + dz) * 8 - 40).toBeGreaterThanOrEqual(-108);
+        expect((dx + dz) * 8).toBeLessThanOrEqual(108 - 12);
+      }
+    }
   });
 });

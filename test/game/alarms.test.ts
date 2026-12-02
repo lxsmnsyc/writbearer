@@ -3,10 +3,15 @@ import { MINI_BOSSES, spawnMiniBoss } from '../../src/content/minibosses';
 import { spawnMerc, spawnMonster } from '../../src/content/roster';
 import RNG from '../../src/core/rng';
 import Alarms from '../../src/game/alarms';
-import Bonus from '../../src/game/bonus';
-import ObjectiveRun from '../../src/game/objective';
-import { enterStage, spawnParty } from '../../src/game/stage';
-import { generateLayerMap } from '../../src/gen/graph';
+import { SWIFT_TIME } from '../../src/game/bonus';
+import { SAVE_VERSION, isSave } from '../../src/game/save';
+import {
+  CHALLENGES,
+  CHALLENGE_NAME,
+  OBJECTIVES,
+  OBJECTIVE_NAME,
+  generateLayerMap,
+} from '../../src/gen/graph';
 import { generateStage } from '../../src/gen/stage';
 import { DEFAULT_TOGGLES, Priority, copyToggles, think } from '../../src/sim/ai';
 import Sim from '../../src/sim/sim';
@@ -33,44 +38,26 @@ const kill = (u: Unit): void => {
   u.hit(u, { kind: DamageKind.True, fixed: u.derived.maxHp * 9, flags: DamageFlags.Redirected });
 };
 
-describe('a Silence', () => {
-  it('is rolled on the Rift Road only', () => {
-    const rolled = (depth: number): boolean =>
-      Array.from({ length: 40 }, (_, seed) => generateLayerMap(new RNG(seed + 1), 2, false, depth))
-        .flatMap((m) => m.columns.flat())
-        .some((n) => n.objective === 'silence');
-    expect([0, 1, 2, 3].map(rolled)).toEqual([false, true, false, false]);
-  });
-
-  it('stands horn posts across the field, and puts a Horn-Bearer in every pack but the Church’s', () => {
-    for (const kind of ['combat', 'elite'] as const) {
-      const s = generateStage(new RNG(3), 10, { kind, ahead: ['combat'], objective: 'silence' });
-      expect(s.posts).toHaveLength(kind === 'elite' ? 4 : 3);
-      expect(s.hornPack?.length).toBeGreaterThan(0);
-      expect(s.packs[0].kinds).not.toContain('hornBearer');
-      for (const p of s.packs.slice(1).filter((q) => !q.mini)) {
-        expect(p.kinds).toContain('hornBearer');
+describe('the Silence', () => {
+  it('is no objective: no map rolls it, no list holds it, and no challenge is Silent', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      for (const depth of [0, 1, 2]) {
+        for (const node of generateLayerMap(new RNG(seed), 2, depth).columns.flat()) {
+          expect(String(node.objective)).not.toBe('silence');
+          expect(String(node.challenge)).not.toBe('silent');
+        }
       }
     }
+    expect(OBJECTIVES.map(String)).not.toContain('silence');
+    expect(Object.keys(OBJECTIVE_NAME)).not.toContain('silence');
+    expect(Object.keys(CHALLENGES)).not.toContain('silence');
+    expect(Object.keys(CHALLENGE_NAME)).not.toContain('silent');
+    expect(Object.keys(SWIFT_TIME)).not.toContain('silence');
   });
 
-  it('is done once every post in the area is broken', () => {
-    const s = generateStage(new RNG(3), 10, {
-      kind: 'combat',
-      ahead: ['combat'],
-      objective: 'silence',
-    });
-    const sim = new Sim(1);
-    enterStage(sim, s);
-    spawnParty(sim, s, []);
-    const run = new ObjectiveRun('silence', s);
-    const posts = sim.living(Side.Monster).filter((u) => u.kind === 'hornPost');
-    expect(posts).toHaveLength(3);
-    expect(posts.every((p) => p.still)).toBe(true);
-    expect(run.update(sim, DT)).toBe(false);
-    expect(run.status(sim)).toContain('0 of 3');
-    posts.forEach(kill);
-    expect(run.update(sim, DT)).toBe(true);
+  it('leaves a save from before it went unloaded, since the maps changed', () => {
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(8);
+    expect(isSave({ version: 7 })).toBe(false);
   });
 });
 
@@ -85,7 +72,7 @@ describe('the Alarmed mutator', () => {
     expect(s.posts).toHaveLength(2);
     expect(s.packs.slice(1).every((p) => p.kinds.includes('hornBearer'))).toBe(true);
     for (let seed = 1; seed <= 40; seed++) {
-      for (const node of generateLayerMap(new RNG(seed), 2, false, 3).columns.flat()) {
+      for (const node of generateLayerMap(new RNG(seed), 2, 3).columns.flat()) {
         if (node.mutators?.includes('alarmed')) {
           expect(['hunt', 'escort', 'vault', 'collapse']).toContain(node.objective);
         }
@@ -186,15 +173,5 @@ describe('a Horn-Bearer', () => {
     }
     expect(p.target).toBeNull();
     expect(p.x).toBe(10);
-  });
-});
-
-describe('the Silent bonus', () => {
-  it('fails once a horn is blown', () => {
-    const sim = field();
-    const b = new Bonus('silent', 'silence', { x0: 0, z0: 0, x1: 40, z1: 40 });
-    expect(b.met(sim)).toBe(true);
-    b.blown();
-    expect(b.met(sim)).toBe(false);
   });
 });

@@ -1,5 +1,4 @@
 // A Horde's waves and the director's mobs.
-import type { Affix } from '../../content/affixes';
 import type { MiniBossId } from '../../content/minibosses';
 import { type MonsterKind, isBuilt } from '../../content/roster';
 import type RNG from '../../core/rng';
@@ -9,15 +8,7 @@ import type { EncounterId } from '../encounters';
 import { AREAS_PER_LAYER } from '../layers';
 import { leadsElite } from './budget';
 import { isCrowded } from './factions';
-import {
-  PACK_DISTANCE,
-  type Pack,
-  areaBudget,
-  factionPool,
-  packOf,
-  rollAffixes,
-  shoots,
-} from './packs';
+import { PACK_DISTANCE, type Pack, areaBudget, factionPool, packOf } from './packs';
 import { navFor } from './reach';
 import { threatOf } from './threat';
 import type { Stage } from './types';
@@ -46,8 +37,6 @@ export interface Wave {
   delay: number;
   // Index into `kinds` of an elite leading it, or -1
   elite: number;
-  // Its elite's affixes, the first shared by the wave
-  affixes?: Affix[];
   // A mini-boss leading it, with its escort, ahead of its kinds
   mini?: MiniBossId;
 }
@@ -120,7 +109,6 @@ export function buildWaves(
       from: edge(),
       delay: w === 0 ? FIRST_WAVE : WAVE_GAP,
       elite: led ? 0 : -1,
-      affixes: led ? rollAffixes(rng, stage.biome, kinds.length, shoots(kinds[0])) : undefined,
     });
   }
   return waves;
@@ -199,7 +187,7 @@ function swarmOf(
  * monster of the encounter with its small ones, so the area ends on its
  * hardest fight. A Hunt's first quarry is that large monster.
  */
-export function placeEliteLarge(stage: Stage, rng: RNG): Pack | undefined {
+export function placeEliteLarge(stage: Stage): Pack | undefined {
   if (!stage.encounter) {
     return undefined;
   }
@@ -225,7 +213,6 @@ export function placeEliteLarge(stage: Stage, rng: RNG): Pack | undefined {
     elite: 0,
     captain: 0,
     large: 0,
-    affixes: rollAffixes(rng, stage.biome, kinds.length, shoots(pair.large)),
   };
   if (stage.objective === 'hunt') {
     pack.marked = 0;

@@ -27,8 +27,7 @@ describe('the job registry', () => {
   });
 
   // A job on the upgrade tiers counts its legendaries; one not yet moved counts
-  // its old elite upgrades. Either way 12, 3 for each spell, except the Cleric,
-  // which holds 10 and 1 on Heal until cleric-legendaries restores them.
+  // its old elite upgrades. Either way 12, 3 for each spell.
   it('gives every job 4 spells, an innate and 12 upgrades, 3 for each spell', () => {
     for (const kind of JOB_KINDS) {
       const def = JOBS[kind];
@@ -38,13 +37,12 @@ describe('the job registry', () => {
       expect(def.innate.describe(), kind).not.toBe('');
       const tiered = def.upgrades.some((u) => u.tier !== undefined);
       const twelve = tiered ? def.upgrades.filter((u) => u.tier === 'legendary') : def.upgrades;
-      const cut = kind === 'cleric' ? 2 : 0;
-      expect(twelve, kind).toHaveLength(12 - cut);
+      expect(twelve, kind).toHaveLength(12);
       for (const spell of spells) {
         expect(
           twelve.filter((u) => u.spell === spell),
           `${kind} ${spell}`,
-        ).toHaveLength(kind === 'cleric' && spell === 'heal' ? 1 : 3);
+        ).toHaveLength(3);
       }
       expect(buildFor(kind)?.spells.map((s) => s.id)).toEqual(spells);
       // Its own icons are only for its own spells.

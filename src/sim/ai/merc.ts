@@ -3,9 +3,10 @@ import { SimEvents } from '../events';
 import { lightOf } from '../light';
 import { Shout, acting } from '../shout';
 import type Sim from '../sim';
-import { SkillMode } from '../skill';
-import { allowed, forbids } from '../targeting';
-import { Rank, Side } from '../types';
+import { SkillMode, Targeting } from '../skill';
+import { canShoot } from '../line';
+import { allowed, forbids, refusesRange } from '../targeting';
+import { Range, Rank, Side } from '../types';
 import type Unit from '../unit';
 import { MENDING, REFRESHING } from '../statuses';
 import { engage, flee, nearest } from './common';
@@ -104,6 +105,18 @@ function useSkill(sim: Sim, u: Unit, toggles: Toggles, target: Unit | null): boo
     if (aimed && forbids(u, aimed)) {
       continue;
     }
+    // A targeted spell needs a clear line to its hostile target, unless it lands on a spot.
+    if (
+      u.job.range === Range.Ranged &&
+      skill.targeting === Targeting.Enemy &&
+      !skill.spot &&
+      !skill.closes &&
+      aimed &&
+      aimed.side !== u.side &&
+      !canShoot(u, aimed)
+    ) {
+      continue;
+    }
     if (mode === SkillMode.Elites && !skill.elite(u, aimed, sim)) {
       continue;
     }
@@ -187,7 +200,7 @@ export function thinkMerc(sim: Sim, u: Unit, dt: number): void {
   const chaseCheck = { id: 'CheckChase', disabled: false, source: u, value: toggles.chase };
   sim.emit(SimEvents.CheckChase, chaseCheck);
   const chase = chaseCheck.value;
-  const enemies = allowed(u, sim.living(Side.Monster)).filter((e) => {
+  const candidates = sim.living(Side.Monster).filter((e) => {
     if (bearer && e.distanceTo(bearer) > chase) {
       return false;
     }
@@ -205,6 +218,7 @@ export function thinkMerc(sim: Sim, u: Unit, dt: number): void {
       (e.distanceTo(bearer) <= lightOf(u) && sim.sees(bearer, e))
     );
   });
+  const enemies = allowed(u, candidates);
   const target = pick(u, toggles, bearer, enemies);
   if (useSkill(sim, u, toggles, target)) {
     u.target = target;
@@ -215,6 +229,20 @@ export function thinkMerc(sim: Sim, u: Unit, dt: number): void {
     return;
   }
   u.target = null;
+  // A ranged merc whose enemies are refused by a rule that asks it to close in does so.
+  if (u.job.range === Range.Ranged && toggles.stance !== Stance.Hold) {
+    const open: Unit[] = [];
+    for (const e of candidates) {
+      if (!e.hidden && refusesRange(u, e)) {
+        open.push(e);
+      }
+    }
+    const refused = nearest(u, open);
+    if (refused) {
+      u.travel(refused.x, refused.z, dt, 0.3);
+      return;
+    }
+  }
   if (!bearer || toggles.stance === Stance.Hold) {
     return;
   }

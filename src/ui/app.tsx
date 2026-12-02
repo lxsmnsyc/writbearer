@@ -11,6 +11,7 @@ import Inventory from './inventory';
 import MercPanel from './merc-panel';
 import Station from './station';
 import UpgradeOffer from './upgrade-offer';
+import Lives from './lives';
 import ShoutBar, { type ShoutEntry } from './shouts';
 import LayerMapPanel from './map';
 import Town from './town';
@@ -29,6 +30,9 @@ interface PartyEntry {
   mana: number;
   maxMana: number;
   alive: boolean;
+  // Lives left, and seconds before a fallen merc stands up, or -1 if it waits for the clear
+  lives: number;
+  standIn: number;
   level: number;
   // Skill and stat points not yet spent
   points: number;
@@ -60,7 +64,7 @@ function runOptions(): GameOptions {
     town: params.has('town'),
     event: params.get('event') ?? undefined,
     rating: parseRating(params.get('rating')) ?? undefined,
-    objective: OBJECTIVES.find((o) => o === params.get('objective')),
+    objective: [...OBJECTIVES, 'labyrinth' as const].find((o) => o === params.get('objective')),
     director: params.has('director'),
   };
 }
@@ -156,6 +160,8 @@ export default function App(): JSX.Element {
           mana: unit.mana,
           maxMana: unit.derived.maxMana,
           alive: unit.alive,
+          lives: unit.lives,
+          standIn: unit.standIn,
           level: unit.level,
           points: unit.skillPoints + unit.shards + unit.statPoints,
           morale: moraleOf(unit),
@@ -293,6 +299,13 @@ export default function App(): JSX.Element {
               <span class="min-w-0 flex-1">
                 <span class="flex items-baseline justify-between gap-1 text-xs">
                   <span class="truncate font-semibold text-neutral-100">{entry().unit.name}</span>
+                  <span
+                    class="flex shrink-0 items-center gap-0.5 text-[10px] text-neutral-400"
+                    title="Lives left"
+                  >
+                    <Icon name="life" class="size-3" />
+                    {entry().lives}
+                  </span>
                   <span class="shrink-0 text-[10px] text-neutral-500">
                     {entry().unit.name === entry().unit.job.name ? '' : `${entry().unit.job.name} `}
                     Lv {entry().level}
@@ -311,7 +324,11 @@ export default function App(): JSX.Element {
                   color="var(--color-mana)"
                 />
                 <Show when={!entry().alive}>
-                  <span class="mt-0.5 block text-[10px] font-semibold text-red-400">Dead</span>
+                  <span class="mt-0.5 block text-[10px] font-semibold text-red-400">
+                    {entry().standIn >= 0
+                      ? `Down, up in ${Math.ceil(entry().standIn)}s`
+                      : 'Down until the area is cleared'}
+                  </span>
                 </Show>
                 <Show when={entry().alive && entry().morale <= Morale.Low}>
                   <span class="mt-0.5 block text-[10px] font-semibold text-red-400">
@@ -335,6 +352,11 @@ export default function App(): JSX.Element {
               }}
               onGear={() => {
                 g.openInventory(true, unit);
+              }}
+              spareLives={items() >= 0 ? g.spareLives : 0}
+              onLives={() => {
+                g.select(null);
+                g.openLives(true);
               }}
               onChange={() => {
                 g.changed();
@@ -402,6 +424,9 @@ export default function App(): JSX.Element {
       </Show>
       <Show when={game()} keyed>
         {(g) => <UpgradeOffer game={g} version={items()} />}
+      </Show>
+      <Show when={game()} keyed>
+        {(g) => <Lives game={g} version={items()} />}
       </Show>
       <Show when={title() && game()} keyed>
         {(g) => (

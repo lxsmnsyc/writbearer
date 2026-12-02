@@ -383,7 +383,8 @@ The phase 1 row keeps the numbers set for four level-9 mercs. The phase 2 row sc
 
 - **Templates:** each monster's template holds its stats for its phase. `hpPerLevel` and the level parts of `deriveStats` are not read for monsters. A build node may keep `level` at 1 and write the stats straight, or store them as finished numbers.
 - **Spawn:** `spawnMonster` in `src/content/spawn.ts` takes no level.
-- **Gone:** `monsterLevel(index)` in `src/gen/stage/packs.ts`. `areaBudget` takes the column in the phase. `src/game/game/smith.ts` needs an item level from the phase and column instead.
+- **Gone:** `monsterLevel(index)` in `src/gen/stage/packs.ts`. `areaBudget` takes the column in the phase.
+- **Item level (maintainer, 2026-12-02):** an item's level comes from its fight area's level: `itemLevel(index)` in `src/gen/layers.ts`, 2 plus the area's index in the run. Every item dropped or found in a chest in an area takes it, a boss's and a mini-boss's too. Gold and potions keep their own levels: a level more from a boss or a mini-boss, two more in a chest. Events give equipment at the same level, and the smith and the bench craft at it.
 
 ### What the player sees
 
@@ -426,7 +427,7 @@ The phase 1 row keeps the numbers set for four level-9 mercs. The phase 2 row sc
 The maintainer does not approve these. The fit nodes and the run sim tune them.
 
 - **Levels per area:** 2 for every fight area and boss.
-- **Stat bands:** every number in [stat bands](#stat-bands).
+- **Stat bands:** every number in [stat bands](#stat-bands). The Penitent slinger's attack is 22 to 26 (fit-story, 2026-12-01; it was 31 to 35, and in the first area a level 1 party's bearer fell to three slingers). Every other written stat is as first written.
 - **Boss rows:** both rows in [bosses](#bosses).
 - **The Creditor:** its stats and the souls curve (60% cap, 0.96 step).
 - **Area effects:** every number in [area effects](#area-effects), and the count per rating.
@@ -436,3 +437,5 @@ The maintainer does not approve these. The fit nodes and the run sim tune them.
 - **Elite stat boost:** the boost of today's elite.
 - **Draw order:** the extra Elite of rating 3 and the area effects draw after the encounter roll, so a seed keeps its map across ratings.
 - **Lives details:** stand-up time and the Lives chest size are in [phases](17-phases.md#first-guesses-tuned-by-fit-nodes).
+- **Fit result (fit-story, 2026-12-01):** with a guard that covers the bearer (a party with a Warden), every other first guess here held at rating 1: 16 of 16 seeds are beatable, 7 of them by replay. The ladder is in the node's `outcome.md`. A party with no Warden loses the bearer in most runs at any rating, which is the party's pick and not a number.
+- **Fit result (fit-parties, 2026-12-02):** a party with no Warden can win too. With the sim bearer stepping out of warnings the short way, Vanguard, Ranger, Cleric and Arcanist wins 16 of 16 seeds at rating 1, and the Warden party still wins 16 of 16 at ratings 0 to 2. No number here changed. Parties with one ranged merc or fewer lose 6 to 10 of 16, mostly to Penitent slingers. The node's `outcome.md` has the table.

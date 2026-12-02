@@ -234,6 +234,7 @@ export const SHADOWSTEP: Skill = {
   windup: 0.25,
   recovery: 0.3,
   targeting: Targeting.Enemy,
+  closes: true,
   aim: (u) => casterFor(u),
   wants: (_u, target) => target !== null,
   elite(_u, target) {
@@ -269,6 +270,7 @@ export const LUNGE: Skill = {
   windup: 0.3,
   recovery: 0.3,
   targeting: Targeting.Enemy,
+  closes: true,
   wants: (u, target) => target !== null && u.distanceTo(target) <= thrustRange(u),
   elite(_u, target) {
     return target !== null && isElite(target);

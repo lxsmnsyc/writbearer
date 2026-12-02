@@ -1,7 +1,7 @@
 ---
 id: pairs-p2a
 title: "Phase 2 pairs: Chasm Bridges, Siege Lines, Necropolis, Blight Seam"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 232000
 owns:
   - src/content/monsters/defs/p2a.ts
   - src/content/monsters/p2a/**

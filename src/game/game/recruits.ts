@@ -4,6 +4,7 @@ import { look } from '../../render/rig';
 import { JOBS } from '../../content/jobs';
 import type { Offer } from '../../content/recruits';
 import { spawnMerc } from '../../content/roster';
+import { startLives } from '../lives';
 import type GameState from './state';
 import { MEET_REACH, PARTY_SIZE, type Wanderer } from './state';
 
@@ -40,6 +41,7 @@ export function join(g: GameState, offer: Offer, x: number, z: number): void {
     name: offer.name,
     traits: offer.traits,
   });
+  merc.lives = startLives(g.sim);
   g.compendium.meet({
     name: merc.name,
     job: merc.job.name,

@@ -23,3 +23,7 @@ Unidentified Rare, Unique, Set and Cursed items, identify scrolls, the Appraiser
 
 - Source: `docs/design/06-items-inventory.md#identification, #cursed-items`
 - Items: `../../COVERAGE.md`, entries with target `ie-identify-curse`.
+
+## Maintainer decision (2026-12-02)
+
+The Temple is gone. The blacksmith in town removes a curse, for gold (`GOAL.md`, fifth round).

@@ -1,5 +1,4 @@
 import RNG from '../core/rng';
-import { giveAffixes } from '../content/affixes';
 import { spawnBoss } from '../content/bosses';
 import { MINI_BOSSES, spawnMiniBoss } from '../content/minibosses';
 import { spawnDisguisedAssassin, spawnMonster, spawnRefugee } from '../content/roster';
@@ -71,15 +70,6 @@ export function spawnStage(sim: Sim, stage: Stage): Unit | null {
       }
       units.push(u);
     });
-    const leader = units.at(pack.elite);
-    if (leader && pack.affixes) {
-      giveAffixes(
-        sim,
-        leader,
-        units.filter((u) => u !== leader),
-        pack.affixes,
-      );
-    }
   }
   // Horn posts stand where they were laid, doing nothing but standing.
   for (const p of stage.posts ?? []) {

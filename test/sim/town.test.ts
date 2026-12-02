@@ -17,6 +17,7 @@ import {
   sell,
 } from '../../src/game/town';
 import { generateLayerMap } from '../../src/gen/graph';
+import { placeEvents } from '../../src/gen/map-rolls/events';
 import { plainItem, rollItem } from '../../src/gen/loot';
 import { generateStage } from '../../src/gen/stage';
 import { EquipSlot, ItemType, Quality } from '../../src/sim/item';
@@ -173,15 +174,19 @@ describe('the Market', () => {
 });
 
 describe('Towns', () => {
-  it('stand once in a layer that has one, and nowhere else', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const towns = (town: boolean): number =>
-        generateLayerMap(new RNG(seed), 2, town)
-          .columns.flat()
-          .filter((n) => n.kind === 'town').length;
-      expect(towns(true)).toBe(1);
-      expect(towns(false)).toBe(0);
-    }
+  it('stand as Events in the first two phases, and never in the third', () => {
+    const towns = (phase: number): number => {
+      let count = 0;
+      for (let seed = 1; seed <= 60; seed++) {
+        const map = generateLayerMap(new RNG(seed), 2, phase, phase === 2);
+        placeEvents(new RNG(seed), map, phase);
+        count += map.columns.flat().filter((n) => n.event === 'town').length;
+      }
+      return count;
+    };
+    expect(towns(0)).toBeGreaterThan(0);
+    expect(towns(1)).toBeGreaterThan(0);
+    expect(towns(2)).toBe(0);
   });
 
   it('are safe, with a well and no tavern', () => {

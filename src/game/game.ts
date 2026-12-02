@@ -2,7 +2,7 @@ import type Unit from '../sim/unit';
 import { type EquipSlot, type Item, isCard, isPotion } from '../sim/item';
 import type { Shout } from '../sim/shout';
 import type { Recipe } from '../content/recipes';
-import type { LayerMap, Objective } from '../gen/graph';
+import type { LayerMap, RunKind } from '../gen/graph';
 import { beltToPack, equipFromPack, packToBelt, socketCard, unequipToPack } from './inventory';
 import type { Pack, Vault } from './inventory';
 import type { Due } from './wages';
@@ -23,6 +23,7 @@ import * as smith from './game/smith';
 import * as shouts from './game/shouts';
 import * as input from './game/input';
 import * as pickups from './game/pickups';
+import * as rewards from './game/rewards';
 import { MAX_FRAME, advance } from './game/tick';
 import render from './game/render';
 
@@ -211,7 +212,7 @@ export default class Game {
 
   /** What this area asks of the party, and how far along it is, for the HUD. */
   objectiveStatus(): {
-    kind: Objective;
+    kind: RunKind;
     title: string;
     detail: string;
     done: boolean;
@@ -320,6 +321,26 @@ export default class Game {
   /** Takes card `i` of the open offer. Returns why it failed, or null. */
   pickCard(i: number): string | null {
     return station.pickCard(this.s, i);
+  }
+
+  /** Lives from a Lives chest not yet given to a merc. */
+  get spareLives(): number {
+    return this.s.spareLives;
+  }
+
+  /** Whether the screen that gives lives is open. */
+  get livesOpen(): boolean {
+    return this.s.livesOpen;
+  }
+
+  /** Gives one spare life to merc `i` of `mercsOf`. Returns why it failed, or null. */
+  giveLife(i: number): string | null {
+    return rewards.giveLife(this.s, i);
+  }
+
+  /** Opens or closes the screen that gives lives. It opens only with lives to give. */
+  openLives(open: boolean): void {
+    rewards.setLivesOpen(this.s, open);
   }
 
   /** Closes the Waystation's post. Walking back to it opens it again. */

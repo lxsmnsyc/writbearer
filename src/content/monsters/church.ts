@@ -12,7 +12,7 @@ const CHURCH = {
   // bearer. Radiant, as the Church's keepers are.
   // Phase 1, small: the Pilgrim Road.
   penitentSlinger: fixedStats(
-    { hp: 116, attack: [31, 35], armor: 0, accuracy: 17, evasion: 12 },
+    { hp: 116, attack: [22, 26], armor: 0, accuracy: 17, evasion: 12 },
     {
       name: 'Penitent slinger',
       range: Range.Ranged,
@@ -99,7 +99,7 @@ const CHURCH = {
   // merc holds, the weapon first.
   // Phase 3, large: the Sunken Streets.
   confessor: fixedStats(
-    { hp: 1350, attack: [92, 92], armor: 70, accuracy: 36, evasion: 25 },
+    { hp: 1600, attack: [98, 98], armor: 74, accuracy: 38, evasion: 27 },
     {
       name: 'Confessor',
       range: Range.Melee,

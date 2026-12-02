@@ -15,10 +15,10 @@ import spendAll from '../support/build';
 import dodge from '../support/dodge';
 import type Unit from '../../src/sim/unit';
 
-// The party level each boss is set for (doc 18 "Bosses"): phase 1, 2, 1 and 3
-const LEVEL = [10, 16, 10, 22];
+// The party level each boss is set for (doc 18 "Bosses"): phase 1, 2 and 1
+const LEVEL = [9, 19, 9];
 // The boss each old layer stood for, which the phase pools no longer pick by position
-const BOSS = ['broodMother', 'gatekeeper', 'abbess', 'hollowedSaint'];
+const BOSS = ['broodMother', 'gatekeeper', 'abbess'];
 
 // A party at the level the boss is set for (plus `lead`), the bearer keeping
 // about five tiles from it. Returns whether the boss died first.
@@ -49,18 +49,18 @@ const SEEDS = [1, 2, 3, 4, 5, 6];
 describe('each layer', () => {
   // Index 31 is the tomb in a story run now; this covers the fallback for an old save.
   it('has the first built boss of its pool in its last area', () => {
-    const kinds = [0, 1, 2, 3].map((layer) => {
+    const kinds = [0, 1].map((layer) => {
       const index = layer * AREAS_PER_LAYER + AREAS_PER_LAYER - 1;
       const stage = generateStage(new RunStreams('ASHEN').area(1, Stream.Layout, index), index);
       const sim = new Sim(1);
       spawnParty(sim, stage, []);
       return enterStage(sim, stage)?.kind;
     });
-    expect(kinds).toEqual(['broodMother', 'gatekeeper', 'hollowedSaint', 'hollowedSaint']);
+    expect(kinds).toEqual(['broodMother', 'gatekeeper']);
   });
 
   it('boss is beaten by three mercs at its level, and not by two', () => {
-    for (const layer of [1, 2, 3]) {
+    for (const layer of [1, 2]) {
       const three = SEEDS.filter((s) => fight(s, layer, ['vanguard', 'ranger', 'cleric'])).length;
       const two = SEEDS.filter((s) => fight(s, layer, ['vanguard', 'ranger'])).length;
       expect(three, `layer ${layer}`).toBeGreaterThanOrEqual(5);
@@ -71,7 +71,7 @@ describe('each layer', () => {
   });
 
   it('boss is beaten as often by a Warden, a Duelist and an Arcanist, with no Cleric', () => {
-    for (const layer of [1, 2, 3]) {
+    for (const layer of [1, 2]) {
       // With no Cleric, the party needs 4 levels over the level the boss is set for
       const won = SEEDS.filter((s) => fight(s, layer, ['warden', 'duelist', 'arcanist'], 4)).length;
       expect(won, `layer ${layer}`).toBeGreaterThanOrEqual(5);
@@ -88,7 +88,7 @@ describe('each layer', () => {
     ];
     for (const party of parties) {
       let won = 0;
-      for (const layer of [1, 2, 3]) {
+      for (const layer of [1, 2]) {
         won += SEEDS.filter((s) => fight(s, layer, party)).length;
       }
       expect(won, party.join(', ')).toBeGreaterThanOrEqual(SEEDS.length * 1.5);
@@ -172,7 +172,7 @@ describe('the Hollowed Saint', () => {
   it('builds up Dread in mercs near her', () => {
     const sim = new Sim(1);
     spawnBearer(sim, 0, 0);
-    const boss = spawnBoss(sim, 3, 10, 10);
+    const boss = spawnBoss(sim, 1, 10, 10, 'hollowedSaint');
     boss.aware = true;
     // She stays put: no walking, and no lunging off to the bearer.
     boss.kit.moveSpeed = 0;
@@ -189,7 +189,7 @@ describe('the Hollowed Saint', () => {
   it('lunges to the bearer, past whoever stands between', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 0, 0);
-    const boss = spawnBoss(sim, 3, 8, 0);
+    const boss = spawnBoss(sim, 1, 8, 0, 'hollowedSaint');
     spawnMonster(sim, 'mite', 30, 30);
     boss.aware = true;
     expect(boss.startCast(LUNGE, null)).toBe(true);
@@ -203,7 +203,7 @@ describe('the Hollowed Saint', () => {
       event.hit = true;
     });
     const bearer = spawnBearer(sim, 0, 0);
-    const boss = spawnBoss(sim, 3, 8, 0);
+    const boss = spawnBoss(sim, 1, 8, 0, 'hollowedSaint');
     boss.aware = true;
     const hp = bearer.hp;
     boss.startCast(LUNGE, null);

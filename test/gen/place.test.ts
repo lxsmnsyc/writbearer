@@ -4,12 +4,11 @@ import { placeBeyond } from '../../src/gen/place';
 import { type ExitSide, type Stage, generateStage, rectOf } from '../../src/gen/stage';
 import { inRect } from '../../src/sim/nav';
 
-const build = (seed: number, sides: ExitSide[], objective?: 'maze'): Stage =>
+const build = (seed: number, sides: ExitSide[], labyrinth = false): Stage =>
   generateStage(new RNG(seed), 3, {
-    kind: 'combat',
+    kind: labyrinth ? 'labyrinth' : 'combat',
     ahead: sides.map(() => 'combat'),
     sides,
-    objective,
   });
 
 describe('joining areas', () => {
@@ -30,7 +29,7 @@ describe('joining areas', () => {
     it(`lays the next area beyond a ${side} exit, edge to edge`, () => {
       const here = build(2, [side]);
       const way = here.exits[0];
-      const next = placeBeyond(build(3, ['east'], 'maze'), way);
+      const next = placeBeyond(build(3, ['east'], true), way);
       const a = rectOf(here);
       const b = rectOf(next);
       // They meet along one edge and do not overlap.

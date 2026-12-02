@@ -24,6 +24,8 @@ export interface CheckTargetEvent extends BaseEvent {
   source: Unit;
   target: Unit;
   allowed: boolean;
+  // Set with a refusal that a ranged merc may fix by closing in, such as smoke
+  approach?: boolean;
 }
 
 export interface UnitMissEvent extends BaseEvent {

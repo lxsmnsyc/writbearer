@@ -14,7 +14,6 @@ The citizen never deals damage. The player controls the citizen directly.
   - Fall back: every merc retreats toward the citizen.
   - Hold: every merc holds its position.
 - Mark: points at an enemy. Mercs with the "Marked by the citizen" toggle attack it.
-- Use a resurrection item on a dead merc's corpse while standing next to it.
 - Hide in tall grass or shadows. Most monsters lose track of the citizen.
 - Sprint for a short time.
 
@@ -37,7 +36,6 @@ The citizen never deals damage. The player controls the citizen directly.
 - Flare: reveals an area and hidden enemies.
 - Caltrops: slow monsters that walk over them.
 - Bandage: heals a merc outside combat.
-- Resurrection item: brings a dead merc back with low health. Based on rAthena's Yggdrasil Leaf.
 - Lantern: needed in night phases. Some monsters are drawn to it.
 
 ### Backgrounds
@@ -61,21 +59,20 @@ The citizen carries something to the capital: a letter, a relic or a seal. Facti
 
 | NPC | Role |
 |---|---|
-| Wandering merc | Can be recruited in the field. Random traits. Sometimes cheaper. |
-| Deserter | Very cheap merc with a bad trait. May bring a bounty. |
+| Deserter | A story Event. The party buys his kit or hands him to the Guild for a bounty. He hires on with no one. |
 | Rival escort party | Uses the same path. Cooperate, trade or fight. |
 | Refugees | Extra NPCs to escort. A reward if they survive. A morale loss if they die. |
 | Quartermaster | Sells consumables. Buys junk. |
 | Blacksmith | Refines items. Adds sockets for a price. |
-| Priest | Removes curses. Treats injuries. Resurrects dead mercs for gold. |
+| Priest | Removes curses. Treats injuries. Raises no merc. Open question: the Temple is gone, so no doc says where the Priest stands. |
 | Appraiser | Identifies items. |
 | Card collector | Removes cards from sockets for a price. |
-| Cartographer | Reveals more layers of the map. |
+| Cartographer | Reveals more of the map. |
 | Fortune teller | Shows the next boss or the next phase's modifiers. |
-| Smuggler | Sells illegal items. Opens a shortcut node. |
+| Smuggler | Sells illegal items. |
 | Toll gate | Pay or fight. |
 | Guild recruiter | Renews contracts. Buys out contracts. |
-| The Stranger | Appears across runs. Carries the lore of endless mode. |
+| The Stranger | Appears across runs. Carries the lore of the story. |
 | Disguised assassin | An event where a refugee turns on the party. |
 
 ## Enemies
@@ -110,7 +107,7 @@ Enemies are designed to make the player change toggles and gear.
 | The Gatekeeper | The Old King's guard | Boss | The Rift Road's boss, the Old King's captain. Very heavy armor. A wide cleave and a charge at the bearer, both shown on the ground first. At half health his horn calls three Hollow soldiers and he slams the ground around him. See [stages](11-stages.md#in-the-game-so-far). | Neutral |
 | The Abbess | The Church | Boss, healer, summoner | The Undercroft's boss. Keeps back. Calls two Penitents at a time, up to four. Her long Litany, 2.6 seconds of windup, makes every Penitent within 5 tiles take no harm for 6 seconds. Not herself: the party can go past them to her. A stun or a Shield Bash breaks it off. | Radiant |
 | The Hollowed Saint | The Church, gone mad | Boss, assassin | The Sunken Crown's boss. Dread builds up each second in every merc within 3 tiles of her, 4.5 once she is wounded to half. Every 9 seconds she lunges from the dark to the bearer's side. | Occult |
-| Brood Mother | Blight | Boss, summoner | The Marches' boss. Slow. Lays 3 mites every 9 seconds, up to 8 of hers alive. At half health she frenzies: she and her brood go for the bearer, and she lays 5 at a time. Her brood dies with her. | Venom |
+| Brood Mother | Blight | Boss, summoner | The phase 1 boss. Slow. Lays 3 mites every 9 seconds, up to 8 of hers alive. At half health she frenzies: she and her brood go for the bearer, and she lays 5 at a time. Her brood dies with her. | Venom |
 
 - **Noticing:** a monster notices the lantern-bearer within its notice range, and an unlit merc within three quarters of it: Mites and Husks 4 tiles, Crawlers, Hollow soldiers and Cantors 5, Penitents 6, the Hollowed 7. The bearer sees 7, so most packs are seen before they wake. A monster that notices wakes every monster within 3 tiles.
 - **Dread** (Occult, resisted by WIL): the merc drops its Ward and runs from the source for 2.5 seconds. The bearer never gets it, since the Writ drives it on.

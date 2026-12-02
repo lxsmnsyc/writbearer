@@ -18,7 +18,7 @@ Where an area stands in the run, read one way everywhere, now that monster level
 ```ts
 // src/gen/layers.ts
 export const PHASES: readonly Phase[]; // 3, doc 17 order
-export interface Phase { name: string; ground: Ground; affixes: number } // name is the HUD's region text; affixes stays until affixes-to-effects removes it
+export interface Phase { name: string; ground: Ground } // name is the HUD's region text
 export const AREAS_PER_LAYER = 5; // 4 fight columns, then the boss's column (phases 1 and 2) or the tomb (phase 3)
 export const phaseOf: (index: number) => number; // 0 to 2
 export const columnOf: (index: number) => number; // 1 to 5 within the phase
@@ -48,3 +48,4 @@ None needed: the helpers are pure.
 
 - v1: initial.
 - v2 (2026-12-01, phases-core-3): 3 phases of 5 areas, `TOMB_PHASE` 2, `typicalLevel` 9, 19 and 29 at the phase 1 boss, the phase 2 boss and the tomb. `repeatOf` and `endlessScale` are gone (`no-endless`).
+- v2.1 (2026-12-01, affixes-to-effects): `Phase.affixes` is removed. Monsters roll no modifier.

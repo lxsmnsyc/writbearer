@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AREA_EFFECT_NAME, LARGE_ONLY_EFFECTS } from '../../src/content/area-effects';
-import { EffectDeck } from '../../src/gen/map-rolls/effects';
+import rollAreaEffects, { EffectDeck } from '../../src/gen/map-rolls/effects';
 import { ALL_EFFECTS, BOSS_EFFECTS } from '../../src/content/area-effects/pools';
 import { effectsOf } from '../../src/content/area-effects/run';
 import { type MonsterKind, spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
@@ -33,15 +33,14 @@ const LARGE: MonsterKind = 'hollowShieldbearer';
 // Rolls a phase's map the way the run does, without the boss roll
 function rolled(seed: number, rating: number, depth = 0, tomb = false): MapNode[][] {
   const rng = new RNG(seed);
-  const map = generateLayerMap(rng, 2, false, depth, tomb);
+  const map = generateLayerMap(rng, 2, depth, tomb);
   for (const roll of MAP_ROLLS) {
     roll(rng, map, { phase: depth, rating });
   }
   return map.columns;
 }
 
-const isFight = (n: MapNode): boolean =>
-  n.kind === 'combat' && n.objective !== 'maze' && n.objective !== 'ambush';
+const isFight = (n: MapNode): boolean => n.kind === 'combat';
 
 describe('rolling area effects', () => {
   it('gives every Fight area 2 different effects at rating 4', () => {
@@ -85,17 +84,18 @@ describe('rolling area effects', () => {
   });
 
   it('gives an Elite area 1 more than a Fight area from rating 2', () => {
-    for (const [rating, fight] of [
-      [2, 1],
-      [3, 1],
-      [4, 2],
-      [6, 3],
-      [8, 4],
+    // The third column is the 1 more that rating 6 and up add for an Elite area (rating-gen)
+    for (const [rating, fight, extra] of [
+      [2, 1, 0],
+      [3, 1, 0],
+      [4, 2, 0],
+      [6, 3, 1],
+      [8, 4, 1],
     ]) {
       for (const seed of SEEDS) {
         for (const node of rolled(seed, rating).flat()) {
-          if (node.kind === 'elite' && node.objective !== 'maze') {
-            expect(node.effects).toHaveLength(fight + 1);
+          if (node.kind === 'elite') {
+            expect(node.effects).toHaveLength(fight + 1 + extra);
           }
           if (isFight(node)) {
             expect(node.effects).toHaveLength(fight);
@@ -108,14 +108,15 @@ describe('rolling area effects', () => {
   it('rolls nothing and draws nothing at ratings 0 and 1, and moves no room at any rating', () => {
     for (const seed of SEEDS) {
       const bare = new RNG(seed);
-      const map = generateLayerMap(bare, 2, false, 0, false);
-      for (const roll of MAP_ROLLS.slice(0, -1)) {
+      const map = generateLayerMap(bare, 2, 0, false);
+      // Every roll but the effects: they draw nothing at these ratings
+      for (const roll of MAP_ROLLS.filter((each) => each !== rollAreaEffects)) {
         roll(bare, map, { phase: 0, rating: 1 });
       }
       const after = bare.random();
       for (const rating of [0, 1]) {
         const rng = new RNG(seed);
-        const columns = generateLayerMap(rng, 2, false, 0, false);
+        const columns = generateLayerMap(rng, 2, 0, false);
         for (const roll of MAP_ROLLS) {
           roll(rng, columns, { phase: 0, rating });
         }
@@ -123,7 +124,11 @@ describe('rolling area effects', () => {
         expect(columns.columns.flat().every((n) => n.effects === undefined)).toBe(true);
       }
       const strip = (columns: MapNode[][]): string =>
-        JSON.stringify(columns.flat().map((n) => ({ ...n, effects: undefined })));
+        JSON.stringify(
+          columns
+            .flat()
+            .map((n) => ({ ...n, effects: undefined, kind: undefined, mutators: undefined })),
+        );
       expect(strip(rolled(seed, 4))).toBe(strip(map.columns));
       expect(strip(rolled(seed, 8))).toBe(strip(map.columns));
     }
@@ -134,7 +139,7 @@ describe('rolling area effects', () => {
       const dealt: string[] = [];
       // Mutators strand cards on purpose, so the rule is read on a map without them
       const rng = new RNG(seed);
-      const map = generateLayerMap(rng, 2, false, 0, false);
+      const map = generateLayerMap(rng, 2, 0, false);
       for (const node of map.columns.flat()) {
         node.mutators = undefined;
       }
@@ -166,16 +171,16 @@ describe('rolling area effects', () => {
 
   it('keeps the rooms of a seed as they were before effects existed', () => {
     const snapshot: Record<string, string> = {
-      '1:0': '73bca8c0',
-      '1:2': '17591f7a',
-      '7:0': 'ed937b1c',
-      '7:2': '1de0e001',
-      '42:0': '9ce429d8',
-      '42:2': 'eafc0fd7',
-      '99:0': '3a4ff3d0',
-      '99:2': '6aec352b',
-      '1234:0': '976b2219',
-      '1234:2': '3120b137',
+      '1:0': '23a26d84',
+      '1:2': 'be936d6d',
+      '7:0': '71eee523',
+      '7:2': 'd28f655c',
+      '42:0': 'c985dc62',
+      '42:2': 'e0c05a44',
+      '99:0': '3ddb0fc2',
+      '99:2': '17754b3e',
+      '1234:0': '3feade90',
+      '1234:2': '64ccce95',
     };
     for (const [key, want] of Object.entries(snapshot)) {
       const [seed, depth] = key.split(':').map(Number);
@@ -205,7 +210,7 @@ describe('rolling area effects', () => {
     expect(() => deck.deal(21, {}, false)).toThrow();
   });
 
-  it('gives a boss 1 effect from its pool at rating 7, and a Labyrinth, an Event and the tomb none', () => {
+  it('gives a boss 1 effect from its pool at rating 7, and a Labyrinth and the tomb none', () => {
     for (const seed of SEEDS) {
       const columns = rolled(seed, 7);
       const boss = columns.at(-1)![0];
@@ -213,17 +218,11 @@ describe('rolling area effects', () => {
       expect(boss.effects).toHaveLength(1);
       expect([...BOSS_EFFECTS]).toContain(boss.effects![0]);
       for (const node of columns.flat()) {
-        if (node.kind === 'event' || node.objective === 'maze') {
+        if (node.kind === 'labyrinth') {
           expect(node.effects).toBeUndefined();
         }
       }
       expect(rolled(seed, 6).at(-1)![0].effects).toBeUndefined();
-      // The last phase's map ends on a Camp, not a boss
-      for (const node of rolled(seed, 7, 3, true).flat()) {
-        if (node.kind === 'camp') {
-          expect(node.effects).toBeUndefined();
-        }
-      }
     }
   });
 

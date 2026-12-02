@@ -1,4 +1,4 @@
-import { SimEvents } from './events';
+import { type CheckTargetEvent, SimEvents } from './events';
 import type Unit from './unit';
 
 // Whether the target is a living foe of the source: the built-in rule.
@@ -10,6 +10,19 @@ function ask(source: Unit, target: Unit): boolean {
   const check = { id: 'CheckTarget', disabled: false, source, target, allowed: true };
   source.sim.emit(SimEvents.CheckTarget, check);
   return check.allowed;
+}
+
+/** Whether a listener refuses `target` in a way `source` fixes by closing in. */
+export function refusesRange(source: Unit, target: Unit): boolean {
+  const check: CheckTargetEvent = {
+    id: 'CheckTarget',
+    disabled: false,
+    source,
+    target,
+    allowed: true,
+  };
+  source.sim.emit(SimEvents.CheckTarget, check);
+  return !check.allowed && check.approach === true;
 }
 
 /**

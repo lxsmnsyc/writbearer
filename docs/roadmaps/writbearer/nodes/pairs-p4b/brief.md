@@ -1,7 +1,7 @@
 ---
 id: pairs-p4b
 title: "Phase 3 palace pairs: Royal Kennels, Armory, Reliquary"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 215000
 owns:
   - src/content/monsters/defs/p4b.ts
   - src/content/monsters/p4b/**

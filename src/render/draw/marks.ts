@@ -18,6 +18,7 @@ const SPOT_COLOR: Record<KeyPoint['kind'], string> = {
 // Each zone's color on the ground, by its element
 const ZONE_COLOR: Partial<Record<Element, string>> = {
   [Element.Radiant]: C.flame,
+  [Element.Fire]: C.flame,
   [Element.Storm]: C.storm,
   [Element.Earth]: C.earth,
   [Element.Neutral]: C.bone,

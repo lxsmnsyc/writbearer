@@ -57,44 +57,43 @@ export type PendingKind =
 /** A monster of a pair: built, or not yet. */
 export type PairMonster = MonsterKind | PendingKind;
 
-/** The 32 encounters, in doc 17's order. */
+/** The 32 encounters, in the order of the pools. */
 export type EncounterId =
   // Phase 1
   | 'burnedVillage'
   | 'blightedWood'
   | 'drownedFen'
   | 'pilgrimRoad'
-  | 'rim'
   | 'carrionField'
   | 'titheBarn'
   | 'millWeir'
+  | 'rim'
   // Phase 2
   | 'cliffTerraces'
   | 'chasmBridges'
-  | 'siegeLines'
   | 'necropolis'
-  | 'blightSeam'
   | 'emberKilns'
+  | 'siegeLines'
   | 'signalTowers'
   | 'plaguePits'
+  | 'blightSeam'
   // Phase 3
   | 'floodedCellars'
   | 'cloister'
   | 'sunkenStreets'
-  | 'barracks'
-  | 'hollowedWarrens'
   | 'cistern'
   | 'scriptorium'
+  | 'barracks'
   | 'hollowedMarket'
-  // Phase 4
+  | 'royalKennels'
+  | 'hollowedWarrens'
   | 'palacePlazas'
   | 'throneHalls'
-  | 'cathedral'
   | 'darkGardens'
-  | 'royalCrypts'
-  | 'royalKennels'
   | 'armory'
-  | 'reliquary';
+  | 'cathedral'
+  | 'reliquary'
+  | 'royalCrypts';
 
 export type Layout = 'grove' | 'cavern' | 'bridges' | 'halls' | 'ruins';
 
@@ -112,14 +111,16 @@ export interface EncounterLook {
 export interface EncounterDef {
   id: EncounterId;
   name: string;
-  phase: 0 | 1 | 2 | 3;
-  // The first column (counting from 1) it may roll in, as doc 17 writes it
+  phase: 0 | 1 | 2;
+  // The first fight column (1 to 4) it may roll in, as doc 17 writes it
   opens: number;
   large: PairMonster;
   small: PairMonster;
   // Built monsters of the same faction for a pair that is not built
   standIn: { large: MonsterKind; small: MonsterKind };
-  // Doc 17's objectives column. Silence is in none: a Silence room takes any.
+  // Doc 17's objectives column
   objectives: readonly Objective[];
+  // Stone ground: the encounter may hold a trap field (doc 17 "Trap field")
+  stone?: boolean;
   look: EncounterLook;
 }

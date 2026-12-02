@@ -31,12 +31,15 @@ describe('corpses', () => {
     expect(merc.alive).toBe(true);
   });
 
-  it('does not raise a torn body', () => {
+  it('does not raise a torn body, and a merc is never torn', () => {
     const sim = new Sim(1);
     const merc = fallen(sim, 9999);
-    expect(merc.torn).toBe(true);
-    expect(canRaise(merc)).toBe(false);
-    expect(merc.revive(0.5)).toBe(false);
+    expect(merc.torn).toBe(false);
+    const monster = spawnMonster(sim, 'mite', 3, 3);
+    spawnMonster(sim, 'mite', 4, 3).hit(monster, { kind: DamageKind.True, fixed: 9999 });
+    expect(monster.torn).toBe(true);
+    expect(canRaise(monster)).toBe(false);
+    expect(monster.revive(0.5)).toBe(false);
   });
 
   it('lays to rest once and stays dead', () => {
@@ -83,14 +86,15 @@ describe('corpses', () => {
     expect(corpsesNear(sim, Side.Monster, { x: 10, z: 10 }, 2)).toEqual([]);
   });
 
-  it('keeps a rested merc dead at the reveal', () => {
+  it('raises no merc at the reveal, rested or not', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 15, 12);
     const rested = fallen(sim);
     const open = fallen(sim);
     layToRest(rested);
-    const r = reveal(sim, bearer, 0);
-    expect(r.raised).toEqual([open]);
+    reveal(sim, bearer, 0);
     expect(rested.alive).toBe(false);
+    expect(open.alive).toBe(false);
+    expect(open.side).toBe(Side.Party);
   });
 });

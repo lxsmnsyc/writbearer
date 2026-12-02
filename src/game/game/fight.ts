@@ -12,8 +12,8 @@ import {
   MUTATOR_NAME,
   MUTATOR_TEXT,
   OBJECTIVE_NAME,
-  type Objective,
   REWARD_NAME,
+  type RunKind,
 } from '../../gen/graph';
 import { MINI_BOSSES } from '../../content/minibosses';
 import { templateOf } from '../../content/roster';
@@ -24,6 +24,7 @@ import type { BonusStatus, ComingGroup } from './types';
 import { OFFER_STREAM, bossGives, clearTier, queueOffers } from '../offers';
 import { BONUS_PAYS, REWARDS, layChest } from './rewards';
 import { here } from './route';
+import { standAtClear } from '../lives';
 
 // An objective's usual time, against its Swift bonus's, for the director
 const USUAL_PER_SWIFT = 1.2;
@@ -33,7 +34,7 @@ const spotsOf = (stage: Stage, kind: 'spawn' | 'boss' | 'relief'): number =>
 
 /** What this area asks of the party, and how far along it is, for the HUD. */
 export function objectiveStatus(g: GameState): {
-  kind: Objective;
+  kind: RunKind;
   title: string;
   detail: string;
   done: boolean;
@@ -42,9 +43,7 @@ export function objectiveStatus(g: GameState): {
   mutators: { name: string; text: string }[];
 } | null {
   const o = g.objective;
-  // An Ambush that has not sprung shows nothing: it is a Camp, as far as
-  // anyone can tell.
-  if (!o || o.hidden()) {
+  if (!o) {
     return null;
   }
   const elite = g.stage.kind === 'elite' ? 'Elite ' : '';
@@ -59,6 +58,15 @@ export function objectiveStatus(g: GameState): {
       detail = g.bonusMet ? `Met. ${BONUS_PAYS[g.prize ?? 'gold']}` : 'Failed.';
     }
     bonus = { title: CHALLENGE_NAME[b.kind], detail, state };
+  }
+  const gold = g.labyrinthGold;
+  if (gold) {
+    const share = Math.round(gold.share * 100);
+    bonus = {
+      title: 'Bonus gold',
+      detail: o.done ? `Paid: +${share}% gold.` : gold.status(),
+      state: o.done ? 'met' : gold.state,
+    };
   }
   // A Horde's next wave, by kind, for the badge
   const coming: ComingGroup[] = [];
@@ -101,12 +109,7 @@ export function checkObjective(g: GameState): void {
   if (o && !o.done) {
     g.bonus?.tick(TICK);
   }
-  const hidden = o?.hidden() === true;
   const done = o?.update(g.sim, TICK, g.director) === true;
-  if (hidden && !o.hidden()) {
-    g.shake = Math.max(g.shake, 3);
-    g.say('It was no camp. They close in from every side!');
-  }
   // After a failed Escort the kills keep paying; the last one tops the party up.
   if (o?.failed && g.bearer.alive && areaDrained(g.stage)) {
     levelMercs(g);
@@ -127,6 +130,9 @@ export function checkObjective(g: GameState): void {
     g.say('The refugees go on their way, thankful.');
   }
   const better = g.bonus?.met(g.sim) ?? false;
+  if (g.labyrinthGold && g.labyrinthGold.share > 0) {
+    g.say(`Bonus gold: +${Math.round(g.labyrinthGold.share * 100)}% on the road gold.`);
+  }
   g.bonusMet = g.bonus ? better : null;
   reportArea(g, o.kind, g.bonusMet);
   const chest = g.prize ? `the ${REWARD_NAME[g.prize]} chest` : 'the spoils';
@@ -138,7 +144,7 @@ export function checkObjective(g: GameState): void {
   levelMercs(g);
   // Each living merc picks an upgrade before the chest drops: a common for
   // a Fight area, an elite for an Elite area and the Labyrinth.
-  queueOffers(g, clearTier(g.stage.kind, o.kind), OFFER_STREAM.clear + g.stageIndex);
+  queueOffers(g, clearTier(g.stage.kind), OFFER_STREAM.clear + g.stageIndex);
   if (g.bonus) {
     const name = CHALLENGE_NAME[g.bonus.kind];
     g.say(better ? `${name}: met. The reward is better for it.` : `${name}: failed.`);
@@ -157,6 +163,8 @@ function levelMercs(g: GameState): void {
       g.hooks.onChange?.();
     }
   }
+  // Then every merc still down stands up, fully healed at its new level
+  standAtClear(g);
 }
 
 // The boss of phase 1 or 2 falls: each living merc picks a legendary, once.
@@ -181,7 +189,6 @@ export function checkBoss(g: GameState): void {
 export function soundAlarms(g: GameState): void {
   const blown = g.alarms.update(g.sim, TICK, g.stage.hornPack, g.director);
   if (blown > 0) {
-    g.bonus?.blown();
     g.shake = Math.max(g.shake, 2);
     g.say('A horn sounds. A fresh pack marches in.');
   }
@@ -196,7 +203,7 @@ export function relieve(g: GameState): void {
 }
 
 // Tells the director how the area went, once its objective is done.
-function reportArea(g: GameState, kind: Objective, bonus: boolean | null): void {
+function reportArea(g: GameState, kind: RunKind, bonus: boolean | null): void {
   const party = g.sim.living(Side.Party);
   const hp = party.reduce((n, u) => n + u.hp, 0);
   const max = party.reduce((n, u) => n + u.derived.maxHp, 0);

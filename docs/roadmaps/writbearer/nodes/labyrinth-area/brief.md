@@ -1,7 +1,7 @@
 ---
 id: labyrinth-area
 title: "The Labyrinth as a map area"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 690000
 owns:
   - src/gen/map-rolls/labyrinth.ts
   - test/gen/labyrinth-area.test.ts
@@ -94,3 +94,4 @@ New map roll, a changed objective and three game rules. Coupling is high. L.
 
 - Numbers here are first guesses. The fit nodes tune them. Do not ask the maintainer to approve a number.
 - `gs-labyrinth` builds the leftovers (more trap kinds and maze kinds). Do not start them here.
+- Until labyrinth-area lands, rolled maps hold no Labyrinth and no Ambush: `graph.ts` can still lay `maze` and `ambush`, and step 6 of the encounter roll refits those rooms to a listed objective. labyrinth-area re-adds the Labyrinth as its own area kind and removes `maze` and `ambush` from `src/gen/graph.ts` and `src/gen/map-rolls/effects.ts`.

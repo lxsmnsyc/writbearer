@@ -144,6 +144,8 @@ Objectives by phase:
 
 This keeps the old limits: Escort in the Marches and the Rift Road, Collapse on the Rift Road, Ritual from the Undercroft down.
 
+The Silence is dropped (maintainer, 2026-12-02). No map rolls it and no encounter lists it.
+
 ### Phase 1 encounters
 
 | Encounter | Opens | Pair (large, small) | Look | Layout | Objectives |
@@ -299,11 +301,10 @@ A Labyrinth area is its own map area, as a Trap room is in Aghanim's Labyrinth. 
 
 ### The map guarantees a way in
 
-- **Rule:** every road into a Labyrinth column offers both a Labyrinth area and a fight. A road is an area's exits, or the exits of the Event or Waystation that holds the choice. Dedicated columns always hold at least 2 areas, and every road into them has at least 2 exits.
-- **Why every path reaches one:** each path crosses every Labyrinth column through some road. Every such road offers a Labyrinth area, so a party can take one in every Labyrinth column. Taking it stays optional.
-- **Joins:** where two roads share an exit area, that area counts for both. The map marks the areas shared by two roads first, to keep the number of Labyrinth areas low.
-- **When the rule cannot hold:** the generator re-rolls the column. A map that fails after 20 re-rolls is a bug.
-- **Draw order:** the Labyrinth marks draw after the encounter roll, from the `map` stream. The draws before it do not move, so every saved and shared seed keeps its map.
+- **Pair:** in each Labyrinth column the Labyrinth area stands beside a fight area, in neighbouring rows, as Aghanim's two doors stand side by side. The two share their roads in: every road into one also enters the other. Every road into a Labyrinth column enters such a pair, so a path always meets the choice. Taking the fight does not force the Labyrinth, so the Labyrinth stays optional.
+- **Roads:** every area before the column, and the Waystation or Guild House, has an exit to both rooms of the pair. A room that had one exit on the plan gets a second. The second road may lead to a room that is not beside it on the plan. Such a road takes an edge no other road of the room uses.
+- **No fight to pair with:** the roll adds a fight area beside the Labyrinth, up to 3 rooms in the column. Camps, Towns and Events are not areas, so a column of two or more areas always holds two fights in neighbouring rows.
+- **Draw order:** the Labyrinth marks draw from the `map` stream before the encounter roll, because they add roads and the encounter roll must read every road into a room. The draws of the layer map do not move. The encounter roll gives the Labyrinth its encounter by steps 1 to 4.
 
 ### Reward
 
@@ -328,6 +329,7 @@ An Event follows Aghanim's event rooms. It stands between two columns, and the p
 
 - **One exit:** the area before an Event has exactly 1 exit, to the Event. It shows no road choice of its own.
 - **The Event holds the choice:** the exits the area would have shown are shown by the Event, after the party finishes it.
+- **Where it belongs:** the Event belongs to the area before it (`MapNode.event`) and the map draws it as a small room between the two columns, on the roads that leave that area.
 - **No column, no level:** an Event is not an area. It replaces no fight and gives no level.
 - **Signpost:** the area's signpost shows an Event symbol and no branches, so the player knows a choice follows.
 - **Labyrinth guarantee:** an Event keeps [the rule above](#the-map-guarantees-a-way-in). When it leads into a Labyrinth column, one of its exits is a Labyrinth area and another is a fight.
@@ -338,7 +340,7 @@ An Event follows Aghanim's event rooms. It stands between two columns, and the p
 | Kind | What it is | Phases |
 |---|---|---|
 | The 8 story events | The text choices of `src/content/events.ts`, listed below. | By list |
-| Camp | Rest and heal, swap the bench, drill, and the bearer's dreams. | 1 to 3 |
+| Camp | Rest and heal, drill, and the bearer's dreams. | 1 to 3 |
 | Town | Shops: merchant, blacksmith and temple. | 1 and 2 |
 
 - **Kind weights:** a story Event weighs 1, a Camp 2 and a Town 2. A phase 3 Event can be a story Event or a Camp.
@@ -357,7 +359,8 @@ An Event follows Aghanim's event rooms. It stands between two columns, and the p
 - **Total:** a path meets 2.4 random Events on average, and 3.4 Events with phase 3's Camp. 6% of runs meet no random Event, so they meet only that Camp.
 - **Per phase:** 58% of phase 1 paths meet at least 1 random Event, 66% of phase 2 paths and 58% of phase 3 paths.
 - **Camps and Towns among them:** by the weights, a random Event is a Camp or a Town 36% of the time in phase 1 and 33% in phase 2. In phase 3 it is a Camp 25% of the time.
-- **Draw order:** the chance rolls after the Labyrinth marks, from the `map` stream. Old seeds keep their maps.
+- **Draw order:** the chance rolls in `MAP_ROLLS` after the Labyrinth marks and the encounter roll, and before the rating's Elite and the area effects, from the `map` stream, so a seed's Events are the same at every rating. `generateLayerMap` no longer draws for Camps, Events and Towns, so every seed's map changes.
+- **In the code:** an Event is `MapNode.event` (`camp`, `event` or `town`) on the area before it, and the party's place is `node.inEvent` while it is in the Event. The area's exits are `next` and are shown by the Event.
 
 ### The Camp before the tomb
 
@@ -437,6 +440,8 @@ Every merc has lives, as in Aghanim's Labyrinth. The bearer has none: its death 
 
 - **The party:** the run starts with mercenary selection at the Guild House: 6 recruits, and the player picks the party from them. That party is the run's party. No Town, Camp, wanderer or Event hires a merc.
 - **Lives:** every merc holds its own lives from the start, and none leaves the run.
+- **No bench:** the 2 recruits not hired leave once the party leaves the Guild House (maintainer, 2026-12-02).
+- **No desertion:** a merc whose morale breaks stays in the party. Broken morale keeps half of its Discipline in a fight (maintainer, 2026-12-02). See [morale](05-mercenaries.md#morale).
 
 ### Other places lives touch
 
@@ -499,4 +504,5 @@ The maintainer does not approve these. The fit nodes and the run sim tune them.
 - **Level scale:** mercs start at level 1 and gain 2 levels per fight area and boss.
 - **Second draft answers:** an Elite area does not double its chest. A merc that stands up is fully healed. Shortcuts leave the story run. An elite large monster keeps its stat boost. An Event may follow a Labyrinth area. Monster stat bands stay and the sim tunes them.
 - **Fourth round (maintainer, 2026-12-01):** job design replaces the Cleric's Resurrection and Martyr legendaries. The Guild House offers 6 recruits and the Town loses its tavern. Wages stay. A merc down in the tomb stays down, and the Creditor collects its soul. Every fight column opens at least 3 encounters. The 32 new monsters and 12 new encounters stay.
+- **Fifth round (maintainer, 2026-12-02):** no bench and no desertion. The Silence is dropped. Restless dead rise only from monster bodies. An item's level comes from its fight area. Lore is not a road reward: story text goes in Events, with a choice.
 - **Areas per phase:** 5, decided by the orchestrator and kept here. The maintainer keeps the Camp before the tomb.

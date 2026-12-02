@@ -16,7 +16,7 @@ import drawEmbers from './draw/embers';
 import { drawExits, drawSigns } from './draw/exits';
 import drawGlow from './draw/glow';
 import { drawHazards } from './draw/hazards';
-import drawHud from './draw/hud';
+import drawHud, { drawStandUps } from './draw/hud';
 import { type ItemLabel, LABEL_HEIGHT, drawItemLabels, drawItems } from './draw/items';
 import { drawCallout, drawEliteLabels, drawFigureLabels } from './draw/labels';
 import { drawLight, viewersOf } from './draw/light';
@@ -363,6 +363,7 @@ export default class Renderer {
     drawCallout(scene, f);
     drawFigureLabels(scene, f, fog);
     drawEliteLabels(scene, f, fog);
+    drawStandUps(scene, f, fog);
     out.textAlign = 'start';
   }
 }

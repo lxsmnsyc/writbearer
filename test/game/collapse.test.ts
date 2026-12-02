@@ -22,7 +22,7 @@ const collapse = (seed: number, index = 10): Stage =>
 describe('a Collapse', () => {
   it('is rolled on the Rift Road only', () => {
     const rolled = (depth: number): boolean =>
-      Array.from({ length: 30 }, (_, seed) => generateLayerMap(new RNG(seed + 1), 2, false, depth))
+      Array.from({ length: 30 }, (_, seed) => generateLayerMap(new RNG(seed + 1), 2, depth))
         .flatMap((m) => m.columns.flat())
         .some((n) => n.objective === 'collapse');
     expect([0, 1, 2, 3].map(rolled)).toEqual([false, true, false, false]);

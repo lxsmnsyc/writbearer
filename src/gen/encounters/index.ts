@@ -3,7 +3,6 @@ import { isBuilt } from '../../content/roster';
 import PHASE_1 from './phase1';
 import PHASE_2 from './phase2';
 import PHASE_3 from './phase3';
-import PHASE_4 from './phase4';
 import type { EncounterDef, EncounterId, PairMonster } from './types';
 
 export type {
@@ -15,13 +14,8 @@ export type {
   PendingKind,
 } from './types';
 
-/** The encounters of each phase. The order decides seeds: append, never reorder. */
-export const ENCOUNTERS: readonly (readonly EncounterDef[])[] = [
-  PHASE_1,
-  PHASE_2,
-  PHASE_3,
-  PHASE_4,
-];
+/** The encounters of each phase: 8, 8 and 16. The order decides seeds: append, never reorder. */
+export const ENCOUNTERS: readonly (readonly EncounterDef[])[] = [PHASE_1, PHASE_2, PHASE_3];
 
 const BY_ID: ReadonlyMap<EncounterId, EncounterDef> = new Map(
   ENCOUNTERS.flat().map((def) => [def.id, def]),
@@ -68,8 +62,8 @@ export const BOSS_LOOK: Readonly<Record<string, EncounterId>> = {
   siegeCrew: 'siegeLines',
   bridgeWarden: 'chasmBridges',
   ossuaryBishop: 'necropolis',
-  drownedChoir: 'floodedCellars',
+  drownedChoir: 'drownedFen',
   hollowedSaint: 'hollowedWarrens',
   facelessRegent: 'hollowedWarrens',
-  usurper: 'barracks',
+  usurper: 'cliffTerraces',
 };

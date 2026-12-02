@@ -4,61 +4,22 @@ Draft. New monsters, mini-bosses and bosses, so that no two runs meet the same H
 
 ## Goals
 
-- Each layer fields at least six kinds of monster, from at least two factions.
+- Each phase fields at least six kinds of monster, from at least two factions.
 - Every enemy type in the enemies table has at least one monster. Today only the plain, weak, healer and assassin types do.
 - Each monster asks the player to change a toggle, a stance, a merc or gear. A monster that asks nothing is cut.
-- A run meets one boss in each of phases 1 to 3, rolled from a pool of four. That gives 64 boss orders. Phase 4 ends at the Creditor and has no other boss. See [phases](17-phases.md#bosses).
+- A run meets one boss in each of phases 1 and 2, rolled from a pool of five. That gives 25 boss orders. Phase 3 ends at the Creditor and has no other boss. See [phases](17-phases.md#bosses).
 - Mini-bosses lead the gauntlets, so a fight area can end on a named enemy instead of a pack.
 - Names are titles, as the lore asks. No personal names.
 
-## Elite affixes
+## Area effects
 
-From Diablo 2's champion and unique monsters. Today an elite is only stronger. With affixes, each elite pack is a small puzzle.
+Superseded: this section held the elite affixes (Swift, Stoneskin, the Enchanted and the rest). Monsters roll no affixes now. Area effects are the game's only monster modifier. They buff every enemy of an area, or its large monsters only. See [area effects](18-difficulty.md#area-effects) for the 20 effects, how they roll and what the player sees. Item affixes are a different system and stay.
 
-- An elite rolls 1 affix in the Marches, 2 in the Rift Road and the Undercroft, and 3 in the Sunken Crown.
-- Its pack shares the first affix, at half strength.
-- The affixes show on the elite's floor label, so the player can read the threat before the fight.
-- The rolls come from the `layout` stream, so a seed always gives the same elites.
-
-| Affix | What it does | What answers it |
-|---|---|---|
-| Swift | Moves and attacks faster. | Snares, Pin Down, a Vanguard in front. |
-| Stoneskin | Much more armor. | Sunder, magic, Investigate. |
-| Fire Enchanted | Fire hits. Bursts into fire when it dies. | Frost gear, not standing on it. |
-| Frost Enchanted | Frost hits that Chill. A frost nova when it dies. | Fire gear, Cleanse. |
-| Storm Enchanted | Each hit on it throws a spark at a nearby merc. | Ranged mercs, killing it fast. |
-| Venomous | Its hits Poison. Poison cuts healing. | Cleanse, Venom resist. |
-| Mana Burn | Its hits drain mana. | Mana potions, short fights. |
-| Warded | A Ward that absorbs magic. It refills after a few seconds without being hit. | Physical damage, steady pressure. |
-| Multishot | Ranged only. Fires three bolts at once. | Rampart, Veil, Pavise, Bastion. |
-| Teleport | Blinks next to the bearer every few seconds. | Guard stance, Intercept, Snap. |
-| Thorns | Reflects part of melee damage. | Ranged and magic damage. |
-| Vampiric | Heals from the damage it deals. | Disarm, Battle Cry, killing it fast. |
-| Aura: Might | Its pack deals more damage. | Kill the elite first. |
-| Aura: Mending | Its pack heals over time. | Kill the elite first, Poison. |
-| Bound | Its pack shares its health. Hitting any of them hurts all. | Area damage. |
-| Herald | Runs to an alarm bell when the fight starts. | The Heralds priority, Rangers. |
-
-In the game so far (`src/content/affixes.ts`):
-
-- Every elite of a pack or a wave rolls its affixes from the `layout` stream: 1 in the Marches, 2 in the Rift Road and the Undercroft, 3 in the Sunken Crown. Bound is rolled only for a pack of three or more.
-- Its pack shares the first affix at half strength, if it is one that works on whoever has it: Swift, Stoneskin, the Enchanted, Venomous, Vampiric or Thorns.
-- The elite's name and affixes show over it once it is seen.
-- Swift: 30% faster moving and attacking. Stoneskin: 40 armor.
-- Fire, Frost and Venom Enchanted turn its hits to that element, so they build up Burn, Chill or Poison. Fire and Frost Enchanted burst as they die, in a 2 tile circle shown for a second: fire takes 12% of health from the party, frost chills it.
-- Vampiric heals 30% of the damage it deals. Thorns throws back 25% of melee damage.
-- Aura: Might gives the monsters within 6 tiles 25% more attack. Aura: Mending heals them 2% of health a second. Both end with it.
-- Warded: a ward of 30% of its health that takes magic damage first, and refills after 4 seconds unhit.
-- Bound: the elite and its pack share every hit evenly.
-- Herald: once its pack wakes, it runs for the nearest horn post still standing and blows it, calling a fresh pack, as a Horn-Bearer does. Killing it or breaking the post first stops it. Where no post stands, every 10 seconds in a fight it wakes the nearest pack still unaware and sends it to the fight.
-- Multishot: a ranged elite looses three shots at once, at its target and the two nearest it in reach. It is rolled only for an elite that shoots.
-- Storm Enchanted: a hit on it throws a spark of Storm damage, 60% of its attack, at the nearest merc within 4 tiles, at most one every 0.5 seconds. Mana Burn: its hits drain mana equal to half the damage dealt. Both are shared with the pack at half strength.
-- Teleport: every 6 seconds while aware, and more than 3 tiles from the bearer, it shows a circle beside the bearer for 0.8 seconds, then blinks there. It stays the elite's. The Horn of the Road has Herald and Teleport.
-- Ranged monsters shoot from 6 tiles, step back 2.5 tiles from anyone nearer than 3 unless taunted, and do not stop for whoever stands in the way of their target. Barriers stop their shots as they stop any enemy's.
+Ranged monsters shoot from 6 tiles, step back 2.5 tiles from anyone nearer than 3 unless taunted, and do not stop for whoever stands in the way of their target. They need a clear line to shoot, and walk to find one. Barriers stop their shots as they stop any enemy's.
 
 ## New monsters
 
-Each layer gains monsters that fill the missing enemy types. Every one has a race, an element, a card and a bestiary line, like the monsters already in the game.
+Each phase gains monsters that fill the missing enemy types. Every one has a race, an element, a card and a bestiary line, like the monsters already in the game. The sections below name the old layers the monsters were designed for. Read them as phases. See [phases](17-phases.md#reading-the-older-docs).
 
 ### The Marches
 
@@ -119,56 +80,54 @@ The Hollowed, and the last of the guard, in the ruins of the capital.
 
 ## Mini-bosses
 
-Named monsters, as Diablo 2's Bishibosh and Rakanishu. Each has a title, two or three fixed affixes, a gimmick, and its own compendium entry and card.
+Named monsters, as Diablo 2's Bishibosh and Rakanishu. Each has a title, one skill, a gimmick, and its own compendium entry and card. The skill replaces the two or three fixed modifiers of the first design.
 
 Where they appear:
 
-- The last wave of an Elite Horde.
-- The first marked monster of an Elite Hunt.
-- The guard of a Labyrinth's hall, in Elite Labyrinths.
-- About one ordinary gauntlet in four, from the Rift Road down.
+- An ordinary Hunt, Escort, Vault or Collapse, about one in four.
 
-A layer has four mini-bosses, and a run meets each at most once.
+Phases 1 and 2 use the four mini-bosses of their old layer. Phase 3 uses those of the Drowned Undercroft and the Sunken Crown. A run meets each at most once.
 
 In the game so far (`src/content/minibosses.ts`):
 
-- Seven are in, each built on a monster already in the game: the Bell-Ringer and the First Keeper in the Marches, the Shield-Oath, the Bone Quartermaster and the Horn of the Road on the Rift Road, the Drowned Cantor in the Undercroft and the Last Herald in the Sunken Crown. The other nine wait for their monsters.
-- A mini-boss is an elite with 250% more health, 40% more attack and 20 more armor on top, a level above the area's monsters, and drawn larger. It comes with its escort and its fixed affixes. Its name and affixes show over it, and the log names it and its gimmick as it joins the fight.
-- Gimmicks: the Bell-Ringer's Herald wakes the next pack every ten seconds. The First Keeper's Ward refills only while its Cantors live. The Shield-Oath is a Shieldbearer with two Shieldbearers and two soldiers, all Bound. The Drowned Cantor raises a pool of water every 6 seconds near it, up to four, which drain when it dies. The Last Herald calls two Hollowed at a time, as a captain does. The Horn of the Road blows a horn post, then blinks to another, shown on the ground for 0.8 seconds first, and blows it 15 seconds later; two posts stand in any fight it is in. Its Teleport brings it beside the bearer when no post is left. The Bone Quartermaster is a Hollow Archer with Multishot and Stoneskin, with two archers and two soldiers; its volleys are not yet shown on the ground first.
-- Where: every Elite fight holds one, but a Labyrinth, an Ambush or a Ritual. From the Rift Road down, an ordinary Hunt, Escort, Vault or Collapse holds one a quarter of the time, from the `director` stream. An Elite fight's stands at its farthest boss spot, so the fight ends on it; an ordinary one's at one of its boss spots. An Elite Hunt's first quarry is it, an Elite Horde's last wave is led by it, and a Vault's key is on it.
+- Seven are in, each built on a monster already in the game: the Bell-Ringer and the First Keeper in the Marches, the Shield-Oath, the Bone Quartermaster and the Horn of the Road on the Rift Road, the Drowned Cantor in the Undercroft and the Last Herald in the Sunken Crown. The other nine wait for their monsters and for skills. Open question: the skill of each of the nine.
+- A mini-boss has 250% more health, 40% more attack and 20 more armor than its base monster, and is drawn larger. It comes with its escort. It carries no modifier of its own. It has one skill (`src/content/miniboss-skills.ts`), and the log names it and its gimmick as it joins the fight. Area effects act on it like on any monster.
+- Skills: the Bell-Ringer's Toll wakes the nearest sleeping pack after a ground warning. The First Keeper's Keeper's Vigil mends it while its Cantors live. The Shield-Oath's Close Ranks adds armor to the monsters near it. The Bone Quartermaster's Volley looses arrows that land on shown circles. The Horn of the Road's Horn Blink blinks it beside the party after a warning. The Drowned Cantor's Cold Tide chills in a shown ring. The Last Herald's Rally Cry raises the attack of the monsters near it.
+- Where: an ordinary Hunt, Escort, Vault or Collapse holds one a quarter of the time, from the `director` stream. It stands at one of the area's boss spots. A Hunt's first quarry can be it, and a Vault's key is on it. No Elite area, Labyrinth area or Ritual holds one.
 - Not yet: their compendium entries and cards.
-- Elite areas (doc 18, 2026-11-30): an Elite area fields no mini-boss. Mini-bosses keep only the ordinary quarter of Hunts, Escorts, Vaults and Collapses from phase 2. Monsters have no level, so a mini-boss takes its base monster's stats with its bonus on top. It stands only in its base monster's encounter. See [difficulty](18-difficulty.md#mini-bosses).
+- Elite areas (doc 18): an Elite area fields no mini-boss. Mini-bosses appear only in an ordinary Hunt, Escort, Vault or Collapse, a quarter of the time. Monsters have no level, so a mini-boss takes its base monster's stats with its bonus on top. It stands only in its base monster's encounter. See [difficulty](18-difficulty.md#mini-bosses).
 
-| Layer | Mini-boss | Affixes | Gimmick |
-|---|---|---|---|
-| Marches | The Bloated Reeve | Bound, Venomous | A drowned magistrate trailing Bloats. Each Bloat that bursts near it heals it. |
-| Marches | The Moth-Queen | Swift, Teleport | Flies above the fight. Her swarm dims the light more with each moth. She lands only when her swarm is dead. |
-| Marches | The Bell-Ringer | Herald, Aura: Might | A Penitent who rings a hand bell. Every ten seconds the bell wakes the next pack in the area. |
-| Marches | The First Keeper | Warded, Aura: Mending | The oldest Penitent of the Marches, with two Cantors. Kill the Cantors and the Ward stops refilling. |
-| Rift Road | The Bone Quartermaster | Multishot, Stoneskin | A Hollow Archer captain. Fires volleys shown on the ground as lines. |
-| Rift Road | The Shield-Oath | Bound, Stoneskin | A Shieldbearer whose pack locks shields in a wall. The wall turns as one. Flank it, or break it with magic. |
-| Rift Road | The Hooked Gaoler | Swift, Vampiric | A Chain Warden that hooks the bearer every few seconds and drags it toward a cage. |
-| Rift Road | The Horn of the Road | Herald, Teleport | A Horn-Bearer that blinks from post to post. Each horn blown sends a pack. |
-| Undercroft | The Tithe-Collector | Swift, Thorns | A Tithe-Taker that steals from the pack three times, then runs. Killed, it drops everything, with interest. |
-| Undercroft | The Flayed Penitent | Vampiric, Fire Enchanted | A Flagellant who whips itself and grows with each lash. At low health it burns. |
-| Undercroft | The Drowned Cantor | Aura: Mending, Frost Enchanted | Sings while the floor floods around it. The water slows the party until it is silenced. |
-| Undercroft | The Ossuary Warden | Warded, Bound | An Ossuary Priest with its raised dead. Its Ward holds while any of them stand. |
-| Sunken Crown | The Whispering Choir | Bound, Mana Burn | Three Whisperers that share health. Their Dread grows when they stand together. |
-| Sunken Crown | The Skulker Prince | Teleport, Swift | A Skulker that strikes the bearer from the dark, then hides. Found only by light. |
-| Sunken Crown | The Gilded Champion | Stoneskin, Thorns | A Gilded Effigy of the Old King's champion. It petrifies the ground in lines. |
-| Sunken Crown | The Last Herald | Herald, Aura: Might | The Crown's last guard captain. Calls Revenant Knights from the ruins. |
+| Old layer | Mini-boss | Skill | Gimmick |
+| ---|---|---|--- |
+| Marches | The Bloated Reeve | Not designed | A drowned magistrate trailing Bloats. Each Bloat that bursts near it heals it. |
+| Marches | The Moth-Queen | Not designed | Flies above the fight. Her swarm dims the light more with each moth. She lands only when her swarm is dead. |
+| Marches | The Bell-Ringer | Toll | A Penitent who rings a hand bell. Every ten seconds the bell wakes the next pack in the area. |
+| Marches | The First Keeper | Keeper's Vigil | The oldest Penitent of the Marches, with two Cantors. Kill the Cantors and the Ward stops refilling. |
+| Rift Road | The Bone Quartermaster | Volley | A Hollow Archer captain. Fires volleys shown on the ground as lines. |
+| Rift Road | The Shield-Oath | Close Ranks | A Shieldbearer whose pack locks shields in a wall. The wall turns as one. Flank it, or break it with magic. |
+| Rift Road | The Hooked Gaoler | Not designed | A Chain Warden that hooks the bearer every few seconds and drags it toward a cage. |
+| Rift Road | The Horn of the Road | Horn Blink | A Horn-Bearer that blinks from post to post. Each horn blown sends a pack. |
+| Undercroft | The Tithe-Collector | Not designed | A Tithe-Taker that steals from the pack three times, then runs. Killed, it drops everything, with interest. |
+| Undercroft | The Flayed Penitent | Not designed | A Flagellant who whips itself and grows with each lash. At low health it burns. |
+| Undercroft | The Drowned Cantor | Cold Tide | Sings while the floor floods around it. The water slows the party until it is silenced. |
+| Undercroft | The Ossuary Warden | Not designed | An Ossuary Priest with its raised dead. Its Ward holds while any of them stand. |
+| Sunken Crown | The Whispering Choir | Not designed | Three Whisperers that share health. Their Dread grows when they stand together. |
+| Sunken Crown | The Skulker Prince | Not designed | A Skulker that strikes the bearer from the dark, then hides. Found only by light. |
+| Sunken Crown | The Gilded Champion | Not designed | A Gilded Effigy of the Old King's champion. It petrifies the ground in lines. |
+| Sunken Crown | The Last Herald | Rally Cry | The Crown's last guard captain. Calls Revenant Knights from the ruins. |
 
 ## Bosses
 
-Each of phases 1 to 3 rolls its boss from a pool of four, from the `map` stream. The layer map shows the boss's name from the start, so the player can prepare for it. Phase 4 has no boss before the Creditor. Endless mode rolls from all twelve. [Phases](17-phases.md#bosses) says why each boss fits its phase.
+Each of phases 1 and 2 rolls its boss from a pool of five, from the `map` stream. The phase map shows the boss's name from the start, so the player can prepare for it. Phase 3 has no boss before the Creditor. [Phases](17-phases.md#bosses) says why each boss fits its phase.
 
 | Phase | Boss pool |
 |---|---|
-| 1 | The Brood Mother, the Drowned Reeve, the Lantern-Eater, the Abbess |
-| 2 | The Gatekeeper, the Siege Crew, the Bridge-Warden, the Ossuary Bishop |
+| 1 | The Brood Mother, the Drowned Reeve, the Lantern-Eater, the Abbess, the Drowned Choir |
+| 2 | The Gatekeeper, the Siege Crew, the Bridge-Warden, the Ossuary Bishop, the Usurper |
+| Parked | The Hollowed Saint, the Faceless Regent |
 | 3 | The Drowned Choir, the Hollowed Saint, the Usurper, the Faceless Regent |
 
-The tables below group the bosses by the old layer they were designed for. The pools above decide where each one fights.
+The tables below group the bosses by the old layer they were designed for. The pools above decide where each one fights. The Hollowed Saint and the Faceless Regent are parked: they are Hollowed, who appear only inside the walls, so no pool holds them until a phase fits them.
 
 Every boss follows the rules the current four follow:
 
@@ -199,7 +158,7 @@ Every boss follows the rules the current four follow:
 | Boss | Faction | What it tests | Moves | At half health |
 |---|---|---|---|---|
 | The Abbess | Church | Interrupts, and going past her flock. | Litany, consecrated ground, judgement. | See [stages](11-stages.md#in-the-game-so-far). |
-| The Ossuary Bishop | Church | Corpses. | Raises every body on the field as a Husk, the party's dead included, for the fight. Bone spears rise in lines. | He raises the party's dead as Revenants, not Husks. Consecrate, Pyre and Last Rites stop him. |
+| The Ossuary Bishop | Church | Corpses. | Raises every monster body on the field as a Husk, for the fight. Bone spears rise in lines. No merc is ever raised. | He raises the field's dead as Revenants, not Husks. Consecrate and Pyre stop him. |
 | The Drowned Choir | Church | Splitting damage, and the Focus shout. | Three Cantor sisters on three islands. Each heals the others. They must fall within 10 seconds of each other, or the fallen rise. | The two left alive swap places when one is nearly dead. |
 
 ### The Sunken Crown
@@ -220,12 +179,12 @@ Every boss follows the rules the current four follow:
 
 ## Order to build in
 
-1. Elite affixes. They change every fight at once, with no new art.
+1. Area effects. They change every fight at once, with no new art. They are built. See [difficulty](18-difficulty.md#area-effects).
 2. Ranged monsters: the Hollow Archer and the Penitent Slinger. They give Rampart, Bastion and Veil a use.
 3. The Shieldbearer, the Bloat and the Horn-Bearer. Each needs only a small new rule.
-4. Mini-bosses for the Elite gauntlets, one per layer first.
-5. The second boss of each layer: the Drowned Reeve, the Siege Crew, the Ossuary Bishop and the Usurper.
-6. Flyers, thieves, hidden units, and the third boss of each layer.
+4. Mini-bosses with skills, one per old layer first. Seven are built.
+5. The second boss of each pool: the Drowned Reeve, the Siege Crew, the Ossuary Bishop and the Usurper.
+6. Flyers, thieves, hidden units, and the rest of each pool.
 
 ## Art
 
@@ -245,14 +204,14 @@ Each new monster needs a figure. The rig already draws paper figures on a skelet
 
 ## Monsters for the pairs
 
-Each encounter fields one pair: a large monster and a small one. Each phase has 8 encounters, so 64 monsters in all, and no monster serves two encounters. See [difficulty](18-difficulty.md#monster-pairs) for the pairs and how areas form from them, and [phases](17-phases.md#encounters) for the encounters.
+Each encounter fields one pair: a large monster and a small one. The phases have 8, 8 and 16 encounters, so 32 encounters and 64 monsters in all, and no monster serves two encounters. See [difficulty](18-difficulty.md#monster-pairs) for the pairs and how areas form from them, and [phases](17-phases.md#encounters) for the encounters.
 
 ### Large and small
 
 - **Stats:** monsters have no level. Each monster's stats are written for its phase, inside its phase's band in [stat bands](18-difficulty.md#stat-bands). A large monster is drawn 1.5 times larger and costs 8 threat.
 - **Large:** one signature ability each. It calls 2 of its encounter's small monsters every 12 seconds while aware, up to 6 alive at once.
 - **Small:** at most one simple trait. Some only attack.
-- **Elites:** only large monsters roll elite affixes. At rating 6 and up, elites and mini-bosses roll 1 more affix. See [the rating](18-difficulty.md#the-rating).
+- **Elites:** monsters roll no affixes. An elite large monster keeps its stat boost, and an Elite area rolls extra area effects instead. See [Elite areas](18-difficulty.md#elite-areas) and [the rating](18-difficulty.md#the-rating).
 - **Built and designed:** 20 monsters in the game and 12 designed above serve as pairs. The Tithe-Taker moves to phase 1's Tithe Barn. The Blight Mound buds Seam Grubs, the Siege Captain's banner helps any monster near it, the Hollowed Noble grows on its Courtiers' deaths, and the Ossuary Priest raises Bone Thralls.
 - **Left out:** the Horn-Bearer and horn posts stay in the Alarmed mutator and the Horn of the Road. Bosses and mini-bosses keep their own uses.
 

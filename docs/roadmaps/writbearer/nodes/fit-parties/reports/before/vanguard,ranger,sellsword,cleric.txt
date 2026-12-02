@@ -1,0 +1,95 @@
+$ node tools/run-sim.ts --seeds 16 --pick focus --rating 1 --trace --party vanguard,ranger,sellsword,cleric   (at 9547849, before this node's sim fixes)
+Run sim: 16 seeds, 3 phases of 5 areas, ending at the Creditor, rating 1, focus picks, threat 1
+
+lost seed S1: phase 2 area 3 (index 7) hunt, a typical party at L15
+  killer: riftVulture L0, 4 mercs alive and the nearest 1.1 tiles off
+  entering: bearer L1 199/199, vanguard L15 629/835, ranger L15 427/466, sellsword L15 542/645, cleric L15 485/550
+  potions left: 65
+  faults: bearer-killed
+lost seed S2: phase 3 area 2 (index 11) hunt, a typical party at L23
+  killer: chainAcolyte L0, going for the bearer, 4 mercs alive and the nearest 0.4 tiles off
+  entering: bearer L1 199/199, vanguard L23 417/1113, ranger L23 602/622, sellsword L23 313/860, cleric L23 414/726
+  potions left: 38
+  faults: bearer-killed, attrition
+lost seed S3: phase 2 area 1 (index 5) collapse, a typical party at L11
+  killer: kilnBrute L0, going for the bearer, 4 mercs alive and the nearest 2.7 tiles off
+  entering: bearer L1 199/199, vanguard L11 592/696, ranger L11 236/388, sellsword L11 483/537, cleric L11 357/462
+  potions left: 25
+  faults: bearer-killed
+lost seed S5: phase 2 area 4 (index 8) hunt, a typical party at L17
+  killer: riftVulture L0, 4 mercs alive and the nearest 0.4 tiles off
+  entering: bearer L1 199/199, vanguard L17 674/904, ranger L17 438/505, sellsword L17 642/698, cleric L17 495/594
+  potions left: 44
+  faults: bearer-killed
+lost seed S6: phase 2 area 4 (index 8) hunt, a typical party at L17
+  killer: hollowPikeman L0, 4 mercs alive and the nearest 1.2 tiles off
+  entering: bearer L1 185/199, vanguard L17 619/904, ranger L17 410/505, sellsword L17 519/698, cleric L17 510/594
+  potions left: 30
+  faults: bearer-killed
+lost seed S7: phase 2 area 4 (index 8) hunt, a typical party at L17
+  killer: hollowArcher L0, 2 mercs alive and the nearest 0.6 tiles off
+  entering: bearer L1 199/199, vanguard L15 573/835, ranger L15 427/466, sellsword L15 417/645, cleric L15 304/550
+  potions left: 29
+  faults: bearer-killed
+lost seed S8: phase 2 area 4 (index 8) hunt, a typical party at L17
+  killer: blightMound L0, going for the bearer, 4 mercs alive and the nearest 1.0 tiles off
+  entering: bearer L1 199/199, vanguard L17 593/904, ranger L17 322/505, sellsword L17 586/698, cleric L17 572/594
+  potions left: 42
+  faults: bearer-killed
+lost seed S9: phase 2 area 1 (index 5) collapse, a typical party at L11
+  killer: hollowArcher L0, going for the bearer, 3 mercs alive and the nearest 1.0 tiles off
+  entering: bearer L1 141/199, vanguard L11 267/696, ranger L11 349/388, sellsword L11 458/537, cleric L11 418/462
+  potions left: 15
+  faults: bearer-killed
+lost seed S10: phase 2 area 1 (index 5) hunt, a typical party at L11
+  killer: riftVulture L0, 4 mercs alive and the nearest 2.4 tiles off
+  entering: bearer L1 185/199, vanguard L11 587/696, ranger L11 349/388, sellsword L11 410/537, cleric L11 375/462
+  potions left: 31
+  faults: bearer-killed
+lost seed S11: phase 2 area 3 (index 7) silence, a typical party at L15
+  killer: beaconKeeper L0
+  entering: bearer L1 163/199, vanguard L15 637/835, ranger L15 447/466, sellsword L15 596/645, cleric L15 500/550
+  potions left: 7
+  faults: none
+lost seed S12: phase 2 area 3 (index 7) silence, a typical party at L15
+  killer: kilnBrute L0, 3 mercs alive and the nearest 1.1 tiles off
+  entering: bearer L1 199/199, vanguard L15 546/835, ranger L15 365/466, sellsword L15 599/645, cleric L15 528/550
+  potions left: 49
+  faults: bearer-killed
+lost seed S13: phase 2 area 4 (index 8) hunt, a typical party at L17
+  killer: kilnBrute L0, 4 mercs alive and the nearest 4.7 tiles off
+  entering: bearer L1 199/199, vanguard L17 850/904, ranger L17 466/505, sellsword L17 607/698, cleric L17 572/594
+  potions left: 48
+  faults: bearer-killed
+lost seed S14: phase 1 area 4 (index 3) horde, a typical party at L7
+  killer: penitentSlinger L0, going for the bearer, 4 mercs alive and the nearest 0.4 tiles off
+  entering: bearer L1 199/199, vanguard L7 556/556, ranger L7 311/311, sellsword L7 430/430, cleric L7 374/374
+  potions left: 23
+  faults: bearer-killed
+lost seed S15: phase 2 area 3 (index 7) collapse, a typical party at L15
+  killer: bearer L1, 4 mercs alive and the nearest 0.4 tiles off
+  entering: bearer L1 183/199, vanguard L15 712/835, ranger L15 394/466, sellsword L15 434/645, cleric L15 424/550
+  potions left: 23
+  faults: bearer-killed
+### vanguard, ranger, sellsword, cleric
+
+16 runs, 12 won (2 on the first try, 10 by a replay under other choices). Ends: bearer died 4, party died 0, boss outlasted 0.
+
+| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation | Wages due |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 100% | 100% | 100% | 9.0 | 17.2 | 0.31 | 56% | 519 | - | - |
+| 2 | 100% | 75% | 75% | 18.7 | 20.5 | 1.69 | 19% | 408 | 1314 | 600 |
+| 3 | 75% | 75% | 75% | 28.7 | 24.5 | 0.92 | 26% | 467 | 2561 | 987 |
+
+Creditor: reached 75%, beaten 75% (12 of 12 that reached it). At the seal: merc level 28.7, mercs up 4.0, lives left 24.5, falls 2.8, fight 86 s.
+
+Replay: 14 seeds lost on the first try; 10 won by a variation, 4 unbeatable (every variation lost). Winning choices: always take the Labyrinth 6, target the lowest health 1, tight guard around the bearer 3. A win by a variation can be combat luck: another choice only changes how the fights run. A seed lost under all 8 variations is the strong signal.
+Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Waystations or menus): 21.3 min over every run, 23.1 min over runs reaching the last boss. The target is 45 to 60 minutes of play.
+Unbeatable seeds (failed area, phase:area): S7 2:4 hunt, S8 2:4 hunt, S12 2:3 silence, S13 2:4 hunt.
+Labyrinth share: 15% of the areas played.
+Capped areas (sim faults, the party could not finish them within the cap): 0.
+
+Objectives played/at cap/skipped: hunt 47/0/0, vault 29/0/0, horde 24/0/0, escort 23/0/0, boss 40/0/0, silence 9/0/0, labyrinth 31/0/0, collapse 3/0/0, ritual 5/0/0
+Lost at phase:objective: 2:hunt 3, 2:silence 1
+(638.4 s)
+

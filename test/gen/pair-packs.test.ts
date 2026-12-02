@@ -132,9 +132,9 @@ describe('pair packs', () => {
     }
   });
 
-  it('rolls the lair elite affixes by phase', () => {
+  it('rolls no modifier on the lair elite', () => {
     const stage = fightAt(1, 1, 4, 'siegeLines');
-    expect(stage.packs[1].affixes).toHaveLength(2);
+    expect(stage.packs[1]).not.toHaveProperty('affixes');
   });
 
   it('keeps an area with no encounter on the layer faction packs', () => {

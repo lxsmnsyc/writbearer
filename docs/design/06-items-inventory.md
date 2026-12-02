@@ -95,10 +95,9 @@ Equipment weight:
 | Hollowed Saint | Weapon | Basic attacks add 25 Dread buildup. Takes 15% more Occult damage. |
 | Garnet, Topaz, Onyx, Opal | Any | +2 STR, DEX, VIT or INT. |
 
-- **Towns:** the Marches and the Rift Road each have one Town on their map, in the fourth or fifth column; below them no one is left. Walking to its well opens the Town, with four services, paid from the `craft` stream:
+- **Towns:** a Town is an Event kind, in phases 1 and 2 only; below them no one is left. See [Events](17-phases.md#events). Walking to its well opens the Town, with three services, paid from the `craft` stream. The Town has no tavern and no Temple:
   - **Smith:** refines a weapon or armor, in the pack or worn, from +0 to +10. Each level adds 3 attack to a weapon or 2 armor to armor, for 25 gold times the next level. To +4 it always works. Past it the chance falls from 60% at +5 to 10% at +10; a failure breaks the item with its cards, unless the player chose to spend a Smith's Blessing, which costs a level instead. The Smith also adds a socket, up to the item's limit, for 150 gold times the next socket: 75% of the time; otherwise the item breaks.
   - **Bench:** makes recipes from the pouch and gold: Healing Draughts, Mana Tinctures, a Greater Draught, a gem, a Smith's Blessing, and a reforged Magic or better weapon or piece of armor of the area's level. Every recipe is known; recipe drops wait. It also salvages gear into Iron, and Radiant Essence from Magic and Rare gear. Cards in salvaged gear are lost.
-  - **Temple:** raises a dead merc at half health, for 80 gold plus 20 per level. Not one torn apart.
   - **Market:** sells Healing Draughts and Mana Tinctures for 25 gold and Greater Draughts for 60, and buys anything in the pack: gear for 4 gold per item level times its quality, plus 10 per refine level; cards for 30; potions for 8.
 - **Materials:** a slain monster leaves its race's material for the pouch: Chitin from insects and beasts, Bone from the Undead, Rags from Humans; 35% of the time from a normal monster, 2 from an elite, 4 from a boss. Venom, Occult and Radiant monsters also leave their essence: 10%, 50% from an elite, 2 from a boss. The pack panel lists the pouch.
 
@@ -107,7 +106,7 @@ Equipment weight:
 | Unique | Base | Bonuses | Effect |
 |---|---|---|---|
 | Debtor's Chain | Flanged mace | +30 to 50% attack | Its wearer's wage doubles. |
-| The Last Contract | Hauberk, 1 socket | +20 to 40 armor | When the bearer would die, its wearer takes the blow and dies instead, its body whole. Once an area. |
+| The Last Contract | Hauberk, 1 socket | +20 to 40 armor | When the bearer would die, its wearer takes the blow and falls instead, its body whole. Once an area. |
 | Widow's Lantern | Amulet | -10 to 20% Occult damage taken, +2 to 4 WIL | |
 | Penitent's Lash | Stiletto | +25 to 40% attack | Each blow it lands costs its wielder 3% of max health. |
 | Gravewarden's Bulwark | Tower shield, 1 socket | +8 to 12% block, -20 to 30% damage from the Undead | |
@@ -152,7 +151,7 @@ Runtime data for one copy.
 interface ItemCopy {
   uid: number;
   base: ItemId;
-  itemLevel: number;          // level of the stage or monster that dropped it
+  itemLevel: number;          // level of the fight area it was found in
   quality: Quality;
   baseRolls: Record<string, number>; // rolled damage or armor within the base range
   affixes: { id: AffixId; values: number[] }[];
@@ -191,7 +190,7 @@ The fewer affixes an item has, the more sockets it can have. This gives two ways
 
 - Strong stats with a drawback that changes how the merc acts.
 - Example: "Bloodthirsty: the merc ignores the Guard citizen stance."
-- A Temple can remove the curse. The item loses its strong affix too.
+- Open question: the Temple is gone, so nothing removes the curse. The Priest NPC of [doc 07](07-citizen-npcs-enemies.md) also removes curses. No doc says which one stays.
 
 ### Squad sets
 
@@ -200,9 +199,9 @@ Squad sets come after uniques are tested. See [milestones](02-tech-stack.md#late
 **In the game so far** (`src/content/sets.ts`), added before uniques were tested in play, so their numbers are first guesses:
 
 - Set pieces are green, named, with fixed stats and no sockets. They drop 0.6% of the time from a normal monster, 5% from an elite and 20% from a boss, of the pieces the monster's level allows. Their tooltip lists the set's bonuses.
-- A set counts the distinct pieces worn by living mercs, at most one for each merc wearing any. Bonuses are worked out again whenever gear changes, a merc dies or a merc rises.
+- A set counts the distinct pieces worn by living mercs, at most one for each merc wearing any. Bonuses are worked out again whenever gear changes or a merc falls or stands up.
 - **Oath of the Iron Company**, 4 pieces: Helm (+20 armor, +3 VIT), Hauberk (+25 armor, -10% from ranged), Banner, a tower shield (+6% block, +3 WIL), Signet (+5 Discipline). 2: every merc +10% armor. 3: every merc +10 Discipline. 4: the bearer takes 15% less damage. The design's Ward that refills after each fight waits for a Ward against every kind of damage; the Banner's morale waits for morale bonuses.
-- **Rites of the Pale Choir**, 3 pieces: Censer, Hood, Vestments. 2: every merc +15% Radiant damage. 3: once an area, the first merc to die rises at 30% health, even if its death breaks the set.
+- **Rites of the Pale Choir**, 3 pieces: Censer, Hood, Vestments. 2: every merc +15% Radiant damage. 3: no bonus now. The old bonus raised the first merc to fall, and nothing raises a merc. Open question: `merc-lives` may give the set a faster stand-up.
 - **The Warden's Watch**, 3 pieces: Longbow, Cloak, Boots. 2: every merc +5 DEX. 3: the bearer +25 evasion.
 - Discipline from sets is on top of a merc's own, shown on its sheet, and not saved: it is worked out again from what is worn.
 - The compendium lists each piece, as a silhouette until acquired.
@@ -214,7 +213,7 @@ A squad set uses the same idea, but counts pieces across the whole party instead
 Rules:
 
 - Each piece has its own fixed stats, which only help the merc wearing it.
-- A piece counts toward its set while a living merc in the active party wears it. Bench mercs and dead mercs do not count.
+- A piece counts toward its set while a living merc in the active party wears it. Fallen mercs do not count.
 - Set bonuses apply to the whole party, and some apply to the citizen.
 - Bonuses unlock at 2 pieces, 3 pieces and the full set.
 - Two pieces of the same set on one merc count once. This pushes the player to spread the set.
@@ -245,7 +244,7 @@ Example: Rites of the Pale Choir, 3 pieces, for Radiant mercs.
 | Pieces worn in the party | Bonus |
 |---|---|
 | 2 | Radiant damage +15% for the party. |
-| 3 | Once per stage, the first merc to die is resurrected at 30% health. |
+| 3 | None. The old bonus raised a merc, and nothing raises a merc now. Open question: see above. |
 
 ## Affixes
 
@@ -397,7 +396,7 @@ Based on Inotia 3's synthesis system, with crafted equipment as in Diablo 2.
 
 | Category | Examples | Purpose |
 |---|---|---|
-| Consumables | Potions, resurrection items, bombs, identify scrolls | A steady supply for the belts. |
+| Consumables | Potions, bombs, identify scrolls | A steady supply for the belts. |
 | Equipment | The recipe fixes the base item and 1 or 2 affixes. The other affixes are rolled, as Diablo 2's crafted items. | Lets the player aim for what the party needs. |
 | Bags and upgrades | Bigger pack, extra belt slot, caravan upgrades | Based on Inotia's bags. |
 | Smith's Blessing | Rare materials | Protects one refine attempt. |
@@ -409,24 +408,24 @@ Based on Inotia 3's synthesis system, with crafted equipment as in Diablo 2.
 
 ## Loot budget
 
-A run has 4 phases of 8 nodes. About 19 of the nodes are fights, including 4 bosses, for about 700 kills now that areas swarm. The party needs 32 equipment slots filled.
+A run has 3 phases of 5 areas. 12 of the 15 areas are fight columns (a Labyrinth area counts as one), 2 are bosses and 1 is the tomb. Open question: the kill count per run, which the fit nodes measure. The party needs 32 equipment slots filled.
 
 ### Sources
 
 - Drops: random. They fill slots. A fight drops 3 to 5 pieces of equipment.
 - About half of equipment drops can be used by a job in the party.
 - After each fight, the player picks 1 of 3 rewards, as in Slay the Spire. The choice comes from a cache at the area's exit. This steers the build.
+- A fight's chest holds Gold, Items or Lives, shown on the map and the signpost. See [road rewards](17-phases.md#road-rewards). Cards and Materials are not road rewards. They still drop from monsters.
 - Crafting: targeted. It fills gaps, such as gear for a merc who joined late or resistance before a boss.
-- Recruits arrive with gear suited to the current phase, as in Inotia. New gear replaces items instead of filling empty slots.
+- The 6 recruits arrive with gear suited to the start, as in Inotia. Nothing recruits later.
 
 ### Focus per phase
 
 | Phase | Focus |
 |---|---|
-| 1 | Recruit. Fill the slots with Normal and Magic items. Learn the first recipes. |
-| 2 | Finish recruiting. Rares, the first cards, the first crafted pieces. |
-| 3 | Sockets, cards and refines. |
-| 4 | Final upgrades and preparing for the boss. |
+| 1 | Fill the slots with Normal and Magic items. Learn the first recipes. |
+| 2 | Rares, the first cards, the first crafted pieces. |
+| 3 | Sockets, cards and refines. Final upgrades and preparing for the Creditor. |
 
 ### Target at the final boss
 
@@ -462,7 +461,7 @@ Breaking is the riskier choice. A +7 Normal item with 4 cards is the result of a
 
 ## Requirements and item level
 
-- Item level comes from the stage or monster level.
+- Item level comes from the fight area's level, whatever dropped it (maintainer, 2026-12-02). See [difficulty](18-difficulty.md#monster-strength).
 - Affixes can only roll when the item level is at least the affix level.
 - Base tiers unlock with item level: Normal, then Exceptional, then Elite.
 - STR and DEX requirements apply to mercs. See [mercenaries](05-mercenaries.md#requirements).
@@ -471,7 +470,7 @@ Breaking is the riskier choice. A +7 Normal item with 4 cards is the result of a
 
 - **Widow's Lantern** (Accessory). The citizen's lantern also reveals invisible enemies. +10 to 20 Occult resistance.
 - **Debtor's Chain** (Weapon, flail). +30 to 50% damage. The merc's wage doubles.
-- **The Last Contract** (Body). When the citizen would die, this merc takes the hit instead and dies. Once per stage.
+- **The Last Contract** (Body). When the citizen would die, this merc takes the hit instead and falls. Once per stage.
 - **Rimecaller** (Weapon, staff). Frost spells add twice the buildup. Fire spells cannot be cast.
 
 ## Durability

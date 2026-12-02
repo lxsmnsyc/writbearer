@@ -1,7 +1,7 @@
 ---
 id: event-nodes
 title: "Events between columns, with Camp and Town as Event kinds"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 345000
 owns:
   - src/gen/map-rolls/events.ts
   - src/gen/stage/ambush.ts
@@ -106,3 +106,5 @@ Touches the map, the game flow, the signpost and saves. Coupling and blast radiu
 
 - Numbers here are first guesses. The fit nodes tune them. Do not ask the maintainer to approve a number.
 - Events pay no level and take no column.
+- rating-gen leaves out the column before a boss when it turns a Fight into rating 3's extra Elite, because the Camp before a boss still stood there. About 12% of phase maps then get no extra Elite. When the Camp leaves the map, let `addRatingElite` (`src/gen/map-rolls/rating-elite.ts`) use that column again and tighten its test to an extra Elite on every map.
+- labyrinth-area pairs each Labyrinth with a fight beside it; 95.1% of paths meet a pair in every Labyrinth column. The misses are columns holding only Camps or Towns. Once Camps and Towns leave the map, every Labyrinth column must hold a pair on every path: tighten the test in `test/gen/labyrinth-area.test.ts` to 100%.

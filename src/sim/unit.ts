@@ -11,7 +11,7 @@ import type { ActiveStatus, StatusDef } from './status';
 import type { BaseStats, Derived, Job, Modifier, StatResult, Weapon } from './stats';
 import { Element, Race, Rank, type Side } from './types';
 import { canCast, skillCost, skillRank, startAttack, startCast } from './unit/casting';
-import { type HitOptions, die, heal, hit, revive } from './unit/combat';
+import { type HitOptions, die, heal, hit, revive, standUp } from './unit/combat';
 import {
   BELT_SLOTS,
   beltPotion,
@@ -76,6 +76,14 @@ export default class Unit {
   // Counts that last the run and are saved with a merc, by key, such as the
   // phases a Sellsword survived (src/content/jobs/sellsword/upgrades.ts)
   readonly tally = new Map<string, number>();
+  // Lives a merc holds: at the start by rating, and from Lives chests. A merc
+  // holds any number. A fall with one spends it (src/sim/mechanics/death.ts).
+  lives = 0;
+  // Seconds before a fallen merc that spent a life stands up, or -1 when it
+  // waits for the area to be cleared, or is up
+  standIn = -1;
+  // Seconds sooner it stands up, from what the party wears (src/content/sets.ts)
+  standSooner = 0;
   // Personality traits, rolled when recruited. They never change.
   traits: string[] = [];
   // How a merc feels about the job, and how well it follows orders, 0 to 100
@@ -395,6 +403,19 @@ export default class Unit {
    */
   revive(share: number): boolean {
     return revive(this, share);
+  }
+
+  /**
+   * Stands a fallen merc up at full health, with its mana kept. Unlike
+   * `revive` it works on a torn or rested body. Returns whether it did.
+   */
+  standUp(): boolean {
+    return standUp(this);
+  }
+
+  /** Gives the merc `n` more lives. */
+  addLife(n = 1): void {
+    this.lives += n;
   }
 
   die(killer: Unit | null): void {

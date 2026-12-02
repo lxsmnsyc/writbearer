@@ -32,6 +32,8 @@ export interface SetBonus {
   bearer?: Modifier[];
   // Discipline every living merc gets
   discipline?: number;
+  // Seconds sooner a merc wearing a piece of the set stands up after a fall
+  standUp?: number;
   // What it does beyond stats, while unlocked
   effect?: (sim: Sim) => Lifecycle;
 }
@@ -43,6 +45,10 @@ export interface SetDef {
   bonuses: SetBonus[];
   lore: string;
 }
+
+// How many seconds sooner a Pale Choir wearer stands up with 3 pieces worn.
+// A first guess for the fit nodes.
+export const CHOIR_STAND_UP = 4;
 
 export const SETS: readonly SetDef[] = [
   {
@@ -151,6 +157,11 @@ export const SETS: readonly SetDef[] = [
         line: 'Every merc: +15% Radiant damage',
         mercs: [{ amplify: Category.AttackElement, key: Element.Radiant, percent: 15 }],
       },
+      {
+        count: 3,
+        line: `A merc wearing a piece stands up ${CHOIR_STAND_UP} seconds sooner`,
+        standUp: CHOIR_STAND_UP,
+      },
     ],
   },
   {
@@ -246,6 +257,8 @@ export function applySets(sim: Sim): void {
   const mercMods: Modifier[] = [];
   const bearerMods: Modifier[] = [];
   let discipline = 0;
+  // The sets whose stand-up bonus is unlocked, and what it cuts
+  const sooner = new Map<SetDef, number>();
   const active = new Set<string>();
   for (const set of SETS) {
     const count = setCount(sim, set);
@@ -256,6 +269,9 @@ export function applySets(sim: Sim): void {
       mercMods.push(...(bonus.mercs ?? []));
       bearerMods.push(...(bonus.bearer ?? []));
       discipline += bonus.discipline ?? 0;
+      if (bonus.standUp !== undefined) {
+        sooner.set(set, (sooner.get(set) ?? 0) + bonus.standUp);
+      }
       const key = `${set.id}:${i}`;
       if (bonus.effect && !running.has(key)) {
         const life = bonus.effect(sim);
@@ -283,6 +299,14 @@ export function applySets(sim: Sim): void {
     u.setBonus('sets', mine.length > 0 ? mine : null);
     // A piece's own Discipline, and the sets', while it is alive in the party
     const own = piecesOn(u).reduce((n, id) => n + (PIECE_BY_ID.get(id)?.piece.discipline ?? 0), 0);
+    // A wearer of a set whose stand-up bonus is unlocked rises sooner after a fall
+    u.standSooner = 0;
+    for (const id of piecesOn(u)) {
+      const owner = PIECE_BY_ID.get(id)?.set;
+      if (owner && mercs.includes(u)) {
+        u.standSooner = Math.max(u.standSooner, sooner.get(owner) ?? 0);
+      }
+    }
     u.disciplineBonus = mercs.includes(u) ? own + discipline : 0;
   }
 }

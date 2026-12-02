@@ -85,6 +85,7 @@ export const FIREBALL: Skill = {
   windup: 0.8,
   recovery: 0.3,
   targeting: Targeting.Enemy,
+  spot: true,
   // Saved for a crowd, or an elite
   wants: (u, target) =>
     inReach(u, target) &&

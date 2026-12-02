@@ -102,9 +102,8 @@ describe('monster stats', () => {
     const def = MINI_BOSSES.shieldOath;
     const base = spawnMonster(new Sim(1), def.kind, 0, 0).derived;
     const { boss } = spawnMiniBoss(sim, def, 0, 0);
-    // Its affixes (Bound, Stoneskin) add their own; read the bonus off the
-    // modifiers the spawn gave it, before them.
-    const plain = spawnMiniBoss(new Sim(1), { ...def, affixes: [] }, 0, 0).boss.derived;
+    // It carries no modifier, only a skill, so its stats are the bonus alone.
+    const plain = boss.derived;
     expect(plain.maxHp).toBe(Math.floor(base.maxHp * 3.5));
     expect(plain.atkMin).toBe(Math.floor(base.atkMin * 1.4));
     expect(plain.atkMax).toBe(Math.floor(base.atkMax * 1.4));

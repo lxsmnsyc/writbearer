@@ -1,7 +1,7 @@
 ---
 id: pairs-p2b
 title: "Phase 2 pairs: Ember Kilns, Signal Towers, Plague Pits"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 240000
 owns:
   - src/content/monsters/defs/p2b.ts
   - src/content/monsters/p2b/**

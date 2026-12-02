@@ -9,7 +9,7 @@ import { freshUid } from '../gen/loot';
 import type { Stage } from '../gen/stage';
 import { type Toggles, copyToggles } from '../sim/ai';
 import { restoreUpgrades, upgradeById } from '../sim/builds';
-import { isRested, markRested } from '../sim/corpse';
+import { isRested } from '../sim/corpse';
 import type { AffixRoll, EquipSlot, Item, ItemBase, Quality } from '../sim/item';
 import type Sim from '../sim/sim';
 import type { Element } from '../sim/types';
@@ -25,8 +25,8 @@ import { Store, deleteRecord, readRecord, writeRecord } from './store';
 // and the position of each random stream. Loading it resumes at the area's
 // entrance. It is deleted when the run ends.
 
-/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas). Older saves are not loaded. */
-export const SAVE_VERSION = 4;
+/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas; v5: Labyrinth areas and their added roads change every map; v6: road rewards are Gold, Items or Lives, so a resumed save's roads and rewards would differ; v7: Events stand between columns, so every map and the party's place (`inEvent`) change; v8: the Silence is gone, so the Rift Road's maps change). Older saves are not loaded. */
+export const SAVE_VERSION = 8;
 
 export interface ItemSave {
   base: string;
@@ -65,6 +65,8 @@ export interface MercSave {
   torn: boolean;
   /** Laid to rest. Saves from before have none. */
   rested?: boolean;
+  /** Lives held. Saves from before have none. */
+  lives?: number;
   toggles: Toggles | null;
   // Skill-tree ranks, in the order they were first learned, or spell ranks
   ranks: [string, number][];
@@ -87,7 +89,7 @@ export interface RunSave {
   streams: Record<string, number>;
   stageIndex: number;
   // Where on the layer's map the party is, and the areas it crossed
-  node: { column: number; row: number } | null;
+  node: { column: number; row: number; inEvent?: boolean } | null;
   path: { column: number; row: number }[];
   stage: Stage;
   // The area's Event, by id, and its stream as it stood before it began
@@ -109,6 +111,8 @@ export interface RunSave {
   rating?: Rating;
   // Upgrade offers open when the run was saved
   offers?: UpgradeOffer[];
+  // Lives from a Lives chest not yet given to a merc
+  spareLives?: number;
 }
 
 // Every base an item can be made on, cards and gems included.
@@ -187,6 +191,7 @@ export function saveMerc(unit: Unit): MercSave {
     alive: unit.alive,
     torn: unit.torn,
     ...(isRested(unit) ? { rested: true } : {}),
+    lives: unit.lives,
     toggles: unit.toggles ? copyToggles(unit.toggles) : null,
     ranks: [...unit.skillRanks],
     ...(unit.spells.length > 0
@@ -202,7 +207,14 @@ export function saveMerc(unit: Unit): MercSave {
 }
 
 /** A merc as it was saved, standing at a spot. */
-export function loadMerc(sim: Sim, s: MercSave, x: number, z: number): Unit {
+export function loadMerc(
+  sim: Sim,
+  s: MercSave,
+  x: number,
+  z: number,
+  // The lives a save with no `lives` field gives: the rating's start lives
+  startLives = 0,
+): Unit {
   const unit = spawnMerc(sim, s.kind, s.level, x, z, s.toggles ?? undefined, {
     name: s.name,
     traits: s.traits,
@@ -222,6 +234,7 @@ export function loadMerc(sim: Sim, s: MercSave, x: number, z: number): Unit {
   });
   unit.base = { ...s.base };
   unit.xp = s.xp;
+  unit.lives = s.lives ?? startLives;
   unit.skillPoints = s.skillPoints;
   unit.statPoints = s.statPoints;
   unit.morale = s.morale;
@@ -231,13 +244,11 @@ export function loadMerc(sim: Sim, s: MercSave, x: number, z: number): Unit {
     unit.tally.set(key, value);
   }
   unit.recalc();
-  unit.hp = s.hp;
+  // A merc saved as down loads standing, at full health: no merc is lost.
+  unit.hp = s.alive ? s.hp : unit.derived.maxHp;
   unit.mana = s.mana;
-  unit.alive = s.alive;
-  unit.torn = s.torn;
-  if (s.rested) {
-    markRested(unit);
-  }
+  unit.alive = true;
+  unit.torn = false;
   return unit;
 }
 

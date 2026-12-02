@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { affixesOf } from '../../src/content/affixes';
+import { effectsOf } from '../../src/content/area-effects/run';
 import { MINI_BOSSES, spawnMiniBoss } from '../../src/content/minibosses';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import RNG from '../../src/core/rng';
-import { generateStage, rollAffixes } from '../../src/gen/stage';
+import { generateStage } from '../../src/gen/stage';
 import { DEFAULT_TOGGLES, copyToggles } from '../../src/sim/ai';
 import Sim from '../../src/sim/sim';
+import { Element } from '../../src/sim/types';
 
 const DT = 0.05;
 
@@ -69,16 +70,7 @@ describe('ranged monsters', () => {
 });
 
 describe('Multishot', () => {
-  it('is rolled only for an elite that shoots', () => {
-    const rng = new RNG(2);
-    for (let i = 0; i < 60; i++) {
-      expect(rollAffixes(rng, 3, 5, false)).not.toContain('multishot');
-    }
-    const shooters = Array.from({ length: 60 }, () => rollAffixes(rng, 3, 5, true));
-    expect(shooters.some((a) => a.includes('multishot'))).toBe(true);
-  });
-
-  it('looses three shots at once, at the target and those near it', () => {
+  it('looses two shots at once, at the target and those near it', () => {
     const sim = field();
     spawnBearer(sim, 35, 35);
     for (const [x, z] of [
@@ -90,21 +82,22 @@ describe('Multishot', () => {
       m.toggles = { ...copyToggles(DEFAULT_TOGGLES), chase: 0 };
     }
     const archer = spawnMonster(sim, 'hollowArcher', 15, 12, { elite: true });
-    affixesOf(sim).give(archer, 'multishot');
+    effectsOf(sim).give(archer, ['multishot'], Element.Neutral);
     archer.aware = true;
     let most = 0;
     for (let t = 0; t < 3; t += DT) {
       sim.tick(DT);
       most = Math.max(most, sim.projectiles.filter((p) => p.source === archer).length);
     }
-    expect(archer.volley).toBe(3);
-    expect(most).toBeGreaterThanOrEqual(3);
+    expect(archer.volley).toBe(2);
+    expect(most).toBeGreaterThanOrEqual(2);
   });
 
-  it('is the Bone Quartermaster’s, with archers at its side', () => {
+  it('is not the Bone Quartermaster’s: it has the Volley skill, with archers at its side', () => {
     const sim = field();
     const { boss, escort } = spawnMiniBoss(sim, MINI_BOSSES.boneQuartermaster, 20, 20);
-    expect(boss.volley).toBe(3);
+    expect(boss.volley).toBe(1);
+    expect(boss.skills.map((s) => s.id)).toContain('quartermasterVolley');
     expect(escort.filter((u) => u.kind === 'hollowArcher')).toHaveLength(2);
   });
 });

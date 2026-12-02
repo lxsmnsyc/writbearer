@@ -1,7 +1,7 @@
 ---
 id: six-recruits
 title: "Six recruits at the Guild House"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 188600
 owns:
   - src/content/recruits.ts
   - test/sim/recruits.test.ts

@@ -13,21 +13,22 @@ import {
   rectOf,
   withFightsAhead,
 } from '../../gen/stage';
-import { CHALLENGES, type Objective } from '../../gen/graph';
+import { CHALLENGES, type RunKind } from '../../gen/graph';
 import { placeBeyond } from '../../gen/place';
 import Flow from '../../sim/flow';
 import { type Rect, inRect } from '../../sim/nav';
-import { Payroll, desert } from '../wages';
+import { Payroll } from '../wages';
 import ObjectiveRun from '../objective';
 import { BLOSSOM_REACH } from '../footing';
 import Hazards from '../hazards';
-import Bonus from '../bonus';
+import Bonus, { LabyrinthGold } from '../bonus';
 import { carryParty, dropStage, enterStage, joinStage } from '../stage';
 import type GameState from './state';
 import {
   aheadOf,
   biome,
   buildStage,
+  eventAhead,
   fightsAhead,
   goTo,
   here,
@@ -40,10 +41,26 @@ import { restoreAll } from '../../sim/strip';
 import { markEntry } from '../../sim/progress';
 import { persist } from './saving';
 import { OFFER_STREAM, queueOffers } from '../offers';
+import { standAtClear } from '../lives';
+import { rulesFor } from '../rating';
+import { EffectDeck } from '../../gen/map-rolls/effects';
 
 // Each Waystation lays out from its own stream, apart from the areas'.
 const WAYSTATION_STREAM = 1000;
 export const TOMB_STREAM = 2000;
+// The tomb's effect deck draws from its own stream, so the layout is unchanged
+const TOMB_EFFECT_STREAM = 2001;
+
+// The tomb, with the area effect the Creditor holds from rating 7 (doc 18).
+// The tomb is on no layer map, so it deals one boss-pool effect itself.
+export function buildTomb(g: GameState): Stage {
+  const stage = generateTomb(g.streams.area(1, Stream.Layout, TOMB_STREAM), g.stageIndex);
+  if (rulesFor(g.rating).bossEffect) {
+    const deck = new EffectDeck(g.streams.area(1, Stream.Layout, TOMB_EFFECT_STREAM));
+    stage.effects = deck.deal(1, {}, true);
+  }
+  return stage;
+}
 export const GUILD_STREAM = 3000;
 // How long the area behind waits for the party before it collapses, and
 // how long its floor takes to fade, in seconds
@@ -51,7 +68,7 @@ const COLLAPSE_WAIT = 4;
 export const COLLAPSE_FADE = 1.5;
 // The objectives where the party holds its ground, so the director's lulls
 // are short
-const HOLDING: ReadonlySet<Objective> = new Set(['horde', 'ritual', 'ambush']);
+const HOLDING: ReadonlySet<RunKind> = new Set(['horde', 'ritual']);
 // A rectangle a tile in from each edge, so crossing means being well inside
 const inner = (r: Rect): Rect => ({ x0: r.x0 + 1, z0: r.z0 + 1, x1: r.x1 - 1, z1: r.z1 - 1 });
 // Names joined for a notice: "Odo", "Odo and Maren".
@@ -60,6 +77,11 @@ export const names = (units: { name: string }[]): string => units.map((u) => u.n
 // Lays out the current stage around the party. An area joined ahead was
 // laid out and filled when it was joined.
 export function enter(g: GameState, joined = false): void {
+  // No merc is down in a new area: the one before stood every merc up. The
+  // tomb is the exception, where a fallen merc stays down.
+  if (!g.stage.tomb) {
+    standAtClear(g);
+  }
   for (const m of g.mercs()) {
     markEntry(m);
   }
@@ -73,24 +95,29 @@ export function enter(g: GameState, joined = false): void {
   g.objective = g.stage.objective ? new ObjectiveRun(g.stage.objective, g.stage) : null;
   const stage = g.stage;
   g.hazards = stage.hazards
-    ? new Hazards(stage, (h) => {
-        // A floor that gave way stays a pit.
-        const pit: Prop = { kind: 'pit', x: h.x, z: h.z, r: 1, seed: 0.5 };
-        stage.props.push(pit);
-        g.sim.obstacles.push({ x: pit.x, z: pit.z, r: 1 });
-        g.sim.setWorld(g.sim.floor);
-      })
+    ? new Hazards(
+        stage,
+        (h) => {
+          // A floor that gave way stays a pit.
+          const pit: Prop = { kind: 'pit', x: h.x, z: h.z, r: 1, seed: 0.5 };
+          stage.props.push(pit);
+          g.sim.obstacles.push({ x: pit.x, z: pit.z, r: 1 });
+          g.sim.setWorld(g.sim.floor);
+        },
+        () => g.labyrinthGold?.struck(),
+      )
     : null;
   const node = g.stage.objective ? here(g) : null;
   g.prize = node?.reward ?? null;
-  g.sim.spared = g.prize === 'respite';
   g.bonus =
     g.stage.objective &&
+    g.stage.objective !== 'labyrinth' &&
     node?.challenge &&
     // A test's forced objective may not have the node's challenge.
     CHALLENGES[g.stage.objective].includes(node.challenge)
       ? new Bonus(node.challenge, g.stage.objective, rectOf(g.stage))
       : null;
+  g.labyrinthGold = g.stage.kind === 'labyrinth' ? new LabyrinthGold() : null;
   g.bonusMet = null;
   g.mutators.set(node?.mutators ?? []);
   const guild = g.stage.recruits ?? [];
@@ -104,12 +131,8 @@ export function enter(g: GameState, joined = false): void {
 // The party sets out by an exit. A road on joins the next area beyond it,
 // to walk into. The way down to the next layer is taken at once.
 export function leave(g: GameState, exit: number): void {
-  // Mercs whose morale broke stay behind.
-  const gone = desert(g.sim);
-  if (gone.length > 0) {
-    g.say(`${names(gone)} ${gone.length > 1 ? 'desert' : 'deserts'} the party.`);
-    g.hooks.onChange?.();
-  }
+  // A merc whose morale broke goes on with the party. Broken morale keeps
+  // half of its Discipline in a fight, and nothing more.
   if (g.stage.exits[exit]?.ahead === 'down') {
     descend(g, exit);
   } else {
@@ -136,7 +159,12 @@ function joinArea(g: GameState, exit: number): void {
     goTo(g, 0, exit);
   } else {
     const node = here(g);
-    goTo(g, (g.node?.column ?? -1) + 1, node?.next[exit] ?? 0);
+    if (g.node && eventAhead(g, node)) {
+      // The one road leads to the Event after this area: no column, no level.
+      g.node = { ...g.node, inEvent: true };
+    } else {
+      goTo(g, (g.node?.column ?? -1) + 1, node?.next[exit] ?? 0);
+    }
   }
   // Anything still behind is gone first: only two areas stand at once.
   collapse(g);
@@ -274,7 +302,7 @@ function descend(g: GameState, exit: number): void {
     // Below the last phase's Camp lies only the tomb.
     g.stageIndex++;
     g.node = null;
-    g.stage = generateTomb(g.streams.area(1, Stream.Layout, TOMB_STREAM), g.stageIndex);
+    g.stage = buildTomb(g);
   } else {
     g.stageIndex++;
     rollMap(g);

@@ -1,0 +1,40 @@
+$ node tools/run-sim.ts --seeds 16 --pick focus --rating 0 --trace --party vanguard,ranger,cleric,arcanist
+Run sim: 16 seeds, 3 phases of 5 areas, ending at the Creditor, rating 0, focus picks, threat 1
+
+lost seed S10: phase 3 area 2 (index 11) hunt, a typical party at L23
+  killer: hollowedButcher L0, 4 mercs alive and the nearest 0.7 tiles off
+  entering: bearer L1 199/199, vanguard L23 897/1113, ranger L23 498/622, cleric L23 590/726, arcanist L23 487/627
+  potions left: 60
+  faults: bearer-killed
+lost seed S12: phase 3 area 2 (index 11) hunt, a typical party at L23
+  killer: hollowedHound L0, 4 mercs alive and the nearest 0.7 tiles off
+  entering: bearer L1 172/199, vanguard L23 922/1113, ranger L23 549/622, cleric L23 682/726, arcanist L23 588/627
+  potions left: 76
+  faults: bearer-killed
+lost seed S14: phase 2 area 3 (index 7) hunt, a typical party at L15
+  killer: riftVulture L0, 4 mercs alive and the nearest 1.1 tiles off
+  entering: bearer L1 112/199, vanguard L13 672/765, ranger L13 388/427, cleric L13 441/506, arcanist L13 218/434
+  potions left: 33
+  faults: bearer-killed
+### vanguard, ranger, cleric, arcanist
+
+16 runs, 16 won (13 on the first try, 3 by a replay under other choices). Ends: bearer died 0, party died 0, boss outlasted 0.
+
+| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation | Wages due |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 100% | 100% | 100% | 9.0 | 21.5 | 0.00 | 79% | 458 | - | - |
+| 2 | 100% | 100% | 100% | 18.9 | 27.6 | 0.19 | 41% | 496 | 1251 | 600 |
+| 3 | 100% | 100% | 100% | 28.9 | 32.8 | 0.00 | 43% | 547 | 2975 | 995 |
+
+Creditor: reached 100%, beaten 100% (16 of 16 that reached it). At the seal: merc level 28.9, mercs up 4.0, lives left 32.8, falls 0.2, fight 56 s.
+
+Replay: 3 seeds lost on the first try; 3 won by a variation, 0 unbeatable (every variation lost). Winning choices: target the lowest health 1, target casters, then the lowest health 2. A win by a variation can be combat luck: another choice only changes how the fights run. A seed lost under all 8 variations is the strong signal.
+Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Waystations or menus): 25.0 min over every run, 25.0 min over runs reaching the last boss. The target is 45 to 60 minutes of play.
+Unbeatable seeds (failed area, phase:area): none.
+Labyrinth share: 0% of the areas played.
+Capped areas (sim faults, the party could not finish them within the cap): 0.
+
+Objectives played/at cap/skipped: hunt 66/0/0, vault 35/0/0, horde 39/0/0, escort 23/0/0, boss 48/0/0, silence 14/0/0, ritual 10/0/0, collapse 5/0/0
+Lost at phase:objective: none
+(227.0 s)
+

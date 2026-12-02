@@ -2,81 +2,71 @@ import type RNG from '../core/rng';
 import type { EncounterId } from './encounters/types';
 import { AREAS_PER_LAYER } from './layers';
 
-/** What waits in an area of a layer's map. */
-export type NodeKind = 'combat' | 'elite' | 'camp' | 'event' | 'town' | 'boss';
+/** What waits in an area of a layer's map. Camps, Towns and Events are not areas: see `EventKind`. */
+export type NodeKind = 'combat' | 'elite' | 'labyrinth' | 'boss';
+
+/**
+ * What an Event between two columns is: a story event, a Camp or a Town. An
+ * Event stands after an area (`MapNode.event`), and the player cannot pick it.
+ */
+export type EventKind = 'event' | 'camp' | 'town';
 
 /**
  * What a fight area asks of the party before its exits open, as Aghanim's
  * Labyrinth's rooms: slay the marked monsters, hold out against waves,
- * find the way through a maze of traps, see refugees across the field, or
- * take a key from the lair to open a vault, break three sigils in turn
- * while waves come, outrun a falling floor to an exit, live through an
- * ambush at what looked like a Camp, or break the horn posts before the
- * Horn-Bearers reach them.
+ * see refugees across the field, or take a key from the lair to open a
+ * vault, break three sigils in turn while waves come, or outrun a falling
+ * floor to an exit.
+ * The Labyrinth is not an objective: it is an area kind of its own
+ * (`NodeKind`).
  */
-export type Objective =
-  | 'hunt'
-  | 'horde'
-  | 'maze'
-  | 'escort'
-  | 'vault'
-  | 'ritual'
-  | 'collapse'
-  | 'ambush'
-  | 'silence';
+export type Objective = 'hunt' | 'horde' | 'escort' | 'vault' | 'ritual' | 'collapse';
 
-export const OBJECTIVE_NAME: Record<Objective, string> = {
+/** What a stage asks of the party: an objective, or the Labyrinth's maze. */
+export type RunKind = Objective | 'labyrinth';
+
+export const OBJECTIVE_NAME: Record<RunKind, string> = {
   hunt: 'Hunt',
   horde: 'Horde',
-  maze: 'Labyrinth',
+  labyrinth: 'Labyrinth',
   escort: 'Escort',
   vault: 'Vault',
   ritual: 'Ritual',
   collapse: 'Collapse',
-  ambush: 'Ambush',
-  silence: 'Silence',
 };
 
 /**
  * What a fight's chest holds once its objective is done, as Hades's doors.
  * The signpost and the map show it before the party chooses the road.
  */
-export type Reward = 'gold' | 'arms' | 'cards' | 'materials' | 'respite' | 'mastery';
+export type Reward = 'gold' | 'items' | 'lives';
 
-// The rewards the draw picks from. `mastery` is no longer drawn; it stays in
-// the type so an old save loads, and pays as gold.
-export const REWARDS: readonly Reward[] = ['gold', 'arms', 'cards', 'materials', 'respite'];
+/** The rewards the draw picks from: a fork has at most 3 exits, so 3 kinds always differ. */
+export const REWARDS: readonly Reward[] = ['gold', 'items', 'lives'];
 
 export const REWARD_NAME: Record<Reward, string> = {
   gold: 'Gold',
-  arms: 'Arms',
-  cards: 'Cards',
-  materials: 'Materials',
-  respite: 'Respite',
-  // Only an old save holds one, and it pays as gold
-  mastery: 'Mastery',
+  items: 'Items',
+  lives: 'Lives',
 };
 
 /**
  * A fight's bonus challenge, as Aghanim's Labyrinth's room grades. Meeting
  * it upgrades the reward. Failing it loses only the upgrade.
  */
-export type Challenge = 'untouched' | 'noLosses' | 'swift' | 'thorough' | 'silent';
+export type Challenge = 'untouched' | 'noLosses' | 'swift' | 'thorough';
 
 /**
- * The challenges each objective can roll. A Horde's field is empty and a
- * Labyrinth has no monsters, so neither has Thorough.
+ * The challenges each objective can roll. A Horde's field is empty, so it
+ * has no Thorough. The Labyrinth has no challenge: it pays bonus gold.
  */
 export const CHALLENGES: Record<Objective, readonly Challenge[]> = {
   hunt: ['untouched', 'noLosses', 'swift', 'thorough'],
   horde: ['untouched', 'noLosses'],
-  maze: ['untouched', 'noLosses', 'swift'],
   escort: ['untouched', 'noLosses', 'swift'],
   vault: ['untouched', 'noLosses', 'swift', 'thorough'],
   ritual: ['untouched', 'noLosses', 'swift'],
   collapse: ['untouched', 'noLosses', 'swift', 'thorough'],
-  ambush: ['untouched', 'noLosses'],
-  silence: ['silent', 'untouched', 'noLosses', 'swift'],
 };
 
 export const CHALLENGE_NAME: Record<Challenge, string> = {
@@ -84,7 +74,6 @@ export const CHALLENGE_NAME: Record<Challenge, string> = {
   noLosses: 'No losses',
   swift: 'Swift',
   thorough: 'Thorough',
-  silent: 'Silent',
 };
 
 /**
@@ -142,6 +131,9 @@ export interface MapNode {
   effects?: readonly string[];
   // Rows of the next column this area's exits lead to, north first
   next: number[];
+  // An Event after this area. The area then shows one exit, to the Event,
+  // and the Event holds the exits in `next`.
+  event?: EventKind;
   // Where it lies on the layer's plan
   cell: Cell;
   // The boss the last area holds, set when the map is rolled
@@ -334,34 +326,24 @@ function linkRooms(rng: RNG, prev: readonly Cell[], rooms: readonly Cell[]): num
   return rooms.every((_, j) => links.some((l) => l.includes(j))) ? links : null;
 }
 
-// Elites from the third column, Camps from the fourth. The column before
-// the boss always has a Camp.
+// Elites from the third column.
 const ELITE_FROM = 2;
 const ELITE_CHANCE = 0.25;
-const CAMP_FROM = 3;
-const CAMP_CHANCE = 0.18;
-// Events from the second column.
-const EVENT_FROM = 1;
-const EVENT_CHANCE = 0.16;
 
 // Every objective
 export const OBJECTIVES: readonly Objective[] = [
   'hunt',
   'horde',
-  'maze',
   'escort',
   'vault',
   'ritual',
   'collapse',
-  'ambush',
-  'silence',
 ];
 
 // The layers that have Escorts: refugees flee down the Marches and the
 // Rift Road, and no one lives below to flee. Rituals come from the
-// Undercroft down, where the Church's sigils are. Collapses and Silences
-// are the Rift Road's, where the road clings to the chasm's walls and the
-// Old King's guard keeps watch.
+// Undercroft down, where the Church's sigils are. Collapses are the Rift
+// Road's, where the road clings to the chasm's walls.
 const ESCORT_LAYERS = 2;
 const RITUAL_FROM = 2;
 const COLLAPSE_LAYER = 1;
@@ -372,78 +354,22 @@ export const objectivesFor = (depth: number): readonly Objective[] =>
     (o) =>
       (o !== 'escort' || depth < ESCORT_LAYERS) &&
       (o !== 'ritual' || depth >= RITUAL_FROM) &&
-      (o !== 'collapse' || depth === COLLAPSE_LAYER) &&
-      (o !== 'silence' || depth === COLLAPSE_LAYER) &&
-      // An Ambush is never rolled as a fight: it is laid as a Camp.
-      o !== 'ambush',
+      (o !== 'collapse' || depth === COLLAPSE_LAYER),
   );
-
-// How often a fight that could pass for a Camp is an Ambush
-const AMBUSH_CHANCE = 0.12;
-
-/**
- * Makes some fights Ambushes: areas that look like Camps on the map and
- * their signposts. Only where a Camp could stand, and never on a road from
- * or to a Camp, so the map never shows two Camps joined.
- */
-function layAmbushes(rng: RNG, columns: MapNode[][]): void {
-  columns.forEach((column, c) => {
-    if (c < CAMP_FROM || c >= columns.length - 1) {
-      return;
-    }
-    column.forEach((node, j) => {
-      const before = columns[c - 1].filter((n) => n.next.includes(j));
-      const after = node.next.map((r) => columns[c + 1][r]);
-      const nearCamp = [...before, ...after].some((n) => n.kind === 'camp');
-      if (node.kind === 'combat' && !nearCamp && rng.chance(AMBUSH_CHANCE)) {
-        node.objective = 'ambush';
-      }
-    });
-  });
-}
-
-/**
- * How an area shows on the map and on its signpost: as it is, but an
- * Ambush shows as a Camp until the party has been there.
- */
-export function seenAs(node: MapNode): MapNode {
-  if (node.objective !== 'ambush') {
-    return node;
-  }
-  return {
-    ...node,
-    kind: 'camp',
-    objective: undefined,
-    reward: undefined,
-    mutators: undefined,
-    challenge: undefined,
-    encounter: undefined,
-    effects: undefined,
-  };
-}
 
 // The columns the last phase's map lacks: the boss's, since the tomb is not a map area.
 const TOMB_SHORT = 1;
 
-// The columns a layer's Town may stand in, from 0: before the column that
-// holds the Camp ahead of the boss.
-const TOWN_COLUMNS = [1, 2];
-
 /**
  * Rolls a layer's map from the `map` stream. `opening` is how many areas
- * its first column has: 2 below a Waystation, 1 where the run begins. A
- * layer with a `town` has one Town, in its second or third column. `depth`
- * is the layer, counting from 0. A layer has 5 columns: 4 of fights, then
- * the boss. With `tomb`, the map is the story's last phase: the 4 fight
- * columns only, and every area of the last one leads down to the tomb.
+ * its first column has: 2 below a Waystation, 1 where the run begins.
+ * `depth` is the layer, counting from 0. A layer has 5 columns: 4 of
+ * fights, then the boss. With `tomb`, the map is the story's last phase:
+ * the 4 fight columns only, and every area of the last one leads down to
+ * the tomb. The map holds fights, Elites and Labyrinths only: Events come
+ * from `rollEvents`, after the map's own draws.
  */
-export function generateLayerMap(
-  rng: RNG,
-  opening = 2,
-  town = false,
-  depth = 0,
-  tomb = false,
-): LayerMap {
+export function generateLayerMap(rng: RNG, opening = 2, depth = 0, tomb = false): LayerMap {
   const plan = layPlan(rng, opening, AREAS_PER_LAYER);
   const columns: MapNode[][] = plan.cells.map((cells, c) =>
     cells.map((cell, row) => ({
@@ -461,44 +387,17 @@ export function generateLayerMap(
     }
   }
   const last = columns.length - 1;
-  // No road joins two Camps, two Elites or two Events: a fight comes between them.
+  // No road joins two Elites: a fight comes between them.
   for (let c = 1; c < (tomb ? columns.length : last); c++) {
     for (const [j, node] of columns[c].entries()) {
       const before = columns[c - 1].filter((n) => n.next.includes(j));
-      if (node.kind !== 'combat' && before.some((n) => n.kind === node.kind)) {
+      if (node.kind === 'elite' && before.some((n) => n.kind === 'elite')) {
         node.kind = 'combat';
       }
     }
   }
-  if (town) {
-    rng.pick(columns[rng.pick(TOWN_COLUMNS)]).kind = 'town';
-  }
-  if (tomb) {
-    // Only fights lead down to the tomb. The Camp before it is event-nodes'.
-    for (const node of columns[last]) {
-      if (node.kind !== 'combat' && node.kind !== 'elite') {
-        node.kind = 'combat';
-      }
-    }
-  } else {
+  if (!tomb) {
     columns[last][0].kind = 'boss';
-    const beforeBoss = columns[last - 1];
-    // The party can always rest before the boss.
-    for (const node of beforeBoss) {
-      if (node.kind === 'elite') {
-        node.kind = 'combat';
-      }
-    }
-    if (!beforeBoss.some((n) => n.kind === 'camp')) {
-      rng.pick(beforeBoss).kind = 'camp';
-    }
-    beforeBoss.forEach((node, j) => {
-      for (const n of columns[last - 2]) {
-        if (node.kind === 'camp' && n.kind === 'camp' && n.next.includes(j)) {
-          n.kind = 'combat';
-        }
-      }
-    });
   }
   // Every fight has an objective. The run opens on a Hunt, the gentlest.
   columns.forEach((column, c) => {
@@ -508,7 +407,6 @@ export function generateLayerMap(
       }
     }
   });
-  layAmbushes(rng, columns);
   rollRewards(rng, columns);
   for (const node of columns.flat()) {
     if (node.objective) {
@@ -523,8 +421,7 @@ export function generateLayerMap(
 // fight has one by chance, from the second layer down.
 function rollMutators(rng: RNG, columns: MapNode[][], depth: number): void {
   for (const node of columns.flat()) {
-    // An Ambush has none: it would give it away.
-    if (!node.objective || node.objective === 'ambush') {
+    if (!node.objective) {
       continue;
     }
     let count = 0;
@@ -533,12 +430,7 @@ function rollMutators(rng: RNG, columns: MapNode[][], depth: number): void {
     } else if (depth >= MUTATE_FROM && rng.chance(MUTATE_CHANCE)) {
       count = 1;
     }
-    // A Labyrinth has no monsters for the others to work on.
-    const pool = MUTATORS.filter(
-      (m) =>
-        (m !== 'alarmed' || ALARMABLE.has(node.objective!)) &&
-        (node.objective !== 'maze' || m === 'darkness'),
-    );
+    const pool = MUTATORS.filter((m) => m !== 'alarmed' || ALARMABLE.has(node.objective!));
     node.mutators = Array.from(
       { length: Math.min(count, pool.length) },
       () => pool.splice(rng.int(0, pool.length - 1), 1)[0],
@@ -570,14 +462,63 @@ function rollRewards(rng: RNG, columns: MapNode[][]): void {
 }
 
 function kindFor(rng: RNG, column: number): NodeKind {
-  if (column >= CAMP_FROM && rng.chance(CAMP_CHANCE)) {
-    return 'camp';
-  }
   if (column >= ELITE_FROM && rng.chance(ELITE_CHANCE)) {
     return 'elite';
   }
-  if (column >= EVENT_FROM && rng.chance(EVENT_CHANCE)) {
-    return 'event';
-  }
   return 'combat';
+}
+
+/**
+ * Redraws any reward that shows the same kind as another road of its fork.
+ * The Labyrinth's added roads and areas can break the rule `rollRewards`
+ * keeps, so this runs after them. A Labyrinth area counts as a road, with
+ * its own reward. It draws nothing: a clash takes the first kind left, so
+ * no later roll's draws move.
+ */
+export function settleRewards(_rng: RNG, map: LayerMap): void {
+  for (const [c, column] of map.columns.entries()) {
+    // The areas that share a fork: all of the first column, else each area's exits
+    const forks: MapNode[][] =
+      c === 0 ? [column] : map.columns[c - 1].map((n) => n.next.map((row) => column[row]));
+    for (const node of column) {
+      if (!node.reward) {
+        continue;
+      }
+      // Step 1: the kinds of the areas settled before it in each of its forks
+      const taken = new Set<Reward>();
+      for (const fork of forks) {
+        if (fork.includes(node)) {
+          addSettled(taken, fork, node);
+        }
+      }
+      // Step 2: a clash takes the first kind left
+      if (taken.has(node.reward)) {
+        const free = firstFree(taken);
+        if (free === undefined) {
+          // A fork has at most 3 exits and there are 3 kinds, so this is a map bug
+          throw new Error(`A fork of column ${c} has more roads than reward kinds.`);
+        }
+        node.reward = free;
+      }
+    }
+  }
+}
+
+// The first reward kind not in `taken`
+function firstFree(taken: Set<Reward>): Reward | undefined {
+  for (const kind of REWARDS) {
+    if (!taken.has(kind)) {
+      return kind;
+    }
+  }
+  return undefined;
+}
+
+// Adds the rewards of the areas of a fork that lie north of `node`
+function addSettled(taken: Set<Reward>, fork: MapNode[], node: MapNode): void {
+  for (const other of fork) {
+    if (other !== node && other.reward && other.row < node.row) {
+      taken.add(other.reward);
+    }
+  }
 }

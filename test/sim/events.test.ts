@@ -11,9 +11,10 @@ import { spawnBearer, spawnMerc } from '../../src/content/roster';
 import RNG from '../../src/core/rng';
 import { Pack } from '../../src/game/inventory';
 import { generateLayerMap } from '../../src/gen/graph';
+import { placeEvents } from '../../src/gen/map-rolls/events';
 import { potionStack } from '../../src/gen/loot';
 import { generateStage } from '../../src/gen/stage';
-import type { Item } from '../../src/sim/item';
+import { type Item, ItemType } from '../../src/sim/item';
 import Sim from '../../src/sim/sim';
 import { Side } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
@@ -58,14 +59,15 @@ const choose = (play: EventPlay, label: string): string => {
 const monsters = (sim: Sim): Unit[] => sim.living(Side.Monster);
 
 describe('Events on the map', () => {
-  it('appear from the second column, on some layers’ maps', () => {
+  it('stand after areas of columns 1 to 3, on some phases’ maps', () => {
     let seen = 0;
     for (let seed = 1; seed <= 40; seed++) {
-      const { columns } = generateLayerMap(new RNG(seed));
-      expect(columns[0].some((n) => n.kind === 'event')).toBe(false);
-      seen += columns.flat().filter((n) => n.kind === 'event').length;
+      const map = generateLayerMap(new RNG(seed));
+      placeEvents(new RNG(seed), map, 0);
+      expect(map.columns.at(-1)!.some((n) => n.event !== undefined)).toBe(false);
+      seen += map.columns.flat().filter((n) => n.event === 'event').length;
     }
-    expect(seen).toBeGreaterThan(20);
+    expect(seen).toBeGreaterThan(5);
   });
 
   it('are small safe fields with the Event’s scenery round where it happens', () => {
@@ -233,5 +235,26 @@ describe('the Events', () => {
     }
     const poor = begin('deserter', 1, 0);
     expect(poor.play.choices[0].why?.()).toMatch(/gold/);
+  });
+});
+
+describe('Event equipment', () => {
+  it('rolls at the area’s item level, as every drop does', () => {
+    const picks: [string, string][] = [
+      ['deadBearer', 'Search'],
+      ['cellar', 'Dig'],
+      ['deserter', 'Buy'],
+    ];
+    for (const [id, label] of picks) {
+      for (let seed = 1; seed <= 5; seed++) {
+        const s = begin(id, seed);
+        choose(s.play, label);
+        const gear = s.given.filter((i) => i.base.type < ItemType.Gold);
+        expect(gear.length, id).toBeGreaterThan(0);
+        for (const item of gear) {
+          expect(item.itemLevel, id).toBe(5);
+        }
+      }
+    }
   });
 });

@@ -1,6 +1,7 @@
 // An open fight field: the generator's main build, step by step.
 import type RNG from '../../core/rng';
 import Flow from '../../sim/flow';
+import type Nav from '../../sim/nav';
 import type { Spot } from '../../sim/nav';
 import { type Keep, layOut, planFor } from '../fields';
 import { dealBosses, leadLastWave } from './bosses';
@@ -235,7 +236,7 @@ export function generateField(rng: RNG, index: number, plan: AreaPlan, biome: nu
     dealBosses(stage, rng, plan.miniBoss, plan.kind === 'elite');
     // An Elite area holds no mini-boss: its farthest boss spot takes an elite large monster
     if (plan.kind === 'elite' && plan.encounter && !plan.miniBoss) {
-      eliteLarge = placeEliteLarge(stage, rng);
+      eliteLarge = placeEliteLarge(stage);
     }
   }
   placeHorns(stage, rng, plan);
@@ -263,12 +264,48 @@ export function generateField(rng: RNG, index: number, plan: AreaPlan, biome: nu
 }
 
 // Props and traps laid after the spots can seal a pocket. A spot the party
-// cannot walk to from the entrance is dropped.
+// cannot walk to from the entrance is dropped, and a wave that would come
+// from such a pocket comes from the nearest place the party can reach.
 function dropCutOffSpots(stage: Stage): void {
-  if (!stage.spots) {
-    return;
-  }
   const nav = navFor(stage);
   const flow = new Flow(rectOf(stage), stage.entrance, (x, z) => nav.walkable(x, z));
-  stage.spots = stage.spots.filter((p) => Number.isFinite(flow.at(p)));
+  if (stage.spots) {
+    stage.spots = stage.spots.filter((p) => Number.isFinite(flow.at(p)));
+  }
+  for (const wave of stage.waves ?? []) {
+    if (!Number.isFinite(flow.at(wave.from))) {
+      wave.from = nearestReached(stage, nav, flow, wave.from) ?? wave.from;
+    }
+  }
+}
+
+// The closest place to `from` that the party can walk to, or undefined when
+// the area holds none. Cells are scanned in square rings; once a ring holds a
+// reached cell, the rings out to its radius times root 2 are scanned too, since
+// a cell of a later ring can lie nearer than the first ring's corner. Ties go
+// to the cell scanned first (rings outward, x then z), so the result is fixed.
+function nearestReached(stage: Stage, nav: Nav, flow: Flow, from: Spot): Spot | undefined {
+  const most = Math.max(stage.width, stage.depth);
+  let best: Spot | undefined;
+  let bestD = Infinity;
+  let last = most;
+  for (let r = 1; r <= Math.min(most, last); r++) {
+    // Step 1: the cells on this ring
+    for (let dx = -r; dx <= r; dx++) {
+      for (let dz = -r; dz <= r; dz++) {
+        const at = { x: from.x + dx, z: from.z + dz };
+        const d = Math.hypot(dx, dz);
+        const onRing = Math.max(Math.abs(dx), Math.abs(dz)) === r;
+        if (onRing && d < bestD && nav.walkable(at.x, at.z) && Number.isFinite(flow.at(at))) {
+          best = at;
+          bestD = d;
+        }
+      }
+    }
+    // Step 2: after the first hit, stop at the ring that cannot hold a nearer cell
+    if (best && last === most) {
+      last = Math.ceil(r * Math.SQRT2);
+    }
+  }
+  return best;
 }

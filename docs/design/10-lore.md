@@ -34,7 +34,7 @@ The whole run builds the party that has to beat the player.
 
 Every enemy in the Hollow has a reason to stop the bearer. "Monsters" is only what the party calls them.
 
-The Creditor has no servants in the Hollow. Its only agents are on the surface: the Guild, and the contracts the mercs signed. Nothing that spawns helps the party, and nothing that spawns wants the bearer to reach the tomb. The only exception is the final fight, once the Creditor has woken: then it takes corrupted mercs and raises unresurrected ones.
+The Creditor has no servants in the Hollow. Its only agents are on the surface: the Guild, and the contracts the mercs signed. Nothing that spawns helps the party, and nothing that spawns wants the bearer to reach the tomb. The only exception is the final fight, once the Creditor has woken: then it takes corrupted mercs. It never raises a merc.
 
 | Enemy | Who they are | Why they attack |
 |---|---|---|
@@ -58,16 +58,15 @@ The Church did not stay pure. Centuries underground, beside the body, wore it do
 
 ## Why the citizen keeps going deeper
 
-The journey goes down, in four phases. Each phase has its own area themes. See [phases](17-phases.md).
+The journey goes down, in three phases. Each phase has its own area themes. See [phases](17-phases.md).
 
 | Phase | Setting | Draws on |
 |---|---|---|
 | 1 | The outskirts and the approach: the surface, up to the rim of the Hollow. | The Marches |
 | 2 | The exterior of the capital: the chasm walls and the necropolis outside the city walls. | The Rift Road |
-| 3 | The interior of the capital: the streets, cellars and cloisters inside the walls. | The Drowned Undercroft, the outer Sunken Crown |
-| 4 | The center of the capital: the palace and the cathedral over the tomb. | The Sunken Crown |
+| 3 | The interior of the capital and the palace: the streets, cellars, cloisters, palace and cathedral over the tomb. | The Drowned Undercroft, the Sunken Crown |
 
-The four old layers are no longer phases. Their monsters, bosses and looks are the material of the area themes.
+The four old layers (the Marches, the Rift Road, the Drowned Undercroft and the Sunken Crown) are no longer phases. Their monsters, bosses and looks are the material of the area themes.
 
 Reasons to go deeper:
 
@@ -86,7 +85,7 @@ Each clue is true from the start. The player only understands them at the end.
 - The Church's eye banners hang along the whole descent, as if something has been watching for the bearer.
 
 - Many monsters ignore the mercs and go only for the citizen.
-- Dead mercs do not rot. Their corpses wait. The contract holds their souls.
+- A fallen merc does not rot. It stands up again. The contract holds its soul.
 - The Writ grows warm near Occult altars.
 - Occult corruption spreads to mercs who stay close to the citizen.
 - Every dead bearer carries the same Writ, word for word. Only the name differs.
@@ -98,7 +97,7 @@ Each clue is true from the start. The player only understands them at the end.
 
 ### The reveal
 
-- The last node of phase 4 is the Creditor's tomb. See [phases](17-phases.md#phase-4-and-the-tomb).
+- The last area of phase 3 is the Creditor's tomb, after a Camp Event that always stands there. See [phases](17-phases.md#phase-3-and-the-tomb).
 - The seal breaks. The citizen becomes the Creditor.
 - From this point the player cannot move or act. The Creditor is run by the AI.
 - The player can still open a merc from its plate or number key to inspect it, as at any time in the game. Nothing else.
@@ -110,8 +109,8 @@ The sides come from systems the player managed during the run.
 
 | State at the reveal | Effect |
 |---|---|
-| Living merc | Fights the Creditor. |
-| Dead merc, not resurrected | The contract still holds its soul. The Creditor raises it as a servant. |
+| Merc on its feet | Fights the Creditor. |
+| Merc down with no life | Stays down for the rest of the fight. The Creditor collects its soul. It never rises on the Creditor's side. |
 | Corrupted merc | The Creditor takes control of it. It fights for the Creditor. |
 | Cowardly merc with low morale | May flee from the fight. |
 | The Old King's ghost | Joins the mercs if the party carries at least one piece of his regalia. See [the Old King](#the-old-king). |
@@ -125,13 +124,13 @@ The Creditor grows from souls the run fed it. Every source is a choice the playe
 
 | Source | Souls | The choice behind it |
 |---|---|---|
-| A merc dies, even if it is resurrected later | 1 per death | Taking risky fights, leaving mercs exposed. |
-| A merc stays dead at the reveal | Raised as a servant (see the sides above) | Not paying to resurrect it. |
+| A merc falls, with a life or without | 1 per fall | Taking risky fights, leaving mercs exposed. |
+| A merc falls in the tomb | 1 per fall | Staying in the fight with no life left. |
 | A shrine's curse is accepted | 1 per curse | Taking a shrine's power with its curse. |
 | A Pilgrim uses a shrine | 1 per shrine | The Pilgrim never sees a curse, but each shrine still feeds the Creditor. The most devout bearer feeds it the most. |
 | A Cursed item is worn at the reveal | 1 per item | Keeping a strong Cursed item instead of cleansing it. |
 
-- Each soul raises the Creditor's health and damage by a set amount, and some thresholds add skills.
+- Each soul raises the Creditor's health and damage on a curve with a cap: `60% × (1 − 0.96^souls)`. See [souls](18-difficulty.md#souls). Open question: whether some thresholds still add skills.
 - The Writ shows the count without explaining it. It grows warmer and heavier as souls are added. The citizen's weight limit drops by a little for each soul.
 - On a first run this is a mystery. On later runs it is a budget the player manages on purpose.
 
@@ -145,7 +144,7 @@ His regalia lies scattered across the Hollow:
 |---|---|---|
 | The Signet | An event, or the elite of a Siege Lines area, in phase 2 | The ghost appears. At the start of the fight he binds the Creditor for a few seconds. |
 | The Scepter | An event, or the elite of a Barracks area, in phase 3 | Every 30 seconds he casts a seal that stuns the Creditor. Mercs deal more damage to it while it is sealed. |
-| The Crown | The elite of a Throne Halls area, or a hidden node, in phase 4 | He frees one merc the Creditor has taken over, returning it to the party's side. |
+| The Crown | The elite of a Throne Halls area, or a hidden node, in phase 3 | He frees one merc the Creditor has taken over, returning it to the party's side. |
 
 - Each piece is a heavy item in the citizen's pack. Carrying it costs weight for the whole journey.
 - Thieves can steal a piece. The vault keeps it safe only between phases.
@@ -161,25 +160,25 @@ His regalia lies scattered across the Hollow:
 
 ### In the game so far
 
-- Below the Hollowed Saint's arena, the way down leads to the tomb: a closed chamber with a sarcophagus, the Church's banners and candles, and no way out.
+- Below the Camp of phase 3, the stair leads down to the tomb: a closed chamber with a sarcophagus, the Church's banners and candles, and no way out.
 - When the bearer comes within a few steps of the sarcophagus, the seal breaks. The bearer becomes the Creditor, a giant of the bearer's own figure, run by the AI.
 - The player can no longer move, shout, drink or open the pack. Number keys still open a merc's sheet, and R starts a new run.
-- Every merc that died over the run is a soul: each adds 6% to the Creditor's health and damage. Mercs that lie dead at the reveal, and were not torn apart, rise on its side. A Cowardly merc with Low or Broken morale runs. Shrines, curses, corruption and the Old King's regalia wait for their systems.
+- Every fall over the run is a soul. The souls add `60% × (1 − 0.96^souls)` to the Creditor's health and damage, as above. No merc rises on the Creditor's side any more. A Cowardly merc with Low or Broken morale runs. Shrines, curses, corruption and the Old King's regalia wait for their systems.
 - The Creditor's Collect blasts every merc within 3 tiles for 160% Occult damage with Dread. Below 40% health it drinks the healing potions left in the bearer's pack.
 - With no bearer, orders that guard it do nothing, and every merc goes after every enemy that is up.
-- The run ends when the Creditor falls ("The Creditor is sealed again. The bearer dies with it.") or when the last merc does ("The Creditor rises.").
-- Balance, measured with four level 32 mercs against the level 36 Creditor: a clean run wins every time in under a minute; 4 souls take two to three minutes; 8 souls mostly lose; two raised mercs always lose. A test holds the clean win and the loss with two raised.
+- The run ends when the Creditor falls ("The Creditor is sealed again. The bearer dies with it.") or when the last merc is down ("The Creditor rises.").
+- Balance numbers from the old four-phase plan are gone. The fit nodes measure the fight again, with four level 29 mercs.
 - For tests, `?tomb` starts the run in the tomb.
 
 ### First run and later runs
 
 - On the first run the twist is a surprise. The player has prepared for the wrong fight.
 - On later runs the player knows. The compendium shows the Creditor once it has been beaten or has risen.
-- A player who knows will prepare on purpose: resurrect every dead merc, cleanse corruption, bring Radiant damage, and pay wages so morale holds.
+- A player who knows will prepare on purpose: spend lives with care, cleanse corruption, bring Radiant damage, and pay wages so morale holds.
 
 ## Open choices
 
-- Is the Temple in surface Towns the same Church? If so, its priests heal the party without knowing what the bearer is.
+- The Temple is gone, so the question of whether its priests are the Church's is moot. The Priest NPC remains in [doc 07](07-citizen-npcs-enemies.md), with an open question of its own.
 
 - Should each background get its own ending lines?
 - Exact soul values and thresholds for the Creditor.

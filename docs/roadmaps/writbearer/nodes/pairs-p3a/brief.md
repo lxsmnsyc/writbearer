@@ -1,7 +1,7 @@
 ---
 id: pairs-p3a
 title: "Phase 3 interior pairs: Flooded Cellars, Sunken Streets, Barracks"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 215000
 owns:
   - src/content/monsters/defs/p3a.ts
   - src/content/monsters/p3a/**

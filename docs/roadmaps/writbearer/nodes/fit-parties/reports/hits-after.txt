@@ -1,0 +1,73 @@
+$ node tools/run-sim.ts --seeds 16 --pick focus --rating 1 --no-replay --hits --party vanguard,ranger,sellsword,cleric
+Run sim: 16 seeds, 3 phases of 5 areas, ending at the Creditor, rating 1, focus picks, threat 1, no replay
+
+Hits on the bearer, first tries (kind: hits, damage, hits with no merc within 2 tiles):
+  penitentSlinger: 117, 2492, 36
+  kilnBrute (area): 31, 2174, 16
+  ground: 34, 1376, 11
+  riftVulture (area): 6, 853, 2
+  hollowShieldbearer: 8, 590, 0
+  hollowArcher: 14, 536, 7
+  scribe: 16, 503, 3
+  kennelBeast (area): 3, 497, 1
+  pyreMonk (area): 11, 444, 2
+  chainAcolyte: 11, 417, 0
+  seamGrub: 16, 337, 0
+  siegeCaptain: 3, 324, 0
+  confessor: 3, 314, 0
+  hollowSoldier: 7, 262, 3
+  hollowed: 7, 262, 3
+  royalArmorer: 2, 249, 0
+  riftVulture: 3, 206, 0
+  crawler: 8, 197, 0
+  graveGorger: 4, 183, 0
+  broodMother (area): 3, 167, 2
+  hollowSquire: 4, 163, 1
+  blightMound: 2, 156, 0
+  penitent: 5, 145, 2
+  kilnBrute (over time): 24, 144, 12
+  cantor: 3, 131, 0
+  husk: 7, 122, 0
+  drownedDiver: 1, 109, 0
+  gatekeeper (area): 1, 98, 0
+  hollowArcher (area): 2, 92, 0
+  hollowRunner: 4, 89, 3
+  titheTaker: 4, 85, 0
+  hornBearer: 3, 84, 1
+  mite: 8, 83, 4
+  hollowedHound: 2, 81, 0
+  gravedigger: 2, 81, 0
+  gatekeeper: 1, 81, 0
+  hollowPikeman: 2, 75, 0
+  beaconKeeper: 1, 73, 0
+  chainWarden (area): 2, 69, 0
+  boneThrall: 2, 52, 0
+  bloat (over time): 13, 52, 0
+  weirLeech: 3, 50, 0
+  drownedMiller: 1, 43, 1
+  drownedMiller (area): 1, 40, 0
+  emberHusk: 2, 40, 0
+  carrionMoth: 3, 37, 0
+  pyreMonk (over time): 4, 24, 0
+### vanguard, ranger, sellsword, cleric
+
+16 runs, 3 won (3 on the first try, 0 by a replay under other choices). Ends: bearer died 13, party died 0, boss outlasted 0.
+
+| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation | Wages due |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 100% | 94% | 81% | 9.0 | 17.3 | 0.31 | 49% | 501 | - | - |
+| 2 | 81% | 38% | 38% | 18.7 | 22.3 | 1.69 | 16% | 379 | 1306 | 600 |
+| 3 | 38% | 19% | 19% | 28.3 | 29.0 | 1.17 | 14% | 449 | 2434 | 987 |
+
+Creditor: reached 19%, beaten 19% (3 of 3 that reached it). At the seal: merc level 28.3, mercs up 4.0, lives left 29.0, falls 4.3, fight 121 s.
+
+Replay: 0 seeds lost on the first try; 0 won by a variation, 0 unbeatable (every variation lost). Winning choices: none. A win by a variation can be combat luck: another choice only changes how the fights run. A seed lost under all 8 variations is the strong signal.
+Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Waystations or menus): 16.3 min over every run, 28.0 min over runs reaching the last boss. The target is 45 to 60 minutes of play.
+Unbeatable seeds (failed area, phase:area): none.
+Labyrinth share: 1% of the areas played.
+Capped areas (sim faults, the party could not finish them within the cap): 0.
+
+Objectives played/at cap/skipped: hunt 37/0/0, vault 24/0/0, horde 22/0/0, escort 20/0/0, boss 22/0/0, silence 7/0/0, ritual 3/0/0, collapse 1/0/0, labyrinth 1/0/0
+Lost at phase:objective: 1:boss 2, 3:hunt 3, 2:collapse 2, 2:hunt 2, 1:hunt 1, 2:silence 2, 2:escort 1
+(47.6 s)
+

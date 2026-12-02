@@ -12,12 +12,12 @@ const LAST = AREAS_PER_LAYER - 1;
 
 describe('boss roll on the map', () => {
   it('leaves the layer map and the saved streams as they were', () => {
-    for (let layer = 0; layer < 4; layer++) {
+    for (let layer = 0; layer < 2; layer++) {
       const streams = new RunStreams(`map-${layer}`);
-      const plain = generateLayerMap(streams.area(1, Stream.Map, layer), 2, false, layer);
+      const plain = generateLayerMap(streams.area(1, Stream.Map, layer), 2, layer);
       const before = streams.save();
       const boss = rollBoss(streams.area(1, Stream.Map, BOSS_ROLL + layer), layer);
-      const again = generateLayerMap(streams.area(1, Stream.Map, layer), 2, false, layer);
+      const again = generateLayerMap(streams.area(1, Stream.Map, layer), 2, layer);
       expect(again).toEqual(plain);
       expect(streams.save()).toEqual(before);
       expect(boss.length).toBeGreaterThan(0);

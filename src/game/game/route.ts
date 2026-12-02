@@ -13,7 +13,13 @@ import {
   generateStage,
 } from '../../gen/stage';
 import { MAP_ROLLS } from '../../gen/map-rolls';
-import { type Cell, type LayerMap, type MapNode, generateLayerMap, seenAs } from '../../gen/graph';
+import {
+  type Cell,
+  type EventKind,
+  type LayerMap,
+  type MapNode,
+  generateLayerMap,
+} from '../../gen/graph';
 import { AREAS_PER_LAYER, PHASES, TOMB_PHASE, phaseOf } from '../../gen/layers';
 import { BOSS_ROLL, rollBoss } from '../../content/bosses/index';
 import { type MiniBossId, miniBossesBy, miniBossesOf } from '../../content/minibosses';
@@ -21,8 +27,8 @@ import { EVENT_BY_ID, pickEvent } from '../../content/events';
 import type GameState from './state';
 
 const AREA_ROW_STREAM = 100;
-// Towns stand in the first two layers only.
-const TOWN_LAYERS = 2;
+// An Event lays out from its own stream, apart from the area before it
+const EVENT_STREAM = 50;
 // How often an ordinary fight from the Rift Road down holds a mini-boss
 const MINI_BOSS_CHANCE = 0.25;
 
@@ -42,34 +48,47 @@ export function here(g: GameState): MapNode | null {
   return g.node ? (g.map.columns[g.node.column]?.[g.node.row] ?? null) : null;
 }
 
-// What lies beyond each of this area's exits.
+// Whether the party stands in front of an area's Event: the area has one, and
+// the party has not been through it yet.
+export function eventAhead(g: GameState, node: MapNode | null): boolean {
+  return node?.event !== undefined && g.node?.inEvent !== true;
+}
+
+// What lies beyond each of this area's exits. An area with an Event shows one
+// exit, to the Event; the Event shows the area's exits.
 export function aheadOf(g: GameState, node: MapNode | null): Ahead[] {
   if (!node) {
-    return g.map.columns[0].map((n) => seenAs(n).kind);
+    return g.map.columns[0].map((n) => n.kind);
+  }
+  if (node.event && eventAhead(g, node)) {
+    return [node.event];
   }
   if (endsMap(g, node)) {
     return ['down'];
   }
   const next = g.map.columns[(g.node?.column ?? 0) + 1];
-  return node.next.map((row) => seenAs(next[row]).kind);
+  return node.next.map((row) => next[row].kind);
 }
 
-// The areas beyond each of this area's exits, for their signposts.
+// The areas beyond each of this area's exits, for their signposts. None
+// before an Event: its one exit leads to the Event, not to a fight.
 export function fightsAhead(g: GameState, node: MapNode | null): (Fight | undefined)[] {
   if (!node) {
-    return g.map.columns[0].map(seenAs);
+    return g.map.columns[0];
+  }
+  if (eventAhead(g, node)) {
+    return [];
   }
   const next = g.map.columns[(g.node?.column ?? 0) + 1] ?? [];
-  return endsMap(g, node) ? [] : node.next.map((row) => seenAs(next[row]));
+  return endsMap(g, node) ? [] : node.next.map((row) => next[row]);
 }
 
 // Rolls the map of the layer the current area is in.
 export function rollMap(g: GameState): void {
   const layer = phaseOf(g.stageIndex);
   const tomb = inTombPhase(g);
-  // Towns stand only in the layers where people still live.
   const rng = g.streams.area(1, Stream.Map, layer);
-  g.map = generateLayerMap(rng, layer === 0 ? 1 : 2, layer < TOWN_LAYERS, layer, tomb);
+  g.map = generateLayerMap(rng, layer === 0 ? 1 : 2, layer, tomb);
   // The rolls after the map's own draws keep every seed's map as it was.
   const ctx = { phase: biome(g), rating: g.rating };
   for (const roll of MAP_ROLLS) {
@@ -112,21 +131,42 @@ export function goTo(g: GameState, column: number, row: number): void {
   g.stageIndex = phaseOf(g.stageIndex) * AREAS_PER_LAYER + column;
 }
 
+// What a stage asks of the party: none in an Event, the maze in a Labyrinth,
+// else the area's objective, or the one a test forces.
+function objectiveFor(
+  g: GameState,
+  node: MapNode | null,
+  kind: EventKind | undefined,
+  labyrinthForced: boolean,
+): AreaPlan['objective'] {
+  if (kind || g.node?.inEvent) {
+    return undefined;
+  }
+  if (labyrinthForced || node?.kind === 'labyrinth') {
+    return 'labyrinth';
+  }
+  return node?.objective && (g.options.objective ?? node.objective);
+}
+
 // Builds the area the party is in, as the map has it, or as `kind`.
-export function buildStage(g: GameState, kind?: MapNode['kind']): Stage {
+export function buildStage(g: GameState, kind?: EventKind): Stage {
   const node = here(g);
   const row = g.node?.row ?? 0;
-  const area = g.stageIndex + AREA_ROW_STREAM * row;
+  const area = g.stageIndex + AREA_ROW_STREAM * row + (g.node?.inEvent ? EVENT_STREAM : 0);
   g.pendingEvent = null;
+  // A test or playtest may turn every fight into a Labyrinth area
+  const labyrinthForced = g.options.objective === 'labyrinth' && node?.objective !== undefined;
   const plan: AreaPlan = {
-    kind: kind ?? node?.kind ?? 'combat',
+    kind: labyrinthForced
+      ? 'labyrinth'
+      : (kind ?? (g.node?.inEvent ? node?.event : undefined) ?? node?.kind ?? 'combat'),
     ahead: aheadOf(g, node),
     aheadFights: fightsAhead(g, node),
-    objective: node?.objective && (g.options.objective ?? node.objective),
+    objective: objectiveFor(g, node, kind, labyrinthForced),
     biome: biome(g),
     boss: node?.kind === 'boss' ? node.boss : undefined,
-    encounter: node?.encounter,
-    effects: node?.effects,
+    encounter: g.node?.inEvent ? undefined : node?.encounter,
+    effects: g.node?.inEvent ? undefined : node?.effects,
     rating: g.rating,
   };
   plan.sides = sidesAhead(g);
@@ -170,6 +210,10 @@ export function sidesAhead(g: GameState): ExitSide[] {
   const before = g.path.at(-2);
   const from = before ? (columns[before.column]?.[before.row]?.cell ?? start) : start;
   const facing = { x: node.cell.x - from.x, y: node.cell.y - from.y };
+  if (eventAhead(g, node)) {
+    // One road, straight on to the Event
+    return ['east'];
+  }
   const next = columns[(g.node?.column ?? 0) + 1] ?? [];
   return sidesToward(
     node.cell,
@@ -180,10 +224,10 @@ export function sidesAhead(g: GameState): ExitSide[] {
 
 // Whether a fight holds a mini-boss, and which: always in an Elite fight,
 // a quarter of the time from the Rift Road down, never one met before in
-// the run, and none in a Labyrinth, an Ambush or a Ritual.
+// the run, and none in a Labyrinth or a Ritual.
 function pickMiniBoss(g: GameState, plan: AreaPlan, area: number): MiniBossId | undefined {
   const o = plan.objective;
-  if (!o || o === 'maze' || o === 'ambush' || o === 'ritual') {
+  if (!o || o === 'labyrinth' || o === 'ritual') {
     return undefined;
   }
   const elite = plan.kind === 'elite';
@@ -239,15 +283,7 @@ export function layerMap(g: GameState): {
   title: string;
 } {
   return {
-    // An Ambush shows as a Camp until the party has been there.
-    map: {
-      ...g.map,
-      columns: g.map.columns.map((column, c) =>
-        column.map((n, row) =>
-          g.path.some((p) => p.column === c && p.row === row) ? n : seenAs(n),
-        ),
-      ),
-    },
+    map: g.map,
     path: [...g.path],
     at: g.node,
     layer: Math.floor(g.stageIndex / AREAS_PER_LAYER),
@@ -261,7 +297,7 @@ export function layerMap(g: GameState): {
  * the one to its left north, and to its right south.
  */
 export function sidesToward(from: Cell, facing: Cell, rooms: readonly Cell[]): ExitSide[] {
-  return rooms.map((r) => {
+  const sides = rooms.map((r) => {
     const d = { x: r.x - from.x, y: r.y - from.y };
     if (d.x === facing.x && d.y === facing.y) {
       return 'east';
@@ -269,4 +305,15 @@ export function sidesToward(from: Cell, facing: Cell, rooms: readonly Cell[]): E
     // Left of the way in, as an area turned to face it has its north
     return d.x === facing.y && d.y === -facing.x ? 'north' : 'south';
   });
+  // A road to a room that is not beside this one (a Labyrinth column's second
+  // exit) can share an edge with another: it takes an edge no road uses.
+  const used = new Set<ExitSide>();
+  const spare: ExitSide[] = (['east', 'north', 'south'] as const).filter((s) => !sides.includes(s));
+  for (const [k, side] of sides.entries()) {
+    if (used.has(side)) {
+      sides[k] = spare.shift() ?? side;
+    }
+    used.add(sides[k]);
+  }
+  return sides;
 }

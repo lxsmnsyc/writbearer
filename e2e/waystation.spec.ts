@@ -19,6 +19,9 @@ test('at a Waystation, the post asks wages, and the vault keeps an item', async 
   const wages = panel.getByRole('region', { name: 'Wages' });
   await expect(wages.getByRole('button', { name: /^Pay / })).toHaveCount(2);
   await expect(wages).toContainText('Unpaid mercs lose heart');
+  // A merc whose morale breaks stays in the party: no merc deserts.
+  await expect(wages).toContainText('follows fewer orders');
+  await expect(wages).not.toContainText('desert');
   await wages.getByRole('button', { name: 'Pay Vanguard' }).click();
   await expect(wages.getByRole('button', { name: /^Pay / })).toHaveCount(1);
 

@@ -5,7 +5,7 @@ import RNG from '../../core/rng';
 import Sim from '../../sim/sim';
 import { Effects } from '../../render/effects';
 import { Views } from '../../render/view';
-import { generateGuild, generateStage, generateTomb, withFightsAhead } from '../../gen/stage';
+import { generateGuild, generateStage, withFightsAhead } from '../../gen/stage';
 import { AREAS_PER_LAYER, PHASES } from '../../gen/layers';
 import { EVENT_BY_ID } from '../../content/events';
 import { BASE_BY_ID, STARTER_PACK } from '../../content/items';
@@ -22,8 +22,9 @@ import { DEFAULT_RATING, savedRating, setRating } from '../rating';
 import type GameState from './state';
 import { START_GOLD } from './state';
 import { aheadOf, buildStage, columnAt, fightsAhead, goTo, rollMap, sidesAhead } from './route';
-import { GUILD_STREAM, TOMB_STREAM, buildWaystation, enter } from './areas';
+import { GUILD_STREAM, buildTomb, buildWaystation, enter } from './areas';
 import watchSim from './listeners';
+import { startLives } from '../lives';
 
 // The tomb is the last area of the last phase.
 const TOMB_INDEX = PHASES.length * AREAS_PER_LAYER - 1;
@@ -94,7 +95,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   } else if (g.options.tomb) {
     g.stageIndex = TOMB_INDEX;
     g.node = null;
-    g.stage = generateTomb(g.streams.area(1, Stream.Layout, TOMB_STREAM), g.stageIndex);
+    g.stage = buildTomb(g);
   } else if (g.options.town) {
     goTo(g, columnAt(g), 0);
     g.stage = generateStage(g.streams.area(1, Stream.Layout, g.stageIndex), g.stageIndex, {
@@ -103,6 +104,8 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
     });
   } else if (g.options.event) {
     goTo(g, columnAt(g), 0);
+    // The party stands in the Event after the area, so its exits are the area's
+    g.node = g.node && { ...g.node, inEvent: true };
     g.stage = buildStage(g, 'event');
   } else if (g.options.station) {
     g.stageIndex -= g.stageIndex % AREAS_PER_LAYER;
@@ -127,7 +130,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
     g.bearer.hp = save.bearer.hp;
     g.bearer.mana = save.bearer.mana;
     for (const m of save.mercs) {
-      loadMerc(g.sim, m, g.stage.entrance.x, g.stage.entrance.z);
+      loadMerc(g.sim, m, g.stage.entrance.x, g.stage.entrance.z, startLives(g.sim));
     }
     carryParty(g.sim, g.stage);
     g.views.snap(g.sim);
@@ -154,6 +157,8 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   // An offer open at the save opens again, and its Waystation draws no more.
   g.offers = loadOffers(save?.offers ?? [], g.mercs());
   g.offeredAt = g.offers.length > 0 ? g.stageIndex : -1;
+  g.spareLives = save?.spareLives ?? 0;
+  g.livesOpen = g.spareLives > 0;
   g.hooks.onEvent?.(null);
   g.select(null);
   g.acc = 0;

@@ -14,9 +14,19 @@ const roll = (seed: string, depth: number): string =>
   rollBoss(new RunStreams(seed).area(1, Stream.Map, BOSS_ROLL + depth), depth);
 
 describe('boss pools', () => {
-  it('fixes four bosses for each of three phases, twelve in all', () => {
-    expect(POOLS.map((p) => p.length)).toEqual([4, 4, 4]);
-    expect(new Set(POOLS.flat()).size).toBe(12);
+  it('fixes five bosses for each of phases 1 and 2, none repeated', () => {
+    expect(POOLS.map((p) => p.length)).toEqual([5, 5]);
+    expect(new Set(POOLS.flat()).size).toBe(10);
+  });
+
+  it('moves the Drowned Choir to phase 1 and the Usurper to phase 2', () => {
+    expect(POOLS[0]).toContain('drownedChoir');
+    expect(POOLS[1]).toContain('usurper');
+  });
+
+  it('parks the Hollowed Saint and the Faceless Regent in no pool', () => {
+    expect(POOLS.flat()).not.toContain('hollowedSaint');
+    expect(POOLS.flat()).not.toContain('facelessRegent');
   });
 
   it('holds a built boss in each pool, which unbuilt ones resolve to', () => {
@@ -31,7 +41,7 @@ describe('boss pools', () => {
   });
 
   it('rolls the same boss for the same seed', () => {
-    for (let depth = 0; depth < 3; depth++) {
+    for (let depth = 0; depth < 2; depth++) {
       expect(roll('seed-a', depth)).toBe(roll('seed-a', depth));
     }
   });
@@ -45,7 +55,7 @@ describe('boss pools', () => {
   });
 
   it('rolls only built bosses of the layer', () => {
-    for (let depth = 0; depth < 3; depth++) {
+    for (let depth = 0; depth < 2; depth++) {
       for (let i = 0; i < 40; i++) {
         const id = roll(`seed-${i}`, depth);
         expect(BOSSES.has(id)).toBe(true);
@@ -69,7 +79,7 @@ describe('boss pools', () => {
       const rng = streams.area(1, Stream.Map, BOSS_ROLL + 1);
       seen.add(resolveBoss(rng.pick(POOLS[1]), built));
     }
-    expect(seen.size).toBe(4);
+    expect(seen.size).toBe(5);
   });
 
   it('spawns the layer boss with no id, and a named one by id', () => {
@@ -77,6 +87,7 @@ describe('boss pools', () => {
     expect(spawnBoss(sim, 1, 5, 5).kind).toBe('gatekeeper');
     expect(spawnBoss(sim, 1, 5, 5, 'abbess').kind).toBe('abbess');
     expect(spawnBoss(sim, 0, 5, 5, 'drownedReeve').kind).toBe('broodMother');
-    expect(spawnBoss(sim, 2, 5, 5).kind).toBe('hollowedSaint');
+    expect(spawnBoss(sim, 0, 5, 5, 'drownedChoir').kind).toBe('broodMother');
+    expect(spawnBoss(sim, 1, 5, 5, 'usurper').kind).toBe('gatekeeper');
   });
 });

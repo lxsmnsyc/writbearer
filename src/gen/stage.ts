@@ -1,6 +1,5 @@
 import type RNG from '../core/rng';
 import { layerIndexOf, leadsDown } from './layers';
-import generateAmbush from './stage/ambush';
 import generateArena from './stage/arena';
 import { withFightsAhead } from './stage/exits';
 import { generateField } from './stage/field';
@@ -26,7 +25,7 @@ export { GUILD_RECRUITS, generateGuild, generateWaystation } from './stage/haven
 export type { Hazard, HazardKind } from './stage/hazards';
 export { type Gate, openGate } from './stage/maze';
 export { RITE_REACH, RITE_TIME, type Rite } from './stage/objectives';
-export { type Pack, THREAT, areaBudget, rollAffixes } from './stage/packs';
+export { type Pack, THREAT, areaBudget } from './stage/packs';
 export type { Prop, PropKind } from './stage/props';
 export { holesOf, navFor, rectOf, solidsOf } from './stage/reach';
 export type { KeyPoint } from './stage/spots';
@@ -68,10 +67,7 @@ function buildArea(rng: RNG, index: number, plan: AreaPlan): Stage {
   if (plan.kind === 'event') {
     return generateEvent(rng, index, plan.ahead, plan.scene ?? [], biome, plan.sides);
   }
-  if (plan.objective === 'ambush') {
-    return generateAmbush(rng, index, plan, biome);
-  }
-  if (plan.objective === 'maze') {
+  if (plan.kind === 'labyrinth') {
     return generateMaze(rng, index, plan, biome);
   }
   return generateField(rng, index, plan, biome);

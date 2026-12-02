@@ -1,0 +1,138 @@
+$ node tools/run-sim.ts --seeds 9 --no-replay --follow --trace
+Run sim: 9 seeds, 3 phases of 5 areas, ending at the Creditor, rating 1, random picks, threat 1, no replay
+
+seed S1
+phase 1 area 1 hunt: 131 s, done, 2 monsters left | bearer L1 103/199, vanguard L2 342/382, ranger L2 185/213, cleric L2 191/264
+phase 1 area 2 vault: 36 s, done, 10 monsters left | bearer L1 199/199, vanguard L3 297/417, ranger L3 233/233, cleric L3 175/286
+phase 1 area 3 horde: 109 s, done, 0 monsters left | bearer L1 199/199, vanguard L6 214/522, ranger L6 233/291, cleric L6 303/352
+phase 1 area 4 escort: 137 s, done, 11 monsters left | bearer L1 136/199, vanguard L8 305/591, ranger L8 103/330, cleric L8 332/396
+phase 1 area 5 boss: 174 s, done, 0 monsters left | bearer L1 199/199, vanguard L10 597/661, ranger L10 305/369, cleric L10 299/440
+phase 2 area 1 silence: 72 s, done, 23 monsters left | bearer L1 183/199, vanguard L11 628/696, ranger L11 324/388, cleric L11 426/462
+phase 2 area 2 hunt: 88 s, done, 0 monsters left | bearer L1 172/199, vanguard L14 695/800, ranger L14 333/447, cleric L14 343/528
+phase 2 area 3 hunt: 133 s, not done, 11 monsters left | bearer L1 0/199, vanguard L16 289/869, ranger L16 286/486, cleric L16 0/572
+lost seed S1: phase 2 area 3 (index 7) hunt, a typical party at L15
+  killer: riftVulture L0, going for the bearer, 2 mercs alive and the nearest 0.6 tiles off
+  entering: bearer L1 172/199, vanguard L15 695/835, ranger L15 333/466, cleric L15 343/550
+  potions left: 49
+  faults: bearer-killed
+seed S2
+phase 1 area 1 hunt: 85 s, done, 4 monsters left | bearer L1 199/199, vanguard L2 220/382, ranger L2 194/213, cleric L2 258/264
+phase 1 area 2 vault: 35 s, done, 14 monsters left | bearer L1 157/199, vanguard L3 310/417, ranger L3 233/233, cleric L3 286/286
+phase 1 area 3 hunt: 157 s, done, 0 monsters left | bearer L1 199/199, vanguard L6 245/522, ranger L6 227/291, cleric L6 192/352
+phase 1 area 4 vault: 24 s, not done, 32 monsters left | bearer L1 0/199, vanguard L7 556/556, ranger L7 231/311, cleric L7 304/374
+lost seed S2: phase 1 area 4 (index 3) vault, a typical party at L7
+  killer: titheTaker L0, going for the bearer, 3 mercs alive and the nearest 0.6 tiles off
+  entering: bearer L1 199/199, vanguard L7 245/556, ranger L7 227/311, cleric L7 192/374
+  potions left: 20
+  faults: bearer-killed, attrition
+seed S3
+phase 1 area 1 hunt: 50 s, done, 10 monsters left | bearer L1 199/199, vanguard L1 331/348, ranger L1 116/194, cleric L1 242/242
+phase 1 area 2 vault: 78 s, done, 13 monsters left | bearer L1 95/199, vanguard L4 417/452, ranger L4 233/252, cleric L4 286/308
+phase 1 area 3 horde: 108 s, done, 0 monsters left | bearer L1 199/199, vanguard L6 353/522, ranger L6 272/291, cleric L6 352/352
+phase 1 area 4 escort: 99 s, done, 18 monsters left | bearer L1 180/199, vanguard L7 434/556, ranger L7 236/311, cleric L7 312/374
+phase 1 area 5 boss: 73 s, done, 12 monsters left | bearer L1 180/199, vanguard L10 193/661, ranger L10 349/369, cleric L10 418/440
+phase 2 area 1 collapse: 36 s, not done, 16 monsters left | bearer L1 0/199, vanguard L11 0/696, ranger L11 0/388, cleric L11 158/462
+lost seed S3: phase 2 area 1 (index 5) collapse, a typical party at L11
+  killer: bearer L1, 1 mercs alive and the nearest 1.2 tiles off
+  entering: bearer L1 180/199, vanguard L11 193/696, ranger L11 349/388, cleric L11 418/462
+  potions left: 19
+  faults: bearer-killed
+seed S4
+phase 1 area 1 hunt: 114 s, done, 1 monsters left | bearer L1 199/199, vanguard L2 256/382, ranger L2 194/213, cleric L2 242/264
+phase 1 area 2 escort: 77 s, done, 13 monsters left | bearer L1 199/199, vanguard L3 408/417, ranger L3 233/233, cleric L3 286/286
+phase 1 area 3 hunt: 138 s, done, 0 monsters left | bearer L1 199/199, vanguard L6 373/522, ranger L6 291/291, cleric L6 287/352
+phase 1 area 4 escort: 134 s, done, 29 monsters left | bearer L1 199/199, vanguard L7 446/556, ranger L7 284/311, cleric L7 298/374
+phase 1 area 5 boss: 82 s, done, 2 monsters left | bearer L1 199/199, vanguard L10 417/661, ranger L10 304/369, cleric L10 341/440
+phase 2 area 1 escort: 43 s, not done, 24 monsters left | bearer L1 0/199, vanguard L11 346/696, ranger L11 272/388, cleric L11 0/462
+lost seed S4: phase 2 area 1 (index 5) escort, a typical party at L11
+  killer: hollowArcher L0, 2 mercs alive and the nearest 3.0 tiles off
+  entering: bearer L1 199/199, vanguard L11 417/696, ranger L11 304/388, cleric L11 341/462
+  potions left: 39
+  faults: bearer-killed
+seed S5
+phase 1 area 1 hunt: 110 s, done, 0 monsters left | bearer L1 199/199, vanguard L2 305/382, ranger L2 213/213, cleric L2 231/264
+phase 1 area 2 hunt: 109 s, done, 0 monsters left | bearer L1 199/199, vanguard L4 381/452, ranger L4 252/252, cleric L4 308/308
+phase 1 area 3 hunt: 106 s, done, 7 monsters left | bearer L1 199/199, vanguard L6 485/522, ranger L6 272/291, cleric L6 320/352
+phase 1 area 4 hunt: 176 s, done, 0 monsters left | bearer L1 199/199, vanguard L8 196/591, ranger L8 125/330, cleric L8 167/396
+phase 1 area 5 boss: 108 s, done, 4 monsters left | bearer L1 199/199, vanguard L10 436/661, ranger L10 349/369, cleric L10 367/440
+phase 2 area 1 vault: 75 s, done, 17 monsters left | bearer L1 199/199, vanguard L11 490/696, ranger L11 349/388, cleric L11 393/462
+phase 2 area 2 escort: 121 s, done, 11 monsters left | bearer L1 158/199, vanguard L13 643/765, ranger L13 302/427, cleric L13 476/506
+phase 2 area 3 horde: 119 s, done, 0 monsters left | bearer L1 199/199, vanguard L16 808/869, ranger L16 486/486, cleric L16 473/572
+phase 2 area 4 hunt: 95 s, not done, 15 monsters left | bearer L1 0/199, vanguard L17 469/904, ranger L17 505/505, cleric L17 388/594
+lost seed S5: phase 2 area 4 (index 8) hunt, a typical party at L17
+  killer: hollowArcher L0, going for the bearer, 3 mercs alive and the nearest 0.8 tiles off
+  entering: bearer L1 199/199, vanguard L17 808/904, ranger L17 486/505, cleric L17 473/594
+  potions left: 35
+  faults: bearer-killed
+seed S6
+phase 1 area 1 hunt: 169 s, done, 5 monsters left | bearer L1 70/199, vanguard L2 39/382, ranger L2 213/213, cleric L2 83/264
+phase 1 area 2 labyrinth: 30 s, done, 0 monsters left | bearer L1 78/199, vanguard L3 0/417, ranger L3 213/233, cleric L3 286/286
+phase 1 area 3 hunt: 133 s, not done, 7 monsters left | bearer L1 0/199, vanguard L5 248/487, ranger L5 272/272, cleric L5 0/330
+lost seed S6: phase 1 area 3 (index 2) hunt, a typical party at L5
+  killer: weirLeech L0, going for the bearer, 2 mercs alive and the nearest 0.6 tiles off
+  entering: bearer L1 78/199, vanguard L5 487/487, ranger L5 213/272, cleric L5 286/330
+  potions left: 1
+  faults: bearer-killed
+seed S7
+phase 1 area 1 hunt: 115 s, done, 11 monsters left | bearer L1 183/199, vanguard L2 277/382, ranger L2 194/213, cleric L2 242/264
+phase 1 area 2 vault: 50 s, done, 21 monsters left | bearer L1 183/199, vanguard L3 398/417, ranger L3 233/233, cleric L3 243/286
+phase 1 area 3 hunt: 143 s, done, 7 monsters left | bearer L1 199/199, vanguard L6 497/522, ranger L6 272/291, cleric L6 258/352
+phase 1 area 4 hunt: 146 s, done, 1 monsters left | bearer L1 161/199, vanguard L8 267/591, ranger L8 272/330, cleric L8 348/396
+phase 1 area 5 boss: 74 s, done, 0 monsters left | bearer L1 149/199, vanguard L10 332/661, ranger L10 316/369, cleric L10 364/440
+phase 2 area 1 escort: 95 s, done, 9 monsters left | bearer L1 184/199, vanguard L11 502/696, ranger L11 388/388, cleric L11 462/462
+phase 2 area 2 horde: 300 s, not done, 1 monsters left | bearer L1 199/199, vanguard L14 705/800, ranger L14 447/447, cleric L14 443/528
+phase 2 area 3 vault: 100 s, done, 50 monsters left | bearer L1 199/199, vanguard L15 602/835, ranger L15 447/466, cleric L15 449/550
+phase 2 area 4 hunt: 123 s, not done, 33 monsters left | bearer L1 0/199, vanguard L16 282/869, ranger L16 0/486, cleric L16 140/572
+lost seed S7: phase 2 area 4 (index 8) hunt, a typical party at L17
+  killer: hollowShieldbearer L0, going for the bearer, 2 mercs alive and the nearest 0.5 tiles off
+  entering: bearer L1 199/199, vanguard L16 602/869, ranger L16 447/486, cleric L16 449/572
+  potions left: 13
+  faults: bearer-killed
+seed S8
+phase 1 area 1 hunt: 90 s, done, 4 monsters left | bearer L1 199/199, vanguard L2 339/382, ranger L2 184/213, cleric L2 231/264
+phase 1 area 2 horde: 100 s, done, 0 monsters left | bearer L1 199/199, vanguard L4 411/452, ranger L4 228/252, cleric L4 308/308
+phase 1 area 3 horde: 103 s, done, 0 monsters left | bearer L1 199/199, vanguard L6 262/522, ranger L6 272/291, cleric L6 333/352
+phase 1 area 4 escort: 112 s, done, 25 monsters left | bearer L1 199/199, vanguard L7 350/556, ranger L7 298/311, cleric L7 259/374
+phase 1 area 5 boss: 56 s, not done, 14 monsters left | bearer L1 0/199, vanguard L9 451/626, ranger L9 221/349, cleric L9 134/418
+lost seed S8: phase 1 area 5 (index 4) boss, a typical party at L9
+  killer: penitentSlinger L0, going for the bearer, 3 mercs alive and the nearest 1.6 tiles off
+  entering: bearer L1 199/199, vanguard L9 350/626, ranger L9 298/349, cleric L9 259/418
+  potions left: 13
+  faults: bearer-killed
+seed S9
+phase 1 area 1 hunt: 104 s, done, 10 monsters left | bearer L1 199/199, vanguard L2 315/382, ranger L2 194/213, cleric L2 179/264
+phase 1 area 2 hunt: 92 s, done, 8 monsters left | bearer L1 172/199, vanguard L3 300/417, ranger L3 233/233, cleric L3 281/286
+phase 1 area 3 horde: 300 s, not done, 2 monsters left | bearer L1 199/199, vanguard L6 485/522, ranger L6 291/291, cleric L6 352/352
+phase 1 area 4 escort: 113 s, done, 17 monsters left | bearer L1 199/199, vanguard L7 521/556, ranger L7 311/311, cleric L7 352/374
+phase 1 area 5 boss: 92 s, done, 0 monsters left | bearer L1 141/199, vanguard L9 540/626, ranger L9 330/349, cleric L8 0/396
+phase 2 area 1 collapse: 109 s, done, 7 monsters left | bearer L1 44/199, vanguard L10 239/661, ranger L10 253/369, cleric L10 65/440
+phase 2 area 2 labyrinth: 29 s, done, 0 monsters left | bearer L1 199/199, vanguard L12 453/730, ranger L12 141/408, cleric L12 177/484
+phase 2 area 3 labyrinth: 32 s, done, 0 monsters left | bearer L1 199/199, vanguard L14 323/800, ranger L14 89/447, cleric L14 411/528
+phase 2 area 4 labyrinth: 35 s, done, 0 monsters left | bearer L1 199/199, vanguard L16 869/869, ranger L16 486/486, cleric L16 207/572
+phase 2 area 5 boss: 93 s, done, 0 monsters left | bearer L1 125/199, vanguard L19 290/974, ranger L19 309/544, cleric L19 234/638
+phase 3 area 1 labyrinth: 26 s, done, 0 monsters left | bearer L1 185/199, vanguard L20 582/1009, ranger L20 563/563, cleric L20 528/660
+phase 3 area 2 hunt: 134 s, done, 6 monsters left | bearer L1 163/199, vanguard L23 892/1113, ranger L23 602/622, cleric L23 687/726
+phase 3 area 3 hunt: 191 s, done, 1 monsters left | bearer L1 199/199, vanguard L25 381/1183, ranger L25 323/660, cleric L25 0/770
+phase 3 area 4 hunt: 199 s, done, 11 monsters left | bearer L1 199/199, vanguard L27 549/1252, ranger L27 680/699, cleric L27 283/814
+phase 3 tomb: 89 s, sealed, 9 souls
+### vanguard, ranger, cleric
+
+9 runs, 1 won (1 on the first try, 0 by a replay under other choices). Ends: bearer died 8, party died 0, boss outlasted 0.
+
+| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation | Wages due |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 100% | 78% | 67% | 8.9 | 14.4 | 1.11 | 32% | 497 | - | - |
+| 2 | 67% | 11% | 11% | 18.0 | 11.0 | 2.33 | 1% | 283 | 1188 | 445 |
+| 3 | 11% | 11% | 11% | 28.0 | 8.0 | 3.00 | 6% | 644 | 2545 | 720 |
+
+Creditor: reached 11%, beaten 11% (1 of 1 that reached it). At the seal: merc level 28.0, mercs up 3.0, lives left 8.0, falls 9.0, fight 89 s.
+
+Replay: 0 seeds lost on the first try; 0 won by a variation, 0 unbeatable (every variation lost). Winning choices: none. A win by a variation can be combat luck: another choice only changes how the fights run. A seed lost under all 8 variations is the strong signal.
+Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Waystations or menus): 12.6 min over every run, 27.4 min over runs reaching the last boss. The target is 45 to 60 minutes of play.
+Labyrinth share: 9% of the areas played.
+Capped areas (sim faults, the party could not finish them within the cap): 2: S7 2:2 horde, S9 1:3 horde.
+
+Objectives played/at cap/skipped: hunt 21/0/0, vault 6/0/0, horde 5/2/0, escort 8/0/0, boss 8/0/0, silence 1/0/0, labyrinth 5/0/0, collapse 1/0/0
+Lost at phase:objective: 2:hunt 3, 1:vault 1, 2:collapse 1, 2:escort 1, 1:hunt 1, 1:boss 1
+(15.9 s)
+

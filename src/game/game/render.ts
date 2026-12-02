@@ -27,7 +27,7 @@ export default function render(g: GameState, alpha: number): void {
     ending: g.finale?.ending ?? null,
     region: region(g),
     hoverExit: g.hoverExit,
-    exitsShut: !exitsOpen(g) && g.objective?.hidden() !== true,
+    exitsShut: !exitsOpen(g),
     spots: g.options.director === true,
     dark: g.mutators.has('darkness'),
     leaving: g.leaving,

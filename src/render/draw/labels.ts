@@ -1,5 +1,7 @@
-import { AFFIX_NAME, affixesOf } from '../../content/affixes';
+import { AREA_EFFECT_NAME, type AreaEffectId } from '../../content/area-effects';
+import { effectsOf } from '../../content/area-effects/run';
 import { Rank, Side } from '../../sim/types';
+import type Unit from '../../sim/unit';
 import type { Fogs } from '../fog';
 import { C } from '../palette';
 import type { Frame } from '../renderer';
@@ -41,15 +43,33 @@ export function drawFigureLabels(s: Scene, f: Frame, fog: Fogs): void {
   }
 }
 
-// An elite's name and affixes over it once seen, so the threat can be
-// read before the fight. Sets its own, smaller font.
+/**
+ * The floor label of an elite: an elite large monster is named "Elite" and
+ * its kind; a mini-boss shows its title and the skill it has of its own.
+ * The area effects it holds follow.
+ */
+export function eliteLabel(u: Unit, held: readonly AreaEffectId[]): string {
+  // Step 1: the name, or the title and skill of a mini-boss
+  const parts = [u.named ? u.name : `Elite ${u.name}`];
+  if (u.named && u.skills.length > 0) {
+    parts.push(u.skills[u.skills.length - 1].name);
+  }
+  // Step 2: the area effects it holds
+  for (const id of held) {
+    parts.push(AREA_EFFECT_NAME[id]);
+  }
+  return parts.join(' · ');
+}
+
+// An elite's name over it once seen, with the floor label of an elite large
+// monster, the skill of a mini-boss and the area effects it holds, so the
+// threat can be read before the fight. Sets its own, smaller font.
 export function drawEliteLabels(s: Scene, f: Frame, fog: Fogs): void {
   const { out } = s;
   out.font = '600 11px Inter, system-ui, sans-serif';
-  const affixes = affixesOf(f.sim);
+  const effects = effectsOf(f.sim);
   for (const u of f.sim.living(Side.Monster)) {
-    const has = u.rank === Rank.Normal ? [] : affixes.of(u);
-    if (has.length === 0) {
+    if (u.rank !== Rank.Elite) {
       continue;
     }
     const r = f.views.rig(u, f.alpha);
@@ -57,7 +77,7 @@ export function drawEliteLabels(s: Scene, f: Frame, fog: Fogs): void {
       continue;
     }
     const b = s.body(r.x, r.z);
-    const text = `${u.name} · ${has.map((a) => AFFIX_NAME[a]).join(', ')}`;
+    const text = eliteLabel(u, effects.of(u));
     const x = b.x * SCALE - s.sub.x;
     const y = (b.y - (barHeight(u) + 6) * look.zoom) * SCALE - s.sub.y;
     const width = out.measureText(text).width + 8;

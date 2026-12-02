@@ -8,6 +8,7 @@ import setupCopy from './copy';
 import setupStill from './still';
 import Nav, { type Rect, inRect, unionOf } from './nav';
 import type { Projectile } from './projectile';
+import { canShoot } from './line';
 import { allowed, canTarget, forbids } from './targeting';
 import type { Pocket } from './theft';
 import type { Trap } from './trap';
@@ -55,11 +56,11 @@ function advanceSwing(u: Unit, dt: number): void {
         // The arrow leaves now and lands when it reaches the target. A
         // volley looses more at once, at others in reach near it.
         const others = allowed(u, u.sim.foes(u.side))
-          .filter((f) => f !== target && u.distanceTo(f) <= u.kit.reach + slack)
+          .filter((f) => f !== target && u.distanceTo(f) <= u.kit.reach + slack && canShoot(u, f))
           .sort((a, b) => a.distanceTo(target) - b.distanceTo(target))
           .slice(0, u.volley - 1);
         // The pick may have been forbidden during the windup.
-        const shots = forbids(u, target) ? others : [target, ...others];
+        const shots = forbids(u, target) || !canShoot(u, target) ? others : [target, ...others];
         for (const at of shots) {
           u.sim.fire(u, at, {
             speed: ARROW_SPEED,
@@ -301,8 +302,6 @@ export default class Sim extends EventEngine<SimEventMap> {
   z0 = 0;
   // The rectangles of floor, one per area while areas are joined
   floor: Rect[] = [];
-  // Whether the party's dead are kept whole, as a Respite area keeps them
-  spared = false;
   // How long each body has stood in a closed cell
   private readonly stuck = new WeakMap<Unit, number>();
 

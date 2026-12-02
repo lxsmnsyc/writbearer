@@ -16,8 +16,18 @@ test('a run is saved as it enters the first area, and can be continued after a r
   const name = fighter.name;
   await hire(page, fighter);
 
-  // The road out of the Guild House: walk east, then click its plate.
+  // The road out of the Guild House: north first, clear of the recruits, then
+  // east, then click its plate.
   const canvas = page.locator('canvas');
+  await page.keyboard.down('w');
+  await page.keyboard.down('d');
+  await expect
+    .poll(async () => Number((await canvas.getAttribute('data-bearer'))?.split(',')[1]), {
+      timeout: 15000,
+    })
+    .toBeLessThan(11);
+  await page.keyboard.up('w');
+  await page.keyboard.up('d');
   await page.keyboard.down('d');
   await page.keyboard.down('s');
   await expect
@@ -43,6 +53,7 @@ test('a run is saved as it enters the first area, and can be continued after a r
   while (await offer.isVisible()) {
     await offer.getByRole('button').first().click();
   }
+  // The recruits not hired leave once the party leaves the Guild House.
   await expect
     .poll(async () => (await canvas.getAttribute('data-recruits')) ?? '', { timeout: 30000 })
     .toBe('');
@@ -88,4 +99,6 @@ test('a run is saved as it enters the first area, and can be continued after a r
   const party = page.getByRole('navigation', { name: 'Party' });
   await expect(party.getByRole('button')).toHaveCount(1);
   await expect(party.getByRole('button').first()).toContainText(name);
+  // The recruits not hired stayed at the Guild House: there is no bench.
+  expect((await canvas.getAttribute('data-recruits')) ?? '').toBe('');
 });

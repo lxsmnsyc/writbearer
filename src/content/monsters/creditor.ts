@@ -9,7 +9,7 @@ const CREDITOR = {
   // "The Creditor" fixes its stats, whatever the tomb's index. Its souls and
   // its skill are set up in creditor.ts.
   creditor: fixedStats(
-    { hp: 12000, attack: [80, 95], armor: 60, accuracy: 40, evasion: 32, mana: 200 },
+    { hp: 12300, attack: [83, 98], armor: 60, accuracy: 41, evasion: 33, mana: 200 },
     {
       name: 'The Creditor',
       range: Range.Melee,

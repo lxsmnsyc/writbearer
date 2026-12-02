@@ -1,8 +1,7 @@
-import { giveAffixes } from '../content/affixes';
 import { MINI_BOSSES, spawnMiniBoss } from '../content/minibosses';
 import { type MonsterKind, spawnMonster } from '../content/roster';
 import { spawnTagged } from './area-spawn';
-import type { Objective } from '../gen/graph';
+import type { RunKind } from '../gen/graph';
 import { RITE_REACH, RITE_TIME, type Stage, type Wave, floorOf, rectOf } from '../gen/stage';
 import { raisedBy } from '../sim/raise';
 import type Sim from '../sim/sim';
@@ -35,10 +34,6 @@ import { warn } from '../sim/warning';
 //   moves on, toward the exits. It is done once the bearer reaches an exit.
 //   Whoever the floor falls under falls: a monster is lost, and one of the
 //   party is hurt and scrambles back onto the ground still standing.
-// - A Silence is done once every horn post in the area is broken.
-// - An Ambush looks like a Camp until the bearer comes near its fire or an
-//   exit. Then its groups close in from all round, shown on the ground a
-//   moment first. It is done once every one of them is dead.
 // - A Ritual is done once the bearer has stood on each of its three sigils
 //   in turn for long enough. A wave comes as it steps onto each, and
 //   another halfway through. Stepping off pauses the sigil, but keeps what
@@ -68,12 +63,6 @@ const FALL_SHARE = 0.2;
 // How far onto standing ground one of the party scrambles
 const SCRAMBLE = 1.5;
 
-// How near the fire, or an exit, the bearer comes before an Ambush springs,
-// and how long the ground shows where its groups come
-const AMBUSH_FIRE = 6;
-const AMBUSH_EXIT = 5;
-const AMBUSH_WARNING = 1.2;
-
 // How near the vault's door the bearer comes with the key to open it
 const VAULT_REACH = 1.6;
 
@@ -93,7 +82,7 @@ export default class ObjectiveRun {
   failed = false;
   // An Escort's refugees, as they were when it began
   private wards: Unit[] | null = null;
-  // How many of a Ritual's or an Ambush's waves have come
+  // How many of a Ritual's waves have come
   private arrived = 0;
   // The level director, pacing the waves, and whether it is holding the next
   private pace: Pace | null = null;
@@ -115,7 +104,7 @@ export default class ObjectiveRun {
   }
 
   constructor(
-    readonly kind: Objective,
+    readonly kind: RunKind,
     private readonly stage: Stage,
   ) {}
 
@@ -136,9 +125,6 @@ export default class ObjectiveRun {
     }
     if (this.kind === 'collapse') {
       this.collapse(sim, dt);
-    }
-    if (this.kind === 'ambush') {
-      this.ambush(sim);
     }
     this.mobs(sim, dt);
     if (this.kind === 'escort') {
@@ -161,13 +147,6 @@ export default class ObjectiveRun {
   }
 
   private met(sim: Sim): boolean {
-    if (this.kind === 'silence') {
-      return this.postsLeft(sim) === 0;
-    }
-    if (this.kind === 'ambush') {
-      const waves = this.stage.waves ?? [];
-      return this.started && this.arrived >= waves.length && this.crowd().every((u) => !u.alive);
-    }
     if (this.kind === 'collapse') {
       const bearer = sim.bearer;
       return (
@@ -241,35 +220,6 @@ export default class ObjectiveRun {
     this.mobNext++;
     this.mobClock = 0;
     this.summon(sim, { kinds: mob.kinds, from, delay: 0, elite: -1 });
-  }
-
-  // The area's horn posts still standing
-  private postsLeft(sim: Sim): number {
-    const area = rectOf(this.stage);
-    return sim.living(Side.Monster).filter((u) => u.kind === 'hornPost' && inRect(area, u)).length;
-  }
-
-  /** Whether this is an Ambush that has not sprung: it still passes for a Camp. */
-  hidden(): boolean {
-    return this.kind === 'ambush' && !this.started;
-  }
-
-  // The bearer comes near the fire or an exit, and the Ambush springs.
-  private ambush(sim: Sim): void {
-    const bearer = sim.bearer;
-    if (this.started || !bearer?.alive) {
-      return;
-    }
-    const fire = this.stage.rest;
-    const nearFire = fire !== undefined && bearer.distanceTo(fire) <= AMBUSH_FIRE;
-    const nearExit = this.stage.exits.some((e) => bearer.distanceTo(e) <= AMBUSH_EXIT);
-    if (!nearFire && !nearExit) {
-      return;
-    }
-    this.started = true;
-    for (const wave of this.stage.waves ?? []) {
-      this.summon(sim, wave, AMBUSH_WARNING);
-    }
   }
 
   // The floor falls a little further, a tile at a time, once the bearer
@@ -459,15 +409,6 @@ export default class ObjectiveRun {
       this.came.push(u);
       units.push(u);
     });
-    const leader = units.at(wave.elite);
-    if (leader && wave.affixes && wave.elite >= 0) {
-      giveAffixes(
-        sim,
-        leader,
-        units.filter((u) => u !== leader),
-        wave.affixes,
-      );
-    }
   }
 
   // A wave as big as the director lets it be now: smaller the sooner it
@@ -493,14 +434,6 @@ export default class ObjectiveRun {
     }
     if (this.done) {
       return 'Done. The way on is open.';
-    }
-    if (this.kind === 'silence') {
-      const all = this.stage.posts?.length ?? 0;
-      return `Break the horn posts before the Horn-Bearers reach them: ${all - this.postsLeft(sim)} of ${all}`;
-    }
-    if (this.kind === 'ambush') {
-      const left = this.crowd().filter((u) => u.alive).length;
-      return `It was no camp. Kill every one of them: ${left} left.`;
     }
     if (this.kind === 'collapse') {
       if (!this.started) {

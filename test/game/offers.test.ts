@@ -8,6 +8,7 @@ import { generateLayerMap } from '../../src/gen/graph';
 import { checkBoss, checkObjective } from '../../src/game/game/fight';
 import { markEntry } from '../../src/sim/progress';
 
+import { LabyrinthGold } from '../../src/game/bonus';
 import { spoilsOf } from '../../src/game/game/rewards';
 import { pickCard } from '../../src/game/game/station';
 import type GameState from '../../src/game/game/state';
@@ -91,7 +92,7 @@ describe('upgrade offers', () => {
   it('offers each living merc 3 commons for a cleared Fight area', () => {
     const mercs = party(3);
     mercs[1].alive = false;
-    const offers = offersFor(mercs, clearTier('combat', 'hunt'), new RNG(7));
+    const offers = offersFor(mercs, clearTier('combat'), new RNG(7));
     expect(offers.map((o) => o.merc)).toEqual([0, 2]);
     for (const offer of offers) {
       expect(offer.tier).toBe('common');
@@ -103,11 +104,84 @@ describe('upgrade offers', () => {
   });
 
   it('gives an Elite area and a Labyrinth elites, a Vault a common', () => {
-    expect(clearTier('elite', 'hunt')).toBe('elite');
-    expect(clearTier('combat', 'maze')).toBe('elite');
-    expect(clearTier('combat', 'vault')).toBe('common');
+    expect(clearTier('elite')).toBe('elite');
+    expect(clearTier('labyrinth')).toBe('elite');
+    expect(clearTier('combat')).toBe('common');
     const [offer] = offersFor(party(1), 'elite', new RNG(1));
     expect(offer.cards.every((id) => tierOf(upgradeById(id)!) === 'elite')).toBe(true);
+  });
+
+  it('gives a cleared Labyrinth area the elite offer, 2 levels and its bonus gold', () => {
+    const gold = (
+      down: boolean,
+      trapped: boolean,
+    ): { tiers: Tier[]; levels: number; gold: number } => {
+      const mercs = party(2);
+      for (const m of mercs) {
+        markEntry(m);
+      }
+      const before = mercs[0].level;
+      const g = field(mercs, 'labyrinth');
+      const labyrinth = new LabyrinthGold();
+      if (down) {
+        labyrinth.lost();
+      }
+      if (trapped) {
+        labyrinth.struck();
+      }
+      let paid = 0;
+      Object.assign(g, {
+        objective: {
+          done: false,
+          failed: false,
+          kind: 'labyrinth',
+          hidden: () => false,
+          update: () => true,
+        },
+        labyrinthGold: labyrinth,
+        scatter: (piles: { quantity: number }[]) => {
+          paid = piles[0].quantity;
+        },
+      });
+      checkObjective(g);
+      return { tiers: tiers(g), levels: mercs[0].level - before, gold: paid };
+    };
+    const clean = gold(false, false);
+    expect(clean.tiers).toEqual(['elite', 'elite']);
+    expect(clean.levels).toBe(2);
+    const down = gold(true, false);
+    const trapped = gold(false, true);
+    const both = gold(true, true);
+    // +50% for no merc down, +25% for no trap hit, of the same road gold
+    expect(clean.gold).toBeGreaterThan(both.gold);
+    expect(clean.gold / both.gold).toBeCloseTo(1.75, 1);
+    expect(trapped.gold / both.gold).toBeCloseTo(1.5, 1);
+    expect(down.gold / both.gold).toBeCloseTo(1.25, 1);
+    expect(down.levels).toBe(2);
+  });
+
+  it('adds the bonus to a Labyrinth chest’s gold and not to a normal fight’s', () => {
+    const paid = (kind: string, labyrinth: LabyrinthGold | null): number => {
+      const mercs = party(1);
+      markEntry(mercs[0]);
+      const g = field(mercs, kind);
+      let gold = 0;
+      Object.assign(g, {
+        labyrinthGold: labyrinth,
+        scatter: (piles: { quantity: number }[]) => {
+          gold = piles[0].quantity;
+        },
+      });
+      checkObjective(g);
+      return gold;
+    };
+    const normal = paid('combat', null);
+    const spoiled = new LabyrinthGold();
+    spoiled.lost();
+    spoiled.struck();
+    // A Labyrinth with both lost pays what a normal fight does; a clean one pays 75% more
+    expect(paid('labyrinth', spoiled)).toBe(normal);
+    expect(paid('labyrinth', new LabyrinthGold())).toBe(Math.round(normal * 1.75));
   });
 
   it('draws the same offers for the same seed', () => {
@@ -209,14 +283,14 @@ describe('upgrade offers', () => {
       }
     });
 
-    it('pays an Elite area’s gold twice', () => {
+    it('pays an Elite area’s gold as a Fight area’s', () => {
       // The chest's gold pile is the second item
       const gold = (kind: string): number => {
         const g = { sim: new Sim(1), mercs: () => [], stage: { kind } };
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion
         return spoilsOf(g as unknown as GameState, 'gold', new RNG(5), 6, false)[1].quantity;
       };
-      expect(gold('elite')).toBe(gold('combat') * 2);
+      expect(gold('elite')).toBe(gold('combat'));
     });
 
     it('draws no new offers when a loaded area is cleared again', () => {

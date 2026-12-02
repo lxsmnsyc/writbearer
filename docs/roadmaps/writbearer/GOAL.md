@@ -108,6 +108,20 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
     - Higher ratings pay no more.
     - The 32 new monsters and 12 new encounters stay. Every fight column, the boss column excluded, opens at least 3 encounters.
     - Docs 17 and 18 are settled.
+  - **Fifth round (maintainer, 2026-12-02):**
+    - Recruits: the six starting recruits stay random. A party without a Warden must be able to win (`fit-parties`: Vanguard, Ranger, Cleric, Arcanist wins every rating 1 seed).
+    - Slingers stay as they are. A party with few ranged mercs loses more often, and picking the party is a decision the player must get right.
+    - Cleric legendaries: Chain Mend and Triage, chosen to fit the Cleric's other skills (the maintainer left the pick to the designer).
+    - The 2 recruits not hired leave. There is no bench.
+    - No desertion. Broken morale weakens a merc, but it stays in the party.
+    - The blacksmith in town removes curses, for gold.
+    - Every job joins the starting recruit pool. No job is unlocked across runs or recruited mid-run.
+    - The Medium's skills work with the souls of fallen monsters instead of raising mercs.
+    - The Silence objective is dropped: the game is built on skills, so forbidding them is not fun.
+    - No monster rises from a merc body. Restless dead rise only from monster bodies.
+    - An item's level comes from its fight area's level.
+    - Lore is no longer a road reward. Story text moves to Events, where it comes with a choice.
+  - **Labyrinth way in (maintainer, 2026-12-01):** as in Aghanim's Labyrinth, the Labyrinth and a fight stand beside one another. A room may show a single exit on the map, as long as that exit leads to the two choices side by side. Every road into a Labyrinth column enters such a pair, so every path meets the choice and the Labyrinth stays optional.
     - Every merc fall still feeds the Creditor a soul; the per-soul scaling is retuned so a run with many falls stays winnable.
     - Mid-run hiring goes: the party picked at the Guild House is the run's party.
     - Level scale as Aghanim's Labyrinth (maintainer, 2026-12-01): heroes there start at 1 and reach about 30 for the final boss, so the party is strong enough for the last act. Here every fight area and boss grants 2 levels instead of 1 (orchestrator's pick): 1 at the start, 9 at the phase 1 boss, 19 at the phase 2 boss, 29 at the tomb. Kills fill the area's 2 levels by weight. About 28 shards a run, close to doc 16's 24. The per-area level count is a tuning knob for the fit nodes.

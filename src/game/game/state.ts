@@ -24,11 +24,13 @@ import Captains from '../captains';
 import Footing from '../footing';
 import type Hazards from '../hazards';
 import type Bonus from '../bonus';
+import type { LabyrinthGold } from '../bonus';
 import type MutatorRun from '../mutators';
 import type Director from '../director';
 import type Flow from '../../sim/flow';
 import { START_LEVEL } from '../stage';
 import type { UpgradeOffer } from '../offers';
+import { giveSpareLives } from './rewards';
 import type { GameHooks, GameOptions } from './types';
 
 // The most mercs in the party, living or dead.
@@ -106,6 +108,8 @@ export default class GameState {
   prize: Reward | null = null;
   bonus: Bonus | null = null;
   bonusMet: boolean | null = null;
+  // A Labyrinth area's bonus gold, which its chest's loose gold grows by
+  labyrinthGold: LabyrinthGold | null = null;
   // The rules this fight's mutators change
   mutators!: MutatorRun;
   director!: Director;
@@ -134,6 +138,10 @@ export default class GameState {
   // whose boss has paid its legendary (-1 if none yet)
   offers: UpgradeOffer[] = [];
   offeredAt = -1;
+  // Lives from a Lives chest not yet given to a merc, and whether the screen
+  // that gives them is open
+  spareLives = 0;
+  livesOpen = false;
   stationMet = false;
   townOpen = false;
   townMet = false;
@@ -160,7 +168,8 @@ export default class GameState {
   // This layer's map, the area the party is in (null at a Waystation) and
   // the areas it has crossed
   map: LayerMap = { columns: [], start: { x: 0, y: 0 } };
-  node: { column: number; row: number } | null = null;
+  // The area the party is in. `inEvent`: it is in the Event after that area.
+  node: { column: number; row: number; inEvent?: boolean } | null = null;
   path: { column: number; row: number }[] = [];
   mapOpen = false;
   // Whether the party has rested at this area's Camp
@@ -196,6 +205,7 @@ export default class GameState {
       this.recruiting !== null ||
       this.stationOpen ||
       this.offers.length > 0 ||
+      this.livesOpen ||
       this.mapOpen ||
       this.townOpen ||
       this.eventOpen ||
@@ -229,6 +239,11 @@ export default class GameState {
 
   say(text: string): void {
     this.notice = { text, until: this.time + NOTICE_TIME };
+  }
+
+  /** Puts the lives of a Lives chest up for the player to give. */
+  giveSpareLives(n: number): void {
+    giveSpareLives(this, n);
   }
 
   itemsChanged(): void {

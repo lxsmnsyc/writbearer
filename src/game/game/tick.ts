@@ -1,7 +1,6 @@
 // One frame of the run: the fixed ticks of the simulation since the last
 // frame, and everything the run checks after each tick, in order.
 import { TICK } from '../../sim/sim';
-import { affixesOf } from '../../content/affixes';
 import { wakeBoss } from '../stage';
 import type GameState from './state';
 import { steer } from './input';
@@ -66,7 +65,6 @@ function step(g: GameState): void {
   }
   g.mutators.update(TICK);
   g.director.update(TICK);
-  affixesOf(g.sim).update(TICK);
   g.floods.update(g.sim, TICK, (g.stage.patches ??= []));
   soundAlarms(g);
   relieve(g);

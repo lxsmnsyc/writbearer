@@ -1,7 +1,7 @@
 ---
 id: docs-sync
 title: "Bring design docs 01 to 15 in line with the three phases"
-status: todo
+status: done
 priority: should
 type: docs
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-12-01
-spent:
+spent: 240799
 owns:
   - docs/design/01-overview.md
   - docs/design/02-tech-stack.md
@@ -81,3 +81,4 @@ Docs only, 14 files, values listed here. M.
 - Docs only. No changeset.
 - Plain style: short sentences, no em-dashes, exact paths.
 - Numbers here are first guesses. The fit nodes tune them. Do not ask the maintainer to approve a number.
+- Doc 13 still describes monster affixes, which affixes-to-effects removed. Stale lines are listed in `nodes/affixes-to-effects/outcome.md` under "for docs-sync". Mini-bosses now carry one skill each (`src/content/miniboss-skills.ts`).

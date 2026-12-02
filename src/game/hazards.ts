@@ -21,8 +21,11 @@ const FLOOR = { r: 1, windup: 0.8 };
 /** Where a floor has fallen in, for the caller to make a pit of. */
 export type Fallen = (h: Hazard) => void;
 
-function hurt(share: number): (u: Unit) => void {
+function hurt(share: number, struck?: () => void): (u: Unit) => void {
   return (u) => {
+    if (u.side === Side.Party) {
+      struck?.();
+    }
     u.hit(u, {
       kind: DamageKind.True,
       fixed: Math.max(1, Math.round(u.derived.maxHp * share)),
@@ -55,7 +58,7 @@ function line(
 }
 
 // A trap warns, and strikes once its windup is over.
-function spring(sim: Sim, h: Hazard, beat: number): void {
+function spring(sim: Sim, h: Hazard, beat: number, struck?: () => void): void {
   const axis = h.axis ?? 'x';
   const across = axis === 'x' ? 'z' : 'x';
   let place: { x: number; z: number; shape: WarningShape };
@@ -80,7 +83,7 @@ function spring(sim: Sim, h: Hazard, beat: number): void {
     spare: null,
     source: null,
     // Every trap deals the rating's share of max health (doc 18, "Details")
-    strike: hurt(rulesFor(ratingOf(sim)).trapShare),
+    strike: hurt(rulesFor(ratingOf(sim)).trapShare, struck),
   });
 }
 
@@ -92,6 +95,8 @@ export default class Hazards {
   constructor(
     private readonly stage: Stage,
     private readonly fallen: Fallen = () => undefined,
+    // A trap hit someone of the party
+    private readonly struck?: () => void,
   ) {}
 
   update(sim: Sim, dt: number): void {
@@ -109,7 +114,7 @@ export default class Hazards {
       const was = Math.floor((before + h.phase) / h.period);
       const now = Math.floor((this.clock + h.phase) / h.period);
       if (was !== now) {
-        spring(sim, h, now);
+        spring(sim, h, now, this.struck);
       }
     }
   }
@@ -132,7 +137,7 @@ export default class Hazards {
       windup: FLOOR.windup,
       spare: null,
       source: null,
-      strike: hurt(rulesFor(ratingOf(sim)).trapShare),
+      strike: hurt(rulesFor(ratingOf(sim)).trapShare, this.struck),
       done: () => {
         this.fallen(h);
       },

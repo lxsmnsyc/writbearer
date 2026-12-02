@@ -15,9 +15,7 @@ export interface Rite extends Spot {
   broken?: boolean;
 }
 
-// Horn posts: how many a Silence has, one more in an Elite area, and an
-// Alarmed fight or one with the Horn of the Road
-const SILENCE_POSTS = 3;
+// Horn posts: how many an Alarmed fight or one with the Horn of the Road has
 const ALARM_POSTS = 2;
 
 // Horn posts: how far from the entrance and from each other they stand
@@ -80,18 +78,15 @@ export function markHunt(stage: Stage, rng: RNG, elite: boolean): void {
 }
 
 /**
- * Horn posts: a Silence's, an Alarmed fight's, or those the Horn of the
- * Road runs between. In a Silence or an Alarmed fight, every pack has a
- * Horn-Bearer.
+ * Horn posts: an Alarmed fight's, or those the Horn of the Road runs
+ * between. In an Alarmed fight, every pack has a Horn-Bearer.
  */
 export function placeHorns(stage: Stage, rng: RNG, plan: AreaPlan): void {
   const alarmed = plan.mutators?.includes('alarmed') === true;
-  const silence = plan.objective === 'silence';
-  if (silence || alarmed || plan.miniBoss === 'hornOfTheRoad') {
-    const posts = silence ? SILENCE_POSTS + (plan.kind === 'elite' ? 1 : 0) : ALARM_POSTS;
-    stage.posts = layPosts(stage, rng, posts);
+  if (alarmed || plan.miniBoss === 'hornOfTheRoad') {
+    stage.posts = layPosts(stage, rng, ALARM_POSTS);
     stage.hornPack = buildMobs(stage, rng, plan.kind === 'elite').at(0)?.kinds;
-    if (silence || alarmed) {
+    if (alarmed) {
       for (const pack of stage.packs.slice(1)) {
         if (!pack.mini) {
           pack.kinds.push('hornBearer');
