@@ -1,0 +1,119 @@
+# writbearer
+
+## 0.2.0
+
+### Minor Changes
+
+- 4769d34: The Arcanist is a real job: Frost Nova, Fireball, Frost Shard and Firebolt, the innate Elemental Sense that picks the bolt a target is weaker to, and its own look. It is not offered at the Guild House yet.
+- 0a4c7d7: The Arcanist has 12 legendaries, 3 per spell. Its four spells also get common and elite lines.
+- d41d2c5: The Arcanist's 12 elite upgrades work: Glacial Wall, Rimefield, Cold Snap, Volcano, Inferno, Echo, Chill, Shatterpoint, Overchannel, Ignite, Mana Flow and Piercing Bolt.
+- 85254ca: A rating of 2 or more gives fight, Elite and boss areas area effects, dealt from a shuffled deck of 20 per phase. Each effect changes the monsters of its area, and six work on large monsters only.
+- 706667f: Three new elite affixes: Storm Enchanted throws sparks at nearby mercs when hit, Mana Burn drains mana, and Teleport blinks next to the bearer. A Herald elite now runs for a horn post and blows it. The Horn of the Road has Teleport instead of Swift.
+- bde6cb8: Raisers: a monster can stand a fallen monster up again as a weaker undead on its own side, after a long cast shown as a ring on the ground. A stun breaks the cast and the body stays. A torn body, one laid to rest and one that was itself raised cannot be raised. No monster raises yet.
+- 62950ea: The Drowned Undercroft's Church keepers: the Ossuary Priest raises the fallen as husks, the Tithe-Taker steals one item an area, the Confessor strips a merc's weapon, and the Flagellant hits harder as it is hurt and makes mercs bleed. Each has a card, a bestiary entry, a compendium slot and packs in layer 2.
+- 4736fcb: Dread and the unseen: the Drowned Bell, a stationary bell that rings Dread across 6 tiles while other monsters stand near it; the Whisperer, a frail Hollowed that builds Dread within 4 tiles; and the Skulker, a hidden Hollowed that shows itself 2 tiles from the bearer, strikes and hides again. Each has a figure, a card, a bestiary entry, a compendium slot and a pack.
+- bbd6e53: The Crown's last guard: the Revenant Knight, a slow armored Spectral ghost that shrugs off plain blows, and the Gilded Effigy, a golden statue that wakes only when the bearer comes close and cannot be stunned or frightened. Each has a card, a bestiary entry, a compendium slot and a pack in layer 3.
+- ef8b19e: Flyers: a monster can fly. While aloft, melee mercs cannot pick it; ranged attacks, spells and arrows can. It lands to strike and perches now and then, so a melee party is never stuck. Pin Down grounds a flyer for the root's time, and Eagle Eye never misses one. No monster flies yet.
+- 88b0a88: Kidnappers can grab a ward (the citizen of an Escort) and drag it to an exit; a ward that gets there is lost. A stun, root, fear or kill on the kidnapper lets the ward go where it stands. No monster is a kidnapper yet.
+- a0bd526: Strippers: a monster can disable one item on a merc until the area ends or the bearer hands it back. The item stays in its slot but gives no bonus; a stripped weapon leaves the merc bare-handed. No monster uses it yet.
+- 768bd72: Thieves can take an item from the pack, or a share of the gold when the pack is empty, and run for an exit. A thief killed on the way drops what it took; one that reaches the exit is gone with it. No monster is a thief yet.
+- 08016a5: Each layer rolls its boss from a designed pool of three (all twelve in endless), and the layer map names the boss. The four current bosses are registered as boss defs.
+- 6ea2e30: Linked units: a group that shares hits can be made to rise again if the rest outlive a window, heal each other and swap places. The Bound affix uses it.
+- 559c95a: Mind control: a controlled merc fights for the monsters for 6 seconds, then returns to its side, hunt, orders and target. The bearer cannot be controlled, Cleanse lifts it, and a controlled merc counts for nothing in party wipe, morale, wages or kills. Each merc's last released skill is recorded so a boss can cast a copy at that rank for no mana.
+- 059277f: Mercs can learn four spells, raise them with a shard gained each level, and give each spell one elite upgrade, shown in a new spell panel.
+- 7a705aa: Skills can now frighten normal monsters (not elites, bosses or the bearer), curse a foe (less damage dealt, half the healing, resisted by WIL) and dispel buffs from an enemy. No skill uses them yet.
+- da9c5bc: Engine support for party buffs with a duration and for weapon element buffs (Endow). No job uses them yet.
+- 29c1d8a: Spectral hits now build up Unmoored, which lowers the target's armor and resistance for 5 seconds.
+- 5379c48: Knockback is a system: it stops at walls, closed tiles and other bodies, and can be vetoed. Charge pushes through it. Immovable's Shield Wall now also blocks knockback and fear.
+- 66ba4df: Jobs can hold a second resource beside mana, such as spirit spheres. A skill can cost it, it can decay or reset in a new area, and the merc panel shows it. No job uses it yet.
+- fc48f17: A normal monster can now fight for the party for a while (10 s), then return to its own side. Bosses, elites and mini-bosses cannot be turned. Nothing casts it yet.
+- ffa3da9: Light radius is a stat that jobs can widen: mercs pick up enemies from further, and monsters notice a wider lantern sooner. A unit also keeps a standing-still timer for skills to read.
+- 336d7b3: The Cleric's Heal has two new legendaries, Chain Mend and Triage. Chain Mend mends two more hurt allies. Triage grows a Heal with the target's missing health and skips the cooldown on a dying ally.
+- ad556eb: The Cleric has 12 legendaries, 3 for each spell, and common and elite lines for its spells. They replace its 12 elite upgrades.
+- f578a95: The Cleric's 12 elite upgrades work: Cleanse, Wall of Faith, Twin Ward, Renew, Resurrection, Martyr, Veil, Consecrate, Pilgrim's Rest, Turn Undead, Purge and Holy Light. The Cleric no longer sees an elite that a Duelist is dueling.
+- 0abae42: Bodies can be laid to rest. One rule, `canRaise`, decides whether a dead merc can be raised: torn, rested or guarded bodies stay dead, in resurrection, the Temple and the Creditor's reveal.
+- a6c11bd: The Duelist has 12 legendaries and common and elite lines on each spell. The 12 old elite upgrades are removed.
+- d81557c: The Duelist's 12 elite upgrades work: Grand Duel, Crowd Pleaser, Taunt the Proud, Flourish, Smoke Step, Assassin's Mark, Feint, Sidestep, Untouchable, Bleed Out, Thousand Cuts and Whirlwind.
+- b26b3a8: The Duelist is a real job: Duel, Shadowstep, Lunge and Flurry, the innate Riposte, and its own look. It is not offered at the Guild House yet.
+- 96ba75c: A unit's defense element can change for a while. Skills can shift it, gear can carry one, and Freeze and Petrify now layer with them, so overlapping effects end in any order and leave the right element.
+- b30f012: Each fight area is laid out by its encounter: its ground plan, density, patch counts and scenery. A new Ruins plan lays loose shells of house walls with streets between. Boss fields, Camps, Events and Towns take the look of their encounter or phase.
+- 98f04e0: Every Fight, Elite and Ambush area of a map now rolls one of 32 encounters, eight a phase, and its objective follows the encounter's theme. The encounter is not yet shown or used: areas keep today's monsters and looks.
+- 0cfa946: Events stand between columns. An area in columns 1 to 3 of a phase may lead into an Event (25%, 30% and 25% by phase): it then shows one exit, to the Event, and the Event holds the roads on. An Event is a story event, a Camp or a Town (a Town only in phases 1 and 2). A Camp always stands before the tomb, and holds the stair down. Camp, Event, Town and Ambush are no longer map areas, and the Ambush objective is gone. Maps of saved seeds change, and saves from before this version are not read.
+- 8a058c3: - A merc whose morale breaks stays in the party, and keeps half of its Discipline in a fight.
+  - The 2 recruits not hired are gone once the party leaves the Guild House.
+  - The Silence objective and its Silent challenge are gone.
+  - Saves from before this release are not loaded, since the Rift Road's maps change.
+  - Restless dead rise only from monster bodies, and a refugee's body no longer rises.
+  - Equipment takes its fight area's item level everywhere. Gold and potions keep their levels.
+  - Chest equipment is 2 levels lower than before, and a boss's or mini-boss's equipment 1 level lower.
+  - Event equipment rolls at the area's item level, 1 or 2 levels lower than before.
+- bbad10e: Open fields may hold a trap field: pressure plates that bring a warned rock down on whoever steps on them, party or monster, leaving rubble, and open pits no body can enter.
+- 21c0a67: Distant landmarks: smoke over a Camp, lights over a Town, a red glow over an Elite, a flicker over an Event and embers over the boss ring show beyond each road.
+- 33f3f56: Some Escorts now hide an assassin among the refugees. It walks with them and looks like one, then turns on the bearer. Hidden units can now exist: mercs ignore them until they strike or are hit.
+- 586dbf3: Items and cards can set the wearer's defense element and raise one of their spells by a rank. The tooltip shows "Defense: Fire 2" and "+1 to Heal". Two example cards, the Ember Gem and the Healing Card, use them.
+- 7565044: Weapons, shields and armor come in three tiers, Normal, Tempered and Masterwork, and the stronger ones drop at item level 12 and 24. Weapons, shields and accessories ask for STR or DEX: a merc below it cannot wield the item, and the tooltip shows the requirement in red.
+- 90cd483: Rare weapons can carry an attack element and Rare armor a defense element, shown in the name and tooltip. A new CheckItemRoll event lets listeners change an item's base roll scale and a Rare's affix count.
+- 98ad696: Mercs can now be told to go for enemies weak to their element, a new choice in the target priority list.
+- 8659166: The Vanguard, Ranger and Cleric now know their four spells and their innate passive from level 1, and raise them with shards. The skill trees are gone. Old saves give back their skill points as shards. Each rank of a spell now adds half as much as a tree rank did, as spells go to rank 10; Heal keeps its old gain. Until their elite upgrades are built, the three jobs lose the tree skills that became upgrades, such as Vow, Bait and Renew.
+- b40128b: The Labyrinth is a map area of its own, in dedicated columns of each phase: phase 1 columns 2 to 4, phase 2 columns 1 to 4 and phase 3 columns 1 to 3. It has traps and no monsters, takes the look of a rolled encounter, gives an elite upgrade offer and the area's 2 levels, and pays 50% more road gold for no merc down and 25% more for no trap hit. The map no longer lays Ambush areas or Labyrinth objectives. Maps of saved seeds change.
+- 76f7a52: Large monsters follow doc 18. They are drawn half as big again and call 2 small monsters of their area's pair every 12 seconds while aware, with up to 6 of their calls alive. Hordes, Rituals and Ambushes send swarms of the small monster, every second wave led by the large one, and Hunt and Escort mobs hold only small monsters. A mini-boss now stands only in an area of its base monster's encounter and never in an Elite area, whose farthest boss spot holds an elite large monster instead.
+- c6f51ad: Mercs earn elite upgrades in a run: each Waystation from the second phase on offers every living merc 3 upgrades of its own spells, and a new Mastery road reward offers 3 cards for 3 different mercs. A merc with no upgrade left is offered +2 shards. An open offer is kept in the saved run. A run saved mid-layer may see some fights ahead turn into Mastery roads after the update.
+- a646c6a: Mercs have lives and no merc dies for good. A merc starts with 4 to 0 lives by the rating. A fall spends one, and the merc stands up after 10 seconds at full health with its mana kept. A merc with none stays down until the area is cleared, then stands up at full health. The run still ends when the bearer falls. Every fall feeds the Creditor a soul. The Pale Choir set's 3-piece bonus makes its wearers stand up sooner. The party bar and the merc sheet show lives, and a fallen merc shows its wait on the field. Saves from before give each merc the rating's start lives.
+- aea74ee: The Burned Village, Blighted Wood, Drowned Fen and the Rim now field the Gibbet Keeper, Rotwood, Drowned Wailer and Chain Warden instead of stand-ins.
+- 2cc8386: The Carrion Field, Tithe Barn and Mill Weir now field the Grave Gorger and Carrion Moth, the Tithe Bailiff and Tithe-Taker, and the Drowned Miller and Weir Leech instead of stand-ins.
+- 892b2b0: The Chasm Bridges, Siege Lines, Necropolis and Blight Seam now field the Rift Vulture, the Siege Captain and Hollow Pikeman, the Ossuary Priest and Bone Thrall, and the Blight Mound and Seam Grub instead of stand-ins. The Ossuary Priest raises Bone Thralls, not Husks.
+- 758ac2c: The Ember Kilns, Signal Towers and Plague Pits field their own monsters instead of stand-ins. They are the Kiln Brute, Ember Husk, Beacon Keeper, Hollow Runner, Pyre Monk and Gravedigger.
+- 43af562: The Flooded Cellars, Sunken Streets and Barracks now field their own pairs: the Bilge Rat, the Chain Acolyte, the Hollow Halberdier (its halberd sweeps a half circle and knocks back) and the Hollow Crossbowman (its bolt hits every merc on a line). The Drowned Bell and the Confessor have their own first-guess stats.
+- c084ecb: The Cistern, Scriptorium and Hollowed Market field their own monsters instead of stand-ins. They are the Drowned Diver, Cistern Eel, Inquisitor, Scribe, Hollowed Butcher and Hollowed Urchin.
+- 37412a8: The Palace Plazas, Throne Halls, Cathedral of the Seal and Royal Crypts now field their own pairs: the Hollowed Noble (grows on dying Courtiers), Hollowed Courtier, Royal Guardsman, Censer-Bearer (smoke hides what stands in it from ranged mercs outside), Seal Zealot and Crypt Shade. The Gilded Effigy and Revenant Knight have their own first-guess stats.
+- 43e4e1e: The Royal Kennels, Armory and Reliquary field their own monsters instead of stand-ins. They are the Kennel Beast, Hollowed Hound, Royal Armorer, Hollow Squire, Reliquary Bearer and Chorister.
+- 1befb8c: A run is three phases of five areas: four fights, then a boss in phases 1 and 2, or the tomb in phase 3. A story run gives three legendary upgrades, at the start and at the two bosses. Saves from before this change are not loaded.
+- 3f4aede: The run is four phases of 8 areas. Phases 1 to 3 each end on a boss rolled from a pool of 4, and each boss gives a legendary. Phase 4 has no boss: it runs from its Waystation through five columns of areas to a Camp with the stair down to the Creditor's tomb. The HUD shows each phase's name. Bosses roll differently for old seeds, and a save from the old fourth layer resumes in its saved area, and only its map node is clamped to the new map.
+- 2591551: The Ranger's upgrades are now 12 legendaries (3 for each spell) plus stacking common and elite lines that grow the numbers of its spells and legendaries.
+- e6a62c0: The Ranger's 12 elite upgrades work: Rearguard, Bait, Spike Field, Killing Ground, Storm Cell, Overcharge, Pin Down, Eagle Eye, Killshot, Arc Volley, Thunderhead and Piercing Arrow. Its spells rank to 10, and Charged Arrow cools down in 3.5 seconds, not 4.
+- cd0b6d1: From rating 3 each phase's map turns one more Fight area into an Elite. From rating 6 Elite areas roll 1 more area effect.
+- cb3f3b6: - A difficulty rating from 0 to 8 is stored with the run, its save and the `&rating=` link. There is no picker yet.
+  - Rating 0 cuts every enemy's health and damage by 25%.
+  - Traps scale by rating, from 25% to 100% of max health.
+  - Offers hold 2 cards from rating 5.
+  - Camps heal half from rating 7.
+  - The director never eases a fight at rating 8.
+- 40a5492: A fight's chest holds Gold, Items or Lives, shown on the map and the signposts. Two roads from one fork never show the same kind. An Elite area's chest is no longer doubled. A Lives chest gives 4 lives, which the player gives to mercs on a screen that a merc's panel opens again. Cards, Materials and Respite are no longer road rewards. A met bonus challenge doubles the chest's gold for every reward. Saves from before are not loaded.
+- dbab1d4: The Guild House offers five recruits, drawn by slot: a guard, a striker, a support and two more, five different jobs. The Sellsword, Warden, Duelist and Arcanist can now be hired, at the Guild House, from the deserter Event and by the fires of endless mode. The party still holds four mercs at most. The Warden's Interpose now covers the bearer from 3 tiles and takes 80% of the hit, and the Warden chases nothing farther than 4 tiles from the bearer. A Storm arrow's chain now hits for 1.5 times the arrow's damage. The merc sheet shows the chase distance after the job's limit.
+- 7f3ef87: The Sellsword has 12 legendaries: Bloodrush, Collar, Dust Up, Blind Brawl, Turncoat, Grit, Hobble, Tendon Cut, Follow-through, Harvest, Golden Edge and Opening. Its common and elite lines now stack.
+- 605fc81: The Sellsword's 12 elite upgrades work: Shield Rush, Chain Rush, Knock Aside, Bribe, Play Dead, Salt the Wound, Low Blow, Cutpurse, Cripple, Weapon Habit, Veteran of Many Wars and Pocket Change.
+- 3d72ee6: The Sellsword is a real job: Rush, Pocket Sand, Hamstring and Cleave, the innate Second Wind, and its own look. It is not offered at the Guild House yet.
+- 0daff98: - Mercs now pick their own upgrade after each cleared area, after the bosses of phases 1 and 2, and at the run start.
+  - A Fight area gives a common, an Elite area or the Labyrinth an elite, and a boss or the run start a legendary.
+  - The Mastery road reward is gone, and Waystations offer no upgrades.
+  - An Elite area pays its road reward twice.
+- 7976a37: The Vanguard has 12 legendaries and stacking common and elite lines instead of 12 elite upgrades.
+- 857d151: The Vanguard's 12 elite upgrades work: Vow, Shared Burden, Charge, Last Line, Banner, Shield Bash, Immovable, Rampart, Bastion, Fault Line, Earthshaker and Sundering Blow. Challenge and Fault Line no longer reach an enemy dueled by a Duelist.
+- 3d668e4: The Warden has its four spells (Cover, Execute, Tripwire, Pursue), the Interpose innate that marks enemies who hit the bearer, and a lantern look. It is not offered at the Guild House yet.
+- 5a102dc: The Warden's upgrades are now 12 legendaries plus stacking common and elite lines. The legendaries are Sanctuary, Body Double, Vendetta, Headsman, Regicide, Last Rites, Perimeter, Reversal, Snapline, Hound, Pack Hunt and Death Warrant.
+- ea4925c: The Warden's 12 elite upgrades work: Living Shield, Tether, Retaliate, Blood Debt, Hangman's Reach, Last Rites, Sentry, Trap Field, Never Surprised, Marked for Death, Debt Collector and Read the Room. With Never Surprised, Ambushes show on the map.
+
+### Patch Changes
+
+- 50aa884: Monsters no longer roll modifiers. Area effects are the only modifier system. Each mini-boss has one skill of its own where it had fixed modifiers, and an elite large monster shows an "Elite" floor label.
+- b733af2: Clearing a fight area gives each living merc one level. Kills fill the level by weight and the clear gives the rest. A hired merc joins at the lowest living merc's level.
+- ff21c1d: Phases 1 and 2 each roll their boss from a pool of 5. The Drowned Choir moves to phase 1 and the Usurper to phase 2. The Hollowed Saint and the Faceless Regent are parked. Built bosses take the new phase rows.
+- 577c031: Bosses and the Creditor have fixed stats and no level. The Brood Mother, Abbess, Gatekeeper and Hollowed Saint sit inside their phase's boss band. The Creditor has 12000 health, 80 to 95 attack, 60 armor, accuracy 40 and evasion 32 at any tomb. In endless, a boss takes its own phase's stats times its scale.
+- 18285d3: The Creditor has the level 29 stats, and each soul adds less than the last, up to 600f its health and damage. At rating 7 it holds one boss area effect.
+- 8a1becf: Each fight area takes its encounter from three pools of 8, 8 and 16, opening in fight columns 1 to 4. Ambush and Labyrinth are no longer objectives an encounter lists. Maps of saved seeds roll other encounters.
+- a4f6ae3: A failed Escort keeps paying experience for kills, and killing every monster the area rolled still fills the level. The refugees' loss costs the chest and the upgrade offers only.
+- 6633e9c: A Horde's waves no longer come from a pocket of the area the party cannot walk to, which left Cantors that could not be reached and a Horde that could not be finished.
+- 145ff7e: Monsters have no level. Each one's stats are written for the phase of its encounter, inside doc 18's band for its size, and it meets the party at the same strength in every column of its phase. Mini-bosses are their base monster plus their bonus, summons and raised dead take written stats, and endless multiplies a repeated phase's monsters by one number.
+- b7fb7ed: Endless mode is removed, and the start screen has no mode choice. A link with `endless` starts a story run, and a saved endless run is not loaded.
+- 404d9ab: No one is hired after the Guild House: wandering mercs and the Town's tavern are gone. The deserter sells his kit or is handed to the Guild for a bounty.
+- 5e75adb: No merc is raised: the Temple is gone from the Town, and the Cleric's Resurrection and Martyr legendaries, with the Strong Rise line, leave the offers. Saves that hold them load without them.
+- a8b8efd: An area with an encounter fields only that encounter's two monsters, as large packs, swarms and swarms on the boss field. Each area holds 2 to 4 large monsters by column, one more in an Elite area, and only large monsters are elites.
+- f6817d6: Ranged attacks and targeted spells stop at walls. A ranged unit without a clear line to its target moves to get one, and a ranged merc whose enemies are all refused by a targeting rule closes in.
+- 0ff3785: The Guild House shows six recruits instead of five, drawn by slot, and the party of four is picked from them. The recruits stand farther apart along the north wall.
+- 6633e9c: The Penitent slinger hits for 22 to 26, down from 31 to 35, so three slingers no longer put down a level 1 bearer in the first area.
+- 323da2c: Mercs start the run at level 1. Every fight area, Labyrinth area and boss of phases 1 and 2 gives 2 levels.
+- 99e8662: Labyrinth traps now deal 40% of max health per hit.
+- b89ba29: The trap field of pressure plates and pits appears only in the stone encounters: Cliff Terraces, Chasm Bridges, Ember Kilns, Barracks, Armory, Throne Halls, Royal Crypts and Reliquary.
+- 97e3d29: - Spell upgrades come in tiers: common and elite lines stack with no cap, and a spell holds up to 3 legendaries.
+  - The spell panel lists each line a spell holds with its count, and shows legendaries apart.
+  - A run saved before this keeps its elite upgrades, and an upgrade that no longer exists pays back 1 shard.
