@@ -5,7 +5,6 @@ import ABBESS from './abbess';
 import BROOD_MOTHER from './brood-mother';
 import GATEKEEPER from './gatekeeper';
 import HOLLOWED_SAINT from './hollowed-saint';
-import { bossScale } from './shared';
 import type { BossDef } from './types';
 
 export type { BossDef } from './types';
@@ -29,8 +28,6 @@ export const POOLS: readonly (readonly string[])[] = [
 /** The stream area the roll uses: `BOSS_ROLL + depth`. */
 export const BOSS_ROLL = 7000;
 
-const ALL = POOLS.flat();
-
 const poolOf = (layer: number): readonly string[] =>
   POOLS[Math.min(Math.max(layer, 0), POOLS.length - 1)];
 
@@ -50,33 +47,19 @@ export function resolveBoss(
 }
 
 /**
- * Rolls a phase's boss from its pool of four, or from all twelve in endless.
+ * Rolls a phase's boss from its pool of four.
  * Pass `streams.area(1, Stream.Map, BOSS_ROLL + depth)`, so no other stream
  * moves.
  */
-export function rollBoss(
-  rng: RNG,
-  depth: number,
-  endless: boolean,
-  built?: ReadonlySet<string>,
-): string {
-  return resolveBoss(rng.pick(endless ? ALL : poolOf(depth)), built);
+export function rollBoss(rng: RNG, depth: number, built?: ReadonlySet<string>): string {
+  return resolveBoss(rng.pick(poolOf(depth)), built);
 }
 
 /**
  * Spawns a boss by id, or the phase's first boss when there is no id. A boss
- * has no level. `areaPhase` is the phase of the area it stands in, which
- * only matters in endless: the boss takes its own phase's stats times that
- * phase's scale.
+ * has no level.
  */
-export function spawnBoss(
-  sim: Sim,
-  phase: number,
-  x: number,
-  z: number,
-  id?: string,
-  areaPhase = phase,
-): Unit {
+export function spawnBoss(sim: Sim, phase: number, x: number, z: number, id?: string): Unit {
   const def = BOSSES.get(resolveBoss(id ?? poolOf(phase)[0])) ?? BROOD_MOTHER;
-  return def.spawn(sim, x, z, bossScale(areaPhase, def.phase));
+  return def.spawn(sim, x, z);
 }

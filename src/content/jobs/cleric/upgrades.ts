@@ -1,4 +1,3 @@
-import { EventPriority } from '../../../core/event-emitter';
 import type { Lifecycle } from '../../../core/lifecycle';
 import type { Upgrade } from '../../../sim/builds';
 import { SimEvents, type UnitDamageEvent } from '../../../sim/events';
@@ -15,11 +14,10 @@ import {
   Race,
   Range,
   Rank,
-  Side,
 } from '../../../sim/types';
 import type Unit from '../../../sim/unit';
 import { type Zone, within } from '../../../sim/zone';
-import { PRAYER_REACH, SMITE_REACH, flockOf } from '../../cleric';
+import { SMITE_REACH, flockOf } from '../../cleric';
 import listen from '../../passives';
 import { rankOf } from '../../skills';
 
@@ -232,14 +230,8 @@ const MENDING_WARD: Passive = {
 
 // ---------- Heal ----------
 
-const MARTYR_SHARE = 0.5;
-const MARTYR_DELAY = 8;
-const RAISE_MANA = 20;
-const RAISE_COOLDOWN = 20;
 const WRATH_REACH = 8;
 
-const raiseShare = (rank: number): number => 0.1 + rank * 0.05;
-const martyrShare = (u: Unit): number => Math.min(1, MARTYR_SHARE + 0.05 * n(u, 'clStrongRise'));
 const wrathShare = (u: Unit): number => 1 + 0.1 * n(u, 'clRighteous') + 0.2 * n(u, 'clWrathful');
 
 // A line that heals a flat amount more than the cast
@@ -253,73 +245,6 @@ function mendLine(amount: number): (spell: Skill, count: number) => Partial<Skil
     },
   });
 }
-
-// A fallen merc within reach that can still be raised
-const fallen = (u: Unit): Unit | null =>
-  [...u.sim.units].find(
-    (p) =>
-      p.side === Side.Party &&
-      !p.alive &&
-      !p.torn &&
-      p !== u.sim.bearer &&
-      u.distanceTo(p) <= PRAYER_REACH,
-  ) ?? null;
-
-// When each Cleric last raised a merc
-const RAISED = new WeakMap<Unit, number>();
-
-const canRaise = (u: Unit, sim: Sim): boolean =>
-  sim.time - (RAISED.get(u) ?? -RAISE_COOLDOWN) >= RAISE_COOLDOWN && u.mana >= RAISE_MANA;
-
-/** Resurrection. Heal can raise a dead merc; a raise costs 20 mana and waits 20 seconds. */
-const resurrection = (spell: Skill): Partial<Skill> => ({
-  aim: (u, sim) => (canRaise(u, sim) ? fallen(u) : null) ?? spell.aim?.(u, sim) ?? null,
-  release(u, target, sim) {
-    if (target && !target.alive) {
-      if (canRaise(u, sim) && target.revive(raiseShare(rankOf(u, 'heal')))) {
-        RAISED.set(u, sim.time);
-        u.mana = Math.max(0, u.mana - RAISE_MANA);
-      }
-      return;
-    }
-    spell.release(u, target, sim);
-  },
-});
-
-// When each Cleric that died rises, and in which area
-const RISES = new WeakMap<Unit, { at: number; area: number }>();
-// The area in which each Cleric already used Martyr: it works once per area
-const MARTYRED = new WeakMap<Unit, number>();
-
-/** Martyr. When the Cleric dies, the dead allies rise, and the Cleric rises 8 seconds later. Once per area. */
-const MARTYR: Passive = {
-  id: 'clMartyr',
-  setup: (unit) =>
-    together(
-      listen(unit.sim, SimEvents.UnitDies, EventPriority.Post, (event) => {
-        if (event.source !== unit || MARTYRED.get(unit) === unit.sim.area) {
-          return;
-        }
-        MARTYRED.set(unit, unit.sim.area);
-        for (const p of unit.sim.units) {
-          if (p !== unit && p.side === unit.side && p !== unit.sim.bearer && !p.alive && !p.torn) {
-            p.revive(martyrShare(unit));
-          }
-        }
-        RISES.set(unit, { at: unit.sim.time + MARTYR_DELAY, area: unit.sim.area });
-      }),
-      listen(unit.sim, SimEvents.Tick, EventPriority.Post, () => {
-        const rise = RISES.get(unit);
-        if (!rise || unit.sim.time < rise.at) {
-          return;
-        }
-        RISES.delete(unit);
-        if (rise.area === unit.sim.area && !unit.alive) {
-          unit.revive(martyrShare(unit));
-        }
-      }),
-    ),
-};
 
 /** Wrath. Each Heal also strikes the nearest enemy of the healed ally for the healed amount. */
 const wrath = (spell: Skill): Partial<Skill> => ({
@@ -654,24 +579,6 @@ const CLERIC_UPGRADES: Upgrade[] = [
 
   // Heal
   {
-    id: 'clResurrection',
-    spell: 'heal',
-    tier: 'legendary',
-    name: 'Resurrection',
-    describe: (rank) =>
-      `Can raise a dead merc with ${pct(raiseShare(rank))} health, for ${RAISE_MANA} more mana, once every ${RAISE_COOLDOWN} seconds. Torn bodies stay dead.`,
-    patch: (spell) => resurrection(spell),
-  },
-  {
-    id: 'clMartyr',
-    spell: 'heal',
-    tier: 'legendary',
-    name: 'Martyr',
-    describe: () =>
-      `When the Cleric dies, every dead ally in the area rises at ${pct(MARTYR_SHARE)}, and the Cleric rises ${MARTYR_DELAY} seconds later.`,
-    effect: MARTYR,
-  },
-  {
     id: 'clWrath',
     spell: 'heal',
     tier: 'legendary',
@@ -698,16 +605,6 @@ const CLERIC_UPGRADES: Upgrade[] = [
     name: 'Righteous',
     damage: true,
     describe: (_rank, count = 1) => `+${10 * count}% of the healed amount to the strike.`,
-    patch: NUMBER,
-  },
-  {
-    id: 'clStrongRise',
-    spell: 'heal',
-    tier: 'common',
-    name: 'Strong Rise',
-    requires: 'clMartyr',
-    describe: (_rank, count = 1) =>
-      `+${5 * count}% to the ${pct(MARTYR_SHARE)} the dead rise with.`,
     patch: NUMBER,
   },
   {

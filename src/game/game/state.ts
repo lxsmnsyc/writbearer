@@ -3,6 +3,7 @@ import type { Item } from '../../sim/item';
 import type Sim from '../../sim/sim';
 import { Side } from '../../sim/types';
 import type Unit from '../../sim/unit';
+import { DEFAULT_RATING, type Rating } from '../rating';
 import type { Effects } from '../../render/effects';
 import Renderer from '../../render/renderer';
 import type { Views } from '../../render/view';
@@ -34,17 +35,17 @@ import type { GameHooks, GameOptions } from './types';
 export const PARTY_SIZE = 4;
 
 /**
- * The Guild's purse at the start of a run: enough to hire three more mercs
- * of the first stages' levels by the fires, unless they are greedy.
+ * The Guild's purse at the start of a run: enough to hire three more mercs at the Guild House
+ * of the starting level, unless they are greedy.
  */
 export const START_GOLD = 3 * wageFor(START_LEVEL + 1);
-// The bearer meets a wandering merc from this close, and leaves it from this far.
+// The bearer meets a recruit or an Event from this close, and leaves it from this far.
 export const MEET_REACH = 1.8;
 export const LEAVE_REACH = 4;
 // Seconds a notice stays on screen
 const NOTICE_TIME = 6;
 
-/** A merc waiting to be hired, by its fire or at the Guild House. */
+/** A merc waiting to be hired at the Guild House. */
 export interface Wanderer {
   offer: Offer;
   x: number;
@@ -152,10 +153,8 @@ export default class GameState {
   // What the player has found over every run, and whether it is open
   readonly compendium: Compendium;
   compendiumOpen = false;
-  // Endless mode: phases without end, each on a biome rolled from every
-  // layer's, recruits in all of them, no Writ and no Creditor
-  endless = false;
-  chosenEndless: boolean;
+  // The run's rating, from its options or its save
+  rating: Rating = DEFAULT_RATING;
   // A line shown under the hint for a while, such as who left unpaid
   notice: { text: string; until: number } | null = null;
   // This layer's map, the area the party is in (null at a Waystation) and
@@ -186,7 +185,6 @@ export default class GameState {
   ) {
     this.renderer = new Renderer(canvas);
     this.compendium = new Compendium(this.saving);
-    this.chosenEndless = options.endless ?? false;
   }
 
   /** The game pauses while a merc's orders are open. */

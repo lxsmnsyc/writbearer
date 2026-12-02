@@ -1,6 +1,6 @@
 ---
 id: bb-choir-regent
-title: The Drowned Choir and the Faceless Regent
+title: The Drowned Choir (the Faceless Regent is parked)
 status: todo
 priority: should
 type: feature
@@ -23,13 +23,16 @@ depends_on:
   - on: hidden-units
     kind: behavior
     via: concealment
+  - on: boss-pools
+    kind: contract
+    via: boss-def
 ---
 
-# The Drowned Choir and the Faceless Regent
+# The Drowned Choir (the Faceless Regent is parked)
 
 ## Goal
 
-Third bosses. Three linked Cantor sisters on three islands who must fall together; four images of the Regent, only the real one casting a lantern shadow.
+The Drowned Choir is a phase 1 boss (doc 17 "Bosses", moved from the old phase 3): three linked Cantor sisters on three islands who must fall together, on an island in the Drowned Fen's look, with phase 1's boss row. The Faceless Regent is parked: it is in no pool until a phase fits it, so build it last, or leave it. Its four images, only the real one casting a lantern shadow, stay designed.
 
 ## Context
 
@@ -40,3 +43,7 @@ Third bosses. Three linked Cantor sisters on three islands who must fall togethe
 ## Orchestrator changes (2026-11-30)
 
 - Boss pools are by phase (doc 17), stats are fixed in doc 18's boss bands, and `spawn` takes no level (`contracts/boss-def.change-request.md`, phases-core and boss-stats).
+
+## Orchestrator changes (2026-12-01)
+
+- The Choir is in phase 1's pool of 5 (`boss-pools`). The Regent has no phase and no row.

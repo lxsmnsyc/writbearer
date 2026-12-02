@@ -4,6 +4,7 @@ import type { Modifier } from '../sim/stats';
 import { Rank } from '../sim/types';
 import type Unit from '../sim/unit';
 import { type Affix, affixesOf, giveAffixes } from './affixes';
+import { spawnPlain } from '../game/spawn-steps/large';
 import { type MonsterKind, spawnMonster } from './roster';
 
 // Mini-bosses, from the bestiary, after Diablo 2's Bishibosh and
@@ -109,7 +110,11 @@ export const MINI_BOSSES: Record<MiniBossId, MiniBoss> = {
 
 /** The mini-bosses a layer may hold. */
 export const miniBossesOf = (layer: number): MiniBoss[] =>
-  Object.values(MINI_BOSSES).filter((m) => m.layer === layer % 4);
+  Object.values(MINI_BOSSES).filter((m) => m.layer === layer);
+
+/** The mini-bosses built on a monster of an encounter's pair: it lands by its base monster alone. */
+export const miniBossesBy = (kinds: readonly string[]): MiniBoss[] =>
+  Object.values(MINI_BOSSES).filter((m) => kinds.includes(m.kind));
 
 // A mini-boss is much stronger than its base monster (doc 18, "Sizes").
 const MINI: Modifier[] = [
@@ -132,15 +137,20 @@ export function spawnMiniBoss(
   x: number,
   z: number,
 ): { boss: Unit; escort: Unit[] } {
-  const boss = spawnMonster(sim, def.kind, x, z, {
-    rank: Rank.Elite,
-    name: def.name,
-    modifiers: MINI,
-  });
+  // Neither it nor its escort is a large monster, whatever the kind
+  const boss = spawnPlain(() =>
+    spawnMonster(sim, def.kind, x, z, {
+      rank: Rank.Elite,
+      name: def.name,
+      modifiers: MINI,
+    }),
+  );
   boss.named = true;
   const escort = def.escort.map((kind, i) => {
     const a = (i / def.escort.length) * Math.PI * 2;
-    return spawnMonster(sim, kind, x + Math.cos(a) * ESCORT_RING, z + Math.sin(a) * ESCORT_RING);
+    return spawnPlain(() =>
+      spawnMonster(sim, kind, x + Math.cos(a) * ESCORT_RING, z + Math.sin(a) * ESCORT_RING),
+    );
   });
   giveAffixes(sim, boss, escort, def.affixes);
   if (def.calls) {

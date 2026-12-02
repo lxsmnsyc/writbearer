@@ -16,7 +16,7 @@ describe('boss roll on the map', () => {
       const streams = new RunStreams(`map-${layer}`);
       const plain = generateLayerMap(streams.area(1, Stream.Map, layer), 2, false, layer);
       const before = streams.save();
-      const boss = rollBoss(streams.area(1, Stream.Map, BOSS_ROLL + layer), layer, false);
+      const boss = rollBoss(streams.area(1, Stream.Map, BOSS_ROLL + layer), layer);
       const again = generateLayerMap(streams.area(1, Stream.Map, layer), 2, false, layer);
       expect(again).toEqual(plain);
       expect(streams.save()).toEqual(before);

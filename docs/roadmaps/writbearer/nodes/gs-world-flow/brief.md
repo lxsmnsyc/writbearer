@@ -14,7 +14,7 @@ depends_on: []
 
 ## Goal
 
-Measure and tune run length (60 to 75 minutes), an automap of the walked fields, the descent between layers, and a separate layout stream.
+Measure and tune run length (45 to 60 minutes, 15 to 20 a phase, doc 17), an automap of the walked fields, the descent between phases (the Waystations before phases 2 and 3), and a separate layout stream. `fit-story` reports the run length first.
 
 ## Context
 

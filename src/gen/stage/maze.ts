@@ -4,7 +4,8 @@ import type { Spot } from '../../sim/nav';
 import { AREAS_PER_LAYER } from '../layers';
 import { placeExits } from './exits';
 import { TRAPS_DEEP, TRAPS_SHALLOW, TRAP_PERIOD } from './hazards';
-import { type Prop, adder } from './props';
+import { decorOf, lookOf, scatter } from './looks';
+import { type Prop, SOLID, adder } from './props';
 import type { AreaPlan, Stage } from './types';
 
 /** A gate across a Labyrinth's corridor, and the lever that opens it. The hall's gates have none: the key opens them. */
@@ -358,5 +359,22 @@ export function generateMaze(rng: RNG, index: number, plan: AreaPlan, biome: num
   const at = middle(keyCell);
   add('key', at.x, at.z);
   stage.gates.push({ blocks: bars(door, key(hall, doorRow)) });
+  // The encounter's look: its low scenery in the corners of carved cells, which
+  // block nothing, so the maze keeps its ways.
+  const look = lookOf(plan.encounter);
+  if (look) {
+    const cells = [...carved].filter((k) => !used.has(k));
+    scatter(
+      add,
+      decorOf(look).filter((kind) => SOLID[kind] === undefined && kind !== 'wall'),
+      () => {
+        if (cells.length === 0) {
+          return null;
+        }
+        const c = middle(cells[rng.int(0, cells.length - 1)]);
+        return { x: c.x + rng.range(-2.5, 2.5), z: c.z + rng.range(-2.5, 2.5) };
+      },
+    );
+  }
   return stage;
 }

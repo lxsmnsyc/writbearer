@@ -21,7 +21,7 @@ export function drawCallout(s: Scene, f: Frame): void {
   }
 }
 
-// Who waits in the area, named over its head: a merc for hire, or
+// Who waits in the area, named over its head: a Guild House recruit, or
 // whoever stands at an Event.
 export function drawFigureLabels(s: Scene, f: Frame, fog: Fogs): void {
   const { out } = s;

@@ -38,7 +38,7 @@ Rules every common and elite line follows (first guesses, judged in play, 2026-1
 - **(damage):** the line grows the number of a no-damage spell's damage legendary. It is offered only once the spell holds that legendary.
 - **Legendary name:** a line marked with a legendary's name, such as (Oathbound), grows a number only that legendary has. It is offered only once the spell holds it, as a (damage) line is.
 - **Links:** a spell cast by a link legendary uses its own lines. Hold the Line's Challenge grows with Challenge's lines, not Intercept's.
-- **Rank-1 values** come from the code where it differs from this doc. These are Heal 60 health, Crush 10 mana and 6 s, and Charged Arrow 3.5 s.
+- **Rank-1 values** come from the code where it differs from this doc. These are Heal 60 health (40 + 20r), Crush 10 mana and 6 s, and Charged Arrow 3.5 s.
 
 ### Vanguard
 
@@ -165,7 +165,7 @@ One common: about 8% of the rank-1 value. An elite: twice that.
 | Spell | Legendaries |
 |---|---|
 | Ward | **Host Ward:** Wards the whole party, at 50% of the pool each. **Reflecting Ward** (damage): a Ward that breaks bursts on enemies within 2 tiles for the damage it absorbed. **Mending Ward** (link): a Ward that breaks casts Heal on its holder. |
-| Heal | **Resurrection:** can raise a dead merc. **Martyr:** when the Cleric dies, every dead ally in the area rises at 50%, and the Cleric rises 8 s later. **Wrath** (damage, link): each Heal also strikes the nearest enemy of the healed ally for the healed amount as Radiant damage, with Smite's bonus against Undead and Occult. |
+| Heal | Two slots are open: Resurrection and Martyr are removed from the game (raises are gone, commit 5e75adb), and the `cleric-legendaries` node replaces them. **Wrath** (damage, link): each Heal also strikes the nearest enemy of the healed ally for the healed amount as Radiant damage, with Smite's bonus against Undead and Occult. |
 | Sacred Ground | **Hallowed Field** (damage): covers the whole area, heals every ally, and burns every enemy for 20 + 2r% Radiant damage a second, doubled on Undead and Occult. **Sanctuary:** no ally inside can drop below 1 health. **Bulwark of Faith** (link): the Wards of allies inside refill every second. |
 | Smite | **Exorcism:** destroys any non-boss Undead or Occult below 30%, and it explodes against others of its kind. **Judgement:** also strikes every enemy that hurt an ally in the last 3 s. **Holy Ground** (link): a kill lays a small Sacred Ground for 3 s. |
 
@@ -176,7 +176,7 @@ One common: about 10% of the rank-1 value. An elite: twice that.
 | Spell | Common lines | Elite lines |
 |---|---|---|
 | Ward | Thick Ward: +4 Ward. Quick Ward: -10% cooldown. Light Ward: -10% mana. Bright Burst: +10% of the absorbed damage to the burst (damage). Wide Host: +5% to each 50% share (Host Ward). | Thicker Ward: +8 Ward. Quicker Ward: -20% cooldown. Brighter Burst: +20% of the absorbed damage to the burst (damage). |
-| Heal | Deep Mend: +6 health. Quick Mend: -10% cooldown. Light Mend: -10% mana. Righteous: +10% of the healed amount to the strike (damage). Strong Rise: +5% to the 50% the dead rise with (Martyr). | Deeper Mend: +12 health. Quicker Mend: -20% cooldown. Wrathful: +20% of the healed amount to the strike (damage). |
+| Heal | Deep Mend: +6 health. Quick Mend: -10% cooldown. Light Mend: -10% mana. Righteous: +10% of the healed amount to the strike (damage). | Deeper Mend: +12 health. Quicker Mend: -20% cooldown. Wrathful: +20% of the healed amount to the strike (damage). |
 | Sacred Ground | Rich Ground: +1 health a second. Wide Ground: +0.2 tiles of radius. Long Ground: +0.8 s of ground. Quick Ground: -10% cooldown. Holy Fire: +2% Hallowed Field burn a second (damage). | Richer Ground: +2 health a second. Longer Ground: +1.6 s of ground. Holier Fire: +4% Hallowed Field burn a second (damage). |
 | Smite | Bright Strike: +12% damage. Bane: +5% to the half again on the Undead and Occult. Long Reach: +0.5 tiles of reach. Quick Strike: -10% cooldown. Low Bar: +3% to the 30% that destroys (Exorcism). | Brighter Strike: +24% damage. Greater Bane: +10% to the bonus on the Undead and Occult. Holy Trail: +0.6 s to the 3 s ground (Holy Ground). |
 
@@ -185,9 +185,9 @@ One common: about 10% of the rank-1 value. An elite: twice that.
 - **Every merc of a job ends with every skill.** A tree has 15 nodes. A node needs only 1 rank in the node before it (`cannotLearn` in `src/content/trees.ts`). 15 points open all 15 nodes at rank 1. A merc has 15 points at level 16, the level the capstones open. From there, points only add ranks.
 - **Nothing crosses branches.** Each branch is a chain of 5. No node needs a node of another branch.
 - **Synergies are not built.** Doc 09 names them. The only one in the code is Fault Line, whose Earth buildup grows with Crush's rank (`faultEarth` in `src/content/vanguard.ts`).
-- **The only cap is the point budget.** About 24 points by level 25, against 63 ranks per job. No rank cap ties a skill to merc level past the tier level (`TIER_LEVEL`).
+- **The only cap is the point budget.** About 28 points by level 29, against 63 ranks per job. No rank cap ties a skill to merc level past the tier level (`TIER_LEVEL`).
 - **Learn order is a hidden priority list.** `useSkill` in `src/sim/ai.ts` casts the first skill in `unit.skills`, in the order learned, that its rule wants. A Vanguard can have 8 actives. The player never sees this order.
-- **Many small choices.** 4 mercs gain 20 levels each in a run (from `START_LEVEL` 5 in `src/game/stage.ts` to about 25). That is about 96 skill points to spend, and 3 stat points per level besides (`STAT_POINTS` in `src/sim/progress.ts`).
+- **Many small choices.** 4 mercs gain 28 levels each in a run, from level 1 to level 29 (2 levels per fight area and boss, doc 18 "Levels over a run"). That is about 112 skill points to spend, and 3 stat points per level besides (`STAT_POINTS` in `src/sim/progress.ts`).
 
 ## How the reference games do it
 
@@ -236,9 +236,9 @@ Keep 3 branches of 5 nodes and 1 point per level. Add rAthena prerequisites, Dia
 | Synergies | Fault Line only | 3 to 5 per job, each +a fixed amount per rank of the source |
 | Branch cap | None | None needed. See below. |
 
-- A branch to its capstone costs 3 + 3 + 3 + 3 + 1 = 13 points. Two capstones cost 26, more than the 24 a merc has by level 25. So a merc takes one capstone and part of a second branch.
-- A merc at `START_LEVEL` 5 has 4 points. It can reach tier 2 only by putting 3 in one tier 1 skill.
-- Choices happen at each level up: about 24 per merc, 96 per party.
+- A branch to its capstone costs 3 + 3 + 3 + 3 + 1 = 13 points. Two capstones cost 26, a little less than the 28 a merc has by level 29. So a merc takes one capstone and part of a second branch.
+- A merc at level 1 has 0 points, and at level 5 it has 4. It can reach tier 2 only by putting 3 in one tier 1 skill.
+- Choices happen at each level up: 28 per merc, 112 per party.
 
 ### B. Four spells with upgrades
 
@@ -248,7 +248,7 @@ Throw the trees out. Each job has 4 fixed spells, known from level 1.
 - **Upgrades.** Each spell has 3 upgrades. Each upgrade changes how the spell works, not only its numbers. A spell holds 1 upgrade, kept for the run.
 - **Offers.** Upgrades come as a pick of 1 from 3 cards, at set places in the run.
 - **Innate passive.** Each job has 1 passive with no choice. It keeps the job's identity, such as the Vanguard's Sunder.
-- Choices happen at each level up (shards, about 24 per merc) and at each offer (about 4 to 6 per merc).
+- Choices happen at each level up (shards, 28 per merc) and at each offer (about 4 to 6 per merc).
 
 ### C. Four spells plus a small passive tree
 
@@ -264,7 +264,7 @@ Option B's spells and shards, plus a tree of 6 to 9 passives bought with a secon
 | Topic | A. Real trees | B. Four spells with upgrades |
 |---|---|---|
 | Two mercs of one job | Differ if the player builds them differently. Across runs, a player can repeat the best build. | Differ because each merc gets its own random offers. |
-| Choices per run | About 96 point spends, each read off a tree of 15. | About 96 shard spends on 4 rows, and 16 to 24 upgrade picks. |
+| Choices per run | About 112 point spends, each read off a tree of 15. | About 112 shard spends on 4 rows, and 16 to 24 upgrade picks. |
 | Size of a choice | Small: one rank. The big choice is which branch, made once, early. | Shards are small. An upgrade is large and changes how the merc plays. |
 | Early game | At level 5 a merc has 1 or 2 skills. | At level 5 a merc has all 4 spells. |
 | AI | Up to 8 actives. Learn order decides priority. | 4 actives in a fixed order. An upgrade may replace the spell's `wants`. |
@@ -282,7 +282,7 @@ Option B's spells and shards, plus a tree of 6 to 9 passives bought with a secon
 | UI | `src/ui/skill-tree.tsx` (267 lines) adds cross-branch lines or tooltips, and shows the cap. | `skill-tree.tsx` is replaced by a 4-row panel: rank, cap, +, the upgrade, the order. A new offer screen for 3 cards. |
 | Rewards | None. | None. Offers come on cleared areas, bosses and the run start (`src/game/offers.ts`). |
 | Saves | None. `ranks: [id, rank][]` is unchanged (`src/game/save.ts`). | An optional `upgrades: string[]` and `shards` per merc. Ranks of nodes that are no longer spells are refunded as shards on load. `SAVE_VERSION` stays 3. |
-| Recruits | Unchanged: `skillPoints = level − 1` in `spawnMerc` (`src/content/roster.ts`). | Shards = level − 1, unspent. No upgrades in the story, since hiring is only at the Guild House. Endless recruits from phase p arrive with p − 1 upgrades picked at random. |
+| Recruits | Unchanged: `skillPoints = level − 1` in `spawnMerc` (`src/content/roster.ts`). | Shards = level − 1, unspent. No upgrades, and no hiring after the Guild House. |
 | Trainer | Resets every point for gold. Still to build (mj-trainer-synergies). | Resets shards for gold. Upgrades stay. Simpler to build. |
 | The 3 built jobs | Add prerequisite and synergy data. Skill code changes only where a synergy is read. | Reshape 45 nodes into 12 spells, 3 passives and 36 upgrades. About 30 of the 36 reuse code that exists. Each needs a patch and a test. |
 | The 4 new jobs | 60 nodes, as the 12 briefs say now. | 4 × (4 spells + 1 passive + 12 upgrades) = 68 pieces. Doc 09's trees need a design pass first. |
@@ -333,7 +333,7 @@ Two Vanguards at level 25, with 24 points each:
 | Intercept | 8 | 8 s | Today 8 and 8. |
 | Challenge | 12 | 9 s | Today 12 and 9. |
 | Shield Wall | 12 | 12 s | Today 12 and 12. |
-| Crush | 8 | 3 s | Today 10 and 6. Cheaper and faster so the filler is cast every few seconds. |
+| Crush | 10 | 6 s | The game keeps 10 and 6. Doc 16 first had 8 and 3 s, which failed the boss test (`test/sim/bosses.test.ts`). |
 
 | Spell | At rank r | Upgrade | What it changes | From doc 09 |
 |---|---|---|---|---|
@@ -388,7 +388,7 @@ The 4 spells alone: Snare holds the nearest threat, Lightning Rod and Charged Ar
 | Snare | 8 | 7 s | Today 8 and 7. |
 | Lightning Rod | 18 | 15 s | Today 18 and 15. |
 | Aimed Shot | 10 | 5 s | Today 10 and 5. |
-| Charged Arrow | 9 | 2.5 s | Today 9 and 4. Faster, as the filler. |
+| Charged Arrow | 9 | 3.5 s | The game keeps 3.5 s. Doc 16 first had 2.5 s, which failed the boss test. |
 
 | Spell | At rank r | Upgrade | What it changes | From doc 09 |
 |---|---|---|---|---|
@@ -401,8 +401,8 @@ The 4 spells alone: Snare holds the nearest threat, Lightning Rod and Charged Ar
 | Aimed Shot | A long windup, then 200 + 15r% damage | Pin Down | Also roots the target for 1 + 0.25r s. It grounds a flyer once flyers exist. | Pin Down |
 | | | Eagle Eye | +3 tiles of reach. It never misses a flyer, once flyers exist. | Eagle Eye |
 | | | Killshot | A shot at an enemy that had not noticed the party is a critical at double damage and needs no windup. | Killshot |
-| Charged Arrow | 90 + 8r% damage, chains once | Arc Volley | Fires 3 arrows at different enemies, 70% damage each. Each chains once. | Arc Volley |
-| | | Thunderhead | A Shocked target sends a bolt to every Shocked enemy within 6 tiles for 60% Storm damage. | Thunderhead |
+| Charged Arrow | 90 + 8r% damage, chains once, the chain at 1.5 times the arrow's ratio (`CHAIN_SHARE` in `src/content/ranger.ts`) | Arc Volley | Fires 3 arrows at different enemies, 70% damage each. Each chains once, at 1.5 times the arrow's ratio. | Arc Volley |
+| | | Thunderhead | A Charged Arrow patch. When the arrow hits a Shocked target, a bolt goes to every other Shocked enemy within 6 tiles for 60% Storm damage. | Thunderhead |
 | | | Piercing Arrow | Does not chain. Hits every enemy in a line for 150 + 8r% damage. | Piercing Arrow |
 
 - All 15 of today's nodes are used: 4 spells, Static and 10 upgrades. Two upgrades are new.
@@ -430,7 +430,7 @@ The 4 spells alone: Ward before the blow, Heal after it, Sacred Ground for a lon
 | Spell | Mana | Cooldown | Note |
 |---|---|---|---|
 | Ward | 10 | 4 s | Today 10 and 4. |
-| Heal | 10 | 2.5 s | Today 10 and 2.5. Resurrection changes it to 30 mana and 20 s. |
+| Heal | 10 | 2.5 s | Today 10 and 2.5. |
 | Sacred Ground | 18 | 14 s | Today 18 and 14. Veil changes it to 18 mana and 15 s. |
 | Smite | 8 | 3 s | Today 8 and 3. The filler. |
 
@@ -439,9 +439,9 @@ The 4 spells alone: Ward before the blow, Heal after it, Sacred Ground for a lon
 | Ward | A Ward of 30 + 8r, plus magic attack, on whoever an enemy is after. It absorbs magic damage. | Cleanse | Also removes harmful statuses and clears their buildup from the target. | Cleanse |
 | | | Wall of Faith | Also puts a barrier on the target's tile that stops the next 2 + 0.5r melee blows on anyone in it. | Wall of Faith |
 | | | Twin Ward | Casts on the two allies in most danger. Each gets 60% of the pool. | New |
-| Heal | 40 + 10r health, plus magic attack, on one ally or the bearer | Renew | Becomes a heal over time: 8 + 3r health a second for 6 s. 12 mana, 5 s cooldown. | Renew |
-| | | Resurrection | Can target a dead merc. It costs 30 mana and has a 20 s cooldown. A long windup, then it rises with 10 + 5r% health. | Resurrection |
-| | | Martyr | When the Cleric dies, every dead ally within 5 tiles rises with 20% health. Heal itself is unchanged. | Martyr |
+| Heal | 40 + 20r health, plus magic attack, on one ally or the bearer | Renew | Becomes a heal over time: 8 + 3r health a second for 6 s. 12 mana, 5 s cooldown. | Renew |
+| | | (open) | Resurrection is removed from the game. The `cleric-legendaries` node replaces this slot. | |
+| | | (open) | Martyr is removed from the game. The `cleric-legendaries` node replaces this slot. | |
 | Sacred Ground | 2.2 tiles for 8 s, healing 6 + 2.5r a second, plus a quarter of magic attack | Veil | Becomes a 2.5-tile veil around the bearer for 4 + 0.5r s. It stops ranged physical hits inside. It does not heal. 18 mana, 15 s cooldown. | Veil |
 | | | Consecrate | The ground also burns enemies inside for 40 + 5r% Radiant magic damage a second. | Consecrate |
 | | | Pilgrim's Rest | Allies inside also regain 2 mana a second and 0.5 morale a second. | New |
@@ -512,7 +512,7 @@ The 4 spells alone: Cover shields the bearer, Tripwire marks what comes near, Ex
 
 **Cast order:** Cover, Execute, Tripwire, Pursue. Execute comes before Pursue so that a marked enemy at low health dies where it stands. Tripwire is set only when no enemy is close, so it never blocks Pursue in a fight. Pursue is the filler.
 
-**Innate: Interpose.** Within 2 tiles of the bearer, the Warden takes hits aimed at the bearer at 70% of their damage. An enemy that damages the bearer is marked for 6 s. This is the mark doc 09 gives Marked for Death. Its damage bonus is an upgrade.
+**Innate: Interpose.** Within 3 tiles of the bearer, the Warden takes hits aimed at the bearer at 80% of their damage, and chases nothing farther than 4 tiles from the bearer. The constants are `INTERPOSE_REACH`, `INTERPOSE_SHARE` and `INTERPOSE_CHASE` in `src/content/jobs/warden/spells.ts`. Doc 16 first had 2 tiles and 70%. With those, a party with no Cleric lost every boss fight. An enemy that damages the bearer is marked for 6 s. This is the mark doc 09 gives Marked for Death. Its damage bonus is an upgrade.
 
 **Mana and cooldown** (first guesses):
 
@@ -525,9 +525,9 @@ The 4 spells alone: Cover shields the bearer, Tripwire marks what comes near, Ex
 
 | Spell | At rank r | Upgrade | What it changes | From doc 09 |
 |---|---|---|---|---|
-| Cover | Pulls the bearer behind the Warden. For 3 + 0.25r s, projectiles from the front cannot reach the bearer. | Living Shield | During Cover, Interpose takes 40% and each hit taken becomes a Ward on the Warden. | Living Shield |
+| Cover | Pulls the bearer behind the Warden. For 3 + 0.25r s, projectiles from the front cannot reach the bearer. | Living Shield | During Cover, the Warden takes 40% of a shared hit instead of 80%. The bearer's share does not change. What the Warden takes becomes a Ward on it, capped at 50% of its max health. | Living Shield |
 | | | Tether | The Warden dashes to the bearer's side on cast. For the rest of Cover it follows the bearer at +30% speed, never more than 3 tiles away. | Tether |
-| | | Retaliate | During Cover, anyone who damages the bearer takes a free attack from the Warden. | Retaliate |
+| | | Retaliate | During Cover, anyone who damages the bearer takes a free attack from the Warden, if the foe is within the Warden's reach + 0.5 (melee). | Retaliate |
 | Execute | 120 + 12r% damage. It kills a marked non-boss enemy below 20% health. | Blood Debt | A kill heals the bearer for 10% of the enemy's max health. | Blood Debt |
 | | | Hangman's Reach | The Warden first leaps up to 3 tiles to the target. | New |
 | | | Last Rites | A kill resets Pursue and marks the nearest enemy. | New |
@@ -578,9 +578,9 @@ The 4 spells alone: Duel takes an elite out of the fight, Shadowstep removes a c
 | | | Assassin's Mark | The target takes 20% more damage from the Duelist's next 3 hits. | New |
 | Lunge | A thrust that closes the gap, 120 + 10r% damage | Feint | The thrust cannot be blocked. | Feint |
 | | | Sidestep | Ends with a sidestep: +30% evasion for 3 s. | Sidestep |
-| | | Untouchable | Fires by itself right after an evade, as a critical. | Untouchable |
+| | | Untouchable | Fires by itself right after an evade, as a critical. It needs Lunge off cooldown and starts it. | Untouchable |
 | Flurry | Four quick hits, 40 + 4r% damage each, each through the full damage pipeline | Bleed Out | Crits add bleed, which deals True damage over time. | Bleed Out |
-| | | Thousand Cuts | Each hit in a row on the same target adds 3% damage. Switching targets resets it. | Thousand Cuts |
+| | | Thousand Cuts | Each hit in a row on the same target adds 3% damage, up to 20 blows (+60%). Switching targets resets it. | Thousand Cuts |
 | | | Whirlwind | The four hits strike every enemy within 2 tiles of the Duelist, one hit each in turn, instead of one target. | New |
 
 - 14 of today's 15 nodes are used: 4 spells, Riposte and 9 upgrades. Three upgrades are new. **Dropped: Backstab**. Shadowstep already hits from behind with the back bonus, so the upgrade was a copy of a spell's base. Whirlwind takes its place on Flurry as the Duelist's pack upgrade. Thousand Cuts stays: it is the single-target choice, opposite to Whirlwind.
@@ -622,7 +622,7 @@ The 4 spells alone: Frost Nova answers anything that reaches the Arcanist, Fireb
 | | | Echo | A 25% chance to cast it again for free. | Echo |
 | Frost Shard | A Frost bolt, 100 + 8r% damage | Chill | Also slows the target by 30% for 3 s and adds chill buildup. | Chill |
 | | | Shatterpoint | An enemy killed while Frozen shatters for Frost damage to enemies within 2 tiles. It leaves no corpse. | Shatterpoint |
-| | | Overchannel | At 0 mana, it costs 5% of max health instead. | Overchannel |
+| | | Overchannel | When mana is below the spell's cost, it costs 5% of max health instead. | Overchannel |
 | Firebolt | A Fire bolt, 100 + 8r% damage, 20 + 2r Burn buildup | Ignite | Burn buildup is doubled. A burning enemy that dies spreads Burn to enemies within 2 tiles. | Ignite |
 | | | Mana Flow | Each hit returns 3 mana. | Mana Flow |
 | | | Piercing Bolt | Passes through up to 3 enemies in a line. | New |
@@ -682,19 +682,19 @@ If the cost is too high now, option A with the numbers above fixes the "every me
 |---|---|
 | Spells per job | 4, known from level 1 at rank 1 |
 | Innate passives per job | 1, no rank |
-| Shards | 1 per level past the first. A merc at `START_LEVEL` 5 has 4. About 24 by level 25. |
+| Shards | 1 per level past the first. A merc starts at level 1 with 0 and has 28 at level 29, the tomb. A party of 4 has 112. |
 | Spell ranks | 1 to 10 |
 | Rank cap | 1 + floor(level / 2): 3 at level 5, 6 at level 10, 10 at level 18 |
-| Shards to max all 4 spells | 36. A merc has about 24, so it maxes 2 spells, or spreads. |
+| Shards to max all 4 spells | 36 (9 a spell, rank 1 to 10). A merc has 28, so it maxes 3 spells (27 shards) with 1 left over, or spreads. |
 | Gain per rank | Half of today's per-rank gain, so rank 10 is about today's rank 5 |
 | Upgrades per spell | 3 |
 | Upgrades a spell holds | 1, for the rest of the run |
 | Offer | 3 cards, pick 1 |
 | Clear offer | On a cleared area, the boss of phases 1 and 2 and the run's start: each living merc picks 1 of 3 from its own spells (common, elite or legendary by source). |
-| Mastery reward | Dropped. An Elite area doubles its road reward instead. |
+| Mastery reward | Dropped. An Elite area does not double its chest (GOAL.md, second draft answers). |
 | Full slots | A merc with 4 upgrades gets a card for +2 shards instead. |
 | Trainer | Resets shards for half the merc's wage (`wageFor` in `src/content/recruits.ts`). Upgrades are not reset. |
-| Recruits | Shards = level − 1, unspent. Endless recruits from phase p arrive with p − 1 random upgrades. |
+| Recruits | Shards = level − 1, unspent. Mid-run hiring and endless mode are gone: the party picked at the Guild House is the run's party. |
 
 Every cleared area gives every living merc a pick, so builds grow with the run and not with the choice of road.
 

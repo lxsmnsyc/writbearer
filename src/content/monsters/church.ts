@@ -26,7 +26,7 @@ const CHURCH = {
   // and it wants the bearer. Radiant, so holy attacks cannot hurt it.
   // Phase 3, small: the Cloister.
   penitent: fixedStats(
-    { hp: 260, attack: [26, 30], armor: 20, accuracy: 30, evasion: 24 },
+    { hp: 260, attack: [27, 30], armor: 20, accuracy: 32, evasion: 25 },
     {
       name: 'Penitent',
       range: Range.Melee,
@@ -56,7 +56,7 @@ const CHURCH = {
   // up in whoever it strikes.
   // Phase 3, small: the Hollowed Warrens.
   hollowed: fixedStats(
-    { hp: 357, attack: [31, 36], armor: 20, accuracy: 30, evasion: 24 },
+    { hp: 357, attack: [31, 36], armor: 20, accuracy: 32, evasion: 25 },
     {
       name: 'Hollowed',
       range: Range.Melee,
@@ -71,7 +71,7 @@ const CHURCH = {
   // the fallen as husks. Radiant, as the Church's keepers are.
   // Phase 2, large: the Necropolis.
   ossuaryPriest: fixedStats(
-    { hp: 750, attack: [55, 58], armor: 50, accuracy: 21, evasion: 14 },
+    { hp: 900, attack: [67, 67], armor: 50, accuracy: 25, evasion: 14 },
     {
       name: 'Ossuary Priest',
       range: Range.Melee,
@@ -99,7 +99,7 @@ const CHURCH = {
   // merc holds, the weapon first.
   // Phase 3, large: the Sunken Streets.
   confessor: fixedStats(
-    { hp: 1000, attack: [68, 72], armor: 70, accuracy: 30, evasion: 20 },
+    { hp: 1350, attack: [92, 92], armor: 70, accuracy: 36, evasion: 25 },
     {
       name: 'Confessor',
       range: Range.Melee,
@@ -113,7 +113,7 @@ const CHURCH = {
   // and its lash opens wounds.
   // Phase 3, large: the Cloister.
   flagellant: fixedStats(
-    { hp: 1000, attack: [68, 74], armor: 70, accuracy: 30, evasion: 20 },
+    { hp: 1350, attack: [92, 92], armor: 70, accuracy: 36, evasion: 25 },
     {
       name: 'Flagellant',
       range: Range.Melee,

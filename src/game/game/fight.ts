@@ -5,8 +5,8 @@ import { Side } from '../../sim/types';
 import type { Item } from '../../sim/item';
 import type { Stage } from '../../gen/stage';
 import { typicalLevel } from '../../gen/layers';
-import { topUp } from '../../sim/progress';
-import { closeArea } from '../spawn-steps/xp';
+import { levelAtEntry, topUp } from '../../sim/progress';
+import { areaDrained, closeArea } from '../spawn-steps/xp';
 import {
   CHALLENGE_NAME,
   MUTATOR_NAME,
@@ -107,15 +107,18 @@ export function checkObjective(g: GameState): void {
     g.shake = Math.max(g.shake, 3);
     g.say('It was no camp. They close in from every side!');
   }
+  // After a failed Escort the kills keep paying; the last one tops the party up.
+  if (o?.failed && g.bearer.alive && areaDrained(g.stage)) {
+    levelMercs(g);
+  }
   if (!o || !g.bearer.alive || !done) {
     return;
   }
   g.views.snap(g.sim);
   if (o.failed) {
-    // A failed Escort opens the way on, and pays nothing.
+    // A failed Escort opens the way on, with no chest and no offers. Its kills
+    // still pay, and the last one fills the level (above).
     g.bonusMet = g.bonus ? false : null;
-    // No level for a failed Escort. To give one, call levelMercs(g) here.
-    closeArea(g.stage);
     reportArea(g, o.kind, false);
     g.say('Too many refugees were lost. The way on is open, but nothing is owed.');
     return;
@@ -143,12 +146,13 @@ export function checkObjective(g: GameState): void {
   layChest(g, o.kind, better);
 }
 
-// A cleared fight area tops each living merc up to its next level.
+// A cleared fight area tops every merc up to the area's levels, fallen ones too.
 function levelMercs(g: GameState): void {
   // Kills after the clear pay nothing
   closeArea(g.stage);
   for (const m of g.mercs()) {
-    if (m.alive && topUp(m) > 0) {
+    // A fallen merc is topped up too: it stands up at the clear at the party's level
+    if (topUp(m) > 0) {
       g.effects.levelUp(m);
       g.hooks.onChange?.();
     }
@@ -201,7 +205,8 @@ function reportArea(g: GameState, kind: Objective, bonus: boolean | null): void 
     g.pack.items.reduce((n, i) => n + potion(i), 0) +
     g.mercs().reduce((n, m) => n + m.belt.reduce((k, i) => k + potion(i), 0), 0);
   const mercs = g.mercs().filter((m) => m.alive);
-  const level = mercs.reduce((n, m) => n + m.level, 0) / Math.max(1, mercs.length);
+  // The level the party came in with, since kills in the area have paid since
+  const level = mercs.reduce((n, m) => n + levelAtEntry(m), 0) / Math.max(1, mercs.length);
   g.director.endArea({
     health: max > 0 ? hp / max : 0,
     potions,

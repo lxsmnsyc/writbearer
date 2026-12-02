@@ -12,6 +12,7 @@ import {
 } from '../sim/builds';
 import type Unit from '../sim/unit';
 import type GameState from './game/state';
+import { rulesFor } from './rating';
 
 // Upgrade offers, as `GOAL.md` ("Upgrade tiers") says: each living merc gets
 // its own offer of 3 cards, pick 1, at every tier.
@@ -19,8 +20,8 @@ import type GameState from './game/state';
 /** Area stream ids for each source of offers, apart from the layouts'. */
 export const OFFER_STREAM = { clear: 3000, boss: 4000, start: 5000 };
 
-/** The phases (1 to 3) whose boss gives a legendary in story. */
-export const BOSS_LEGENDARY_LAYERS = 3;
+/** The phases (1 and 2) whose boss gives a legendary in story. With the start offer, a run gives 3. */
+export const BOSS_LEGENDARY_LAYERS = 2;
 
 /** One merc's offer: the ids of its cards, and which tier they are. */
 export interface UpgradeOffer {
@@ -66,7 +67,7 @@ export function offersFor(
  */
 export function queueOffers(g: GameState, tier: Tier, stream: number): void {
   const rng = g.streams.area(1, Stream.Loot, stream);
-  const offers = offersFor(g.mercs(), tier, rng);
+  const offers = offersFor(g.mercs(), tier, rng, rulesFor(g.rating).offerCards);
   if (offers.length > 0) {
     g.offers.push(...offers);
     g.say(`Each merc may take a ${tier} upgrade.`);
@@ -81,7 +82,7 @@ export function queueOffers(g: GameState, tier: Tier, stream: number): void {
 export const clearTier = (stageKind: string, objective: Objective): Tier =>
   stageKind === 'elite' || objective === 'maze' ? 'elite' : 'common';
 
-/** The boss of this phase gives a legendary, in story only for phases 1 to 3. */
+/** The boss of this phase gives a legendary, in story only for phases 1 and 2. */
 export const bossGives = (stageIndex: number): boolean =>
   Math.floor(stageIndex / AREAS_PER_LAYER) < BOSS_LEGENDARY_LAYERS;
 

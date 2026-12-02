@@ -1,6 +1,9 @@
 // The layer's map and the party's way through it: which area it is in, what
 // lies beyond each exit, and how the next area is planned and built.
+import type RNG from '../../core/rng';
 import { Stream } from '../../core/seed';
+import { encounterById } from '../../gen/encounters';
+import { fieldedPair } from '../../gen/stage/waves';
 import {
   type Ahead,
   type AreaPlan,
@@ -9,10 +12,11 @@ import {
   type Stage,
   generateStage,
 } from '../../gen/stage';
+import { MAP_ROLLS } from '../../gen/map-rolls';
 import { type Cell, type LayerMap, type MapNode, generateLayerMap, seenAs } from '../../gen/graph';
-import { AREAS_PER_LAYER, PHASES, TOMB_PHASE, phaseOf, repeatOf } from '../../gen/layers';
+import { AREAS_PER_LAYER, PHASES, TOMB_PHASE, phaseOf } from '../../gen/layers';
 import { BOSS_ROLL, rollBoss } from '../../content/bosses/index';
-import { type MiniBossId, miniBossesOf } from '../../content/minibosses';
+import { type MiniBossId, miniBossesBy, miniBossesOf } from '../../content/minibosses';
 import { EVENT_BY_ID, pickEvent } from '../../content/events';
 import type GameState from './state';
 
@@ -22,13 +26,13 @@ const TOWN_LAYERS = 2;
 // How often an ordinary fight from the Rift Road down holds a mini-boss
 const MINI_BOSS_CHANCE = 0.25;
 
-// Whether the story's last phase is on: no boss, and a tomb below the Camp.
+// Whether the story's last phase is on: no boss, and the tomb below its last column.
 export function inTombPhase(g: GameState): boolean {
-  return !g.endless && phaseOf(g.stageIndex) === TOMB_PHASE;
+  return phaseOf(g.stageIndex) === TOMB_PHASE;
 }
 
 // Whether an area is the last of its map, where the way down is: the boss's,
-// or the Camp above the tomb.
+// or any area of the last column in the tomb's phase.
 function endsMap(g: GameState, node: MapNode): boolean {
   return node.kind === 'boss' || g.node?.column === g.map.columns.length - 1;
 }
@@ -63,46 +67,41 @@ export function fightsAhead(g: GameState, node: MapNode | null): (Fight | undefi
 export function rollMap(g: GameState): void {
   const layer = phaseOf(g.stageIndex);
   const tomb = inTombPhase(g);
-  // Towns stand only in the layers where people still live, and in every
-  // endless phase.
-  g.map = generateLayerMap(
-    g.streams.area(1, Stream.Map, layer),
-    layer === 0 ? 1 : 2,
-    g.endless || layer < TOWN_LAYERS,
-    layer,
-    tomb,
-  );
-  // The last phase has no boss: its map ends on the Camp above the tomb.
+  // Towns stand only in the layers where people still live.
+  const rng = g.streams.area(1, Stream.Map, layer);
+  g.map = generateLayerMap(rng, layer === 0 ? 1 : 2, layer < TOWN_LAYERS, layer, tomb);
+  // The rolls after the map's own draws keep every seed's map as it was.
+  const ctx = { phase: biome(g), rating: g.rating };
+  for (const roll of MAP_ROLLS) {
+    roll(rng, g.map, ctx);
+  }
+  // The last phase has no boss: its map ends on the way down to the tomb.
   if (!tomb) {
     // The boss is rolled apart from the map's own stream, so no node shifts.
     g.map.columns[AREAS_PER_LAYER - 1][0].boss = rollBoss(
       g.streams.area(1, Stream.Map, BOSS_ROLL + layer),
       layer,
-      g.endless,
     );
   }
   g.path = [];
 }
 
-// Which phase's ground and monsters the current area has: its own in the
-// story, and in endless mode the one its phase repeats.
+// Which phase's ground and monsters the current area has: its own.
 export function biome(g: GameState): number {
   const phase = phaseOf(g.stageIndex);
-  return g.endless ? repeatOf(phase) : Math.min(phase, PHASES.length - 1);
+  return Math.min(phase, PHASES.length - 1);
 }
 
 // Where the party is, for the HUD and the map: the phase's name.
 export function region(g: GameState): string {
   const phase = phaseOf(g.stageIndex);
-  return g.endless
-    ? `Phase ${phase + 1}: ${PHASES[repeatOf(phase)].name}`
-    : PHASES[Math.min(phase, PHASES.length - 1)].name;
+  return PHASES[Math.min(phase, PHASES.length - 1)].name;
 }
 
-// The map column an index in the run stands for. The last phase's column 1
-// is its Waystation, so its map starts a column late.
+// The map column an index in the run stands for. A Waystation shares the
+// index of its phase's column 1.
 export function columnAt(g: GameState): number {
-  const column = (g.stageIndex % AREAS_PER_LAYER) - (inTombPhase(g) ? 1 : 0);
+  const column = g.stageIndex % AREAS_PER_LAYER;
   return Math.min(Math.max(column, 0), g.map.columns.length - 1);
 }
 
@@ -110,7 +109,7 @@ export function columnAt(g: GameState): number {
 export function goTo(g: GameState, column: number, row: number): void {
   g.node = { column, row };
   g.path.push({ column, row });
-  g.stageIndex = phaseOf(g.stageIndex) * AREAS_PER_LAYER + column + (inTombPhase(g) ? 1 : 0);
+  g.stageIndex = phaseOf(g.stageIndex) * AREAS_PER_LAYER + column;
 }
 
 // Builds the area the party is in, as the map has it, or as `kind`.
@@ -125,8 +124,10 @@ export function buildStage(g: GameState, kind?: MapNode['kind']): Stage {
     aheadFights: fightsAhead(g, node),
     objective: node?.objective && (g.options.objective ?? node.objective),
     biome: biome(g),
-    endless: g.endless,
     boss: node?.kind === 'boss' ? node.boss : undefined,
+    encounter: node?.encounter,
+    effects: node?.effects,
+    rating: g.rating,
   };
   plan.sides = sidesAhead(g);
   // The director sets how much threat a fight holds, by the party's standing.
@@ -191,6 +192,9 @@ function pickMiniBoss(g: GameState, plan: AreaPlan, area: number): MiniBossId | 
   }
   const rng = g.streams.area(1, Stream.Director, area);
   const layer = biome(g);
+  if (plan.encounter) {
+    return pickByEncounter(g.metMiniBosses, plan, rng);
+  }
   if (!elite && (layer < 1 || !rng.chance(MINI_BOSS_CHANCE))) {
     return undefined;
   }
@@ -200,6 +204,29 @@ function pickMiniBoss(g: GameState, plan: AreaPlan, area: number): MiniBossId | 
   }
   const pick = rng.pick(left);
   g.metMiniBosses.add(pick.id);
+  return pick.id;
+}
+
+// With an encounter (doc 18 "Mini-bosses"): none in an Elite area, whose farthest
+// boss spot takes an elite large monster; else a quarter of the time, one built
+// on the encounter's large or small monster, from the first phase.
+export function pickByEncounter(
+  met: ReadonlySet<MiniBossId> & { add(id: MiniBossId): unknown },
+  plan: AreaPlan,
+  rng: RNG,
+): MiniBossId | undefined {
+  if (plan.kind === 'elite' || !plan.encounter || !rng.chance(MINI_BOSS_CHANCE)) {
+    return undefined;
+  }
+  const def = encounterById(plan.encounter);
+  const pair = fieldedPair(plan.encounter);
+  const bases = [def.large, def.small, pair.large, pair.small];
+  const left = miniBossesBy(bases).filter((m) => !met.has(m.id));
+  if (left.length === 0) {
+    return undefined;
+  }
+  const pick = rng.pick(left);
+  met.add(pick.id);
   return pick.id;
 }
 

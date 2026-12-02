@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { HIREABLE } from '../../src/content/recruits';
 import {
   EVENTS,
   EVENT_BY_ID,
@@ -24,7 +23,6 @@ interface Setup {
   pack: Pack;
   mercs: Unit[];
   given: Item[];
-  hired: { wage: number }[];
   play: EventPlay;
 }
 
@@ -38,24 +36,17 @@ function begin(id: string, seed = 1, gold = 10000): Setup {
   pack.gold = gold;
   pack.add(potionStack(BASE_BY_ID.get('healingDraught')!, 2));
   const given: Item[] = [];
-  const hired: { wage: number }[] = [];
   const scene: EventScene = {
     rng: new RNG(seed),
     sim,
     pack,
     level: 5,
-    mercLevel: 6,
     at: { x: 14, z: 12 },
     give: (items) => {
       given.push(...items);
     },
-    cannotHire: (wage) => (pack.gold < wage ? 'Too poor.' : null),
-    hire: (_, wage) => {
-      pack.gold -= wage;
-      hired.push({ wage });
-    },
   };
-  return { sim, pack, mercs, given, hired, play: EVENT_BY_ID.get(id)!.begin(scene) };
+  return { sim, pack, mercs, given, play: EVENT_BY_ID.get(id)!.begin(scene) };
 }
 
 const choose = (play: EventPlay, label: string): string => {
@@ -78,7 +69,7 @@ describe('Events on the map', () => {
   });
 
   it('are small safe fields with the Event’s scenery round where it happens', () => {
-    const stage = generateStage(new RNG(3), 4, {
+    const stage = generateStage(new RNG(3), 3, {
       kind: 'event',
       ahead: ['combat', 'camp'],
       scene: ['altar', 'candle', 'banner'],
@@ -230,16 +221,17 @@ describe('the Events', () => {
     expect(s.pack.materials.get('iron')).toBe(2);
   });
 
-  it('a deserter of any hireable job comes at half the wage, with a flaw', () => {
+  it('a deserter hires no one: his kit, a bounty, or the road', () => {
     for (let seed = 1; seed <= 10; seed++) {
-      const s = begin('deserter', seed);
-      expect(HIREABLE).toContain(s.play.figure);
-      expect(s.play.text).toMatch(/cowardice|greed/);
-      choose(s.play, 'Take');
-      expect(s.hired).toHaveLength(1);
-      expect(s.pack.gold).toBe(10000 - s.hired[0].wage);
+      const kit = begin('deserter', seed);
+      choose(kit.play, 'Buy');
+      expect(kit.given).toHaveLength(1);
+      expect(kit.mercs).toHaveLength(2);
+      const bounty = begin('deserter', seed);
+      choose(bounty.play, 'Hand');
+      expect(bounty.pack.gold).toBeGreaterThan(10000);
     }
     const poor = begin('deserter', 1, 0);
-    expect(poor.play.choices[0].why?.()).toBe('Too poor.');
+    expect(poor.play.choices[0].why?.()).toMatch(/gold/);
   });
 });

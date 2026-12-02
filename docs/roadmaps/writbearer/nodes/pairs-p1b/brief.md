@@ -1,7 +1,7 @@
 ---
 id: pairs-p1b
 title: "Phase 1 pairs: Carrion Field, Tithe Barn, Mill Weir"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 253100
 owns:
   - src/content/monsters/defs/p1b.ts
   - src/content/monsters/p1b/**

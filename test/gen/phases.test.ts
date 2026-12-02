@@ -5,27 +5,25 @@ import { RunStreams } from '../../src/core/seed';
 import { aheadOf, goTo, here, inTombPhase, rollMap } from '../../src/game/game/route';
 import type GameState from '../../src/game/game/state';
 import { bossGives } from '../../src/game/offers';
+import { SAVE_VERSION, isSave } from '../../src/game/save';
 import { generateLayerMap } from '../../src/gen/graph';
 import {
   AREAS_PER_LAYER,
   PHASES,
   TOMB_PHASE,
   columnOf,
-  endlessScale,
   itemLevel,
   phaseOf,
-  repeatOf,
   typicalLevel,
 } from '../../src/gen/layers';
 
 const SEEDS = Array.from({ length: 50 }, (_, i) => `phases-${i}`);
 
 // Just what rollMap, goTo, here and aheadOf read and change
-function stand(seed: string, stageIndex: number, endless = false): GameState {
+function stand(seed: string, stageIndex: number): GameState {
   const g = {
     streams: new RunStreams(seed),
     stageIndex,
-    endless,
     node: null,
     path: [],
   };
@@ -43,28 +41,23 @@ function hashOf(text: string): number {
 }
 
 describe('phase helpers', () => {
-  it('names four phases of 8 areas, the last ending at the tomb', () => {
-    expect(PHASES).toHaveLength(4);
-    expect(PHASES.map((p) => p.ground)).toEqual(['earth', 'rock', 'flagstone', 'flagstone']);
-    expect(PHASES.map((p) => p.affixes)).toEqual([1, 2, 2, 3]);
+  it('names three phases of 5 areas, the last ending at the tomb', () => {
+    expect(PHASES).toHaveLength(3);
+    expect(PHASES.map((p) => p.ground)).toEqual(['earth', 'rock', 'flagstone']);
     expect(PHASES[0].name).toBe('The outskirts and the approach');
-    expect(TOMB_PHASE).toBe(3);
-    expect(AREAS_PER_LAYER).toBe(8);
+    expect(TOMB_PHASE).toBe(2);
+    expect(AREAS_PER_LAYER).toBe(5);
   });
 
-  it('reads phase and column across a whole run', () => {
-    for (let index = 0; index < AREAS_PER_LAYER * 5; index++) {
-      expect(phaseOf(index)).toBe(Math.floor(index / 8));
-      expect(columnOf(index)).toBe((index % 8) + 1);
+  it('reads phase and column across a whole run of 15 areas', () => {
+    for (let index = 0; index < AREAS_PER_LAYER * 3; index++) {
+      expect(phaseOf(index)).toBe(Math.floor(index / 5));
+      expect(columnOf(index)).toBe((index % 5) + 1);
     }
-    expect(phaseOf(31)).toBe(3);
-    expect(columnOf(31)).toBe(8);
-    expect(phaseOf(32)).toBe(4);
-    expect(columnOf(32)).toBe(1);
-  });
-
-  it('repeats phases 1 to 4 in order in endless', () => {
-    expect([0, 1, 2, 3, 4, 5, 6, 7, 8].map(repeatOf)).toEqual([0, 1, 2, 3, 0, 1, 2, 3, 0]);
+    expect(phaseOf(14)).toBe(2);
+    expect(columnOf(14)).toBe(5);
+    expect(phaseOf(15)).toBe(3);
+    expect(columnOf(15)).toBe(1);
   });
 
   it('keeps item level as today: 2 plus the index', () => {
@@ -73,35 +66,21 @@ describe('phase helpers', () => {
     }
   });
 
-  it('gives a typical level of 10, 16 and 22 at the bosses and 28 at the tomb', () => {
-    expect(typicalLevel(7)).toBe(10);
-    expect(typicalLevel(15)).toBe(16);
-    expect(typicalLevel(23)).toBe(22);
-    expect(typicalLevel(31)).toBe(28);
-    // The first area of each phase, and phase 4's Waystation and first fight
-    expect(typicalLevel(0)).toBe(5);
-    expect(typicalLevel(8)).toBe(11);
-    expect(typicalLevel(24)).toBe(23);
-    expect(typicalLevel(25)).toBe(23);
-    expect(typicalLevel(26)).toBe(24);
-    expect(typicalLevel(30)).toBe(28);
-  });
-
-  it('scales endless phases from phase 5 by the level they repeat', () => {
-    for (let phase = 0; phase < 4; phase++) {
-      expect(endlessScale(phase)).toBe(1);
-    }
-    const want = [2.26, 1.96, 1.77, 1.65, 3.53, 2.92];
-    for (const [k, scale] of want.entries()) {
-      expect(endlessScale(4 + k)).toBeCloseTo(scale, 2);
-    }
+  it('gives a typical level of 9, 19 and 29 at the phase 1 boss, the phase 2 boss and the tomb', () => {
+    expect(typicalLevel(4)).toBe(9);
+    expect(typicalLevel(9)).toBe(19);
+    expect(typicalLevel(14)).toBe(29);
+    // The first area of each phase: 2 levels a column and a boss
+    expect(typicalLevel(0)).toBe(1);
+    expect(typicalLevel(5)).toBe(11);
+    expect(typicalLevel(10)).toBe(21);
   });
 });
 
 describe('a story run in phases', () => {
-  it('ends phases 1 to 3 on a boss of their own pool', () => {
+  it('ends phases 1 and 2 on a boss of their own pool', () => {
     for (const seed of SEEDS) {
-      for (const phase of [0, 1, 2]) {
+      for (const phase of [0, 1]) {
         const g = stand(seed, phase * AREAS_PER_LAYER);
         rollMap(g);
         expect(g.map.columns).toHaveLength(AREAS_PER_LAYER);
@@ -114,23 +93,25 @@ describe('a story run in phases', () => {
     }
   });
 
-  it('ends phase 4 on a Camp with the stair down: no boss, 5 columns of areas, then the tomb', () => {
+  it('ends phase 3 on 4 fight columns that lead down to the tomb, with no boss', () => {
     for (const seed of SEEDS) {
       const g = stand(seed, TOMB_PHASE * AREAS_PER_LAYER);
       rollMap(g);
       expect(inTombPhase(g)).toBe(true);
       const { columns } = g.map;
-      // 5 fight columns and the Camp: the Waystation and the tomb are the other two
-      expect(columns).toHaveLength(AREAS_PER_LAYER - 2);
+      // 4 fight columns: the tomb is the fifth area of the phase, not a map node
+      expect(columns).toHaveLength(AREAS_PER_LAYER - 1);
       expect(columns.flat().some((n) => n.kind === 'boss' || n.boss !== undefined)).toBe(false);
-      expect(columns.at(-1)!.map((n) => n.kind)).toEqual(['camp']);
-      expect(columns.at(-2)!.some((n) => n.kind === 'camp')).toBe(false);
+      for (const node of columns.at(-1)!) {
+        expect(['combat', 'elite']).toContain(node.kind);
+        expect(node.next).toEqual([]);
+      }
       // No town stands in the last phase
       expect(columns.flat().some((n) => n.kind === 'town')).toBe(false);
     }
   });
 
-  it('walks phase 4 from the Waystation as column 1 to the tomb as column 8', () => {
+  it('walks phase 3 from the Waystation to the tomb at index 14', () => {
     for (const seed of SEEDS) {
       const g = stand(seed, TOMB_PHASE * AREAS_PER_LAYER);
       rollMap(g);
@@ -143,53 +124,42 @@ describe('a story run in phases', () => {
         columns.push(columnOf(g.stageIndex));
         row = here(g)!.next[0] ?? 0;
       }
-      expect(columns).toEqual([2, 3, 4, 5, 6, 7]);
-      expect(here(g)!.kind).toBe('camp');
+      expect(columns).toEqual([1, 2, 3, 4]);
       expect(aheadOf(g, here(g))).toEqual(['down']);
-      // Below the Camp is the tomb, the last area of the phase
-      expect(g.stageIndex + 1).toBe(AREAS_PER_LAYER * 4 - 1);
+      // Below the last fight is the tomb, the last area of the run
+      expect(g.stageIndex + 1).toBe(AREAS_PER_LAYER * PHASES.length - 1);
     }
   });
 
-  it('gives a legendary for the bosses of phases 1 to 3, none for the tomb, 4 a run with the start', () => {
-    const boss = [0, 1, 2, 3].map((phase) =>
-      bossGives(phase * AREAS_PER_LAYER + AREAS_PER_LAYER - 1),
-    );
-    expect(boss).toEqual([true, true, true, false]);
+  it('gives a legendary for the bosses of phases 1 and 2, none for the tomb, 3 a run with the start', () => {
+    const boss = [0, 1, 2].map((phase) => bossGives(phase * AREAS_PER_LAYER + AREAS_PER_LAYER - 1));
+    expect(boss).toEqual([true, true, false]);
     // The start gives one more
-    expect(1 + boss.filter(Boolean).length).toBe(4);
-  });
-
-  it('keeps endless phases shaped as before: a boss from all 12 at column 8', () => {
-    for (const phase of [3, 7]) {
-      const g = stand('endless', phase * AREAS_PER_LAYER, true);
-      rollMap(g);
-      expect(inTombPhase(g)).toBe(false);
-      expect(g.map.columns).toHaveLength(AREAS_PER_LAYER);
-      expect(g.map.columns.at(-1)![0].kind).toBe('boss');
-    }
+    expect(1 + boss.filter(Boolean).length).toBe(3);
   });
 });
 
-describe('layer maps of phases 1 to 3', () => {
-  // Hashes of the maps the game made before the phases, for 3 phases of 3 seeds
-  const BEFORE: Record<string, number> = {
-    '1:0': 4293195814,
-    '1:1': 54326347,
-    '1:2': 1251721988,
-    '2:0': 93259125,
-    '2:1': 1171684859,
-    '2:2': 3941136948,
-    '3:0': 1049556757,
-    '3:1': 2186702658,
-    '3:2': 2072599012,
-  };
-
-  it('are unchanged for a fixed seed', () => {
-    for (const [key, hash] of Object.entries(BEFORE)) {
-      const [seed, depth] = key.split(':').map(Number);
-      const map = generateLayerMap(new RNG(seed), depth === 0 ? 1 : 2, depth < 2, depth);
-      expect(hashOf(JSON.stringify(map)), key).toBe(hash);
+describe('layer maps of the three phases', () => {
+  it('are the same for a fixed seed, and differ between seeds', () => {
+    const hashes = new Set<number>();
+    for (const seed of [1, 2, 3]) {
+      for (const depth of [0, 1, 2]) {
+        const make = (): string =>
+          JSON.stringify(
+            generateLayerMap(new RNG(seed), depth === 0 ? 1 : 2, depth < 2, depth, depth === 2),
+          );
+        expect(hashOf(make())).toBe(hashOf(make()));
+        hashes.add(hashOf(make()));
+      }
     }
+    expect(hashes.size).toBe(9);
+  });
+});
+
+describe('a save from before the three phases', () => {
+  it('is rejected, since its stage index counts 8 areas a phase', () => {
+    expect(isSave({ version: 3, stageIndex: 20 })).toBe(false);
+    expect(isSave({ version: SAVE_VERSION })).toBe(true);
+    expect(SAVE_VERSION).toBe(4);
   });
 });

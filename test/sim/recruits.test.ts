@@ -15,7 +15,7 @@ import RNG from '../../src/core/rng';
 import { START_GOLD } from '../../src/game/game';
 import { START_LEVEL } from '../../src/game/stage';
 import { RunStreams, Stream } from '../../src/core/seed';
-import { generateGuild, generateStage } from '../../src/gen/stage';
+import { generateGuild } from '../../src/gen/stage';
 import { DEFAULT_TOGGLES, Priority } from '../../src/sim/ai';
 import { SimEvents } from '../../src/sim/events';
 import Sim from '../../src/sim/sim';
@@ -26,7 +26,7 @@ describe('offers', () => {
   it('start a run with five recruits by slot: a guard, a striker, a support, five jobs, a fighter', () => {
     for (let i = 0; i < 200; i++) {
       const seed = `S${i}`;
-      const offers = rollStartingOffers(new RunStreams(seed).get(1, Stream.Recruits), 5);
+      const offers = rollStartingOffers(new RunStreams(seed).get(1, Stream.Recruits), START_LEVEL);
       const kinds = offers.map((o) => o.kind);
       expect(offers, seed).toHaveLength(STARTING_OFFERS);
       expect(new Set(kinds).size, seed).toBe(STARTING_OFFERS);
@@ -50,7 +50,7 @@ describe('offers', () => {
 
   it('draw the same recruits for the same seed, and every job over many seeds', () => {
     const roll = (seed: string): string[] =>
-      rollStartingOffers(new RunStreams(seed).get(1, Stream.Recruits), 5).map(
+      rollStartingOffers(new RunStreams(seed).get(1, Stream.Recruits), START_LEVEL).map(
         (o) => `${o.kind}:${o.name}:${o.traits.join('+')}`,
       );
     const seen = new Set<string>();
@@ -65,11 +65,11 @@ describe('offers', () => {
     expect(seen).toEqual(new Set(HIREABLE));
   });
 
-  it('draw the deserter and the wanderers by the fire from every hireable job', () => {
+  it('draw the Guild House recruits from every hireable job', () => {
     const rng = new RNG(5);
     const seen = new Set<string>();
     for (let i = 0; i < 300; i++) {
-      seen.add(rollOffer(rng, 5).kind);
+      seen.add(rollOffer(rng, START_LEVEL).kind);
     }
     expect(seen).toEqual(new Set(HIREABLE));
   });
@@ -91,27 +91,10 @@ describe('offers', () => {
 
   it('ask a greedy merc for more', () => {
     const rng = new RNG(3);
-    const offers = Array.from({ length: 300 }, () => rollOffer(rng, 5));
+    const offers = Array.from({ length: 300 }, () => rollOffer(rng, START_LEVEL));
     const greedy = offers.find((o) => o.traits.length === 1 && o.traits[0] === 'greedy')!;
     const plain = offers.find((o) => o.traits.length === 1 && o.traits[0] === 'brave')!;
     expect(greedy.wage).toBeGreaterThan(plain.wage);
-  });
-
-  it('wait by fires only in endless mode', () => {
-    const fires = (endless: boolean): number => {
-      let n = 0;
-      for (let i = 1; i < 24; i++) {
-        const stage = generateStage(new RunStreams('ASHEN').area(1, Stream.Layout, i), i, {
-          kind: 'combat',
-          ahead: ['combat'],
-          endless,
-        });
-        n += stage.recruit ? 1 : 0;
-      }
-      return n;
-    };
-    expect(fires(false)).toBe(0);
-    expect(fires(true)).toBeGreaterThan(0);
   });
 
   it('wait five at the Guild House, before the road into the first phase', () => {

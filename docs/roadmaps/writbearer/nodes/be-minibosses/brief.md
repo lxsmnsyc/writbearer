@@ -32,16 +32,16 @@ depends_on:
   - on: be-deep-guard
     kind: hard
     why: the Gilded Champion is a Gilded Effigy, and the Last Herald calls Revenant Knights
-  - on: be-affixes
+  - on: affixes-to-effects
     kind: hard
-    why: needs Teleport and Mana Burn
+    why: removes the fixed mini-boss modifiers; the new mini-bosses are written with skills, and Teleport and Mana Burn come as skills here, not as modifiers
 ---
 
 # The nine missing mini-bosses
 
 ## Goal
 
-The Bloated Reeve, Moth-Queen, Hooked Gaoler, Tithe-Collector, Flayed Penitent, Ossuary Warden, Whispering Choir, Skulker Prince and Gilded Champion; compendium entries and cards for all sixteen; each met at most once a run; the Bone Quartermaster's ground lines and the Drowned Cantor's flood.
+The Bloated Reeve, Moth-Queen, Hooked Gaoler, Tithe-Collector, Flayed Penitent, Ossuary Warden, Whispering Choir, Skulker Prince and Gilded Champion; compendium entries and cards for all sixteen; each met at most once a run; the Bone Quartermaster's ground lines and the Drowned Cantor's flood. A mini-boss carries no modifier. It keeps its own skills, and where doc 13 gave it a fixed modifier it has a skill instead (`affixes-to-effects`).
 
 ## Context
 
@@ -52,3 +52,8 @@ The Bloated Reeve, Moth-Queen, Hooked Gaoler, Tithe-Collector, Flayed Penitent, 
 
 - Mini-bosses never appear in Elite areas, and appear only in their base monster's encounter (doc 18, large-monsters node).
 - A mini-boss's stats are its base monster's band stats plus its bonus (monster-stats). No monster levels.
+
+## Orchestrator changes (2026-12-01)
+
+- No fixed modifier: each mini-boss has a skill in its place. Area effects act on it like on any monster (doc 18 "Mini-bosses").
+- Phase 3 mini-bosses stand in the encounters of the pool of 16. The Gilded Champion stands in the Throne Halls, which open in column 3.

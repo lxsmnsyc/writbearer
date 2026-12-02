@@ -1,4 +1,4 @@
-// What a Town does for the party: the smith, the bench, the Temple and the
+// What a Town does for the party: the smith, the bench and the
 // Market.
 import { Stream } from '../../core/seed';
 import type RNG from '../../core/rng';
@@ -13,7 +13,6 @@ import {
   cannotAddSocket,
   cannotRefine,
   craft as craftRecipe,
-  raise as raiseMerc,
   refine,
   salvageItem,
   sell as sellItem,
@@ -96,14 +95,6 @@ export function craft(g: GameState, recipe: Recipe): string | null {
 /** The bench breaks a pack item down into materials. */
 export function salvage(g: GameState, uid: number): string | null {
   const why = salvageItem(g.pack, uid);
-  g.itemsChanged();
-  return why;
-}
-
-/** The Temple raises a dead merc. */
-export function raise(g: GameState, merc: Unit): string | null {
-  const why = raiseMerc(g.pack, merc);
-  g.views.snap(g.sim);
   g.itemsChanged();
   return why;
 }

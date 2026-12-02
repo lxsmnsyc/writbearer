@@ -9,11 +9,11 @@ Targets are node ids of the roadmap in this folder (see GOAL.md and nodes/), or 
 Each entry says what differs and which node should settle it.
 
 - Card drop rate: code uses 3% (25% elite, 100% boss), docs 06 and 08 say 5%. Owner: cc-tuning.
-- Recruiting: docs 05 and 01 say recruits come in phases 1 and 2 through taverns, wanderers and events. Code recruits only at the Guild House before phase 1 (wanderers in endless only), and has no Tavern. Owner: ie-party.
-- Guild offers: doc 05 says the run starts with 1 merc chosen from 3 offers of simpler jobs. Code offers 4 recruits from 3 jobs. Doc 12 wants offers by guard, striker and support slot. Decided: five recruits by slot, the player hires up to four. Owner: roster-balance.
+- Recruiting: docs 05 and 01 say recruits come in phases 1 and 2 through taverns, wanderers and events. Code recruits only at the Guild House before phase 1 and has no Tavern. Decided 2026-12-01: no mid-run hiring, and the Guild House party is the run's party. Owner: no-hiring (ie-party keeps what is left).
+- Guild offers: doc 05 says the run starts with 1 merc chosen from 3 offers of simpler jobs. Code offers 4 recruits from 3 jobs. Doc 12 wants offers by guard, striker and support slot. Decided: six recruits by slot (six from 2026-12-01, was five), the player picks the party. Owner: roster-balance (built with five), six-recruits (the sixth)..
 - Iron Company 4-piece bonus: doc 06 says a Ward after each fight, code gives -15% damage to the bearer. The Banner morale bonus waits for morale bonuses. Owner: ie-loot-fixes.
 - Pale Choir 3-piece: doc says once per stage, code does it once per area. Owner: ie-loot-fixes.
-- NodeKind has no Shrine, Treasure or Shortcut. Doc 01 lists all three as node types, doc 11 says "Not yet" for Shrine. The Vault objective covers some of Treasure. Owner: gs-node-kinds.
+- NodeKind has no Shrine or Treasure. Shortcuts are dropped from the story run (2026-12-01). Doc 01 lists all three as node types, doc 11 says "Not yet" for Shrine. The Vault objective covers some of Treasure. Owner: gs-node-kinds.
 - Doc 09 says "no monster shoots yet". This is stale: Hollow Archer, Penitent Slinger and Multishot exist. Owner: roster-balance (edit the doc).
 - Docs 13 and 14 still describe a Labyrinth stalker or hall-guard mini-boss. Doc 15 reworked the Labyrinth into a monster-free trap course, so these are stale. Owner: gs-labyrinth (edit the docs).
 - Doc 01 says the boss fights in an arena and doc 11 says closed arena. Code uses open fields. Owner: gs-world-flow (edit the docs).
@@ -24,8 +24,8 @@ Each entry says what differs and which node should settle it.
 - Doc 06 uniques: Widow's Lantern reveal and Rimecaller effects are missing from code. Owner: ie-loot-fixes.
 - Doc 09 Immovable (no knockback, stun, fear): code blocks stun, Petrify and Dread only because knockback and fear skills do not exist. Owner: cc-knockback.
 - Doc 09 Pin Down and Eagle Eye mention flyers, and no flyer monster exists. Owner: be-flyers.
-- Doc 13 Herald affix: design says run to an alarm bell, code wakes the nearest pack for 10 s. Owner: be-affixes.
-- Doc 13 Horn of the Road: design uses Teleport, code uses Swift. Owner: be-affixes.
+- Doc 13 Herald affix: design says run to an alarm bell, code wakes the nearest pack for 10 s. The Herald is dropped with the affixes. Owner: affixes-to-effects.
+- Doc 13 Horn of the Road: design uses Teleport, code uses Swift. Owner: be-minibosses.
 - Doc 14 mutators: 5 of 10 built. The "reward up one step" rule is only one extra elite item. Owner: gs-mutators.
 - Doc 10 Writ warmth: built at the Penitent blessing event only, not near Occult altars in general. Owner: sb-clues.
 - Doc 10 Hollowed element: survey assumed Occult in roster.ts without checking. Owner: roster-balance.
@@ -64,7 +64,7 @@ Each entry says what differs and which node should settle it.
 - Typed seed, New seed, Copy link, `?seed=`/`&endless` (01#Seeds) -> built: commit 27118f6, e2e/seed.spec.ts
 
 #### Structure / Phases
-- Run > phase > stage graph of 8 layers > stage (01#Structure / Phases) -> built: src/gen/graph.ts, game/game.ts AREAS_PER_LAYER
+- Run > phase > stage graph of 3 phases of 5 areas > stage (01#Structure / Phases) -> phases-core-3 (remainder: built for 8 layers: src/gen/graph.ts, game/game.ts AREAS_PER_LAYER)
 - Phases = layers with own biome, boss in arena, Waystation start (01#Structure / Phases) -> built: commits 642edb3, e18050b, 454665a, test/sim/waystation.test.ts, test/sim/boss*.test.ts
 - Phase modifiers: night, rain, plague, war zone, faction control (01#Structure / Phases) -> gs-phase-modifiers
 - Seamless continuous world within a phase (01#Structure / Phases) -> gs-world-flow (remainder: areas joined edge to edge (fce5a86, b547bea) and World tab was added then removed (9b17ed4))
@@ -73,13 +73,13 @@ Each entry says what differs and which node should settle it.
 #### Stage node types
 - Combat, Elite, Boss (src/gen/graph.ts NodeKind) (01#Stage node types) -> built: src/gen/graph.ts NodeKind
 - Camp: rest (+10 morale, heal) (game.ts ~1884, sim/morale.ts RESTED) (01#Stage node types) -> built: ONLY rest; swap bench, craft, drill not at Camp (see 05, 06)
-- Town: merchant (Market), blacksmith (Smith), temple, bench (src/game/town.ts, test/sim/town.test.ts); NOT tavern (01#Stage node types) -> built: src/game/town.ts, test/sim/town.test.ts
+- Town: merchant (Market), blacksmith (Smith), temple, bench (src/game/town.ts, test/sim/town.test.ts); NOT tavern (01#Stage node types) -> event-nodes (remainder: built as an area; the Town becomes an Event kind in phases 1 and 2, with no tavern and no raise: no-hiring, no-raises)
 - Event: text choice (commit 11bcae6, src/content/events.ts, e2e/event.spec.ts) (01#Stage node types) -> built: commit 11bcae6, src/content/events.ts, e2e/event.spec.ts
-- Ambush (b9d9d38, test/game/ambush.test.ts) (01#Stage node types) -> built: b9d9d38, test/game/ambush.test.ts
+- Ambush (b9d9d38, test/game/ambush.test.ts) (01#Stage node types) -> dropped (Ambush is no longer an objective or an area, 17#Settled; event-nodes removes it)
 - Refugee escort (173a4a1, test/game/escort.test.ts) (01#Stage node types) -> built: 173a4a1, test/game/escort.test.ts
 - Shrine node (buff / buff+curse, Creditor's altars) (01#Stage node types) -> gs-node-kinds
 - Treasure node (01#Stage node types) -> gs-node-kinds
-- Shortcut node skipping layers (01#Stage node types) -> gs-node-kinds
+- Shortcut node skipping layers (01#Stage node types) -> dropped (shortcuts leave the story run, 2026-12-01)
 - Rewards per fight shown on map (65a53cf) (01#Stage node types) -> built: beyond doc
 
 #### Stages
@@ -87,12 +87,12 @@ Each entry says what differs and which node should settle it.
 - Open-field stages (e045c87, b547bea; src/gen/stage.ts) (01#Stages) -> built: e045c87, b547bea; src/gen/stage.ts
 
 #### Run length
-- 4 phases x 8 nodes, 60-75 min (01#Run length) -> gs-world-flow (remainder: 4 layers built (test finale: e2e/finale.spec.ts); timing never measured/tuned in code; node mix (60/40) not enforced)
+- 3 phases x 5 areas, 45-60 min (01#Run length) -> gs-world-flow (remainder: timing never measured or tuned in code, fit-story reports it first; node mix (60/40) is replaced by Events between columns)
 - Save/resume at any node (src/game/save.ts, test/sim/save.test.ts, e2e/save.spec.ts) (01#Run length) -> built: saves at area entry
 
 #### Endless mode
-- Endless mode (56cfd09; e2e/endless.spec.ts) (01#Endless mode) -> built: 56cfd09; e2e/endless.spec.ts
-- Endless "tiers and modifiers keep rising" (01#Endless mode) -> gs-phase-modifiers (remainder: levels/budgets rise; modifiers do not exist yet)
+- Endless mode (56cfd09; e2e/endless.spec.ts) (01#Endless mode) -> dropped (endless is dropped, 2026-12-01; no-endless removes the code)
+- Endless "tiers and modifiers keep rising" (01#Endless mode) -> dropped (no endless)
 - The Stranger NPC (07) (01#Endless mode) -> sb-clues
 
 #### Between runs / Compendium
@@ -153,7 +153,7 @@ Each entry says what differs and which node should settle it.
 - 1. Party of four, recruiting, wages, camp and town (02#Later milestones) -> ie-party (remainder: recruiting (e1bb16b), wages (e18050b), camp, town built; "bench" and tavern not; contracts not)
 - 2. Full inventory, rolled loot, sockets, refine, crafting, skill trees, stat allocation (02#Later milestones) -> ie-item-model; also ie-identify-curse, ie-crafting, cc-autocast (remainder: all built (cfdc002, 79e2bad, d24ad70); gaps: identification, requirements, cursed, autocast cards, crafting at Camps)
 - 3. Uniques (a80d03a, test/sim/uniques.test.ts); 2 of the 4 doc examples only (Widow's Lantern reveal and Rimecaller missing effects) (02#Later milestones) -> built: a80d03a, test/sim/uniques.test.ts
-- 4. Four phases with bosses, events and NPCs (02#Later milestones) -> sb-clues (remainder: 4 phases/bosses/events built (642edb3, 11bcae6); NPC roster mostly missing (see 07))
+- 4. Four phases with bosses, events and NPCs (02#Later milestones) -> sb-clues (remainder: the run is now 3 phases of 5 areas, phases-core-3; bosses/events built (642edb3, 11bcae6); NPC roster mostly missing (see 07))
 - 5. Squad sets (b2b102c, test/sim/sets.test.ts) (02#Later milestones) -> built: b2b102c, test/sim/sets.test.ts
 - 6. Compendium, endless, seed sharing (f7bae09, 56cfd09, 27118f6) (02#Later milestones) -> built: f7bae09, 56cfd09, 27118f6
 - "toggle UI carries the most risk, prototype early" (done) (02#Later milestones) -> not code
@@ -240,8 +240,8 @@ Each entry says what differs and which node should settle it.
 
 #### Recruiting window
 - Recruits only before phase 1 in story (Guild House), none after (bd3e94c, test/sim/recruits.test.ts); endless offers wandering mercs (Camps/Towns) (05#Recruiting window) -> built: bd3e94c, test/sim/recruits.test.ts
-- Design says recruits in phases 1 and 2 via taverns/wanderers/events (05#Recruiting window) -> ie-party (remainder: implementation chose Guild-only; open doc/code mismatch)
-- Tavern (05, 01 Town) (05#Recruiting window) -> ie-party
+- Design says recruits in phases 1 and 2 via taverns/wanderers/events (05#Recruiting window) -> no-hiring (settled 2026-12-01: Guild-only, the doc is wrong; docs-sync fixes it)
+- Tavern (05, 01 Town) (05#Recruiting window) -> dropped (the Town has no tavern, 2026-12-01)
 
 #### Wages and contracts
 - Wages per Waystation, trait multipliers, ledger, morale effect (e18050b, src/game/wages.ts, test/sim/waystation.test.ts) (05#Wages and contracts) -> built: e18050b, src/game/wages.ts, test/sim/waystation.test.ts
@@ -281,10 +281,10 @@ Each entry says what differs and which node should settle it.
 - Movement utility score (safety, distance, flanking) (05#Autonomy) -> cc-autonomy (remainder: ai.ts has flee/stance logic, no weighted utility score)
 
 #### Death and resurrection
-- Corpse persists until resurrected, Cleric Resurrection, Temple, torn bodies not resurrectable (unit.ts:779, town.ts, test/sim/town.test.ts, tree-skills.test.ts) (05#Death and resurrection) -> built: unit.ts:779, town.ts, test/sim/town.test.ts, tree-skills.test.ts
-- Resurrection item (Yggdrasil Leaf) used by bearer or belt (05, 07 Utility items) (05#Death and resurrection) -> ie-utility-items
-- Resurrected merc may gain an injury; Injuries and Temple treatment; scar bonuses (05#Death and resurrection) -> ie-party
-- Dead mercs come along, take party slot (built); contract countdown while dead N/A (05#Death and resurrection) -> ie-party (remainder: Dead mercs come along, take party slot (built); contract countdown while dead N/A)
+- Corpse persists until resurrected, Cleric Resurrection, Temple, torn bodies not resurrectable (unit.ts:779, town.ts, test/sim/town.test.ts, tree-skills.test.ts) (05#Death and resurrection) -> no-raises (remainder: built; the raise goes, lives replace it in merc-lives)
+- Resurrection item (Yggdrasil Leaf) used by bearer or belt (05, 07 Utility items) (05#Death and resurrection) -> dropped (no raises, 2026-12-01)
+- Resurrected merc may gain an injury; Injuries and Temple treatment; scar bonuses (05#Death and resurrection) -> dropped (no raises, so no injuries from them)
+- Dead mercs come along, take party slot (built); contract countdown while dead N/A (05#Death and resurrection) -> merc-lives (remainder: lives replace permanent death; a fallen merc stands up after 10 s or when the area clears)
 - If all mercs dead the citizen goes on alone (05#Death and resurrection) -> cc-autonomy (remainder: probably built (bearer survives?) unverified)
 
 #### Jobs permanent / dismissal
@@ -340,7 +340,7 @@ Each entry says what differs and which node should settle it.
 - Recipe drops / Recipe Book / Towns selling recipes (all recipes known) (06#Crafting) -> ie-crafting
 - Synthesis bench at Town (d24ad70, src/content/recipes.ts: potions, gem, Blessing, reforge) (06#Crafting) -> built: d24ad70, src/content/recipes.ts: potions, gem, Blessing, reforge
 - Crafting at Camps (consumables, Alchemist) (06#Crafting) -> ie-crafting
-- Recipe categories: resurrection items, bombs, identify scrolls, bags/upgrades, equipment from fixed base + 1-2 affixes, rerolls (socket add via Smith exists) (06#Crafting) -> ie-crafting
+- Recipe categories: bombs, identify scrolls, bags/upgrades, equipment from fixed base + 1-2 affixes, rerolls (socket add via Smith exists) (06#Crafting) -> ie-crafting
 - Crafting uses `craft` stream (built) (06#Crafting) -> ie-crafting (remainder: Crafting uses `craft` stream (built))
 
 #### Loot budget
@@ -376,12 +376,12 @@ Each entry says what differs and which node should settle it.
 - Open doors / pull levers by citizen? partly: Labyrinth gates, levers, keys exist (7e71533) (07#Citizen actions) -> gs-labyrinth
 - Shouts Rally, Focus, Fall back, Hold with cooldowns, keys Z/F/X/C (d56f1e5, src/sim/shout.ts, test/sim/shout.test.ts, e2e/shouts.spec.ts) (07#Citizen actions) -> built: d56f1e5, src/sim/shout.ts, test/sim/shout.test.ts, e2e/shouts.spec.ts
 - Mark: Focus stands in for it; persistent mark + "Marked by the citizen" toggle NOT BUILT (07#Citizen actions) -> sb-bearer-kit (remainder: Mark: Focus stands in for it; persistent mark + "Marked by the citizen" toggle NOT BUILT)
-- Use a resurrection item on a corpse (07#Citizen actions) -> ie-utility-items
+- Use a resurrection item on a corpse (07#Citizen actions) -> dropped (no raises)
 - Hide in tall grass/shadows (07#Citizen actions) -> sb-bearer-kit
 - Sprint (07#Citizen actions) -> sb-bearer-kit
 
 #### Utility items
-- Smoke bomb, Flare, Caltrops, Bandage, Resurrection item (src grep: only ranger.ts trap skills) (07#Utility items) -> ie-utility-items
+- Smoke bomb, Flare, Caltrops, Bandage (src grep: only ranger.ts trap skills); the Resurrection item is dropped (07#Utility items) -> ie-utility-items
 - Lantern: bearer has a lantern (light, notice range); "needed in night phases", "monsters drawn to it" (07#Utility items) -> gs-phase-modifiers; also gs-terrain-lantern (remainder: lantern light built (render/light.ts, ai.ts notice); night phases NOT BUILT)
 
 #### Backgrounds
@@ -392,9 +392,9 @@ Each entry says what differs and which node should settle it.
 - Story flavor (07#Story hook) -> not code
 
 #### NPCs
-- Wandering merc (endless only), Refugees (Escort), Quartermaster (Guild stall + Market), Blacksmith (Smith), Priest (Temple resurrect) (07#NPCs) -> built: present in code
+- Wandering merc (endless only), Refugees (Escort), Quartermaster (Guild stall + Market), Blacksmith (Smith), Priest (Temple resurrect) (07#NPCs) -> no-hiring (remainder: wanderers go with endless and hiring; no-raises removes the Priest's raise)
 - Deserter, Rival escort party, Appraiser, Card collector, Cartographer, Fortune teller, Smuggler, Toll gate, Guild recruiter (contracts), The Stranger (07#NPCs) -> sb-clues; also ie-identify-curse, ie-cards, ie-npc-services, gs-node-kinds, ie-party
-- Priest removes curses / treats injuries (resurrect only) (07#NPCs) -> ie-identify-curse (remainder: Priest removes curses / treats injuries (resurrect only))
+- Priest removes curses / treats injuries (resurrect only) (07#NPCs) -> ie-identify-curse (remainder: the Priest removes curses; injuries are dropped with raises)
 
 #### Enemies
 - Assassin (Hollowed), Healer (Cantor), Summoner (Abbess, Brood Mother, captains), Shielder (Hollow Shieldbearer 162891b), Bomber (Bloat 162891b) (07#Enemies) -> built: Bloat 162891b
@@ -423,7 +423,7 @@ Each entry says what differs and which node should settle it.
 - Sockets per item (built), card depth "full families incl. autocast" (autocast NOT BUILT), recipes unlimited (all known), card drop 5%/25%/always (code uses 3%) (08#Answered (each implies code; status)) -> cc-autocast; also cc-tuning (remainder: Sockets per item (built), card depth "full families incl. autocast" (autocast NOT BUILT))
 - Vault, refine failure rules, crafting basics, no meta unlocks, squad sets, compendium hiding, suspend/resume (08#Answered (each implies code; status)) -> built: present in code
 - Discipline (built mostly), job changes none (no dismiss either), skill trees 3x5 (3 of 14 jobs) (08#Answered (each implies code; status)) -> sellsword; also mj-outline-jobs (remainder: Discipline (built mostly), job changes none (no dismiss either), skill trees 3x5 (3 of 14 jobs))
-- 4 phases, no stage time limit (08#Answered (each implies code; status)) -> built: present in code
+- 4 phases, no stage time limit (08#Answered (each implies code; status)) -> phases-core-3 (remainder: built for 4 phases; now 3)
 - Art by Claude; visual tone (08#Answered (each implies code; status)) -> not code
 
 ### 09-skill-trees
@@ -452,7 +452,7 @@ Each entry says what differs and which node should settle it.
 - Eagle Eye "+accuracy against flyers" (09#Ranger) -> be-flyers (remainder: plain +3 accuracy)
 
 #### Cleric
-- Mercy: Heal, Renew, Cleanse, Resurrection, Martyr (trees.ts; test "Martyr") (09#Cleric) -> built: trees.ts; test "Martyr"
+- Mercy: Heal, Renew, Cleanse, Resurrection, Martyr (trees.ts; test "Martyr") (09#Cleric) -> cleric-legendaries (remainder: built; Resurrection and Martyr leave with no-raises and get replacements)
 - Sanctuary: Ward, Sacred Ground, Wall of Faith, Veil, Aegis (tests) (09#Cleric) -> built: tests
 - Inquisition: Smite, Holy Light, Turn Undead, Consecrate (burn), Purge (damage part) (tests) (09#Cleric) -> built: tests
 - Consecrate: corpses inside cannot be raised (09#Cleric) -> mj-trainer-synergies
@@ -492,7 +492,7 @@ Each entry says what differs and which node should settle it.
 - Citizen becomes the Creditor at the tomb; player loses control (10#The twist) -> built: content/creditor.ts reveal(), game.ts:1952, test "turns the bearer into the Creditor"
 - Tomb below the Hollowed Saint, closed chamber, no way out (10#The twist) -> built: test "takes place in a closed tomb"; gen/stage.ts, `?tomb`
 - Player can only inspect mercs by plate/number key; R restarts (game.ts, ui/app.tsx) (10#The twist) -> built: present in code
-- Dead mercs rise on Creditor's side unless torn; Cowardly+Low morale flee; living fight on (creditor.ts reveal(); test "raises the dead...") (10#The twist) -> built: present in code
+- Dead mercs rise on Creditor's side unless torn; Cowardly+Low morale flee; living fight on (creditor.ts reveal(); test "raises the dead...") (10#The twist) -> creditor-retune (remainder: built; now mercs never rise on the Creditor's side, and a merc down in the tomb stays down)
 - Skills that refer to the citizen do nothing with no bearer (test "fought by the living mercs, with no bearer left") (10#The twist) -> built: test "fought by the living mercs, with no bearer left"
 - Creditor uses the bearer's healing potions below 40% (roster.ts creditor, test creditor) (10#The twist) -> built: roster.ts creditor, test creditor
 - Souls feed Creditor: only "a merc dies" source (6% hp/damage per soul, creditor.ts SOUL_SHARE, game.ts:893). Missing sources: shrine curse, Pilgrim shrine use (10#The twist) -> sb-souls (remainder: Souls feed Creditor: only "a merc dies" source (6% hp/damage per soul, creditor.ts SOUL_SHARE)
@@ -503,7 +503,7 @@ Each entry says what differs and which node should settle it.
 - Balance tests: clean win, 2 raised loses (test/sim/creditor.test.ts "final fight") (10#The twist) -> built: test/sim/creditor.test.ts "final fight"
 
 #### The Old King
-- Regalia pieces (Signet phase 2, Scepter phase 3, Crown phase 4) as heavy pack items; "regalia" only in sets.ts as a set name (10#The Old King) -> sb-regalia
+- Regalia pieces (Signet phase 2, Scepter phase 3, Crown phase 3) as heavy pack items; "regalia" only in sets.ts as a set name (10#The Old King) -> sb-regalia
 - Old King's ghost ally in final fight (bind, seal-stun every 30 s, free a taken merc); banish (10#The Old King) -> sb-regalia
 - Compendium entries for regalia pieces; thieves stealing a piece; vault keeps it (10#The Old King) -> sb-regalia
 
@@ -542,7 +542,7 @@ Each entry says what differs and which node should settle it.
 
 #### Goal and node types
 - Reach exit, leaving early skips loot (game.ts exit handling) (11#Goal and node types) -> built: present in code
-- Combat/Elite/Ambush/Refugee(Escort)/Camp/Town/Event/Waystation as areas (gen/graph.ts, objective.ts; tests ambush, escort) (11#Goal and node types) -> built: gen/graph.ts, objective.ts; tests ambush, escort
+- Combat/Elite/Ambush/Refugee(Escort)/Camp/Town/Event/Waystation as areas (gen/graph.ts, objective.ts; tests ambush, escort) (11#Goal and node types) -> event-nodes (remainder: built as areas; Camp, Town and Event become Event kinds between columns, Ambush goes, the Labyrinth is an area: labyrinth-area)
 - Boss as open field (changed from closed arena): bosses.ts, test/sim/boss.test.ts, bosses.test.ts (11#Goal and node types) -> built: present in code
 - Treasure stage ("Vault" objective built: commit 45c7e09, test/game/vault.test.ts) (11#Goal and node types) -> gs-node-kinds (remainder: but no Treasure node kind; it is a fight objective)
 - Shrine area (stage says "Not yet") (11#Goal and node types) -> gs-node-kinds
@@ -602,7 +602,7 @@ Each entry says what differs and which node should settle it.
 - Pause on inventory/merc sheet/map (game.ts:454) (11#Seamless connections) -> built: present in code
 
 #### Shortcuts
-- Shortcut paths skipping layers; Smuggler; Scout Trailblazer; Sapper-breakable obstacle (11#Shortcuts) -> gs-node-kinds
+- Shortcut paths skipping layers; Smuggler; Scout Trailblazer; Sapper-breakable obstacle (11#Shortcuts) -> dropped (shortcuts leave the story run, 2026-12-01)
 
 #### Controls
 - Click + WASD; merc opens by plate/number key only (commit 495fb30) (11#Controls) -> built: commit 495fb30
@@ -658,14 +658,14 @@ Each entry says what differs and which node should settle it.
 - Mini-bosses lead gauntlets (13#Goals) -> be-minibosses (remainder: 7 of 16 in, placed (see Mini-bosses))
 
 #### Elite affixes
-- Elite rolls 1/2/2/3 affixes by layer, from `layout` stream (13#Elite affixes) -> built: src/content/affixes.ts giveAffixes; test/sim/affixes.test.ts
+- Elite rolls 1/2/2/3 affixes by layer, from `layout` stream (13#Elite affixes) -> affixes-to-effects (remainder: built as 1/2/2/3 by layer; the rolls go and area effects replace them)
 - Pack shares first affix at half strength (SHARED set) (13#Elite affixes) -> built: affixes.ts:68
 - Affixes show on elite's floor label (13#Elite affixes) -> built: renderer.ts:1384
 - Swift, Stoneskin, Fire/Frost/Venom Enchanted (+death bursts), Vampiric, Thorns, Aura: Might, Aura: Mending, Warded, Bound, Multishot (13#Elite affixes) -> built: affixes.ts:16-30; commits 16e165a, efbb9a9
-- Herald affix (13#Elite affixes) -> be-affixes (remainder: built as 10 s wake-nearest-pack; design wants run to an alarm bell. Bells/horn posts exist (alarms.ts))
-- Storm Enchanted (spark to nearby merc on hit) (13#Elite affixes) -> be-affixes
-- Mana Burn (13#Elite affixes) -> be-affixes
-- Teleport (blink next to bearer) (13#Elite affixes) -> be-affixes
+- Herald affix (13#Elite affixes) -> dropped (the Herald is dropped; the Alarmed mutator and horn posts wake packs)
+- Storm Enchanted (spark to nearby merc on hit) (13#Elite affixes) -> area-effects (Enchanted)
+- Mana Burn (13#Elite affixes) -> area-effects (Mana Burn)
+- Teleport (blink next to bearer) (13#Elite affixes) -> area-effects (Teleport, on large monsters)
 - Ranged monsters shoot from 6 tiles, step back, barriers stop shots (13#Elite affixes) -> inbox: ranged monsters are built per the survey; no node owns the leftover
 
 #### New monsters: Marches
@@ -705,10 +705,10 @@ Each entry says what differs and which node should settle it.
 - Raising corpses (monster raises dead; Consecrate/Pyre stop it) (13#What the engine needs (monsters)) -> be-corpse-raisers
 
 #### Mini-bosses
-- Mini-boss framework: elite +250% hp, +40% atk, +20 armor, escort, fixed affixes, label, log (13#Mini-bosses) -> built: src/content/minibosses.ts; test/game/minibosses.test.ts; c7c5e4c
+- Mini-boss framework: elite +250% hp, +40% atk, +20 armor, escort, fixed affixes, label, log (13#Mini-bosses) -> affixes-to-effects (remainder: built with fixed affixes; each becomes a skill)
 - Bell-Ringer, First Keeper, Shield-Oath, Bone Quartermaster, Horn of the Road, Drowned Cantor, Last Herald (13#Mini-bosses) -> built: minibosses.ts:44-99
 - Bone Quartermaster volleys shown on the ground as lines (13#Mini-bosses) -> be-minibosses (remainder: volleys built, ground telegraph missing (per doc))
-- Horn of the Road (13#Mini-bosses) -> be-affixes (remainder: Swift instead of Teleport; posts blown in sequence built)
+- Horn of the Road (13#Mini-bosses) -> be-minibosses (remainder: Swift instead of Teleport; as a skill; posts blown in sequence built)
 - Drowned Cantor (13#Mini-bosses) -> be-minibosses (remainder: water pools every 6 s built; party slow from flood and Mending/Frost gimmick per doc partly)
 - The Bloated Reeve (needs Bloat+Bound; Bloat exists, mini-boss not defined; could be next) (13#Mini-bosses) -> be-minibosses
 - The Moth-Queen (needs flyers, Teleport) (13#Mini-bosses) -> be-minibosses
@@ -756,7 +756,7 @@ Each entry says what differs and which node should settle it.
 ### 14-gauntlets
 
 #### Rewards shown on the road
-- Gold, Arms, Cards, Materials, Respite rewards; rolled from `map`; icons on map; no two roads from a fork alike (14#Rewards shown on the road) -> built: graph.ts:43-45,508-526; game.ts:977 spoilsOf; ui/map.tsx:229
+- Gold, Arms, Cards, Materials, Respite rewards; rolled from `map`; icons on map; no two roads from a fork alike (14#Rewards shown on the road) -> road-rewards (remainder: built with 5 kinds; now Gold, Items and Lives, no Cards, Materials or Respite)
 - Lore reward (regalia/remains) (14#Rewards shown on the road) -> sb-regalia
 
 #### Bonus challenge
@@ -796,7 +796,7 @@ Each entry says what differs and which node should settle it.
 - Rework to monster-free obstacle course; no Thorough, only Darkness mutator (14#The Labyrinth) -> built: 65dbaae, stage.ts generateMaze
 - Key on the path/way round, pickup by walking (14#The Labyrinth) -> built: stage.ts; 7e71533, 65dbaae
 - Gates with levers on the path (1, 2 from area 9) (14#The Labyrinth) -> built: stage.ts:2216-2235
-- Shortcut levers back to the entrance side (14#The Labyrinth) -> gs-labyrinth
+- Shortcut levers back to the entrance side (14#The Labyrinth) -> dropped (shortcuts leave the story run)
 - Traps: spike grate, fire vent, arrow slit, swinging blade, falling floor (14#The Labyrinth) -> built: stage.ts:342 HazardKind, src/sim/trap.ts, src/game/hazards.ts
 - Gas vent trap (zones need an owner) (14#The Labyrinth) -> gs-labyrinth
 - Flamethrower trap (planned 216-4d9...; commit 216185b is design only) (14#The Labyrinth) -> gs-labyrinth
@@ -813,7 +813,7 @@ Each entry says what differs and which node should settle it.
 - Silence (14#New kinds of gauntlet) -> built: src/game/alarms.ts; test/game/alarms.test.ts; 8879534
 - Ritual (14#New kinds of gauntlet) -> built: test/game/ritual.test.ts; eb6c975
 - Collapse (14#New kinds of gauntlet) -> built: test/game/collapse.test.ts; 3df3616
-- Ambush (14#New kinds of gauntlet) -> built: test/game/ambush.test.ts; b9d9d38
+- Ambush (14#New kinds of gauntlet) -> dropped (Ambush is no longer an objective, 2026-12-01)
 - Kinds by layer table (which layer rolls which) (14#New kinds of gauntlet) -> built: escort Marches/Rift, silence/collapse Rift, vault all, ritual Undercroft+; graph.ts
 - Per-layer rule "Marches: Labyrinth (Hedge); Undercroft: Catacomb; Horde variants" (see kinds above) (14#New kinds of gauntlet) -> gs-labyrinth
 - Open questions (failed Fugitive pay; mutator visibility on map; Ritual sigils feed Creditor) (14#New kinds of gauntlet) -> not code
@@ -878,7 +878,7 @@ Each entry says what differs and which node should settle it.
 - 7 Labyrinth rework (15#Order to build in (director)) -> gs-labyrinth (remainder: done, without flamethrowers, pressure plates, arrow launchers)
 - 8 Relief at relief spots after a hard stretch (15#Order to build in (director)) -> built: present in code
 - Rules of the build model: spells, shards, rank cap, one elite upgrade per spell, save refund, spell panel, no Auto spend (16#Options, #Numbers to start from) -> build-rules
-- Elite upgrade offers at the Waystations of phases 2 to 4 and the Mastery road reward (16#Numbers to start from) -> mastery-offers
+- Elite upgrade offers at the Waystations of phases 2 and 3 and the Mastery road reward (16#Numbers to start from) -> mastery-offers
 - The Vanguard as 4 spells, Sunder innate and 12 upgrades (16#The Vanguard under option B) -> vanguard-upgrades; also job-registry
 - The other six starting jobs drawn as spells and upgrades (16#What it replaces in doc 09) -> builds-design
 - Doc 09 trees become source lists for spells and upgrades (16#What it replaces in doc 09) -> builds-design

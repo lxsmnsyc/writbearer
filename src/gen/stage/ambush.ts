@@ -1,6 +1,7 @@
 // An Ambush: a Camp's small field with groups waiting round the fire.
 import type RNG from '../../core/rng';
 import { edgeTrees, smallField } from './havens';
+import { lookOf } from './looks';
 import { navFor } from './reach';
 import type { KeyPoint } from './spots';
 import type { AreaPlan, Stage } from './types';
@@ -25,10 +26,12 @@ export default function generateAmbush(
 ): Stage {
   const { stage, add } = smallField(rng, index, plan.kind, plan.ahead, biome, plan.sides);
   stage.scale = plan.scale;
+  // Its waves are built from the pair
+  stage.encounter = plan.encounter;
   const fire = { x: stage.width / 2, z: stage.depth / 2 };
   add('campfire', fire.x, fire.z);
   stage.rest = fire;
-  edgeTrees(stage, add, rng, fire);
+  edgeTrees(stage, add, rng, fire, lookOf(plan.encounter));
   stage.objective = 'ambush';
   const elite = plan.kind === 'elite';
   const count = AMBUSH_GROUPS + (elite ? 1 : 0);

@@ -53,4 +53,11 @@ function threatTable(): Record<MonsterKind, number> {
 
 export const THREAT: Record<MonsterKind, number> = threatTable();
 
+// What a large monster costs, whatever it stands in for
+export const LARGE_THREAT = 8;
+
+/** The threat of a kind in an area: 8 for the area's large monster, else its own. */
+export const threatOf = (kind: MonsterKind, large?: MonsterKind): number =>
+  kind === large ? LARGE_THREAT : THREAT[kind];
+
 export default THREAT;

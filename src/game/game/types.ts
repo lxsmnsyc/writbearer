@@ -3,6 +3,7 @@ import type { MonsterKind } from '../../content/roster';
 import type { Offer } from '../../content/recruits';
 import type { Objective } from '../../gen/graph';
 import type { BonusState } from '../bonus';
+import type { Rating } from '../rating';
 
 /** Monsters of one kind in a Horde's next wave, as the HUD shows them. */
 export interface ComingGroup {
@@ -28,7 +29,7 @@ export interface GameHooks {
   // Called when the title panel opens at the start of a run, with the run's
   // seed, and when the bearer sets out into the Guild House.
   onTitle?: (open: boolean, seed: string) => void;
-  // Called when the bearer meets a wandering merc, then null.
+  // Called when the bearer meets a Guild House recruit, then null.
   onRecruit?: (offer: Offer | null) => void;
   // Called when the bearer reaches a Waystation's post, and when it closes.
   onStation?: (open: boolean) => void;
@@ -60,6 +61,8 @@ export interface GameOptions {
   party?: Offer['kind'][];
   // Starts in this area of the run, from 1, for tests and playtesting
   area?: number;
+  // The level the party starts at, for browser tests: `?level=5`
+  level?: number;
   // Starts at the Waystation before that area instead
   station?: boolean;
   // Starts in the Creditor's tomb, at the end of the run
@@ -68,8 +71,8 @@ export interface GameOptions {
   town?: boolean;
   // Starts at this Event, by its id, in the area given by `area`
   event?: string;
-  // Plays endless mode: numbered phases without end, and no Writ
-  endless?: boolean;
+  // The difficulty rating, 0 to 8. 1 when absent.
+  rating?: Rating;
   // Gives the first fight this objective, for tests and playtesting
   objective?: Objective;
   // Shows the level director's key points on the ground, for tuning it

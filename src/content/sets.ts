@@ -1,13 +1,10 @@
 import type { Lifecycle } from '../core/lifecycle';
-import { EventPriority } from '../core/event-emitter';
-import { SimEvents } from '../sim/events';
 import type { Modifier } from '../sim/stats';
 import type Sim from '../sim/sim';
 import { Category } from '../sim/stats';
 import { DamageKind, Element, Range, Side } from '../sim/types';
 import type Unit from '../sim/unit';
 import { workingItems } from '../sim/strip';
-import listen from './passives';
 
 // Squad sets, from the items design: named pieces with fixed stats that
 // help only their wearer, and bonuses for the whole party that unlock as
@@ -45,52 +42,6 @@ export interface SetDef {
   pieces: SetPiece[];
   bonuses: SetBonus[];
   lore: string;
-}
-
-// Rites of the Pale Choir, 3 pieces: once an area, the first merc to die
-// rises again at 30% health, on the next tick. The set was whole when it
-// died, so it still rises if its death breaks the set.
-const RISE_SHARE = 0.3;
-// The area each simulation last used the rise in, kept apart from the
-// effect so breaking and remaking the set does not grant another.
-const ROSE_IN = new WeakMap<Sim, number>();
-function choirRises(sim: Sim): Lifecycle {
-  let rising: Unit | null = null;
-  let stopped = false;
-  const dies = listen(sim, SimEvents.UnitDies, EventPriority.Post, (event) => {
-    const dead = event.source;
-    if (
-      dead.side === Side.Party &&
-      dead !== sim.bearer &&
-      !dead.torn &&
-      ROSE_IN.get(sim) !== sim.area
-    ) {
-      ROSE_IN.set(sim, sim.area);
-      rising = dead;
-    }
-  });
-  const tick = listen(sim, SimEvents.Tick, EventPriority.Post, () => {
-    const u = rising;
-    rising = null;
-    u?.revive(RISE_SHARE);
-    if (stopped) {
-      tick.stop();
-    }
-  });
-  return {
-    start: () => {
-      stopped = false;
-      dies.start();
-      tick.start();
-    },
-    stop: () => {
-      stopped = true;
-      dies.stop();
-      if (!rising) {
-        tick.stop();
-      }
-    },
-  };
 }
 
 export const SETS: readonly SetDef[] = [
@@ -199,11 +150,6 @@ export const SETS: readonly SetDef[] = [
         count: 2,
         line: 'Every merc: +15% Radiant damage',
         mercs: [{ amplify: Category.AttackElement, key: Element.Radiant, percent: 15 }],
-      },
-      {
-        count: 3,
-        line: 'Once an area, the first merc to die rises at 30% health',
-        effect: choirRises,
       },
     ],
   },

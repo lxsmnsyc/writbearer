@@ -36,7 +36,7 @@ const OLD_KING = {
   // turns slowly, so it is beaten from the side or behind, or with magic.
   // Phase 2, large: the Cliff Terraces.
   hollowShieldbearer: fixedStats(
-    { hp: 750, attack: [55, 60], armor: 50, accuracy: 21, evasion: 14 },
+    { hp: 900, attack: [67, 67], armor: 50, accuracy: 25, evasion: 14 },
     {
       name: 'Hollow Shieldbearer',
       range: Range.Melee,
@@ -55,7 +55,7 @@ const OLD_KING = {
   // Out of the pairs; written for phase 2, small, where the Siege Lines
   // keep the horn posts.
   hornBearer: fixedStats(
-    { hp: 240, attack: [21, 25], armor: 10, accuracy: 19, evasion: 18 },
+    { hp: 240, attack: [21, 25], armor: 10, accuracy: 21, evasion: 18 },
     {
       name: 'Horn-Bearer',
       range: Range.Melee,
@@ -68,7 +68,7 @@ const OLD_KING = {
   // and is there to be broken before a Horn-Bearer reaches it.
   // Phase 2, small, as the Horn-Bearer. Its attack is never used.
   hornPost: fixedStats(
-    { hp: 330, attack: [16, 16], armor: 20, accuracy: 16, evasion: 9 },
+    { hp: 330, attack: [19, 19], armor: 20, accuracy: 21, evasion: 14 },
     {
       name: 'Horn post',
       range: Range.Melee,
@@ -92,9 +92,9 @@ const OLD_KING = {
   ),
   // The last of the Old King's guard: a heavy, slow knight, pale and half
   // there. Spectral, so a plain blow loses a third of its force.
-  // Phase 4, large: the Royal Crypts.
+  // Phase 3, large: the Royal Crypts.
   revenantKnight: fixedStats(
-    { hp: 1250, attack: [82, 90], armor: 90, accuracy: 36, evasion: 26 },
+    { hp: 1350, attack: [92, 92], armor: 90, accuracy: 36, evasion: 26 },
     {
       name: 'Revenant Knight',
       range: Range.Melee,
@@ -107,9 +107,9 @@ const OLD_KING = {
   ),
   // A golden statue of a guard. It stands still until the bearer passes
   // close, and neither stun nor fear takes hold of it (set up in guard-steps).
-  // Phase 4, large: the Throne Halls.
+  // Phase 3, large: the Throne Halls.
   gildedEffigy: fixedStats(
-    { hp: 1250, attack: [82, 88], armor: 90, accuracy: 35, evasion: 26 },
+    { hp: 1350, attack: [92, 92], armor: 90, accuracy: 36, evasion: 26 },
     {
       name: 'Gilded Effigy',
       range: Range.Melee,

@@ -8,8 +8,6 @@ import type Sim from '../sim/sim';
 import { Rank, Side } from '../sim/types';
 import type Unit from '../sim/unit';
 import { gather } from './materials';
-import { type Offer, rollOffer } from './recruits';
-import { JOBS } from './jobs';
 import { type MonsterKind, spawnMonster } from './roster';
 
 // Events, from the overview: a text choice with consequences, in a small
@@ -21,16 +19,12 @@ export interface EventScene {
   rng: RNG;
   sim: Sim;
   pack: Pack;
-  // The level of the area's monsters, and of a merc met here
+  // The level of the area's monsters
   level: number;
-  mercLevel: number;
   // Where it happens
   at: { x: number; z: number };
   // Throws items onto the floor where it happens
   give: (items: Item[]) => void;
-  // Why a merc could not join for a wage, or null; and takes it in
-  cannotHire: (wage: number) => string | null;
-  hire: (offer: Offer, wage: number) => void;
 }
 
 export interface EventChoice {
@@ -331,25 +325,30 @@ export const EVENTS: readonly EventDef[] = [
     layers: [0, 1],
     props: ['campfire'],
     begin: (scene) => {
-      const offer = rollOffer(scene.rng, scene.mercLevel);
-      // Deserters come cheap, for a reason.
-      const flaw = scene.rng.pick(['cowardly', 'greedy']);
-      offer.traits = [flaw, ...offer.traits.filter((t) => t !== 'brave' && t !== flaw)].slice(0, 2);
-      const wage = Math.round(offer.wage / 2);
-      const job = JOBS[offer.kind].template.job.name;
+      // The party is the Guild House's, so the deserter hires on with no one.
+      const price = 10 + 5 * scene.level;
+      const bounty = 15 + 10 * scene.level;
       return {
-        figure: offer.kind,
-        text: `${offer.name}, a ${job} who left another escort in the night, asks to walk with the bearer. Half the usual wage, ${wage} gold, and no questions. The Guild would call it ${flaw === 'cowardly' ? 'cowardice' : 'greed'}.`,
+        figure: 'ranger',
+        text: `A sellsword who left another escort in the night sits by a dying fire. He will sell his kit for ${price} gold, or the party may hand him to the Guild for a bounty.`,
         choices: [
           {
-            label: `Take ${offer.name} on (${wage} gold)`,
-            why: () => scene.cannotHire(wage),
+            label: `Buy his kit (${price} gold)`,
+            why: goldWhy(scene, price),
             pick: () => {
-              scene.hire(offer, wage);
-              return `${offer.name} falls in behind the bearer, eyes down.`;
+              scene.pack.gold -= price;
+              scene.give([rollItem(scene.rng, scene.level + 1, Rank.Elite, {}, scene.sim)]);
+              return 'He hands it over without looking up. It lies by the fire.';
             },
           },
-          goOn(`${offer.name} watches the party go, then goes the other way.`),
+          {
+            label: 'Hand him to the Guild',
+            pick: () => {
+              scene.pack.gold += bounty;
+              return `He is taken away in silence. The Guild pays ${bounty} gold.`;
+            },
+          },
+          goOn('He watches the party go, then goes the other way.'),
         ],
       };
     },

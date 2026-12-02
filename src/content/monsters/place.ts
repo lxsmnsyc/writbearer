@@ -3,17 +3,16 @@ import type Unit from '../../sim/unit';
 import { MONSTER_DEFS } from './defs';
 import { isPairKind } from './defs/kinds';
 import type { Size } from './defs/types';
-import { STAT_BANDS, type StatBand } from './stats';
+import { type Band, STAT_BANDS, type StatBand } from './stats';
 import { type BuiltKind, isBuilt, templateOf } from './table';
 
 /** The phase, from 0, a monster's stats are written for, and its size. */
 export interface Place {
-  phase: number;
+  phase: 0 | 1 | 2;
   size: Size;
 }
 
-// The bosses and the Creditor: their phase is their pool's (BossDef.phase),
-// and endless scales them by their own rule (bosses/shared.ts)
+// The bosses and the Creditor: their phase is their pool's (BossDef.phase)
 type BossKind = 'broodMother' | 'gatekeeper' | 'abbess' | 'hollowedSaint' | 'creditor';
 
 // Where each built monster's encounter stands in doc 18's pair tables. The
@@ -38,11 +37,11 @@ const BUILT_PLACES: ReadonlyMap<string, Place> = new Map(
     titheTaker: { phase: 0, size: 'small' },
     confessor: { phase: 2, size: 'large' },
     flagellant: { phase: 2, size: 'large' },
-    revenantKnight: { phase: 3, size: 'large' },
-    gildedEffigy: { phase: 3, size: 'large' },
+    revenantKnight: { phase: 2, size: 'large' },
+    gildedEffigy: { phase: 2, size: 'large' },
     drownedBell: { phase: 2, size: 'large' },
     whisperer: { phase: 2, size: 'large' },
-    skulker: { phase: 3, size: 'large' },
+    skulker: { phase: 2, size: 'large' },
   } satisfies Record<Exclude<BuiltKind, BossKind>, Place>),
 );
 
@@ -141,16 +140,6 @@ export function scaleWritten(unit: Unit, factors: StatFactors): void {
   unit.hp = unit.derived.maxHp;
 }
 
-/** The same factor on every written stat. */
-export const evenly = (scale: number): StatFactors => ({
-  hp: scale,
-  atkMin: scale,
-  atkMax: scale,
-  armor: scale,
-  accuracy: scale,
-  evasion: scale,
-});
-
 // The middle of a band
 const mid = (band: readonly [number, number]): number => (band[0] + band[1]) / 2;
 
@@ -167,13 +156,17 @@ export function rescaleToPhase(unit: Unit, phase: number): void {
   }
   const from = bandAt(unit.phase, place.size);
   const to = bandAt(phase, place.size);
+  const written = writtenOf(unit);
+  // A ratio of the middles, held inside the new band
+  const factor = (value: number, was: Band, now: Band): number =>
+    value > 0 ? Math.min(Math.max((value * mid(now)) / mid(was), now[0]), now[1]) / value : 1;
   scaleWritten(unit, {
-    hp: mid(to.hp) / mid(from.hp),
-    atkMin: mid(to.attack) / mid(from.attack),
-    atkMax: mid(to.attack) / mid(from.attack),
-    armor: mid(to.armor) / mid(from.armor),
-    accuracy: mid(to.accuracy) / mid(from.accuracy),
-    evasion: mid(to.evasion) / mid(from.evasion),
+    hp: factor(written?.hp ?? 0, from.hp, to.hp),
+    atkMin: factor(written?.atkMin ?? 0, from.attack, to.attack),
+    atkMax: factor(written?.atkMax ?? 0, from.attack, to.attack),
+    armor: factor(written?.armor ?? 0, from.armor, to.armor),
+    accuracy: factor(written?.accuracy ?? 0, from.accuracy, to.accuracy),
+    evasion: factor(written?.evasion ?? 0, from.evasion, to.evasion),
   });
   unit.phase = phase;
 }

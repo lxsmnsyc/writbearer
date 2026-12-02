@@ -16,6 +16,7 @@ import {
   TAUNTED,
   WADING,
 } from '../../sim/statuses';
+import { TITHED } from '../../content/monsters/p1b/tithe-bailiff';
 import type Unit from '../../sim/unit';
 import { C } from '../palette';
 import { look } from '../rig';
@@ -39,6 +40,7 @@ export const STATUS_COLOR: Record<string, string> = {
   [SLOWED.id]: C.bone,
   [WADING.id]: C.frost,
   [SHIELD_WALL.id]: C.gold,
+  [TITHED.id]: C.gold,
 };
 
 /** Statuses that build up, by id, to read their thresholds. */
@@ -58,6 +60,12 @@ export function drawStatuses(s: Scene, u: Unit, x: number, z: number, time: numb
       // A red notch over the head: this one has turned on the Vanguard.
       ctx.fillRect(b.x - 1, top - 3, 2, 3);
       ctx.fillRect(b.x - 1, top + 1, 2, 1);
+    } else if (st.def.id === TITHED.id) {
+      // A small gold ledger over the head: the Bailiff has written this merc down.
+      ctx.fillRect(b.x - 3, top - 5, 6, 4);
+      ctx.fillStyle = C.ink;
+      ctx.fillRect(b.x - 2, top - 4, 4, 1);
+      ctx.fillRect(b.x - 2, top - 2, 4, 1);
     } else if (st.def.disables) {
       // Three motes circling the head.
       for (let i = 0; i < 3; i++) {

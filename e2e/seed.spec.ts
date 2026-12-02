@@ -1,5 +1,5 @@
 import { type Page, expect, test } from '@playwright/test';
-import { recruits, titlePanel } from './support/guild';
+import { recruits } from './support/guild';
 
 const offers = async (page: Page): Promise<string[]> => {
   await expect.poll(async () => (await recruits(page)).length).toBe(5);
@@ -22,11 +22,18 @@ test('a seed typed in gives the same run as its link, and the link can be copied
   await expect(seed).toContainText('Seed WRIT');
   await expect.poll(async () => offers(page)).toEqual(shared);
 
-  await titlePanel(page).getByRole('radio', { name: 'Endless' }).click();
   await seed.getByRole('button', { name: 'Copy link' }).click();
   await expect(seed.getByRole('status')).toBeVisible();
   const link = await page.evaluate(async () => navigator.clipboard.readText());
-  expect(new URL(link).search).toBe('?seed=WRIT&endless');
+  expect(new URL(link).search).toBe('?seed=WRIT');
+
+  // The old endless link starts the story run on its seed
+  await page.goto('/?seed=WRIT&endless');
+  await expect(seed).toContainText('Seed WRIT');
+  await seed.getByRole('button', { name: 'Copy link' }).click();
+  expect(new URL(await page.evaluate(async () => navigator.clipboard.readText())).search).toBe(
+    '?seed=WRIT',
+  );
 
   await seed.getByRole('button', { name: 'New seed' }).click();
   await expect(seed).not.toContainText('Seed WRIT');

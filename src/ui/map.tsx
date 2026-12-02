@@ -256,9 +256,9 @@ export default function LayerMapPanel(props: Props): JSX.Element {
         its marked monsters are slain, a Horde once its waves are beaten, a Labyrinth once the way
         through is found. The small gold mark is what a fight’s chest pays; a dashed edge means
         mutators, which make it harder and add an item. Hover a room for its name. At a Camp the
-        party rests back to full. A Town has a smith, a bench, a temple and a market. The roads not
-        taken collapse behind the bearer. <span class="kbd">M</span> or <span class="kbd">Esc</span>{' '}
-        to close.
+        party rests back to full. A Town has a smith, a bench and a market. The roads not taken
+        collapse behind the bearer. <span class="kbd">M</span> or <span class="kbd">Esc</span> to
+        close.
       </p>
     </Panel>
   );

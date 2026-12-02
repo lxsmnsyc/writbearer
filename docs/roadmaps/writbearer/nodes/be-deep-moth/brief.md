@@ -55,7 +55,7 @@ depends_on:
 
 ## Goal
 
-The Crown-Moth, a Blight flyer of the Sunken Crown. It comes in swarms, melee mercs reach it only when it lands to bite, and while a swarm of them lives near the bearer, the bearer's lantern goes out. Fixed light sources still hold. It has a figure, a card, a bestiary entry, a compendium slot and packs in layer 3.
+The Crown-Moth, a Blight flyer of the Sunken Crown. It comes in swarms, melee mercs reach it only when it lands to bite, and while a swarm of them lives near the bearer, the bearer's lantern goes out. Fixed light sources still hold. It has a figure, a card, a bestiary entry, a compendium slot. It fills the Dark Gardens encounter of phase 3, which opens in column 3.
 
 ## Context
 
@@ -97,5 +97,5 @@ S: one monster on two finished mechanics and one light hook; the per-monster ent
 ## Orchestrator changes (2026-11-30)
 
 - Drop the "packs in layer 3" step. The Dark Gardens encounter fields the Crown-Moth (encounter-roll, pair-packs).
-- Register it through the monster-def contract in group `moth`, with stats from doc 18's phase 4 small band.
+- Register it through the monster-def contract in group `moth`, with stats from doc 18's phase 3 small band (the old phase 4 is gone; its encounters joined phase 3).
 - Do not edit `packs.ts`, `table.ts`, `cards.ts`, `bestiary.ts`, `compendium.ts`, `icons.ts` or `rig.ts` directly; the monster-def contract covers them.

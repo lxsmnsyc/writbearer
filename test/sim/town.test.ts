@@ -12,7 +12,6 @@ import {
   buy,
   cannotRefine,
   craft,
-  raise,
   refine,
   salvageItem,
   sell,
@@ -22,7 +21,7 @@ import { plainItem, rollItem } from '../../src/gen/loot';
 import { generateStage } from '../../src/gen/stage';
 import { EquipSlot, ItemType, Quality } from '../../src/sim/item';
 import Sim from '../../src/sim/sim';
-import { DamageKind, Rank } from '../../src/sim/types';
+import { Rank } from '../../src/sim/types';
 
 const sword = (): ReturnType<typeof plainItem> => plainItem(BASE_BY_ID.get('armingSword')!);
 const rich = (): Pack => {
@@ -159,21 +158,7 @@ describe('the Synthesis bench', () => {
   });
 });
 
-describe('the Temple and the Market', () => {
-  it('the Temple raises the dead for gold, but not the torn', () => {
-    const sim = new Sim(1);
-    const dead = spawnMerc(sim, 'ranger', 5, 0, 0);
-    const torn = spawnMerc(sim, 'ranger', 5, 1, 0);
-    const mite = spawnMonster(sim, 'mite', 9, 9);
-    dead.hp = 1;
-    mite.hit(dead, { kind: DamageKind.True, fixed: 1 });
-    mite.hit(torn, { kind: DamageKind.True, fixed: 99999 });
-    const pack = rich();
-    expect(raise(pack, torn)).toMatch(/torn apart/);
-    expect(raise(pack, dead)).toBeNull();
-    expect(dead.alive).toBe(true);
-  });
-
+describe('the Market', () => {
   it('the Market sells potions and buys gear', () => {
     const pack = new Pack();
     pack.gold = 25;
@@ -199,17 +184,10 @@ describe('Towns', () => {
     }
   });
 
-  it('are safe, with a well, and a merc to hire only in endless mode', () => {
+  it('are safe, with a well and no tavern', () => {
     const town = generateStage(new RNG(4), 3, { kind: 'town', ahead: ['combat', 'elite'] });
     expect(town.packs).toHaveLength(0);
     expect(town.town).toBeDefined();
-    expect(town.recruit).toBeUndefined();
     expect(town.exits).toHaveLength(2);
-    const endless = generateStage(new RNG(4), 3, {
-      kind: 'town',
-      ahead: ['combat'],
-      endless: true,
-    });
-    expect(endless.recruit).toBeDefined();
   });
 });

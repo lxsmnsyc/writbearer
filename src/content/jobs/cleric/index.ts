@@ -9,7 +9,7 @@ import CLERIC_UPGRADES from './upgrades';
 import { AEGIS, HEAL, SACRED_GROUND, SMITE, WARD, aegisText } from '../../cleric';
 
 // A priest of the old faith, before the Church went under. It mends the
-// party and raises its dead. Its holy fire burns the Undead and the mad.
+// party. Its holy fire burns the Undead and the mad.
 // Priests keep their vows.
 const CLERIC: JobDef = {
   kind: 'cleric',
@@ -25,7 +25,7 @@ const CLERIC: JobDef = {
   // Alone it cannot kill what attacks the bearer.
   fighter: false,
   hireable: true,
-  blurb: 'Healer. Mends the party, raises its dead, smites the Undead.',
+  blurb: 'Healer. Mends the party, smites the Undead.',
   spells: [WARD, HEAL, SACRED_GROUND, SMITE],
   innate: { name: 'Aegis', effect: AEGIS, describe: aegisText },
   upgrades: CLERIC_UPGRADES,

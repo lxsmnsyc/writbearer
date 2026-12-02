@@ -14,7 +14,6 @@ import {
   withFightsAhead,
 } from '../../gen/stage';
 import { CHALLENGES, type Objective } from '../../gen/graph';
-import { rollOffer } from '../../content/recruits';
 import { placeBeyond } from '../../gen/place';
 import Flow from '../../sim/flow';
 import { type Rect, inRect } from '../../sim/nav';
@@ -37,8 +36,8 @@ import {
   sidesAhead,
 } from './route';
 import { beginEvent } from './encounter';
-import { hiredLevel } from './recruits';
 import { restoreAll } from '../../sim/strip';
+import { markEntry } from '../../sim/progress';
 import { persist } from './saving';
 import { OFFER_STREAM, queueOffers } from '../offers';
 
@@ -61,6 +60,9 @@ export const names = (units: { name: string }[]): string => units.map((u) => u.n
 // Lays out the current stage around the party. An area joined ahead was
 // laid out and filled when it was joined.
 export function enter(g: GameState, joined = false): void {
+  for (const m of g.mercs()) {
+    markEntry(m);
+  }
   if (!joined) {
     g.boss = enterStage(g.sim, g.stage);
   }
@@ -91,16 +93,8 @@ export function enter(g: GameState, joined = false): void {
       : null;
   g.bonusMet = null;
   g.mutators.set(node?.mutators ?? []);
-  const camp = g.stage.recruit;
   const guild = g.stage.recruits ?? [];
   g.wanderers = guild.map((at, i) => ({ offer: g.starting[i], ...at, met: false }));
-  if (camp) {
-    g.wanderers.push({
-      offer: rollOffer(g.streams.area(1, Stream.Recruits, g.stageIndex), hiredLevel(g)),
-      ...camp,
-      met: false,
-    });
-  }
   for (const s of g.stage.stains) {
     g.effects.stain(s.x, s.z, s.r, '#560b0b');
   }

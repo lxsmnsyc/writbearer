@@ -161,6 +161,7 @@ export class Views {
       alert: u.alive && u.target?.alive === true,
       elite: u.rank !== Rank.Normal,
       named: u.named,
+      large: u.large,
       held: u.side === Side.Party ? held(u) : undefined,
     };
   }

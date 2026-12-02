@@ -32,7 +32,7 @@ depends_on:
 
 ## Goal
 
-The Medium job: themes Links, Rites, Haunting (doc 12), drawn as 4 spells, 1 innate passive and 12 elite upgrades as in `docs/design/16-builds.md`; Spectral damage, per-job buffs, laying dead mercs to rest, possessing monsters.
+The Medium job: themes Links, Rites, Haunting (doc 12), drawn as 4 spells, 1 innate passive and 12 elite upgrades as in `docs/design/16-builds.md`; Spectral damage, per-job buffs, laying corpses to rest, possessing monsters. Mercs are never raised and stand up by lives, so laying to rest targets monster corpses only (`no-raises`, `merc-lives`). Check the Medium's Rites against that when refining.
 
 ## Context
 

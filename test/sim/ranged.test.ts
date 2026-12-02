@@ -63,8 +63,8 @@ describe('ranged monsters', () => {
       }
       return all;
     };
-    expect(kinds(12).has('hollowArcher')).toBe(true);
-    expect(kinds(20).has('penitentSlinger')).toBe(true);
+    expect(kinds(8).has('hollowArcher')).toBe(true);
+    expect(kinds(13).has('penitentSlinger')).toBe(true);
   });
 });
 

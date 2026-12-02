@@ -23,7 +23,7 @@ const BLIGHT = {
   // A Blight crawler. It bites whoever is closest.
   // Phase 2, small: the Chasm Bridges.
   crawler: fixedStats(
-    { hp: 248, attack: [26, 30], armor: 10, accuracy: 19, evasion: 18 },
+    { hp: 248, attack: [26, 30], armor: 10, accuracy: 21, evasion: 18 },
     {
       name: 'Crawler',
       range: Range.Melee,

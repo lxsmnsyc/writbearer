@@ -149,7 +149,9 @@ describe('difficulty from standing', () => {
     const threat = (scale: number, objective: 'hunt' | 'horde'): number => {
       let sum = 0;
       for (let seed = 1; seed <= 8; seed++) {
-        const s = generateStage(new RNG(seed), 10, {
+        // Index 3 is column 4 of phase 1. Large packs are placed whatever the budget, so
+        // the threat scale moves only the swarms, and a low column shows no change.
+        const s = generateStage(new RNG(seed), 3, {
           kind: 'combat',
           ahead: ['combat'],
           objective,

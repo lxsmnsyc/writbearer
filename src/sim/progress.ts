@@ -1,8 +1,8 @@
 import { shiftDiscipline } from './morale';
 import type Unit from './unit';
 
-// First numbers for leveling. A run ends near level 25, as the skill-tree
-// design expects. Areas swarm, so a plain kill is worth little.
+// First numbers for leveling. A run starts at level 1 and ends near level 29.
+// Areas swarm, so a plain kill is worth little.
 
 /** Stat points gained per level, to raise by hand. */
 export const STAT_POINTS = 3;
@@ -45,15 +45,56 @@ export function killShare(unit: Unit, total: number): number {
   return total > 0 ? Math.min(1, xpWeight(unit) / total) : 0;
 }
 
-/** Gives a merc a share of its own next level. Returns the levels gained. */
+/** Levels a clearing area gives each living merc (doc 18, "Experience per area"). A first guess. */
+export const LEVELS_PER_AREA = 2;
+
+// The level each merc had when the current area first paid it a kill share
+const areaStart = new WeakMap<Unit, number>();
+
+/**
+ * Gives a merc a share of the area's levels: `share` x `LEVELS_PER_AREA` levels,
+ * applied level by level through `xpToNext`. Returns the levels gained.
+ */
 export function gainShare(merc: Unit, share: number): number {
-  return gainXp(merc, share * xpToNext(merc.level));
+  // Step 1: remember where the area found the merc
+  if (!areaStart.has(merc)) {
+    areaStart.set(merc, merc.level);
+  }
+  // Step 2: pay the share one bar at a time, so a level never costs more than its bar
+  let levels = share * LEVELS_PER_AREA;
+  let gained = 0;
+  while (levels > 1e-9) {
+    const bar = xpToNext(merc.level);
+    const left = (bar - merc.xp) / bar;
+    if (levels >= left) {
+      gained += gainXp(merc, bar - merc.xp);
+      levels -= left;
+    } else {
+      gained += gainXp(merc, levels * bar);
+      break;
+    }
+  }
+  return gained;
 }
 
-/** Fills a merc to its next level. Returns the levels gained: 1, or 0 if it was there. */
+/** Drops a merc's record of the last area, when a new area starts. */
+export function forgetArea(merc: Unit): void {
+  areaStart.delete(merc);
+}
+
+/**
+ * Fills a merc to `LEVELS_PER_AREA` levels above where the area found it, with an
+ * empty bar. Returns the levels gained, less if kill shares already gave some.
+ */
 export function topUp(merc: Unit): number {
-  merc.xp = Math.max(merc.xp, xpToNext(merc.level));
-  return gainXp(merc, 0);
+  const target = (areaStart.get(merc) ?? merc.level) + LEVELS_PER_AREA;
+  areaStart.delete(merc);
+  let gained = 0;
+  while (merc.level < target) {
+    gained += gainXp(merc, xpToNext(merc.level) - merc.xp);
+  }
+  merc.xp = 0;
+  return gained;
 }
 
 /**
@@ -82,4 +123,17 @@ export function gainXp(unit: Unit, xp: number): number {
     unit.recalc();
   }
   return gained;
+}
+
+// The level each merc had on entering the current area
+const enteredAt = new WeakMap<Unit, number>();
+
+/** Records a merc's level as the party enters an area. */
+export function markEntry(merc: Unit): void {
+  enteredAt.set(merc, merc.level);
+}
+
+/** A merc's level on entering the current area, or its level now if none was recorded. */
+export function levelAtEntry(merc: Unit): number {
+  return enteredAt.get(merc) ?? merc.level;
 }

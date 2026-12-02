@@ -1,6 +1,6 @@
 ---
 name: monster-def
-version: 3
+version: 4
 status: frozen
 audience: internal
 approved:
@@ -37,7 +37,7 @@ export type Size = 'large' | 'small';
 export interface MonsterDef {
   kind: PairKind; // from PAIR_KINDS
   name: string;
-  phase: 0 | 1 | 2 | 3; // the phase whose band its stats sit in
+  phase: 0 | 1 | 2; // the phase whose band its stats sit in
   size: Size;
   faction: 'blight' | 'drowned' | 'church' | 'guard' | 'hollowed';
   template: Template; // built with fixedStats
@@ -124,14 +124,14 @@ export function fixedStats(
 ): Template;
 export type Band = readonly [number, number];
 export interface StatBand { hp: Band; attack: Band; armor: Band; accuracy: Band; evasion: Band }
-export const STAT_BANDS: readonly { small: StatBand; large: StatBand }[]; // by phase 0 to 3
+export const STAT_BANDS: readonly { small: StatBand; large: StatBand }[]; // by phase 0 to 2
 
 // src/content/monsters/defs/types.ts
 export type Size = 'large' | 'small';
 export interface MonsterDef {
   kind: PairKind;
   name: string;
-  phase: 0 | 1 | 2 | 3;
+  phase: 0 | 1 | 2;
   size: Size;
   faction: 'blight' | 'drowned' | 'church' | 'guard' | 'hollowed';
   template: Template; // built with fixedStats
@@ -211,6 +211,7 @@ Contract tests: `test/content/monster-defs.test.ts` (every def spawns, has a car
 - v1: initial.
 - v2 (2026-11-30, monster-registry): `isBuilt` lives in `table.ts`; group files are arrays and look tuples; `MonsterLook.paper` is `keyof Palette`; `draw` takes `RigParts`; `monsterCard` added; looks import only types from the rig.
 - v3 (2026-11-30, monster-stats): monsters have no level. See "Version 3 changes" below.
+- v4 (2026-12-01, phases-core-3): 3 phases. `MonsterDef.phase` and `Place.phase` are `0 | 1 | 2`; `STAT_BANDS` has 3 rows (doc 18 "Stat bands"); `resistLevel` gives 13, 26 and 40; the `endless` step is gone (`no-endless`); a monster of the old phase 4 encounters has `phase: 2`; `rescaleToPhase` holds each stat inside the new band. `MonsterOptions.atAreaPhase` stays, since Events and alarms use it.
 
 ## Version 3 changes
 
@@ -222,13 +223,12 @@ For the orchestrator to fold into the contracts. Nothing was edited there.
 
 - `spawnMonster(sim, kind, x, z, options?: MonsterOptions)`: no level. `MonsterOptions = { elite?, rank?, name?, modifiers?, atAreaPhase? }`. `modifiers` apply to every spawn. Every monster spawns at level 0.
 - `fixedStats`: every stat is exact at spawn (level 0). The "accuracy and evasion still add the unit's level" note is gone.
-- New in `src/content/monsters/place.ts` (re-exported by `roster.ts`): `Place { phase; size }`, `placeOf(kind)`, `bandOf(kind, size?)`, `scaleWritten(unit, factors)`, `evenly(scale)`, `StatFactors`, `rescaleToPhase(unit, phase)`. A def's `phase` and `size` feed `placeOf`.
+- New in `src/content/monsters/place.ts` (re-exported by `roster.ts`): `Place { phase; size }`, `placeOf(kind)`, `bandOf(kind, size?)`, `scaleWritten(unit, factors)`, `StatFactors`, `rescaleToPhase(unit, phase)`. A def's `phase` and `size` feed `placeOf`.
 - `Unit.phase: number | null`: the phase a monster's written stats are for; null for mercs, the bearer, wards and bosses.
-- `resistLevel(u)` (`src/sim/resist.ts`, default export): buildup thresholds read it in place of `u.level`; 13, 22, 30, 39 by phase for a monster.
+- `resistLevel(u)` (`src/sim/resist.ts`, default export): buildup thresholds read it in place of `u.level`; 13, 26, 40 by phase for a monster (v4).
 - `spawnMiniBoss(sim, def, x, z)`, `spawnDisguisedAssassin(sim, x, z)`, `spawnBroodMother(sim, x, z)`; `RaiseOptions.make(sim, x, z)`, no `level` option.
 
 ### area-spawn
 
 - `level.ts: monsterLevel` is deleted, with its re-exports in `packs.ts` and `src/gen/stage.ts`.
-- The `endless` step multiplies by the monster's own phase: `endlessScaleFor(areaPhase, unit.phase)`, exported with `applyEndless(unit, stage)` from `spawn-steps/endless.ts`.
 - `ObjectiveRun.update(sim, dt, pace)`, `Alarms.update(sim, dt, pack, pace)`, `new MutatorRun(sim)`: no level.

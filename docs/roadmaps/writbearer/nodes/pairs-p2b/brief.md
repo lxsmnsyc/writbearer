@@ -37,6 +37,9 @@ depends_on:
   - on: encounter-roll
     kind: contract
     via: encounter
+  - on: phases-core-3
+    kind: hard
+    why: rewrites STAT_BANDS to the 3-phase bands of doc 18, which the frozen monster-def contract (v1 to v3) does not hold
 ---
 
 # Phase 2 pairs: Ember Kilns, Signal Towers, Plague Pits
@@ -80,5 +83,5 @@ Each monster is one def and one look in this node's group files. It has stats in
 ## Notes for the worker
 
 - Figures follow the minimalist rule: the base figure plus one large added shape, readable at 384x216.
-- Numbers are first guesses. fit-story tunes them.
+- Numbers are first guesses. fit-story tunes them. Phase 2's band is the 3-phase band of doc 18 (`phases-core-3` rewrites `STAT_BANDS`). Do not ask the maintainer to approve a number.
 - Add a changeset (`minor`).

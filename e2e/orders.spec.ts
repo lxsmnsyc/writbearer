@@ -99,12 +99,24 @@ test('each skill can be set to Auto, Elites or Off, and the setting stays', asyn
   );
 });
 
-test('a shard raises a spell a rank, up to the cap of the merc level', async ({ page }) => {
+test('a level 1 merc cannot raise a spell: the cap of its level is rank 1', async ({ page }) => {
   await page.keyboard.press('1');
   const panel = page.getByRole('complementary', { name: 'Orders for Vanguard' });
   await panel.getByRole('tab', { name: /Skills/ }).click();
   const spells = panel.getByRole('region', { name: 'Spells' });
-  // A level 5 recruit: 4 shards, and its spells stop at rank 3.
+  // A level 1 recruit has no shard yet, and its spells stop at rank 1.
+  await spells.getByRole('button', { name: 'Raise Crush' }).click();
+  await expect(spells.getByRole('alert')).toContainText('Needs level 2');
+});
+
+test('a shard raises a spell a rank, up to the cap of the merc level', async ({ page }) => {
+  // `?level=5` starts the party at level 5: 4 shards, and spells stop at rank 3
+  await page.goto('/?party=vanguard,ranger&level=5');
+  await expect(page.locator('canvas')).toHaveAttribute('data-bearer', /\d/);
+  await page.keyboard.press('1');
+  const panel = page.getByRole('complementary', { name: 'Orders for Vanguard' });
+  await panel.getByRole('tab', { name: /Skills/ }).click();
+  const spells = panel.getByRole('region', { name: 'Spells' });
   await spells.getByRole('button', { name: 'Raise Crush' }).click();
   await spells.getByRole('button', { name: 'Raise Crush' }).click();
   await expect(spells.getByText('Rank 3/3')).toBeVisible();

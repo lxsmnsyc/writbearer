@@ -17,7 +17,7 @@ depends_on:
 
 ## Goal
 
-Unidentified Rare, Unique, Set and Cursed items, identify scrolls, the Appraiser, cursed items and their removal at the Temple.
+Unidentified Rare, Unique, Set and Cursed items, identify scrolls, the Appraiser, cursed items and their removal at the Temple. The Temple keeps this service when it stops raising mercs (`no-raises`). It is a Town Event service (`event-nodes`).
 
 ## Context
 

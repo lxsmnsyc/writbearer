@@ -21,8 +21,7 @@ export interface BossDef {
   // The phase whose pool it belongs to, from 0, and whose band its stats sit in
   phase: 0 | 1 | 2;
   template: Template;
-  // `scale` is the endless multiplier, 1 in a story run
-  spawn(sim: Sim, x: number, z: number, scale?: number): Unit;
+  spawn(sim: Sim, x: number, z: number): Unit;
   // A field variant: a bridge, islands
   arena?: (stage: Stage, rng: RNG) => void;
   card: ItemBase;

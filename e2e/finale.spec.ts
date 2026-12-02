@@ -28,6 +28,6 @@ test('at the tomb the seal breaks, the player loses control, and the run ends', 
   await expect(page.getByRole('complementary', { name: 'Orders for Vanguard' })).toBeVisible();
   await page.keyboard.press('Escape');
 
-  // Two level 5 mercs stand no chance: the Creditor rises.
+  // Two level 1 mercs stand no chance: the Creditor rises.
   await expect(canvas).toHaveAttribute('data-finale', 'risen', { timeout: 120000 });
 });

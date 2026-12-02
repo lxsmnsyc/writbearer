@@ -16,6 +16,7 @@ function fieldWithTraps(skip = 0): Stage {
       kind: 'combat',
       ahead: ['combat'],
       objective: 'hunt',
+      encounter: 'throneHalls',
     });
     if (s.hazards?.some((h) => h.kind === 'plate') && found++ >= skip) {
       return s;
@@ -64,6 +65,7 @@ describe('a trap field', () => {
         kind: 'combat',
         ahead: ['combat'],
         objective: 'vault',
+        encounter: 'throneHalls',
       });
       expect(s.hazards?.some((h) => h.kind === 'plate')).toBe(false);
     }

@@ -199,24 +199,14 @@ export default class Game {
     this.s.hooks.onChange?.();
   }
 
-  /** Whether this run is in endless mode. */
-  get isEndless(): boolean {
-    return this.s.endless;
-  }
-
   /** Starts the run about to begin on another seed, as typed or shared. */
   setSeed(seed: string): void {
     run.setSeed(this.s, seed);
   }
 
-  /** A link that starts this run's seed, in its mode, for another player. */
+  /** A link that starts this run's seed, for another player. */
   shareLink(): string {
     return run.shareLink(this.s);
-  }
-
-  /** Switches the run about to begin between story and endless, on its seed. */
-  setEndless(on: boolean): void {
-    run.setEndless(this.s, on);
   }
 
   /** What this area asks of the party, and how far along it is, for the HUD. */
@@ -305,11 +295,6 @@ export default class Game {
   /** The bench breaks a pack item down into materials. */
   salvage(uid: number): string | null {
     return smith.salvage(this.s, uid);
-  }
-
-  /** The Temple raises a dead merc. */
-  raise(merc: Unit): string | null {
-    return smith.raise(this.s, merc);
   }
 
   /** The Market sells a potion. */

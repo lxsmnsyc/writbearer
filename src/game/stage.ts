@@ -1,6 +1,7 @@
 import { type Stage, floorOf, holesOf, rectOf, solidsOf } from '../gen/stage';
 import { type Rect, inRect } from '../sim/nav';
 import { freeControlled } from '../sim/control';
+import { forgetArea } from '../sim/progress';
 import type Sim from '../sim/sim';
 import { Side } from '../sim/types';
 import type Unit from '../sim/unit';
@@ -15,6 +16,12 @@ export { assassinAmong } from './stage-spawn';
  * packs and its boss. Returns the boss, if the stage has one.
  */
 export function enterStage(sim: Sim, stage: Stage): Unit | null {
+  // A record from an area that was never cleared must not cut this area's levels
+  for (const u of sim.units) {
+    if (u.side === Side.Party) {
+      forgetArea(u);
+    }
+  }
   sim.area++;
   sim.obstacles.length = 0;
   sim.obstacles.push(...solidsOf(stage));
@@ -104,18 +111,19 @@ export function wakeBoss(sim: Sim, boss: Unit | null): boolean {
 }
 
 /** The level mercs start a run at. */
-export const START_LEVEL = 5;
+export const START_LEVEL = 1;
 
 /** The bearer at a stage's entrance, with any mercs it starts with. */
 export function spawnParty(
   sim: Sim,
   stage: Stage,
   mercs: readonly Exclude<MercKind, 'bearer'>[] = ['vanguard', 'ranger'],
+  level = START_LEVEL,
 ): Unit {
   const { x, z } = stage.entrance;
   const bearer = spawnBearer(sim, x, z);
   mercs.forEach((kind, i) => {
-    spawnMerc(sim, kind, START_LEVEL, x + 1 - i * 0.6, z - 1 + i);
+    spawnMerc(sim, kind, level, x + 1 - i * 0.6, z - 1 + i);
   });
   return bearer;
 }

@@ -3,7 +3,7 @@ import type Sim from '../sim';
 import { HealPriority } from '../types';
 
 export default function setupHealMechanics(sim: Sim): void {
-  // The dead cannot be healed. Resurrection is its own effect.
+  // The dead cannot be healed.
   sim.on(SimEvents.UnitHeal, HealPriority.Pre, (event) => {
     if (!event.target.alive) {
       event.disabled = true;

@@ -5,12 +5,10 @@ import type RNG from '../core/rng';
 import { potionStack, socketLimit } from '../gen/loot';
 import { type Item, ItemType, MAX_REFINE, refinable } from '../sim/item';
 import type Sim from '../sim/sim';
-import type Unit from '../sim/unit';
-import { isRested } from '../sim/corpse';
 import type { Pack } from './inventory';
 
-// A Town's services: the Blacksmith, the Synthesis bench, the Temple and
-// the Market. Each takes gold or materials from the pack, and rolls from
+// A Town's services: the Blacksmith, the Synthesis bench and the
+// Market. Each takes gold or materials from the pack, and rolls from
 // the `craft` stream.
 
 // Up to this refine level, refining always works, as rAthena's safe limit.
@@ -125,30 +123,6 @@ export function salvageItem(pack: Pack, uid: number): string | null {
   }
   pack.take(uid);
   gather(pack.materials, found);
-  return null;
-}
-
-/** Gold the Temple asks to raise a dead merc. */
-export const raiseCost = (merc: Unit): number => 80 + 20 * merc.level;
-const RAISED_HEALTH = 0.5;
-
-/** The Temple raises a dead merc. Returns why it could not, or null. */
-export function raise(pack: Pack, merc: Unit): string | null {
-  if (merc.alive) {
-    return `${merc.name} is alive.`;
-  }
-  if (merc.torn) {
-    return `${merc.name} was torn apart. Nothing is left to raise.`;
-  }
-  if (isRested(merc)) {
-    return `${merc.name} was laid to rest. Nothing is left to raise.`;
-  }
-  const cost = raiseCost(merc);
-  if (pack.gold < cost) {
-    return `The Temple asks ${cost} gold. You have ${pack.gold}.`;
-  }
-  pack.gold -= cost;
-  merc.revive(RAISED_HEALTH);
   return null;
 }
 

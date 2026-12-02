@@ -1,5 +1,6 @@
 // An open fight field: the generator's main build, step by step.
 import type RNG from '../../core/rng';
+import Flow from '../../sim/flow';
 import type { Spot } from '../../sim/nav';
 import { type Keep, layOut, planFor } from '../fields';
 import { dealBosses, leadLastWave } from './bosses';
@@ -7,14 +8,15 @@ import { collapseFor } from './collapse';
 import { beyond, placeExits } from './exits';
 import { layGround } from './ground';
 import { layTrapField } from './hazards';
+import { coverOf, decorOf, layPits, lookOf, scatter } from './looks';
 import { markHunt, placeHorns, refugeesAt } from './objectives';
-import { placePacks } from './packs';
+import { type Pack, placePacks } from './packs';
 import { adder, tallFor } from './props';
-import { ensureReachable, navFor } from './reach';
+import { ensureReachable, navFor, rectOf } from './reach';
 import { laySpots } from './spots';
 import type { AreaPlan, Stage } from './types';
 import { layVault } from './vault';
-import { buildMobs, buildWaves } from './waves';
+import { buildMobs, buildWaves, placeEliteLarge } from './waves';
 
 // An open field's side, in tiles: it is square
 const FIELD_SIZE: [number, number] = [46, 54];
@@ -23,22 +25,13 @@ const FIELD_SIZE: [number, number] = [46, 54];
 export const KEEP_ENTRANCE = 5;
 export const KEEP_EXIT = 3.5;
 const KEEP_PLACE = 3;
-// Wandering mercs wait by fires only in endless mode. In the story, the
-// party is hired at the Guild House before the first phase.
-const RECRUIT_CHANCE = 0.6;
 
 /**
  * An open fight field: the Church's site and the lair on opposite halves,
  * the places its objective needs, roads to each exit, ground, the
  * director's key points, then packs or waves.
  */
-export function generateField(
-  rng: RNG,
-  index: number,
-  plan: AreaPlan,
-  biome: number,
-  hires: boolean,
-): Stage {
+export function generateField(rng: RNG, index: number, plan: AreaPlan, biome: number): Stage {
   // A square field, entered near a corner of its west edge and left by the
   // far side, so the way crosses it.
   const size = rng.int(FIELD_SIZE[0], FIELD_SIZE[1]);
@@ -62,6 +55,9 @@ export function generateField(
     roads: [],
     down: false,
     scale: plan.scale,
+    // Packs read these while the area forms
+    encounter: plan.encounter,
+    effects: plan.effects,
   };
   const add = adder(stage, rng);
   placeExits(stage, add, plan.ahead, exitZ, plan.sides, width * 0.78);
@@ -69,13 +65,15 @@ export function generateField(
 
   // The ground plan: islands of trees, walled chambers or halls, or islands
   // over the chasm. See fields.ts.
-  stage.layout = planFor(rng, biome);
+  // An encounter sets the plan, density and cover; an area with none keeps its layer's.
+  const look = lookOf(plan.encounter);
+  stage.layout = look ? look.layout : planFor(rng, biome);
   const keep: Keep[] = [
     { ...entrance, r: KEEP_ENTRANCE },
     ...stage.exits.map((e) => ({ x: e.x, z: e.z, r: KEEP_EXIT })),
   ];
-  const ground = layOut(rng, stage.layout, size, keep);
-  const tall = tallFor(biome);
+  const ground = layOut(rng, stage.layout, size, keep, look?.density);
+  const tall = look ? coverOf(look, biome) : tallFor(biome);
   for (const t of ground.trees) {
     add(tall, t.x, t.z);
   }
@@ -103,6 +101,11 @@ export function generateField(
     }
     return nav.free((x0 + x1) / 2, depth / 2, size);
   };
+  // Burial pits are chasm cells, laid before the way is checked.
+  if (look?.props.includes('pit')) {
+    layPits(stage, rng, () => spot(6, width - 6, 3, 3));
+    nav = navFor(stage);
+  }
   // The Church's site and the lair stand on opposite halves of the field.
   const half = width / 2;
   const siteFirst = rng.chance(0.5);
@@ -144,17 +147,26 @@ export function generateField(
   keep.push({ ...cache, r: KEEP_PLACE });
   add('chest', cache.x, cache.z);
 
-  // A wandering merc by its fire, only while there is still anyone to hire.
-  if (index >= 1 && hires && rng.chance(RECRUIT_CHANCE)) {
-    const camp = spot(10, half, 2, 2);
-    keep.push({ ...camp, r: 5 });
-    add('campfire', camp.x, camp.z);
-    stage.recruit = { x: camp.x + 1, z: camp.z };
-  }
   // Pikes and gibbets along the way: the Church's offerings.
-  for (let i = 0; i < 6; i++) {
-    const s = spot(8, width - 6, 0.5, 0.5);
-    add(rng.chance(0.6) ? 'pike' : 'gibbet', s.x, s.z);
+  if (look) {
+    // Over a chasm, scenery keeps to the islands, never on a narrow bridge.
+    const chasm = stage.chasm ?? [];
+    const onIsland = (p: Spot): boolean =>
+      chasm.every((c) => Math.hypot(c.x - p.x, c.z - p.z) > 2.5);
+    scatter(add, decorOf(look, stage.layout), () => {
+      for (let tries = 0; tries < 20; tries++) {
+        const p = spot(8, width - 6, 0.5, 0.5);
+        if (onIsland(p)) {
+          return p;
+        }
+      }
+      return null;
+    });
+  } else {
+    for (let i = 0; i < 6; i++) {
+      const s = spot(8, width - 6, 0.5, 0.5);
+      add(rng.chance(0.6) ? 'pike' : 'gibbet', s.x, s.z);
+    }
   }
 
   ensureReachable(stage, [
@@ -172,7 +184,7 @@ export function generateField(
     const path = nav.path(entrance, e).filter((_, k, all) => k % 3 === 0 || k === all.length - 1);
     return [entrance, ...path, e, beyond(e)];
   });
-  layGround(stage, rng, nav, keep);
+  layGround(stage, rng, nav, keep, look);
   stage.spots = laySpots(stage, rng, nav, keep);
   const road = stage.roads[0];
   // A pack watches the narrowest point of the way, halfway along the road.
@@ -214,18 +226,23 @@ export function generateField(
     // The floor falls from the entrance's edge, and stops short of the exits.
     stage.collapse = collapseFor(width, plan.kind === 'elite');
   }
+  let eliteLarge: Pack | undefined;
   if (stage.waves) {
     if (plan.miniBoss) {
       leadLastWave(stage, plan.miniBoss);
     }
   } else if (plan.objective) {
     dealBosses(stage, rng, plan.miniBoss, plan.kind === 'elite');
+    // An Elite area holds no mini-boss: its farthest boss spot takes an elite large monster
+    if (plan.kind === 'elite' && plan.encounter && !plan.miniBoss) {
+      eliteLarge = placeEliteLarge(stage, rng);
+    }
   }
   placeHorns(stage, rng, plan);
   if (plan.objective === 'vault') {
-    // A mini-boss holds the key, or else the lair's leader. The spoils wait
-    // at the vault's door.
-    (stage.packs.find((p) => p.mini) ?? stage.packs[1]).key = 0;
+    // An Elite area's elite large monster or a mini-boss holds the key, or
+    // else the lair's leader. The spoils wait at the vault's door.
+    (eliteLarge ?? stage.packs.find((p) => p.mini !== undefined) ?? stage.packs[1]).key = 0;
     stage.reward = { ...stage.vault!.door };
   }
   // A trap field, but not in a Vault, which has its own ring of traps.
@@ -237,7 +254,21 @@ export function generateField(
       cache,
       ...(stage.reward ? [stage.reward] : []),
       ...(stage.rites ?? []),
+      // The director's spots too: pits must not cut one off from the entrance.
+      ...(stage.spots ?? []),
     ]);
   }
+  dropCutOffSpots(stage);
   return stage;
+}
+
+// Props and traps laid after the spots can seal a pocket. A spot the party
+// cannot walk to from the entrance is dropped.
+function dropCutOffSpots(stage: Stage): void {
+  if (!stage.spots) {
+    return;
+  }
+  const nav = navFor(stage);
+  const flow = new Flow(rectOf(stage), stage.entrance, (x, z) => nav.walkable(x, z));
+  stage.spots = stage.spots.filter((p) => Number.isFinite(flow.at(p)));
 }

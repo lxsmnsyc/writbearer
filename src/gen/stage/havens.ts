@@ -2,7 +2,9 @@
 import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
 import { layerIndexOf } from '../layers';
+import { coverOf, phaseLook } from './looks';
 import { type Ahead, type ExitSide, beyond, onRoads, placeExits } from './exits';
+import type { EncounterLook } from '../encounters/types';
 import { type Add, type PropKind, adder, tallFor } from './props';
 import type { AreaPlan, Stage } from './types';
 
@@ -42,8 +44,15 @@ export function smallField(
 }
 
 // Trees or pillars round a small field's edge, off the roads and its place.
-export function edgeTrees(stage: Stage, add: Add, rng: RNG, place: Spot): void {
-  const tall = tallFor(stage.biome);
+export function edgeTrees(
+  stage: Stage,
+  add: Add,
+  rng: RNG,
+  place: Spot,
+  look?: EncounterLook,
+): void {
+  // Camps, Events and Towns pass their phase's first encounter's look.
+  const tall = look ? coverOf(look, stage.biome) : tallFor(stage.biome);
   for (let i = 0; i < 16; i++) {
     const x = rng.range(1.5, stage.width - 1.5);
     const z = rng.chance(0.5) ? rng.range(1, 3.5) : rng.range(stage.depth - 3.5, stage.depth - 1);
@@ -106,14 +115,12 @@ export function generateGuild(rng: RNG, ahead: Ahead[], sides?: readonly ExitSid
 /**
  * A Town, in the layers where people still live: a small safe field round a
  * well, with a smithy, a Synthesis bench, a chapel and a market stall.
- * While anyone is left to hire, a merc waits at the tavern fire.
  */
 export function generateTown(
   rng: RNG,
   index: number,
   ahead: Ahead[],
   biome: number,
-  hires: boolean,
   sides?: readonly ExitSide[],
 ): Stage {
   const { stage, add } = smallField(rng, index, 'town', ahead, biome, sides);
@@ -125,35 +132,26 @@ export function generateTown(
   add('chapel', well.x + 3.6, well.z + 0.2);
   add('stall', well.x - 2, well.z + 3.2);
   add('torch', well.x + 0.4, well.z - 1.8);
-  if (hires) {
-    add('campfire', well.x + 2, well.z + 3.4);
-    stage.recruit = { x: well.x + 3, z: well.z + 3.8 };
-  }
-  edgeTrees(stage, add, rng, { x: well.x, z: well.z });
+  edgeTrees(stage, add, rng, { x: well.x, z: well.z }, phaseLook(biome));
   return stage;
 }
 
 /**
  * A Camp: a small safe field with a fire between the roads on. The party
- * rests there once, back to full health and mana. While anyone is left to
- * hire, a wandering merc always waits by it.
+ * rests there once, back to full health and mana.
  */
 export function generateCamp(
   rng: RNG,
   index: number,
   ahead: Ahead[],
   biome: number,
-  hires: boolean,
   sides?: readonly ExitSide[],
 ): Stage {
   const { stage, add } = smallField(rng, index, 'camp', ahead, biome, sides);
   const fire = { x: stage.width / 2, z: stage.depth / 2 };
   add('campfire', fire.x, fire.z);
   stage.rest = fire;
-  if (hires) {
-    stage.recruit = { x: fire.x + 1, z: fire.z + 0.6 };
-  }
-  edgeTrees(stage, add, rng, fire);
+  edgeTrees(stage, add, rng, fire, phaseLook(biome));
   return stage;
 }
 
@@ -177,6 +175,6 @@ export function generateEvent(
     const a = scene.length > 1 ? (-0.7 + (1.4 * i) / (scene.length - 1)) * Math.PI : 0;
     add(kind, at.x + Math.cos(a) * 2.2, at.z + Math.sin(a) * 2.2);
   });
-  edgeTrees(stage, add, rng, at);
+  edgeTrees(stage, add, rng, at, phaseLook(biome));
   return stage;
 }

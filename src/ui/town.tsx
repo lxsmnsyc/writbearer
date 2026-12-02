@@ -6,7 +6,6 @@ import {
   SAFE_REFINE,
   WARES,
   cannotCraft,
-  raiseCost,
   refineChance,
   refineCost,
   sellValue,
@@ -20,12 +19,11 @@ import { iconOr } from './icons';
 import { ItemSlot, qualityColor } from './items';
 import { Button, Icon, Notice, Panel, type TabSpec, Tabs, Tip } from './kit';
 
-type Tab = 'smith' | 'bench' | 'temple' | 'market';
+type Tab = 'smith' | 'bench' | 'market';
 
 const TABS: TabSpec<Tab>[] = [
   { value: 'smith', name: 'Smith', icon: 'smith' },
   { value: 'bench', name: 'Bench', icon: 'bench' },
-  { value: 'temple', name: 'Temple', icon: 'temple' },
   { value: 'market', name: 'Market', icon: 'market' },
 ];
 
@@ -58,8 +56,7 @@ function MaterialChip(props: { id: string; count: number; have?: number }): JSX.
 
 /**
  * A Town: the Blacksmith refines and adds sockets, the Synthesis bench
- * crafts and salvages, the Temple raises the dead, the Market buys and
- * sells. The game is paused while it is open.
+ * crafts and salvages, the Market buys and sells. The game is paused while it is open.
  */
 export default function Town(props: Props): JSX.Element {
   const [tab, setTab] = createSignal<Tab>('smith');
@@ -71,7 +68,6 @@ export default function Town(props: Props): JSX.Element {
   const blessings = (): number => (v() ? (props.game.pack.materials.get('blessing') ?? 0) : 0);
   const smithable = (): { item: Item; merc: Unit | null }[] => (v() ? props.game.smithable() : []);
   const pack = (): Item[] => (v() ? [...props.game.pack.items] : []);
-  const dead = (): Unit[] => (v() ? props.game.mercs().filter((m) => !m.alive) : []);
   const name = (item: Item): string => (v() ? itemName(item) : '');
 
   const say = (text: string | null): void => {
@@ -240,45 +236,6 @@ export default function Town(props: Props): JSX.Element {
             )}
           </For>
         </ul>
-      </Show>
-
-      <Show when={tab() === 'temple'}>
-        <p class="mb-3 text-xs leading-relaxed text-neutral-400">
-          The priests of the old faith raise the dead, for an offering. They cannot raise a body
-          that was torn apart.
-        </p>
-        <ul class="space-y-1.5" aria-label="The dead">
-          <For each={dead()}>
-            {(merc) => (
-              <li class="well flex items-center gap-3 px-3 py-2">
-                <span class="grid size-9 place-items-center rounded-lg bg-white/5 text-neutral-500 grayscale">
-                  <Icon name={iconOr(merc.kind, 'vanguard')} class="size-6" />
-                </span>
-                <span class="flex-1 text-sm text-neutral-100">
-                  {merc.name}
-                  <span class="block text-xs text-neutral-500">
-                    {merc.torn ? 'Torn apart' : `Level ${merc.level}`}
-                  </span>
-                </span>
-                <Show when={!merc.torn}>
-                  <Button
-                    size="sm"
-                    tone="primary"
-                    aria-label={`Raise ${merc.name}`}
-                    onClick={() => {
-                      say(props.game.raise(merc) ?? `${merc.name} rises.`);
-                    }}
-                  >
-                    Raise · {raiseCost(merc)}g
-                  </Button>
-                </Show>
-              </li>
-            )}
-          </For>
-        </ul>
-        <Show when={dead().length === 0}>
-          <p class="text-xs text-neutral-500">No merc lies dead.</p>
-        </Show>
       </Show>
 
       <Show when={tab() === 'market'}>

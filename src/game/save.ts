@@ -4,7 +4,7 @@ import { BASE_BY_ID } from '../content/items';
 import { isJobKind } from '../content/jobs';
 import { type MercKind, spawnMerc } from '../content/roster';
 import { UNIQUE_BY_ID } from '../content/uniques';
-import { AREAS_PER_LAYER, areaOf, layerOf } from '../gen/layers';
+import { areaOf, layerOf } from '../gen/layers';
 import { freshUid } from '../gen/loot';
 import type { Stage } from '../gen/stage';
 import { type Toggles, copyToggles } from '../sim/ai';
@@ -17,6 +17,7 @@ import type { BaseStats, Modifier } from '../sim/stats';
 import type Unit from '../sim/unit';
 import type { Pack, Vault } from './inventory';
 import type { UpgradeOffer } from './offers';
+import type { Rating } from './rating';
 import { Store, deleteRecord, readRecord, writeRecord } from './store';
 
 // The suspended run, from the tech-stack design: one slot in IndexedDB,
@@ -24,8 +25,8 @@ import { Store, deleteRecord, readRecord, writeRecord } from './store';
 // and the position of each random stream. Loading it resumes at the area's
 // entrance. It is deleted when the run ends.
 
-/** Bumped when the shape of a save changes. Older saves are not loaded. */
-export const SAVE_VERSION = 3;
+/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas). Older saves are not loaded. */
+export const SAVE_VERSION = 4;
 
 export interface ItemSave {
   base: string;
@@ -82,8 +83,6 @@ export interface MercSave {
 export interface RunSave {
   version: number;
   seed: string;
-  // Whether it is an endless run
-  endless: boolean;
   // The state of each random stream drawn from so far
   streams: Record<string, number>;
   stageIndex: number;
@@ -106,6 +105,8 @@ export interface RunSave {
   standing?: number;
   // The mini-bosses met so far, each only once a run
   miniBosses?: MiniBossId[];
+  // The run's difficulty rating. Absent in older saves: 1
+  rating?: Rating;
   // Upgrade offers open when the run was saved
   offers?: UpgradeOffer[];
 }
@@ -294,12 +295,17 @@ export function writeSave(save: RunSave): void {
   writeRecord(Store.Run, KEY, save);
 }
 
-// Whether what the store holds is a save this version of the game reads.
-const isSave = (value: unknown): value is RunSave =>
+/**
+ * Whether what the store holds is a save this version of the game reads. A
+ * save from the removed endless mode is not: its areas lie past the story's
+ * three phases. A save before the three phases is also not read (version 4).
+ */
+export const isSave = (value: unknown): value is RunSave =>
   typeof value === 'object' &&
   value !== null &&
   'version' in value &&
-  value.version === SAVE_VERSION;
+  value.version === SAVE_VERSION &&
+  !('endless' in value && value.endless === true);
 
 /** The suspended run, if there is one of this version. */
 export async function readSave(): Promise<RunSave | null> {
@@ -314,8 +320,7 @@ export function deleteSave(): void {
 
 /** Where a saved run stands, for the player to recognise it. */
 export function describeSave(save: RunSave): string {
-  const phase = Math.floor(save.stageIndex / AREAS_PER_LAYER) + 1;
-  const layer = save.endless ? `Endless, phase ${phase}` : layerOf(save.stageIndex).name;
+  const layer = layerOf(save.stageIndex).name;
   if (save.stage.kind === 'waystation') {
     return `${layer}, the Waystation`;
   }

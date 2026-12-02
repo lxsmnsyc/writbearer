@@ -10,8 +10,8 @@ import {
 import { RunStreams, Stream } from '../../src/core/seed';
 import Sim from '../../src/sim/sim';
 
-const roll = (seed: string, depth: number, endless = false): string =>
-  rollBoss(new RunStreams(seed).area(1, Stream.Map, BOSS_ROLL + depth), depth, endless);
+const roll = (seed: string, depth: number): string =>
+  rollBoss(new RunStreams(seed).area(1, Stream.Map, BOSS_ROLL + depth), depth);
 
 describe('boss pools', () => {
   it('fixes four bosses for each of three phases, twelve in all', () => {
@@ -40,7 +40,7 @@ describe('boss pools', () => {
     const streams = new RunStreams('seed-b');
     streams.get(1, Stream.Map).int(0, 9);
     const before = streams.save();
-    rollBoss(streams.area(1, Stream.Map, BOSS_ROLL), 0, false);
+    rollBoss(streams.area(1, Stream.Map, BOSS_ROLL), 0);
     expect(streams.save()).toEqual(before);
   });
 
@@ -70,17 +70,6 @@ describe('boss pools', () => {
       seen.add(resolveBoss(rng.pick(POOLS[1]), built));
     }
     expect(seen.size).toBe(4);
-  });
-
-  it('endless rolls over all twelve, resolved to built bosses', () => {
-    const seen = new Set<string>();
-    const all = new Set(POOLS.flat());
-    for (let i = 0; i < 400; i++) {
-      const rng = new RunStreams(`e-${i}`).area(1, Stream.Map, BOSS_ROLL + 5);
-      seen.add(rollBoss(rng, 5, true, all));
-      expect(BOSSES.has(roll(`e-${i}`, 5, true))).toBe(true);
-    }
-    expect(seen.size).toBe(12);
   });
 
   it('spawns the layer boss with no id, and a named one by id', () => {

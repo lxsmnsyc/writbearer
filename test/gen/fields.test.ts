@@ -49,11 +49,10 @@ describe('an open field', () => {
       'cavern',
       'halls',
     ]);
-    expect([...plans(3)]).toEqual(['halls']);
   });
 
   it('can be crossed to every exit and place, whatever its plan', () => {
-    for (const layer of [0, 1, 2, 3]) {
+    for (const layer of [0, 1, 2]) {
       for (const seed of SEEDS) {
         const s = field(seed, layer);
         const nav = navFor(s);
@@ -68,7 +67,7 @@ describe('an open field', () => {
   });
 
   it('has a second way across where the first is blocked, but over the chasm', () => {
-    for (const layer of [0, 1, 2, 3]) {
+    for (const layer of [0, 1, 2]) {
       for (const seed of SEEDS) {
         const s = field(seed, layer);
         if (s.layout === 'bridges') {
@@ -102,7 +101,6 @@ describe('the ground of an open field', () => {
       [0, { water: true, embers: false }],
       [1, { water: false, embers: true }],
       [2, { water: true, embers: false }],
-      [3, { water: true, embers: true }],
     ] as const) {
       const fields = SEEDS.map((seed) => field(seed, layer));
       const has = (kind: string): boolean =>
@@ -114,7 +112,7 @@ describe('the ground of an open field', () => {
   });
 
   it('keeps embers off the roads, and the entrance and exits clear', () => {
-    for (const layer of [0, 1, 2, 3]) {
+    for (const layer of [0, 1, 2]) {
       for (const seed of SEEDS) {
         const stage = field(seed, layer);
         for (const p of stage.patches ?? []) {
@@ -131,7 +129,7 @@ describe('the ground of an open field', () => {
   });
 
   it('grows its blossoms where the party can walk to them', () => {
-    for (const layer of [0, 1, 2, 3]) {
+    for (const layer of [0, 1, 2]) {
       for (const seed of SEEDS) {
         const stage = field(seed, layer);
         const nav = navFor(stage);

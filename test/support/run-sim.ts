@@ -5,7 +5,7 @@
 //
 // It heals as the game does: Camps, the Respite road reward, blossoms on the
 // ground, healing potions from drops, chests and the starter pack (handed to
-// the mercs' belts), and a Town's Temple and Market. The mercs go ahead of
+// the mercs' belts), and a Town's Market. The mercs go ahead of
 // the bearer, which keeps behind them.
 //
 // What it leaves out, as the brief allows: Events, equipment from loot,
@@ -34,7 +34,7 @@ import { reveal } from '../../src/content/creditor';
 import { BASE_BY_ID, STARTER_PACK } from '../../src/content/items';
 import Footing from '../../src/game/footing';
 import { Pack, packToBelt } from '../../src/game/inventory';
-import { buy, raiseCost, raise as raiseMerc } from '../../src/game/town';
+import { buy } from '../../src/game/town';
 import { ItemType } from '../../src/sim/item';
 import { potionStack, rollDrops, rollGold, rollPotion } from '../../src/gen/loot';
 import { type JobKind, isJobKind } from '../../src/content/jobs';
@@ -51,6 +51,7 @@ import {
   generateLayerMap,
 } from '../../src/gen/graph';
 import { AREAS_PER_LAYER, LAYERS, TOMB_PHASE, itemLevel, typicalLevel } from '../../src/gen/layers';
+import { MAP_ROLLS } from '../../src/gen/map-rolls';
 import {
   type AreaPlan,
   type Stage,
@@ -70,7 +71,7 @@ import {
 import { DEFAULT_TOGGLES, Stance, setToggles } from '../../src/sim/ai/orders';
 import { SimEvents } from '../../src/sim/events';
 import { gainShare, topUp } from '../../src/sim/progress';
-import { closeArea, takeKillShare } from '../../src/game/spawn-steps/xp';
+import { areaDrained, closeArea, takeKillShare } from '../../src/game/spawn-steps/xp';
 import { fellTurned } from '../../src/sim/control';
 import Sim, { TICK } from '../../src/sim/sim';
 import { restoreAll } from '../../src/sim/strip';
@@ -120,15 +121,14 @@ export interface Levers {
   rest?: boolean;
 }
 
-// The columns of the story's last phase: the map has no boss and ends on a
-// Camp, two columns short of a full phase (TOMB_SHORT, src/gen/graph.ts:419), and its areas
-// stand one index higher, after the Waystation (src/game/game/route.ts)
-const TOMB_COLUMNS = AREAS_PER_LAYER - 2;
+// The columns of the story's last phase: the map has no boss and ends on the way
+// down to the tomb, one column short of a full phase (TOMB_SHORT, src/gen/graph.ts).
+const TOMB_COLUMNS = AREAS_PER_LAYER - 1;
 // Towns stand in the first phases only (TOWN_LAYERS, src/game/game/route.ts:21)
 const TOWN_PHASES = 2;
 
 /**
- * The tomb's stage index: 31 after the 4 phases of the story, as the game has
+ * The tomb's stage index: 14 after the 3 phases of the story, as the game has
  * it. With fewer phases, the index after the last arena.
  */
 export const tombIndexOf = (phases: number): number =>
@@ -142,8 +142,7 @@ export function areasOf(phase: number, areasPerPhase: number): number {
 }
 
 /** The stage index of an area of a phase, by its map column. */
-export const indexOf = (phase: number, column: number): number =>
-  phase * AREAS_PER_LAYER + column + (phase === TOMB_PHASE ? 1 : 0);
+export const indexOf = (phase: number, column: number): number => phase * AREAS_PER_LAYER + column;
 
 /**
  * The share of its usual threat an area holds when the budget grows by
@@ -606,15 +605,8 @@ export function stockBelts(sim: Sim, bearer: Unit, pack: Pack, mercs: readonly U
   pack.tidy();
 }
 
-// A Town: the Temple raises the dead the gold allows, the highest level
-// first, and the Market sells healing draughts for what is left.
-export function visitTown(pack: Pack, mercs: readonly Unit[]): void {
-  const dead = mercs.filter((m) => !m.alive).sort((a, b) => b.level - a.level);
-  for (const m of dead) {
-    if (pack.gold >= raiseCost(m)) {
-      raiseMerc(pack, m);
-    }
-  }
+// A Town: the Market sells healing draughts for the gold the party has.
+export function visitTown(pack: Pack): void {
   while (buy(pack, 'healingDraught') === null) {
     // Buys until the gold or the pack runs out
   }
@@ -888,19 +880,17 @@ export function simulateRun(options: RunOptions): RunResult {
     });
 
   for (let phase = 0; phase < phases && end === 'won'; phase++) {
-    // The story's last phase has no boss: its map ends on a Camp, and the
+    // The story's last phase has no boss: its map ends on the way down, and the
     // tomb lies below it
     const inTomb = phase === TOMB_PHASE;
-    const map = generateLayerMap(
-      streams.area(1, Stream.Map, phase),
-      phase === 0 ? 1 : 2,
-      phase < TOWN_PHASES,
-      phase,
-      inTomb,
-    );
+    const mapRng = streams.area(1, Stream.Map, phase);
+    const map = generateLayerMap(mapRng, phase === 0 ? 1 : 2, phase < TOWN_PHASES, phase, inTomb);
+    for (const roll of MAP_ROLLS) {
+      roll(mapRng, map, { phase, rating: 1 });
+    }
     const bossId = inTomb
       ? 'creditor'
-      : rollBoss(streams.area(1, Stream.Map, BOSS_ROLL + phase), phase, false);
+      : rollBoss(streams.area(1, Stream.Map, BOSS_ROLL + phase), phase);
     const areas = areasOf(phase, areasPerPhase);
     const path = walkPath(map, areas, streams.area(1, Stream.Map, PATH_STREAM + phase));
     // With `final` before the last phase, the last phase ends at the
@@ -939,7 +929,7 @@ export function simulateRun(options: RunOptions): RunResult {
         continue;
       }
       if (node.kind === 'town') {
-        visitTown(pack, mercs);
+        visitTown(pack);
         options.notes?.('town');
         stockBelts(sim, bearer, pack, mercs);
         continue;
@@ -989,6 +979,8 @@ export function simulateRun(options: RunOptions): RunResult {
         biome: phase,
         mutators: node.mutators,
         boss: isBoss ? bossId : undefined,
+        encounter: node.encounter,
+        effects: node.effects,
       };
       const area = index + 100 * node.row;
       plan.miniBoss = pickMiniBoss(streams, plan, phase, area, met);
@@ -1042,6 +1034,8 @@ export function simulateRun(options: RunOptions): RunResult {
       }
       result.fightTime += t;
       current = null;
+      // A failed Escort still levels the party when every monster the area rolled died
+      const drained = areaDrained(stage);
       // Given up or cleared, the area pays no more kills
       closeArea(stage);
       sim.spared = false;
@@ -1077,9 +1071,9 @@ export function simulateRun(options: RunOptions): RunResult {
         objective: node.objective ?? 'hunt',
         cleared: done ? 'played' : 'cap',
       });
-      // A cleared area gives each living merc a level; a capped one or a failed
-      // Escort is not cleared, as in the game (src/game/game/fight.ts).
-      levelUp(done && objective?.failed !== true ? living() : []);
+      // A cleared area gives each living merc a level; a capped one does not. A
+      // failed Escort gives one only when the kills filled the area (fight.ts).
+      levelUp(done && (objective?.failed !== true || drained) ? living() : []);
       if (done && objective?.failed !== true) {
         // The road reward's Respite mends the party, and the chest holds
         // potions and gold
@@ -1107,7 +1101,7 @@ export function simulateRun(options: RunOptions): RunResult {
         pickUpgrades(m, clearTier(node.kind, node.objective ?? 'hunt'), upgradeRng, mode);
       }
     }
-    // The story's last phase ends on its Camp: the stair to the tomb
+    // The story's last phase ends at the stair to the tomb
     if (inTomb && end === 'won') {
       result.reachedBoss = true;
       const lv = living();

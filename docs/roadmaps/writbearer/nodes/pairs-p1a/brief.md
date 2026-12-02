@@ -1,7 +1,7 @@
 ---
 id: pairs-p1a
 title: "Phase 1 pairs: Burned Village, Blighted Wood, Drowned Fen, the Rim"
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 265800
 owns:
   - src/content/monsters/defs/p1a.ts
   - src/content/monsters/p1a/**

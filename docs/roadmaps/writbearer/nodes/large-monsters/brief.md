@@ -1,7 +1,7 @@
 ---
 id: large-monsters
 title: Large monster rules, waves from the pair, mini-bosses by encounter
-status: todo
+status: done
 priority: must
 type: feature
 story:
@@ -19,7 +19,7 @@ exclusive: []
 fulfilled_by:
 gate: false
 added: 2026-11-30
-spent:
+spent: 440000
 owns:
   - src/game/captains.ts
   - src/gen/stage/waves.ts

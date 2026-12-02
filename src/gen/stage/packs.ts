@@ -5,12 +5,21 @@ import { type MonsterKind, templateOf } from '../../content/roster';
 import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
 import { Range } from '../../sim/types';
-import { AREAS_PER_LAYER } from '../layers';
+import { AREAS_PER_LAYER, columnOf } from '../layers';
 import { rollAffixes } from './affix-roll';
-import { ELITE_FROM, ELITE_THREAT, areaBudget } from './budget';
-import { factionPool, lairPack, packOf, siteKeepers } from './factions';
+import { ELITE_THREAT, areaBudget, leadsElite } from './budget';
+import {
+  factionPool,
+  isCrowded,
+  lairPack,
+  largeFaction,
+  packOf,
+  pairFor,
+  siteKeepers,
+  swarmFaction,
+} from './factions';
 import { navFor } from './reach';
-import { THREAT } from './threat';
+import { threatOf } from './threat';
 import type { Stage } from './types';
 
 /** A pack to spawn: its monsters, where it stands, and which one is an elite. */
@@ -30,6 +39,8 @@ export interface Pack {
   affixes?: Affix[];
   // A mini-boss and its escort, standing in place of its kinds
   mini?: MiniBossId;
+  // Index into `kinds` of the pack's large monster, in an area with an encounter
+  large?: number;
 }
 
 // The moved modules stay reachable from here, so importers keep their paths.
@@ -60,6 +71,17 @@ export const shoots = (kind: MonsterKind): boolean => templateOf(kind)?.job.rang
 // Packs never stand this close to the entrance, so a stage does not open in a fight.
 export const PACK_DISTANCE = 13;
 
+// Large monsters an area holds by its column: 2, then 3, then 4. An Elite area holds one more.
+export function largeCount(column: number, elite: boolean): number {
+  let count = 4;
+  if (column <= 2) {
+    count = 2;
+  } else if (column <= 5) {
+    count = 3;
+  }
+  return count + (elite ? 1 : 0);
+}
+
 export function placePacks(
   stage: Stage,
   rng: RNG,
@@ -68,55 +90,76 @@ export function placePacks(
 ): void {
   // An Elite area holds more, and its lair always has an elite.
   let budget = areaBudget(stage.index, eliteArea, stage.scale);
+  const pair = pairFor(stage.encounter);
   const pool = factionPool(stage);
+  const crowded = isCrowded(stage.effects);
   const cost = (kinds: MonsterKind[], elite: number): number =>
-    kinds.reduce((sum, k) => sum + THREAT[k], 0) + (elite >= 0 ? ELITE_THREAT : 0);
+    kinds.reduce((sum, k) => sum + threatOf(k, pair?.large), 0) + (elite >= 0 ? ELITE_THREAT : 0);
   const push = (pack: Pack): void => {
     stage.packs.push(pack);
     budget -= cost(pack.kinds, pack.elite);
   };
+  // A swarm of the small monster, or for an area with no encounter a pack of its layer
+  const roaming = (): MonsterKind[] =>
+    pair ? packOf(rng, swarmFaction(pair, stage.biome, crowded)) : packOf(rng, rng.pick(pool));
+  const largePack = (at: Spot, elite: number): Pack =>
+    pair
+      ? { kinds: packOf(rng, largeFaction(pair, stage.biome)), ...at, elite, large: 0 }
+      : { kinds: lairPack(stage.index, stage.biome), ...at, elite };
 
-  // The Church keeps its site.
+  // The Church keeps its site, with a swarm of the small monster.
   push({
-    kinds: siteKeepers(stage.index),
+    kinds: pair ? roaming() : siteKeepers(stage.index),
     x: places.site.x,
     z: places.site.z,
     elite: -1,
   });
-  // The lair holds the strongest pack, led by an elite once deep enough.
-  push({
-    kinds: lairPack(stage.index, stage.biome),
-    x: places.lair.x,
-    z: places.lair.z,
-    elite: stage.index >= ELITE_FROM || eliteArea ? 0 : -1,
-  });
+  // The lair holds the farthest large pack, led by an elite once deep enough.
+  push(largePack(places.lair, leadsElite(stage.index, eliteArea) ? 0 : -1));
   // A pack watches the narrowest point of the way, from a little past it,
   // on open ground.
   const nav = navFor(stage);
   const watch = nav.free(places.breach.x + 2.5, places.breach.z);
-  push({ kinds: packOf(rng, rng.pick(pool)), ...watch, elite: -1 });
+  push({ kinds: roaming(), ...watch, elite: -1 });
+
+  // Somewhere a pack can stand: apart from the others and the entrance.
+  const spotFor = (tries: number): Spot | undefined => {
+    for (let i = 0; i < tries; i++) {
+      const x = rng.range(PACK_DISTANCE, stage.width - 3);
+      const z = rng.range(3, stage.depth - 3);
+      const tooNear = stage.packs.some((p) => Math.hypot(p.x - x, p.z - z) < 7);
+      if (
+        !tooNear &&
+        nav.roomy(x, z) &&
+        Math.hypot(x - stage.entrance.x, z - stage.entrance.z) >= PACK_DISTANCE
+      ) {
+        return { x, z };
+      }
+    }
+    return undefined;
+  };
+
+  // The rest of the large monsters stand where they fit, whatever the budget.
+  if (pair) {
+    const rest = largeCount(columnOf(stage.index), eliteArea) - 1;
+    for (let i = 0; i < rest; i++) {
+      const at =
+        spotFor(200) ?? nav.free(rng.range(PACK_DISTANCE, stage.width - 3), stage.depth / 2);
+      push(largePack(at, -1));
+    }
+  }
   for (let i = 0; i < 40; i++) {
     if (budget <= 0) {
       break;
     }
-    const kinds = packOf(rng, rng.pick(pool));
+    const kinds = roaming();
     if (cost(kinds, -1) > budget) {
       break;
     }
-    const x = rng.range(PACK_DISTANCE, stage.width - 3);
-    const z = rng.range(3, stage.depth - 3);
-    // Packs keep apart from each other and from the wanderer's fire.
-    const tooNear =
-      stage.packs.some((p) => Math.hypot(p.x - x, p.z - z) < 7) ||
-      (stage.recruit !== undefined && Math.hypot(stage.recruit.x - x, stage.recruit.z - z) < 9);
-    if (
-      tooNear ||
-      !nav.roomy(x, z) ||
-      Math.hypot(x - stage.entrance.x, z - stage.entrance.z) < PACK_DISTANCE
-    ) {
-      continue;
+    const at = spotFor(1);
+    if (at) {
+      push({ kinds, ...at, elite: -1 });
     }
-    push({ kinds, x, z, elite: -1 });
   }
   appointCaptains(stage, rng, eliteArea);
   for (const p of stage.packs) {

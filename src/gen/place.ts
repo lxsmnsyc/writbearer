@@ -71,7 +71,6 @@ export function placeStage(stage: Stage, facing: Spot, at: Spot): Stage {
   for (const p of [
     stage.boss,
     stage.station,
-    stage.recruit,
     stage.rest,
     stage.tomb,
     stage.town,

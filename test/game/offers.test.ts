@@ -3,9 +3,11 @@ import { JOBS } from '../../src/content/jobs';
 import { spawnMerc } from '../../src/content/roster';
 import RNG from '../../src/core/rng';
 import { RunStreams } from '../../src/core/seed';
-import { AREAS_PER_LAYER } from '../../src/gen/layers';
+import { AREAS_PER_LAYER, typicalLevel } from '../../src/gen/layers';
 import { generateLayerMap } from '../../src/gen/graph';
 import { checkBoss, checkObjective } from '../../src/game/game/fight';
+import { markEntry } from '../../src/sim/progress';
+
 import { spoilsOf } from '../../src/game/game/rewards';
 import { pickCard } from '../../src/game/game/station';
 import type GameState from '../../src/game/game/state';
@@ -124,8 +126,8 @@ describe('upgrade offers', () => {
     expect(g.offers[0].cards.every((id) => tierOf(upgradeById(id)!) === 'legendary')).toBe(true);
   });
 
-  it('offers legendaries for the boss of phases 1 to 3, and none after', () => {
-    for (const layer of [0, 1, 2]) {
+  it('offers legendaries for the boss of phases 1 and 2, and none after', () => {
+    for (const layer of [0, 1]) {
       const g = stand(party(2), layer * AREAS_PER_LAYER + AREAS_PER_LAYER - 1);
       checkBoss(g);
       expect(tiers(g)).toEqual(['legendary', 'legendary']);
@@ -133,7 +135,7 @@ describe('upgrade offers', () => {
       checkBoss(g);
       expect(g.offers).toHaveLength(2);
     }
-    for (const layer of [3]) {
+    for (const layer of [2]) {
       const g = stand(party(2), layer * AREAS_PER_LAYER + AREAS_PER_LAYER - 1);
       checkBoss(g);
       expect(g.offers).toHaveLength(0);
@@ -236,6 +238,30 @@ describe('upgrade offers', () => {
       for (const node of generateLayerMap(new RNG(seed)).columns.flat()) {
         expect(node.reward).not.toBe('mastery');
       }
+    }
+  });
+
+  it('reads a party on the level curve as 0 ahead, though kills paid levels in the area', () => {
+    for (const index of [0, 3, 6, 11]) {
+      const mercs = party(2);
+      for (const m of mercs) {
+        m.level = typicalLevel(index);
+        markEntry(m);
+        // The area's kill shares have paid since the party came in
+        m.level += 2;
+      }
+      const g = field(mercs, 'combat');
+      g.stageIndex = index;
+      let ahead = NaN;
+      Object.assign(g, {
+        director: {
+          endArea: (score: { levelAhead: number }) => {
+            ahead = score.levelAhead;
+          },
+        },
+      });
+      checkObjective(g);
+      expect(ahead, `index ${index}`).toBe(0);
     }
   });
 });

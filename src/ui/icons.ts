@@ -1,7 +1,6 @@
 import type { ComponentProps, JSX } from 'solid-js';
 import { MONSTER_DEFS } from '../content/monsters/defs';
 import { isPairKind } from '../content/monsters/defs/kinds';
-import GiAnkh from '~icons/game-icons/ankh';
 import GiAnvil from '~icons/game-icons/anvil';
 import GiAnvilImpact from '~icons/game-icons/anvil-impact';
 import GiBellShield from '~icons/game-icons/bell-shield';
@@ -245,7 +244,6 @@ export const ICONS = {
   advance: GiSprint,
   smith: GiAnvil,
   bench: GiCauldron,
-  temple: GiAnkh,
   market: GiShoppingBag,
   vault: GiLockedChest,
   ritual: GiPentagramRose,

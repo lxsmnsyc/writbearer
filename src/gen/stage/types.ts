@@ -1,4 +1,5 @@
 // The stage and the plan it is built from.
+import type { EncounterId } from '../encounters/types';
 import type { MiniBossId } from '../../content/minibosses';
 import type { MonsterKind } from '../../content/roster';
 import type { Rect, Spot } from '../../sim/nav';
@@ -30,10 +31,8 @@ export interface AreaPlan {
   ahead: Ahead[];
   // An Event's scenery, laid round where it happens
   scene?: readonly PropKind[];
-  // The layer whose ground and monsters it has, when not its own, as an
-  // endless phase rolls; and whether merc are offered whatever the depth
+  // The layer whose ground and monsters it has, when not its own
   biome?: number;
-  endless?: boolean;
   // A fight's objective, and the objective and reward of each fight its
   // exits lead to
   objective?: Objective;
@@ -49,6 +48,10 @@ export interface AreaPlan {
   mutators?: readonly Mutator[];
   // The boss of a layer's last area
   boss?: string;
+  // A fight's encounter and area effects, and the run's rating; 1 if absent
+  encounter?: EncounterId;
+  effects?: readonly string[];
+  rating?: number;
 }
 
 /**
@@ -87,15 +90,13 @@ export interface Stage {
   bossId?: string;
   // A Waystation's paymaster's post, where wages are paid and the vault opens
   station?: Spot;
-  // Where a wandering merc waits by its fire, on stages that have one
-  recruit?: Spot;
   // Where the Guild House's recruits wait, one spot each
   recruits?: Spot[];
   // A Camp's fire, where the party rests
   rest?: Spot;
   // The Creditor's sarcophagus, where the seal breaks
   tomb?: Spot;
-  // A Town's well, where its smith, bench, temple and market are dealt with
+  // A Town's well, where its smith, bench and market are dealt with
   town?: Spot;
   // Where an Event happens: the bearer walks up to it to see what waits
   event?: Spot;
@@ -140,4 +141,7 @@ export interface Stage {
   hornPack?: MonsterKind[];
   // How much of its usual threat it holds, as the level director set it
   scale?: number;
+  // The encounter it was built from, and its area effects. Old saves have neither.
+  encounter?: EncounterId;
+  effects?: readonly string[];
 }

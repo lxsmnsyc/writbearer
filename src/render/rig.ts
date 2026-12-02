@@ -173,6 +173,8 @@ export interface RigUnit {
   elite?: boolean;
   // A mini-boss, drawn larger than an elite
   named?: boolean;
+  // A large monster, drawn half as big again
+  large?: boolean;
   // Drawn at this size instead of its kind's, as a boss is
   size?: number;
   // What a merc wears that shows: its weapon and whether it has a shield.
@@ -254,14 +256,20 @@ const OTHER_SIZE: Record<OtherKind, number> = {
   skulker: 1,
 };
 
+// A large monster is drawn this much bigger (doc 18 "Sizes")
+export const LARGE_SIZE = 1.5;
+
 // How big a figure is drawn: its own size if it has one, else its kind's.
-const sizeOf = (u: RigUnit): number => {
+export const sizeOf = (u: RigUnit): number => {
   if (u.size !== undefined) {
     return u.size;
   }
+  // One growth wins and none stack: a mini-boss, else a large monster, else an elite
   let grown = u.elite ? 1.25 : 1;
   if (u.named) {
     grown = 1.45;
+  } else if (u.large) {
+    grown = LARGE_SIZE;
   }
   const monster = monsterLookOf(u.kind);
   if (monster) {

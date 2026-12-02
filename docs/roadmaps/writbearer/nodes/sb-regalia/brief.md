@@ -17,7 +17,7 @@ depends_on:
 
 ## Goal
 
-Signet, Scepter and Crown as heavy pack items in phases 2 to 4, the Old King's ghost ally in the final fight, compendium entries, thieves taking a piece, and Lore rewards on the road.
+Signet, Scepter and Crown as heavy pack items: the Signet in phase 2, the Scepter and the Crown in phase 3 (doc 17 "Regalia"), the Old King's ghost ally in the final fight, compendium entries, thieves taking a piece, and Lore rewards on the road.
 
 ## Context
 

@@ -48,8 +48,8 @@ export interface Frame {
   slain: number;
   // Items lying on the floor
   ground: GroundItem[];
-  // Someone standing in the area who is not in a fight: a merc for hire
-  // by its fire, or whoever waits at an Event, with a label over its head
+  // Someone standing in the area who is not in a fight: a recruit at the Guild House,
+  // or whoever waits at an Event, with a label over its head
   figures: { kind: string; x: number; z: number; label: string | null; fallen: boolean }[];
   over: boolean;
   paused: boolean;
@@ -63,7 +63,7 @@ export interface Frame {
   notice: string | null;
   // The bearer's shout, shown over its head for a moment
   callout: string | null;
-  // Where the party is: the layer, or an endless phase
+  // Where the party is: the layer
   region: string;
   // The exit under the mouse, and the one the bearer was sent to, if any
   hoverExit: number | null;

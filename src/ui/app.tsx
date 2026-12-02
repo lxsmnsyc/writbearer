@@ -18,6 +18,7 @@ import EventPanel from './event';
 import CompendiumPanel from './compendium';
 import { RecruitDialog, StartPicker } from './offer';
 import type { Offer } from '../content/recruits';
+import { parseRating } from '../game/rating';
 import { iconOr } from './icons';
 import { Icon, Meter } from './kit';
 
@@ -48,15 +49,17 @@ function runOptions(): GameOptions {
     ?.split(',')
     .filter((k): k is Offer['kind'] => (HIREABLE as readonly string[]).includes(k));
   const area = Number(params.get('area'));
+  const level = Number(params.get('level'));
   return {
     seed: params.get('seed') ?? undefined,
     party,
+    level: Number.isInteger(level) && level > 0 ? level : undefined,
     area: Number.isInteger(area) && area > 0 ? area : undefined,
     station: params.has('station'),
     tomb: params.has('tomb'),
     town: params.has('town'),
     event: params.get('event') ?? undefined,
-    endless: params.has('endless'),
+    rating: parseRating(params.get('rating')) ?? undefined,
     objective: OBJECTIVES.find((o) => o === params.get('objective')),
     director: params.has('director'),
   };
@@ -82,7 +85,6 @@ export default function App(): JSX.Element {
   const [compendium, setCompendium] = createSignal(false);
   // The seed of the run about to begin
   const [runSeed, setRunSeed] = createSignal('');
-  const [endless, setEndless] = createSignal(runOptions().endless ?? false);
   // Bumped whenever the pack or gear changes, so panels read it again.
   const [items, setItems] = createSignal(0);
 
@@ -413,11 +415,6 @@ export default function App(): JSX.Element {
             saved={saved() && { seed: saved()!.seed, place: describeSave(saved()!) }}
             onCompendium={() => {
               g.openCompendium(true);
-            }}
-            endless={endless()}
-            onMode={(on) => {
-              setEndless(on);
-              g.setEndless(on);
             }}
             onSeed={(seed) => {
               g.setSeed(seed ?? randomSeed());

@@ -2,6 +2,7 @@
 import { MINI_BOSSES, type MiniBossId } from '../../content/minibosses';
 import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
+import { largeFaction, pairFor } from './factions';
 import { MIXED, type Pack, THREAT, factionPool, packOf, rollAffixes, shoots } from './packs';
 import type { Stage } from './types';
 
@@ -89,6 +90,7 @@ export function dealBosses(
   const hand = bossHand(rng, spots.length, stage.index, id !== undefined, elite);
   stage.bossCards = hand;
   const pool = factionPool(stage);
+  const pair = pairFor(stage.encounter);
   hand.forEach((card, i) => {
     const at = spots[i];
     if (card === 'none' || (card === 'elite' && pool.length === 0)) {
@@ -99,10 +101,17 @@ export function dealBosses(
       standMiniBoss(stage, id, at, elite);
       return;
     }
-    const kinds = packOf(rng, rng.pick(pool), MIXED[1]);
-    const lead = kinds.reduce((best, k, j) => (THREAT[k] > THREAT[kinds[best]] ? j : best), 0);
+    // An encounter's elite is always a large pack.
+    const kinds = pair
+      ? packOf(rng, largeFaction(pair, stage.biome))
+      : packOf(rng, rng.pick(pool), MIXED[1]);
+    // An encounter's large pack is led by its large monster, the first of its kinds.
+    const lead = pair
+      ? 0
+      : kinds.reduce((best, k, j) => (THREAT[k] > THREAT[kinds[best]] ? j : best), 0);
     stage.packs.push({
       kinds,
+      large: pair ? 0 : undefined,
       x: at.x,
       z: at.z,
       elite: lead,

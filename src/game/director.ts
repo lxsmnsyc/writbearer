@@ -5,6 +5,7 @@ import type Flow from '../sim/flow';
 import type { Spot } from '../sim/nav';
 import { SimEvents } from '../sim/events';
 import type Sim from '../sim/sim';
+import { ratingOf, rulesFor } from './rating';
 import { DamagePriority, Side } from '../sim/types';
 import type Unit from '../sim/unit';
 
@@ -326,6 +327,10 @@ export default class Director {
    */
   scale(elite: boolean): number {
     const s = 1 + BOUND * this.standing;
+    const floor = rulesFor(ratingOf(this.sim)).directorFloor;
+    if (floor !== null) {
+      return Math.max(floor, s);
+    }
     return elite ? Math.max(1, s) : s;
   }
 
