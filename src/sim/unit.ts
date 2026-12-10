@@ -406,7 +406,7 @@ export default class Unit {
   }
 
   /**
-   * Stands a fallen merc up at full health, with its mana kept. Unlike
+   * Stands a fallen merc up at full health and mana. Unlike
    * `revive` it works on a torn or rested body. Returns whether it did.
    */
   standUp(): boolean {

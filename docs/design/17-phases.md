@@ -432,8 +432,8 @@ Every merc has lives, as in Aghanim's Labyrinth. The bearer has none: its death 
 
 ### Standing up
 
-- **After 10 seconds:** a merc that spent a life stands up fully healed and keeps its mana.
-- **After the area:** a merc with no life stands up fully healed when the area is cleared.
+- **After 10 seconds:** a merc that spent a life stands up with full health and mana, as in Aghanim's Labyrinth (maintainer, 2026-12-10).
+- **After the area:** a merc with no life stands up with full health and mana when the area is cleared.
 - **Camp healing:** a Camp heals every merc and the bearer to full health and mana, or half the missing amount at rating 7. No merc is down at a Camp, since the area before it was cleared and stood every merc up. A Camp gives no lives.
 
 ### No hiring

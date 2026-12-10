@@ -11,7 +11,7 @@ export function startLives(sim: Sim): number {
 }
 
 /**
- * Stands up every merc that is still down, at full health with its mana kept:
+ * Stands up every merc that is still down, at full health and mana:
  * those with no life, and those still waiting on one. Returns how many rose.
  */
 export function standAtClear(g: GameState): number {

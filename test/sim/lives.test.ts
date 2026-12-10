@@ -52,7 +52,7 @@ function runOf(sim: Sim, bearer: Unit): GameState {
 }
 
 describe('merc lives', () => {
-  it('a fall with a life spends it, and the merc stands up after the wait, healed, mana kept', () => {
+  it('a fall with a life spends it, and the merc stands up after the wait, with full health and mana', () => {
     const { sim, mercs } = party();
     const [m] = mercs;
     m.lives = 2;
@@ -66,7 +66,7 @@ describe('merc lives', () => {
     sim.tick(1);
     expect(m.alive).toBe(true);
     expect(m.hp).toBe(m.derived.maxHp);
-    expect(m.mana).toBe(7);
+    expect(m.mana).toBe(m.derived.maxMana);
     expect(m.lives).toBe(1);
   });
 

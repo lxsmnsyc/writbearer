@@ -110,7 +110,7 @@ export function revive(unit: Unit, share: number, force = false): boolean {
 
 /**
  * A merc's stand-up: the one revive path, with the checks of a raise left
- * out and the health full. Mana stays as it was.
+ * out, and health and mana full.
  */
 export function standUp(unit: Unit): boolean {
   if (unit.alive || !unit.sim.units.has(unit)) {
@@ -120,8 +120,12 @@ export function standUp(unit: Unit): boolean {
   const spot = safeSpot(unit);
   unit.x = spot.x;
   unit.z = spot.z;
-  // Step 2: the one revive path
-  return revive(unit, 1, true);
+  // Step 2: the one revive path, then mana to full
+  if (!revive(unit, 1, true)) {
+    return false;
+  }
+  unit.mana = unit.derived.maxMana;
+  return true;
 }
 
 // A zone or trap of the other side hurts a unit inside it, with a margin
