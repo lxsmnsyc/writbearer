@@ -28,6 +28,7 @@ The whole run builds the party that has to beat the player.
 - The Old King did not fail. He sank the capital on purpose to bury the Creditor's body under it.
 - The monsters are the Old King's soldiers and people. They are cursed, but they still stand guard. That is why many of them ignore the mercs and go for the citizen.
 - The Blight is the Hollow trying to keep the body down. It is not attacking the surface.
+- It all happened about 300 years ago. See [the fall of the kingdom](#the-fall-of-the-kingdom).
 - The monster compendium is a list of people who died trying to stop the player.
 
 ### Who the party fights
@@ -55,6 +56,60 @@ The Church did not stay pure. Centuries underground, beside the body, wore it do
 - **Some went mad: the Hollowed.** They listened too long to the Creditor's whispers. The whispers gave them no loyalty, only hunger. They are drawn to the Writ and want to tear the bearer apart for it. Their faith is gone, and they are Occult now, so Radiant attacks hurt them.
 - The eye on their banners is the Church's: the faithful watching over the seal.
 - Their faith is Radiant. The party's own Cleric shares it, and Radiant attacks deal nothing to Penitents, who are Radiant themselves. The holy magic the party relies on refuses to hurt the Church.
+
+## The fall of the kingdom
+
+Settled by the maintainer on 2026-12-10. It answers what happened to the kingdom, why its people changed, and when.
+
+### The debt
+
+- The kingdom grew rich on credit. A subject who signed with the Creditor had good harvests, healing and fair pay for life, and owed the Creditor their soul at death.
+- The kingdom's coin was minted against those debts. The Creditor never sat on the throne. It kept the ledger.
+
+### The Collection
+
+- One day the Creditor called the whole debt at once. People died across the capital, and their souls went to it. The plague pits are from the Collection.
+- The Old King and the Church could not destroy the Creditor, so they split it:
+  - The Church sealed its soul into a newborn commoner. The Writ is that seal.
+  - They buried its body under the capital. The Church's rite sank the city into the earth.
+- The river broke through the chasm wall and drained into the city's cellars, cisterns and lower streets. It never filled the chasm. The drowned are those caught below ground when the water came. The chasm walls and the necropolis stayed dry, and the palace and the cathedral stand above the water.
+- The King's own army ringed the capital, facing its gates, so that no one who owed a soul got out while it sank. The siege lines of phase 2 are that ring. The King went down with his city.
+- The Creditor's bailiffs and clerks lived on the surface. They became the Guild of Contracts.
+
+### No soul leaves the Hollow
+
+The seal shuts the Creditor out, and it also shuts out death. A soul that left would be collected, so nothing inside the seal can die properly. Bodies go on after death and take the shape of what holds them.
+
+| Who | What holds them | What they became |
+|---|---|---|
+| Hollow soldiers | The King's binding to guard the tomb | Armor with the flesh rotted away inside: hollow under the helm. |
+| The drowned | The water | Bloated and pale. The drowned miller still turns his stone. |
+| Burned husks | The kilns | Black husks with embers still in their ribs. |
+| Blight creatures | The Hollow's own flesh, fed on the dead | Animals and trees near its seams swell and walk, such as the hound grown to the size of an ox. |
+| The Hollowed | The Creditor's whispers from its body | The only ones the Creditor shaped itself: mad, swollen and grasping. |
+| The Penitents | The seal, which keeps them alive past their time | Still living, centuries old, worn thin and kept going by blood rites. |
+
+The mercs are not held by the seal. They are held by the Guild's contracts. That is why a fallen merc stands up again, and why each fall feeds the Creditor. See [the Creditor's strength](#the-creditors-strength).
+
+### What keeps them in
+
+The seal reaches as far as the Hollow. Where the Blight has taken the land, the Hollow's rules hold.
+
+- **The dead:** they still owe their souls. Past the seal, the debt is collected at once. Staying is how they keep their souls. Even the mindless ones shy from the edge.
+- **The Hollow soldiers:** duty and the curse. They also keep everyone else in. The warden at the chasm's edge and the siege lines facing the gate still keep the King's last order: no one leaves.
+- **The Penitents:** they can leave, and they raid the surface for blood. Away from the seal their centuries catch up with them, so their raids are short and they always come back.
+- **The Hollowed:** the body pulls them down, not out.
+- **Blight creatures:** they spread only as far as the Hollow spreads.
+
+The surface has monsters only near the rim. Phase 1 meets the Blight creeping out, the drowned of the fens it has taken, and the Penitents' raiding parties.
+
+### When
+
+| When | What |
+|---|---|
+| About 300 years ago | The Collection, the sinking of the capital and the founding of the Guild. |
+| Every generation since | The soul is born again in a newborn, and the Writ comes with it. The Guild finds the bearer and sends them down. About a dozen bearers have died on the road. Their remains lie along the descent, each with the same Writ, word for word. |
+| Now | After 300 years the seal is wearing thin and the Penitents are few. The Blight spreads because the Hollow fights harder to keep the body down. The Guild sees its chance. |
 
 ## Why the citizen keeps going deeper
 
@@ -189,3 +244,4 @@ Decided:
 - The Creditor grows from souls fed by the player's choices.
 - The Old King's ghost appears only if the party carries his regalia.
 - Characters and groups go by titles, not names.
+- The fall of the kingdom, why its people changed and its timeline (2026-12-10). See [the fall of the kingdom](#the-fall-of-the-kingdom).
