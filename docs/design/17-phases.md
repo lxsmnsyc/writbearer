@@ -341,7 +341,7 @@ An Event follows Aghanim's event rooms. It stands between two columns, and the p
 |---|---|---|
 | The 8 story events | The text choices of `src/content/events.ts`, listed below. | By list |
 | Camp | Rest and heal, drill, and the bearer's dreams. | 1 to 3 |
-| Town | Shops: merchant, blacksmith and temple. | 1 and 2 |
+| Town | Removed (maintainer, 2026-12-11): the shop opens at every phase start. See [the item rework](06-items-inventory.md#item-rework-maintainer-2026-12-10-and-2026-12-11). | None |
 
 - **Kind weights:** a story Event weighs 1, a Camp 2 and a Town 2. A phase 3 Event can be a story Event or a Camp.
 - **The Camp:** it heals every merc and the bearer. It does not give lives. See [merc lives](#merc-lives).
@@ -393,7 +393,7 @@ A fight's chest holds one of three things: Gold, Items or Lives. The signpost an
 | Reward | What it gives |
 |---|---|
 | Gold | Gold for the road, plus the bonus for the area's challenge. |
-| Items | The area's item drops. This is the old Arms reward. |
+| Cards | The area's card drops, guaranteed. It replaces the Items reward (maintainer, 2026-12-11), since monsters no longer drop gear. |
 | Lives | 4 lives, which the player assigns to mercs. See [merc lives](#merc-lives). |
 
 - **Not rewards any more:** Cards, Materials and Respite. Players are not drawn to Cards or Materials, and a well-built healer fills Respite's place. Cards and Materials still drop from monsters as items do today. Only the road reward kind goes.
@@ -505,5 +505,6 @@ The maintainer does not approve these. The fit nodes and the run sim tune them.
 - **Second draft answers:** an Elite area does not double its chest. A merc that stands up is fully healed. Shortcuts leave the story run. An elite large monster keeps its stat boost. An Event may follow a Labyrinth area. Monster stat bands stay and the sim tunes them.
 - **Fourth round (maintainer, 2026-12-01):** job design replaces the Cleric's Resurrection and Martyr legendaries. The Guild House offers 6 recruits and the Town loses its tavern. Wages stay. A merc down in the tomb stays down, and the Creditor collects its soul. Every fight column opens at least 3 encounters. The 32 new monsters and 12 new encounters stay.
 - **Wages removed (maintainer, 2026-12-10):** no wages and no paymaster. Hiring is free. Debtor's Chain is gone. Nothing replaces wages as a morale source. This replaces "Wages stay" of the fourth round.
+- **Items and shop (maintainer, 2026-12-10 and 2026-12-11):** no gear drops; monsters drop gold and cards. The shop opens only at phase starts and builds DotA-style recipes, whose lower tiers have more sockets. Quality tiers, affixes, refining, materials and the Town are removed. The Items road reward becomes Cards. A merc that stands up has full mana. See [the item rework](06-items-inventory.md#item-rework-maintainer-2026-12-10-and-2026-12-11).
 - **Fifth round (maintainer, 2026-12-02):** no bench and no desertion. The Silence is dropped. Restless dead rise only from monster bodies. An item's level comes from its fight area. Lore is not a road reward: story text goes in Events, with a choice.
 - **Areas per phase:** 5, decided by the orchestrator and kept here. The maintainer keeps the Camp before the tomb.

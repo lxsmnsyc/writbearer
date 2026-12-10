@@ -1,5 +1,50 @@
 # Items, equipment and inventory
 
+## Item rework (maintainer, 2026-12-10 and 2026-12-11)
+
+This section replaces the rest of this doc where they disagree. The sections after it are the old design, kept until the rework is built. Where they describe quality tiers, affixes, refining, materials, crafting, salvage, weight or gear drops, they are out of date.
+
+### What drops
+
+- Monsters drop gold and cards. Nothing else: no weapons, armor or trinkets.
+- The Items road reward becomes **Cards**: the area's card drops, guaranteed. Gold and Lives stay.
+
+### The shop
+
+- It opens only at the start of a phase: the Guild House, and the Waystations before phases 2 and 3. This follows Aghanim's Labyrinth, where the shop is open only between acts.
+- It sells components and builds recipes. An item sells back for part of its price.
+- No Town. The Town Event is removed: with a shop at every phase start it has no job left.
+
+### Recipes
+
+Items are built as in DotA 2: components combine, with a gold fee for some, into a stronger item. A built item can go into a larger one.
+
+| Tier | What it is | Sockets |
+|---|---|---|
+| Base | The job's kit, or a component or trinket bought plain. Plain stats. | 3 or 4 |
+| Built | 2 or 3 components. Stats and a small effect. | 2 |
+| Advanced | A built item and components. A stronger effect. | 1 |
+| Unique | The top of a line. A named item with lore and one effect that shapes the build, such as The Last Contract. | 0 |
+
+- **Sockets trade against tier,** as in Ragnarok Online: the lower the tier, the more sockets. A base full of cards can stand beside a unique late in the run.
+- **No quality tiers, affixes or refining.** The recipe tier is the item's only step. The smith, refine breaking, materials, salvage and the Bench are removed.
+- **Uniques** are built, not dropped. The shop shows them from the run's start, so the player can save toward one across phases.
+
+### Slots
+
+- 4 or 5 slots: 1 weapon, 2 armor slots and 1 or 2 trinkets (2026-12-10). Which armor slots, where shields go and the trinket count are open.
+- **Weapon and armor:** the job's kit. It grows through the same recipe lines: the starting sword builds into a better sword.
+- **Trinkets:** bought and built.
+- **The pack** holds components and cards until they are used. It has slots only, no weight.
+
+### Cards
+
+- Monster cards and sockets stay. See [cards](#cards) for why they exist.
+- **Cards scale by percent,** not by flat numbers, so a card is worth its socket for the whole run.
+- **An item with cards in it cannot go into a recipe.** The fork is plain: fill a base with cards, or climb the tree. No card is lost by surprise, and none is taken out.
+
+## The old design
+
 Equipment and inventory follow rAthena: fixed equipment slots, refine levels, cards in sockets, and weight limits. Item stats are rolled per copy, as in Diablo 2.
 
 ## Inventory layers

@@ -108,6 +108,15 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
     - Higher ratings pay no more.
     - The 32 new monsters and 12 new encounters stay. Every fight column, the boss column excluded, opens at least 3 encounters.
     - Docs 17 and 18 are settled.
+  - **Sixth round (maintainer, 2026-12-10 and 2026-12-11):**
+    - Wages and the paymaster are removed. Hiring is free. The Debtor's Chain is removed. Nothing replaces wages as a morale source.
+    - Lore: the fall of the kingdom, why its people changed, and the 300-year timeline (`docs/design/10-lore.md`). Cards are debt notes.
+    - A merc that stands up has full health and full mana, as in Aghanim's Labyrinth.
+    - Merc slots shrink to 4 or 5: 1 weapon, 2 armor, 1 or 2 trinkets.
+    - No gear drops: monsters drop gold and cards. The Items road reward becomes Cards.
+    - The shop opens only at phase starts and builds DotA-style recipes. Lower tiers have more sockets, as in Ragnarok Online. Uniques are the top of the tree. An item with cards cannot go into a recipe. Cards scale by percent.
+    - Removed: quality tiers, affixes, refining, materials, salvage, the Bench, pack weight and the Town.
+    - Open: the Major Arcana (phase omens, reversal chosen by the player, replacing shrines) and the Event redesign (no monsters, most choices on one merc). Both are drafted, not settled.
   - **Fifth round (maintainer, 2026-12-02):**
     - Recruits: the six starting recruits stay random. A party without a Warden must be able to win (`fit-parties`: Vanguard, Ranger, Cleric, Arcanist wins every rating 1 seed).
     - Slingers stay as they are. A party with few ranged mercs loses more often, and picking the party is a decision the player must get right.
