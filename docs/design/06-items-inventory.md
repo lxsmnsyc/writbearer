@@ -17,6 +17,8 @@ Equipment and inventory follow rAthena: fixed equipment slots, refine levels, ca
 
 ### Merc loadout
 
+**Fewer slots (maintainer, 2026-12-10):** the 8 slots shrink to 4 or 5: 1 weapon, 2 armor slots and 1 or 2 trinkets. Which armor slots, where shields go and the trinket count are open. The table below is the old design until that is settled.
+
 Each merc has 8 equipment slots and a belt.
 
 | Slot | Holds |
@@ -310,6 +312,12 @@ rAthena's cards and Diablo 2's sockets are the same idea. This game uses monster
 - A Blacksmith can add one socket to an item that has fewer than its limit. The attempt can fail and break the item, as rAthena's socket enchant.
 
 ### Cards
+
+**Why cards exist (maintainer, 2026-12-10).** A card is a debt note. Every subject of the kingdom signed with the Creditor, and each signature became a note naming the soul it owed. When a merc kills something in the Hollow, its note falls out. Set in gear, it binds that debt to the wearer, who borrows the dead one's strength. See [the fall of the kingdom](10-lore.md#the-fall-of-the-kingdom).
+
+- A boss's card always drops: its debt is the largest.
+- A card cannot be taken out of its socket: a signed debt stays signed.
+- The Creditor drops no card: it holds the ledger.
 
 - Each monster kind can drop its card. Drop rates are set for a short run, not for an MMO:
   - Normal monsters: 5%.
