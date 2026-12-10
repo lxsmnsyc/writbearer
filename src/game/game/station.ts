@@ -1,10 +1,8 @@
-// Places the party stops at: a Waystation's post (wages and the vault), a
+// Places the party stops at: a Waystation's post (the vault), a
 // Town's well, and a Camp's fire.
 import { Side } from '../../sim/types';
-import type Unit from '../../sim/unit';
 import { RESTED, shiftMorale } from '../../sim/morale';
 import { storeInVault, takeFromVault } from '../inventory';
-import type { Due } from '../wages';
 import { takeCard } from '../offers';
 import type GameState from './state';
 import { LEAVE_REACH, MEET_REACH } from './state';
@@ -97,18 +95,6 @@ export function rest(g: GameState): void {
       ? 'The party rests by the fire, and mends.'
       : 'The party rests by the fire, and rises whole.',
   );
-}
-
-/** The wages owed at this Waystation, or none elsewhere. */
-export function dues(g: GameState): Due[] {
-  return g.payroll?.dues(g.sim) ?? [];
-}
-
-/** Pays one merc's wage. Returns why it could not, or null. */
-export function pay(g: GameState, merc: Unit): string | null {
-  const why = g.payroll?.pay(g.pack, merc) ?? 'Wages are paid only at a Waystation.';
-  g.itemsChanged();
-  return why;
 }
 
 /** Moves an item from the pack into the vault, at a Waystation only. */

@@ -49,7 +49,7 @@ A column is a set of areas the party can choose between. Every path crosses ever
 - **Phase 1, column 1:** 1 area, a Hunt. The run's first fight has no choice.
 - **Boss column:** 1 area, in phases 1 and 2. The boss follows the last fight directly, with no Camp.
 - **Tomb:** 1 area, in phase 3, after a Camp Event that always stands there.
-- **Waystation:** it stands before column 1 of phases 2 and 3 and holds the road choice into column 1. It has the paymaster, the party vault and the consumables stall. It is not an area and gives no level.
+- **Waystation:** it stands before column 1 of phases 2 and 3 and holds the road choice into column 1. It has the party vault and the consumables stall. It is not an area and gives no level.
 - **Exits:** every area has 1 to 3 exits. An area that leads into an Event has exactly 1, to the Event. See [Events](#events).
 
 ### Phase 1
@@ -271,7 +271,7 @@ Each of phases 1 and 2 rolls its boss from a pool of 5, from the `map` stream. T
 
 Phase 3 begins at the last Waystation and ends at the tomb. It has no boss and gives no legendary.
 
-- **The way in:** the Waystation holds the paymaster, the vault and the consumables stall. It is the last chance to pay wages. Wages stay, as the lore says the mercs are paid.
+- **The way in:** the Waystation holds the vault and the consumables stall.
 - **Fight columns:** columns 1 to 4, each area rolled from phase 3's 16 encounters by the [opening columns](#phase-3-encounters).
 - **The Camp:** every area of column 4 has one exit, to a Camp Event. The Camp is not an area and holds the stair down to the tomb, between two braziers. The bearer's dreams of the tomb are clearest there.
 - **The tomb:** the closed chamber of [the final fight](10-lore.md#the-final-fight). It is the phase's only area after column 4.
@@ -504,5 +504,6 @@ The maintainer does not approve these. The fit nodes and the run sim tune them.
 - **Level scale:** mercs start at level 1 and gain 2 levels per fight area and boss.
 - **Second draft answers:** an Elite area does not double its chest. A merc that stands up is fully healed. Shortcuts leave the story run. An elite large monster keeps its stat boost. An Event may follow a Labyrinth area. Monster stat bands stay and the sim tunes them.
 - **Fourth round (maintainer, 2026-12-01):** job design replaces the Cleric's Resurrection and Martyr legendaries. The Guild House offers 6 recruits and the Town loses its tavern. Wages stay. A merc down in the tomb stays down, and the Creditor collects its soul. Every fight column opens at least 3 encounters. The 32 new monsters and 12 new encounters stay.
+- **Wages removed (maintainer, 2026-12-10):** no wages and no paymaster. Hiring is free. Debtor's Chain is gone. Nothing replaces wages as a morale source. This replaces "Wages stay" of the fourth round.
 - **Fifth round (maintainer, 2026-12-02):** no bench and no desertion. The Silence is dropped. Restless dead rise only from monster bodies. An item's level comes from its fight area. Lore is not a road reward: story text goes in Events, with a choice.
 - **Areas per phase:** 5, decided by the orchestrator and kept here. The maintainer keeps the Camp before the tomb.

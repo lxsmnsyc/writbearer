@@ -18,15 +18,9 @@ export function hire(g: GameState): string | null {
   if (g.mercs().length >= PARTY_SIZE) {
     return `The party is full: ${PARTY_SIZE} mercs at most.`;
   }
-  const price = g.priceOf(offer);
-  if (g.pack.gold < price) {
-    return `${offer.name} wants ${price} gold. You have ${g.pack.gold}.`;
-  }
-  g.pack.gold -= price;
   join(g, offer, w.x, w.z);
   g.wanderers = g.wanderers.filter((x) => x !== w);
   endTalk(g);
-  g.itemsChanged();
   return null;
 }
 
@@ -72,7 +66,7 @@ export function meet(g: GameState): void {
       g.recruiting = w;
       g.keys.clear();
       g.bearer.order = null;
-      g.hooks.onRecruit?.({ ...w.offer, wage: g.priceOf(w.offer) });
+      g.hooks.onRecruit?.(w.offer);
       return;
     }
   }

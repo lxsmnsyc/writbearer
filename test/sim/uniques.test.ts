@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { wageFor, wageOf } from '../../src/content/recruits';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { UNIQUES, UNIQUE_BY_ID } from '../../src/content/uniques';
 import RNG from '../../src/core/rng';
@@ -48,16 +47,6 @@ describe('uniques', () => {
 });
 
 describe('unique effects', () => {
-  it('Debtor’s Chain: more attack, and double the wage', () => {
-    const sim = new Sim(1);
-    const merc = spawnMerc(sim, 'vanguard', 10, 0, 0);
-    const atk = merc.derived.atkMax;
-    expect(wageOf(merc)).toBe(wageFor(10));
-    wear(merc, 'debtorsChain');
-    expect(merc.derived.atkMax).toBeGreaterThan(atk);
-    expect(wageOf(merc)).toBe(wageFor(10) * 2);
-  });
-
   it('The Last Contract: its wearer dies in the bearer’s place, once an area', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 0, 0);

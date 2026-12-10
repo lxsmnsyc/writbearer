@@ -1,48 +1,10 @@
-import { type Page, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { enterGuild, hire, kinds, recruits, talkTo, titlePanel } from './support/guild';
-
-// The names of the Guild House recruits of the seed ASHEN, cheapest first,
-// from the same draw the game makes.
-async function byWage(page: Page): Promise<string[]> {
-  const paths = ['/src/content/recruits.ts', '/src/core/seed.ts', '/src/game/stage.ts'] as const;
-  return page.evaluate(async (from) => {
-    const read = (mod: unknown, key: string): unknown =>
-      mod !== null && typeof mod === 'object'
-        ? Object.getOwnPropertyDescriptor(mod, key)?.value
-        : undefined;
-    const content: unknown = await import(from[0]);
-    const seed: unknown = await import(from[1]);
-    const stage: unknown = await import(from[2]);
-    const Streams = read(seed, 'RunStreams');
-    const roll = read(content, 'rollStartingOffers');
-    if (typeof Streams !== 'function' || typeof roll !== 'function') {
-      return [];
-    }
-    const streams: unknown = Reflect.construct(Streams, ['ASHEN']);
-    const get = read(Object.getPrototypeOf(streams), 'get');
-    if (typeof get !== 'function') {
-      return [];
-    }
-    // Stream.Recruits is 'recruits', a const enum the browser cannot import.
-    const rng: unknown = Reflect.apply(get, streams, [1, 'recruits']);
-    const offers: unknown = Reflect.apply(roll, null, [rng, read(stage, 'START_LEVEL')]);
-    const list: { name: string; wage: number }[] = [];
-    for (const o of Array.isArray(offers) ? offers : []) {
-      list.push({ name: String(read(o, 'name')), wage: Number(read(o, 'wage')) });
-    }
-    list.sort((x, y) => x.wage - y.wage);
-    const names: string[] = [];
-    for (const o of list) {
-      names.push(o.name);
-    }
-    return names;
-  }, paths);
-}
 
 // The Guild House offers six recruits, drawn by slot.
 const OFFERS = 6;
 
-test('a run begins in the Guild House: six recruits of six jobs, the first one free', async ({
+test('a run begins in the Guild House: six recruits of six jobs, hired for free', async ({
   page,
 }) => {
   await page.goto('/?seed=ASHEN');
@@ -64,9 +26,11 @@ test('a run begins in the Guild House: six recruits of six jobs, the first one f
   await expect(party.getByRole('button')).toHaveCount(1);
   await expect(party.getByRole('button').first()).toContainText(fighter.name);
 
-  // The next costs its wage.
-  const dialog = await talkTo(page, (await recruits(page))[0]);
-  await expect(dialog.getByRole('button', { name: /Hire for \d+ gold/ })).toBeVisible();
+  // Hiring costs no gold.
+  const next = (await recruits(page))[0];
+  const dialog = await talkTo(page, next);
+  await expect(dialog.getByRole('button', { name: `Hire ${next.name}` })).toBeVisible();
+  await expect(dialog).not.toContainText('gold');
 });
 
 test('the same seed offers the same recruits', async ({ page }) => {
@@ -82,21 +46,21 @@ test('four of the six may be hired; the other two stay at the Guild House', asyn
   test.setTimeout(180_000);
   await enterGuild(page);
   const party = page.getByRole('navigation', { name: 'Party' });
-  // The dearest one first, which the Guild pays, so the purse covers the
-  // three cheapest after it.
-  const order = await byWage(page);
+  // A fighter first, since the road needs one; then any three.
+  const FIGHTERS = await kinds(page, 'FIGHTERS');
+  const waiting = await recruits(page);
+  const fighter = waiting.find((r) => FIGHTERS.includes(r.kind))!;
+  const order = [fighter, ...waiting.filter((r) => r !== fighter)];
   for (let n = 1; n <= 4; n++) {
-    const next = (await recruits(page)).find(
-      (r) => r.name === order[n === 1 ? OFFERS - 1 : n - 2],
-    )!;
+    const next = (await recruits(page)).find((r) => r.name === order[n - 1].name)!;
     await hire(page, next);
     await expect(party.getByRole('button')).toHaveCount(n);
   }
   const left = await recruits(page);
   expect(left).toHaveLength(2);
-  expect(left.map((r) => r.name).sort()).toEqual([order[3], order[4]].sort());
+  expect(left.map((r) => r.name).sort()).toEqual([order[4].name, order[5].name].sort());
   const dialog = await talkTo(page, left[0]);
-  await dialog.getByRole('button', { name: /Take|Hire/ }).click();
+  await dialog.getByRole('button', { name: /^Hire / }).click();
   await expect(dialog.getByText('The party is full: 4 mercs at most.')).toBeVisible();
   await expect(party.getByRole('button')).toHaveCount(4);
   expect(await recruits(page)).toHaveLength(2);

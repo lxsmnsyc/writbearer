@@ -41,8 +41,6 @@ export interface UniqueDef {
   lines: (values: number[]) => string[];
   // What it does beyond stats while worn
   effect?: (values: number[]) => (unit: Unit) => Lifecycle;
-  // What it does to its wearer's wage, as a multiplier
-  wage?: number;
   // A line of lore
   lore: string;
 }
@@ -65,18 +63,6 @@ const attack = (percent: number): Modifier[] => [
 ];
 
 export const UNIQUES: readonly UniqueDef[] = [
-  {
-    id: 'debtorsChain',
-    name: 'Debtor’s Chain',
-    base: 'flangedMace',
-    level: 3,
-    sockets: 0,
-    rolls: [{ min: 30, max: 50 }],
-    modifiers: ([a]) => attack(a),
-    lines: ([a]) => [`+${a}% attack`, 'Its wearer’s wage doubles'],
-    wage: 2,
-    lore: 'A Guild collector’s flail. The debt comes with it.',
-  },
   {
     id: 'lastContract',
     name: 'The Last Contract',
@@ -328,12 +314,3 @@ export const UNIQUES: readonly UniqueDef[] = [
 ];
 
 export const UNIQUE_BY_ID: ReadonlyMap<string, UniqueDef> = new Map(UNIQUES.map((u) => [u.id, u]));
-
-/** What a unit's worn uniques do to its wage, as a multiplier. */
-export function wageFactor(items: Iterable<{ unique?: string }>): number {
-  let k = 1;
-  for (const item of items) {
-    k *= (item.unique === undefined ? undefined : UNIQUE_BY_ID.get(item.unique)?.wage) ?? 1;
-  }
-  return k;
-}

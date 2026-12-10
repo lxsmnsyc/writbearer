@@ -5,7 +5,6 @@ import type { Recipe } from '../content/recipes';
 import type { LayerMap, RunKind } from '../gen/graph';
 import { beltToPack, equipFromPack, packToBelt, socketCard, unequipToPack } from './inventory';
 import type { Pack, Vault } from './inventory';
-import type { Due } from './wages';
 import type { Compendium } from './compendium';
 import type { AreaScore, Phase } from './director';
 import type { RunSave } from './save';
@@ -346,16 +345,6 @@ export default class Game {
   /** Closes the Waystation's post. Walking back to it opens it again. */
   closeStation(): void {
     station.closeStation(this.s);
-  }
-
-  /** The wages owed at this Waystation, or none elsewhere. */
-  dues(): Due[] {
-    return station.dues(this.s);
-  }
-
-  /** Pays one merc's wage. Returns why it could not, or null. */
-  pay(merc: Unit): string | null {
-    return station.pay(this.s, merc);
   }
 
   /** Moves an item from the pack into the vault, at a Waystation only. */

@@ -101,7 +101,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
   - **Fourth round (maintainer, 2026-12-01):**
     - Job design replaces the Cleric's Resurrection and Martyr legendaries.
     - Mercenary selection: the Guild House shows 6 recruits. The Town loses its tavern.
-    - Wages stay.
+    - Wages stay. Replaced on 2026-12-10: wages and the paymaster are removed, hiring is free, Debtor's Chain is gone, and nothing replaces wages as a morale source.
     - A merc down in the tomb stays down and the Creditor collects its soul. It never fights for the Creditor.
     - Rating 7's boss area effect applies to the Creditor.
     - A seed link with a locked rating plays at the highest open rating.
@@ -158,7 +158,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
   - **Scaling:** commons and elites stack with no cap.
   - **Story count:** superseded by "Four phases and run length": 4 legendaries, from the start and the bosses of phases 1 to 3.
   - **Labyrinth objective:** its traps deal 40% of max health, up from 12% and 22%, so two hits put down a merc or the bearer. The warnings stay, so the trap level is a test of reading them. Not an instant kill, as in the Labyrinth: a merc's death is permanent and the bearer's ends the run (orchestrator's call, 2026-11-29).
-  - **Waystation:** it is the Labyrinth's Rest room, not an event room. It keeps the paymaster and the party vault, and gains a consumables stall and maybe an item seller. It offers no upgrades (2026-11-29).
+  - **Waystation:** it is the Labyrinth's Rest room, not an event room. It keeps the party vault (the paymaster is gone, 2026-12-10), and gains a consumables stall and maybe an item seller. It offers no upgrades (2026-11-29).
   - **Road rewards:** they match the Labyrinth's room rewards (Gold, Items, Life), which are separate from the shard. The Mastery road reward is dropped, since the Labyrinth's room rewards hold no upgrade. Signposts still show each area's objective and reward. An Elite area doubles its road reward and gives an elite instead of a common, as the Labyrinth's Elite Challenge rooms do (2026-11-29).
   - **Balance:** a naive run simulation (a whole run headless, picks made automatically, wins and deaths per phase over many seeds) gauges difficulty first. Per-rank gains and tier sizes are tuned from it.
   - **Legendaries approved (2026-11-30):** 3 per spell, in `docs/design/16-builds.md#legendaries`. The base spells stay as doc 16 has them. Each no-damage spell has one damage legendary. The maintainer judges the rest in play.

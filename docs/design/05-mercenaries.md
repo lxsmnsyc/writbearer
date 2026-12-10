@@ -18,29 +18,24 @@ Mercs are recruited once, at the Guild House, before phase 1. The player picks t
 
 ### In the game so far
 
-- A run begins at the Guild House at the rim, before the first phase: a small, lit, safe field where six recruits wait, rolled from the `recruits` stream. The same seed gives the same recruits. They are drawn by slot: a guard, a striker, a support and three more of any job, six different jobs, each under a different name (see [starting offers](12-new-jobs.md#starting-offers)). Clicking one walks the bearer over to talk to it. The player hires up to four; the other two stay at the Guild House and are gone once the party leaves it. Hiring costs the merc's wage from the start gold. A quartermaster's stall sells potions. The road east into the first phase opens once a fighter has joined, any job but the Cleric: a Cleric alone cannot kill what attacks the bearer. Mercs start at level 1.
-- All seven starting jobs are offered: Vanguard and Warden (guards), Ranger, Sellsword, Duelist and Arcanist (strikers), and Cleric (support). Each offer has a name, 1 or 2 traits and a wage.
+- A run begins at the Guild House at the rim, before the first phase: a small, lit, safe field where six recruits wait, rolled from the `recruits` stream. The same seed gives the same recruits. They are drawn by slot: a guard, a striker, a support and three more of any job, six different jobs, each under a different name (see [starting offers](12-new-jobs.md#starting-offers)). Clicking one walks the bearer over to talk to it. The player hires up to four; the other two stay at the Guild House and are gone once the party leaves it. Hiring is free. A quartermaster's stall sells potions. The road east into the first phase opens once a fighter has joined, any job but the Cleric: a Cleric alone cannot kill what attacks the bearer. Mercs start at level 1.
+- All seven starting jobs are offered: Vanguard and Warden (guards), Ranger, Sellsword, Duelist and Arcanist (strikers), and Cleric (support). Each offer has a name and 1 or 2 traits.
 - In the story, no one is hired after the Guild House: no wandering mercs by fires, and none at Camps, Towns or Events. There is no tavern, and no Temple to make good a loss. No merc is lost for good, so none needs replacing. The party holds 4 mercs at most.
-- Traits in the game: Brave (dread never takes hold), Cowardly (runs from the nearest enemy below 25% health), Greedy (×1.5 wage), Loyal (stays closer, chases 2 tiles less, ×0.9 wage), Glory-seeker (goes for elites first), Veteran (one more target priority, ×1.2 wage), Bloodthirsty (chases 3 tiles further) and Devout (dread builds up at half the rate). Drunkard and Hates a job wait for morale.
+- Traits in the game: Brave (dread never takes hold), Cowardly (runs from the nearest enemy below 25% health), Greedy (less disciplined), Loyal (stays closer, chases 2 tiles less), Glory-seeker (goes for elites first), Veteran (one more target priority), Bloodthirsty (chases 3 tiles further) and Devout (dread builds up at half the rate). Drunkard and Hates a job wait for morale.
 - The Cleric's Mercy branch is in the game, and Smite opens Inquisition. The Cleric has no resurrection. Sanctuary waits for Ward to have magical damage to absorb.
 - For tests, `?party=vanguard,ranger` skips the pick, `?seed=` fixes the run and `?area=8` starts in that area, and `?station` starts at the Waystation before it.
 
-## Wages and contracts
+## No wages
 
-- Each merc asks for pay at the start of each phase.
-- An unpaid merc loses morale and Discipline. Low morale leads to ignoring orders. No merc deserts (maintainer, 2026-12-02).
-- Each contract lasts a number of phases. When it ends, the player renews it or the merc leaves.
-- Wages are the main brake on party size.
+The maintainer removed wages and the paymaster on 2026-12-10. They added nothing to the game.
 
-### In the game so far
+- Hiring at the Guild House is free. The party size cap of 4 is the only limit.
+- No merc asks for pay at a Waystation. The Waystation keeps the vault and the consumables stall.
+- Traits no longer change a price. Greedy, Loyal and Veteran keep their Discipline and morale effects.
+- Gold buys potions, consumables and Town services.
+- Nothing replaces wages as a morale source. Morale moves with fights, Camps, traits and Events.
 
-- Wages are paid at the Guild's Waystation at the top of each phase, after the first. The first phase's wages are the hiring price.
-- A merc asks its level's wage, 40 gold plus 10 per level, scaled by its traits: Greedy ×1.5, Veteran ×1.2, Loyal ×0.9. A merc that is down asks nothing.
-- Walking up to the paymaster's post opens the ledger. Each wage is paid once per Waystation.
-- Being paid lifts a merc's morale by 10. A merc left unpaid when the party takes the road on loses 40 morale and 10 Discipline.
-- Not yet: contracts that last several phases, and betrayal.
-
-### Morale
+## Morale
 
 Morale is how a merc feels about the job, from 0 to 100. Every merc starts at 60; a Loyal one at 75.
 
@@ -53,8 +48,6 @@ Morale is how a merc feels about the job, from 0 to 100. Every merc starts at 60
 
 | Event | Morale |
 |---|---|
-| Wage paid | +10 |
-| Wage unpaid | -40 |
 | Rest at a Camp | +10 |
 | An elite slain | +4 |
 | A boss slain | +15 |
@@ -62,7 +55,7 @@ Morale is how a merc feels about the job, from 0 to 100. Every merc starts at 60
 | Dread takes hold | -8 |
 
 - A Loyal merc loses half as much.
-- A merc whose morale is Broken stays in the party. It keeps half of its Discipline in a fight, so it follows fewer of the player's target priorities. One unpaid wage leaves a merc Low; a second, or a bad fight on top, breaks it.
+- A merc whose morale is Broken stays in the party. It keeps half of its Discipline in a fight, so it follows fewer of the player's target priorities.
 - The party bar shows Low and Broken morale under a merc's name. The merc sheet shows its morale and Discipline.
 
 ## Stats
@@ -100,7 +93,6 @@ It goes up through:
 
 It goes down through:
 
-- An unpaid wage: -10.
 - Some events, such as a failed bribe or a betrayal in the party.
 
 #### Effective Discipline
@@ -149,7 +141,6 @@ Occult Dread lowers morale, so it also lowers effective Discipline for a while.
 #### Why
 
 - Cheap mercs with bad traits are cheap for a reason.
-- Paying wages has a combat effect, through morale.
 - The Bard has a clear job.
 - Some skills check Discipline, such as the Arcanist's Controlled Burn. See [skill trees](09-skill-trees.md).
 
@@ -220,7 +211,7 @@ Rolled when the merc is recruited. They cannot be changed.
 |---|---|
 | Brave | Never retreats. |
 | Cowardly | Flees below 25% health. |
-| Greedy | Wants to run for loot during combat. Asks for higher wages. |
+| Greedy | Wants to run for loot during combat. |
 | Loyal | Morale bonus. Guards the citizen more often. |
 | Glory-seeker | Prefers elites. |
 | Drunkard | Random buffs and penalties. |
@@ -260,7 +251,7 @@ Every merc has lives. The rules are in [merc lives](17-phases.md#merc-lives) and
 
 | Job | Role | Element | Hook |
 |---|---|---|---|
-| Sellsword | Generalist | Neutral | Cheap wage. Good first pick. |
+| Sellsword | Generalist | Neutral | Good first pick. |
 | Vanguard | Tank | Earth | Taunts, shield wall, intercepts. |
 | Warden | Bodyguard | Neutral | Stays by the citizen. Counters anyone who hits the citizen. |
 | Duelist | Melee damage | Neutral | Parries. Single-target executes. Daggers and swords. |

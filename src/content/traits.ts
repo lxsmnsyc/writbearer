@@ -15,8 +15,6 @@ export interface Trait {
   description: string;
   // Traits that cannot come with this one
   excludes?: readonly string[];
-  // Wage multiplier
-  wage?: number;
   // Discipline it adds or takes away, and morale it starts with above the rest
   discipline?: number;
   morale?: number;
@@ -58,9 +56,8 @@ export const TRAITS: readonly Trait[] = [
   {
     id: 'greedy',
     name: 'Greedy',
-    description: 'Asks for half again the wage. Less disciplined.',
+    description: 'Less disciplined.',
     excludes: ['loyal'],
-    wage: 1.5,
     discipline: -5,
   },
   {
@@ -69,7 +66,6 @@ export const TRAITS: readonly Trait[] = [
     description:
       'Stays closer to the bearer and chases less far. Keeps heart: loses half the morale.',
     excludes: ['greedy'],
-    wage: 0.9,
     discipline: 5,
     morale: 15,
   },
@@ -82,7 +78,6 @@ export const TRAITS: readonly Trait[] = [
     id: 'veteran',
     name: 'Veteran',
     description: 'Follows one more target priority. More disciplined.',
-    wage: 1.2,
     discipline: 10,
   },
   {

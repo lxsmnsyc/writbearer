@@ -187,7 +187,7 @@ The goal is to prove the combat engine before anything else.
 
 ## Later milestones
 
-1. Party of four, the Guild House's six recruits, wages, and the Camp and Town Events.
+1. Party of four, the Guild House's six recruits, and the Camp and Town Events.
 2. Full inventory, rolled loot, sockets, refine, crafting, skill trees, stat allocation.
 3. Uniques.
 4. Three phases with bosses, events and NPCs.

@@ -73,7 +73,7 @@ Reasons to go deeper:
 1. **The pull.** The citizen feels drawn downward. Their dreams grow clearer with each layer.
 2. **The Blight.** The Guild says it rises every day and the surface will fall if the Writ does not arrive.
 3. **No way back.** Paths collapse behind the party. Turning back voids the contract, and the mercs leave.
-4. **The Guild's pay.** Wages are paid only at Waystations, the Guild posts at the top of phases 2 to 4. The vault is the Guild's strongbox there.
+4. **The Guild's posts.** The Guild keeps a Waystation at the top of phases 2 and 3. The vault is the Guild's strongbox there.
 5. **A promised reward.** The Guild promises each background something: a pardon, a fortune, a title, a cure. Every promise is a lie.
 6. **Earlier bearers.** The party finds their remains on the way down, each holding the same Writ.
 
@@ -174,7 +174,7 @@ His regalia lies scattered across the Hollow:
 
 - On the first run the twist is a surprise. The player has prepared for the wrong fight.
 - On later runs the player knows. The compendium shows the Creditor once it has been beaten or has risen.
-- A player who knows will prepare on purpose: spend lives with care, cleanse corruption, bring Radiant damage, and pay wages so morale holds.
+- A player who knows will prepare on purpose: spend lives with care, cleanse corruption, and bring Radiant damage.
 
 ## Open choices
 

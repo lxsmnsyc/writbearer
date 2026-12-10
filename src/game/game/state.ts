@@ -13,10 +13,9 @@ import type { MiniBossId } from '../../content/minibosses';
 import { Floods } from '../../content/minibosses';
 import type { EventDef, EventPlay } from '../../content/events';
 import type RNG from '../../core/rng';
-import { FIGHTERS, type Offer, wageFor } from '../../content/recruits';
+import { FIGHTERS, type Offer } from '../../content/recruits';
 import { applySets } from '../../content/sets';
 import { type GroundItem, Pack, Vault } from '../inventory';
-import type { Payroll } from '../wages';
 import { Compendium } from '../compendium';
 import type ObjectiveRun from '../objective';
 import Alarms from '../alarms';
@@ -28,7 +27,6 @@ import type { LabyrinthGold } from '../bonus';
 import type MutatorRun from '../mutators';
 import type Director from '../director';
 import type Flow from '../../sim/flow';
-import { START_LEVEL } from '../stage';
 import type { UpgradeOffer } from '../offers';
 import { giveSpareLives } from './rewards';
 import type { GameHooks, GameOptions } from './types';
@@ -36,11 +34,8 @@ import type { GameHooks, GameOptions } from './types';
 // The most mercs in the party, living or dead.
 export const PARTY_SIZE = 4;
 
-/**
- * The Guild's purse at the start of a run: enough to hire three more mercs at the Guild House
- * of the starting level, unless they are greedy.
- */
-export const START_GOLD = 3 * wageFor(START_LEVEL + 1);
+/** The Guild's purse at the start of a run. Hiring is free, so it goes to the stalls. */
+export const START_GOLD = 180;
 // The bearer meets a recruit or an Event from this close, and leaves it from this far.
 export const MEET_REACH = 1.8;
 export const LEAVE_REACH = 4;
@@ -130,9 +125,8 @@ export default class GameState {
   wanderers: Wanderer[] = [];
   // The boss of a layer's last area, while the party is in it
   boss: Unit | null = null;
-  // The party's storage for the run, and the wages owed at this Waystation
+  // The party's storage for the run
   readonly vault = new Vault();
-  payroll: Payroll | null = null;
   stationOpen = false;
   // Upgrade offers waiting to be picked, the first open; and the stage index
   // whose boss has paid its legendary (-1 if none yet)
@@ -230,11 +224,6 @@ export default class GameState {
   // Whether the party has a merc that can kill what attacks the bearer.
   get hasFighter(): boolean {
     return this.mercs().some((m) => m.alive && (FIGHTERS as readonly string[]).includes(m.kind));
-  }
-
-  // What a recruit asks to join: nothing for the first, which the Guild pays.
-  priceOf(offer: Offer): number {
-    return this.stage.kind === 'guild' && this.mercs().length === 0 ? 0 : offer.wage;
   }
 
   say(text: string): void {

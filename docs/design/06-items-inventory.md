@@ -59,7 +59,7 @@ Equipment weight:
 - Items in the vault are safe. Items in the pack and on the caravan can be stolen or lost.
 - It has no weight limit and a fixed number of slots.
 - It is emptied when the run ends. Nothing carries over to the next run.
-- **In the game so far:** the vault opens at the paymaster's post of each Waystation, beside the wages. It holds 40 stacks with no weight limit. An item taken out must fit the pack.
+- **In the game so far:** the vault opens at the Guild's post of each Waystation. It holds 40 stacks with no weight limit. An item taken out must fit the pack.
 - Opening it only at phase starts makes the player decide what to carry into the phase and what to leave behind.
 
 ## In the game so far
@@ -105,7 +105,6 @@ Equipment weight:
 
 | Unique | Base | Bonuses | Effect |
 |---|---|---|---|
-| Debtor's Chain | Flanged mace | +30 to 50% attack | Its wearer's wage doubles. |
 | The Last Contract | Hauberk, 1 socket | +20 to 40 armor | When the bearer would die, its wearer takes the blow and falls instead, its body whole. Once an area. |
 | Widow's Lantern | Amulet | -10 to 20% Occult damage taken, +2 to 4 WIL | |
 | Penitent's Lash | Stiletto | +25 to 40% attack | Each blow it lands costs its wielder 3% of max health. |
@@ -469,7 +468,6 @@ Breaking is the riskier choice. A +7 Normal item with 4 cards is the result of a
 ## Unique item examples
 
 - **Widow's Lantern** (Accessory). The citizen's lantern also reveals invisible enemies. +10 to 20 Occult resistance.
-- **Debtor's Chain** (Weapon, flail). +30 to 50% damage. The merc's wage doubles.
 - **The Last Contract** (Body). When the citizen would die, this merc takes the hit instead and falls. Once per stage.
 - **Rimecaller** (Weapon, staff). Frost spells add twice the buildup. Fire spells cannot be cast.
 

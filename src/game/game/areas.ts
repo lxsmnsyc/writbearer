@@ -17,7 +17,6 @@ import { CHALLENGES, type RunKind } from '../../gen/graph';
 import { placeBeyond } from '../../gen/place';
 import Flow from '../../sim/flow';
 import { type Rect, inRect } from '../../sim/nav';
-import { Payroll } from '../wages';
 import ObjectiveRun from '../objective';
 import { BLOSSOM_REACH } from '../footing';
 import Hazards from '../hazards';
@@ -150,12 +149,6 @@ function joinArea(g: GameState, exit: number): void {
     goTo(g, 0, exit);
     queueOffers(g, 'legendary', OFFER_STREAM.start);
   } else if (g.stage.station) {
-    // The unpaid lose heart as the party takes the road on.
-    const unpaid = g.payroll?.settle(g.sim) ?? [];
-    if (unpaid.length > 0) {
-      g.say(`${names(unpaid)} ${unpaid.length > 1 ? 'go' : 'goes'} on unpaid, and sullen.`);
-    }
-    g.payroll = null;
     goTo(g, 0, exit);
   } else {
     const node = here(g);
@@ -325,9 +318,8 @@ function descend(g: GameState, exit: number): void {
   persist(g);
 }
 
-// The Waystation before the current area, with this layer's wages owed.
+// The Waystation before the current area.
 export function buildWaystation(g: GameState): Stage {
-  g.payroll = new Payroll();
   g.stationMet = false;
   return withFightsAhead(
     generateWaystation(

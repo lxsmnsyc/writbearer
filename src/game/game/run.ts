@@ -12,7 +12,6 @@ import { BASE_BY_ID, STARTER_PACK } from '../../content/items';
 import { potionStack } from '../../gen/loot';
 import { rollStartingOffers } from '../../content/recruits';
 import { Pack } from '../inventory';
-import { Payroll } from '../wages';
 import { type RunSave, loadMerc, loadPack } from '../save';
 import { START_LEVEL, carryParty, spawnParty } from '../stage';
 import MutatorRun from '../mutators';
@@ -48,7 +47,6 @@ function resumeArea(g: GameState, save: RunSave): void {
     save.event && def ? { def, rng: new RNG(save.event.state), state: save.event.state } : null;
   g.rested = false;
   if (g.stage.station) {
-    g.payroll = new Payroll();
     g.stationMet = false;
   }
 }
@@ -83,7 +81,6 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   }
   g.mutators = new MutatorRun(g.sim);
   g.stageIndex = save?.stageIndex ?? Math.max(0, (g.options.area ?? 1) - 1);
-  g.payroll = null;
   g.mapOpen = false;
   g.souls = 0;
   g.finale = null;

@@ -10,8 +10,8 @@
 // merc, the Camp's rating share of healing, and the story Events' own choices.
 // The mercs go ahead of the bearer, which keeps behind them.
 //
-// What it leaves out: equipment from loot, wages and morale (the gold the
-// party holds at each Waystation is reported against the wages), mutators'
+// What it leaves out: equipment from loot and morale (the gold the party
+// holds at each Waystation is reported), mutators'
 // effects, the level director (every fight at its usual threat, and no relief
 // blossoms), the bonus challenges and Horn-Bearers' alarms. A Vault's key is
 // taken the moment its holder dies.
@@ -47,7 +47,6 @@ import { BOSS_ROLL, rollBoss } from '../../src/content/bosses/index';
 import { reveal } from '../../src/content/creditor';
 import { pickEvent } from '../../src/content/events';
 import { BASE_BY_ID, STARTER_PACK } from '../../src/content/items';
-import { wageOf } from '../../src/content/recruits';
 import Footing from '../../src/game/footing';
 import Hazards from '../../src/game/hazards';
 import { LabyrinthGold } from '../../src/game/bonus';
@@ -275,9 +274,8 @@ export interface PhaseResult {
   bearerLow: number;
   // Seconds of sim time spent in areas, Events and the boss arena
   fightTime: number;
-  // Gold in the pack as the phase's Waystation opens, and the wages it asks of the mercs
+  // Gold in the pack as the phase's Waystation opens
   goldIn: number | null;
-  wagesDue: number | null;
   // Fight areas by objective and how each was cleared
   objectives: { objective: RunKind | 'boss'; cleared: Cleared }[];
 }
@@ -1522,7 +1520,6 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
       bearerLow: bearer.hp / bearer.derived.maxHp,
       fightTime: 0,
       goldIn: phase > 0 ? pack.gold : null,
-      wagesDue: phase > 0 ? mercs.reduce((n, m) => n + wageOf(m), 0) : null,
       objectives: [],
     };
     results.push(result);
@@ -1720,9 +1717,8 @@ export interface PhaseRow {
   meanMercsLost: number | null;
   meanBearerLow: number | null;
   meanFightTime: number | null;
-  // Gold in the pack as the phase's Waystation opened, and the wages it asked
+  // Gold in the pack as the phase's Waystation opened
   meanGoldIn: number | null;
-  meanWagesDue: number | null;
 }
 
 /** A run set's report: a row per phase, and how each objective was cleared. */
@@ -1850,7 +1846,6 @@ export function report(runs: readonly RunResult[], phases: number): Report {
       meanBearerLow: mean(here.map((p) => p.bearerLow)),
       meanFightTime: mean(here.map((p) => p.fightTime)),
       meanGoldIn: mean(present(here, (p) => p.goldIn)),
-      meanWagesDue: mean(present(here, (p) => p.wagesDue)),
     });
   }
   const finals: FinalResult[] = [];
@@ -1949,12 +1944,12 @@ export function formatReport(title: string, r: Report): string {
     '',
     `${r.runs} runs, ${r.won} won (${r.firstTryWon} on the first try, ${r.savedByReplay} by a replay under other choices). Ends: bearer died ${r.ends.bearer}, party died ${r.ends.party}, boss outlasted ${r.ends['boss-time']}.`,
     '',
-    '| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation | Wages due |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const row of r.rows) {
     lines.push(
-      `| ${row.phase} | ${pct(row.entered, r.runs)} | ${pct(row.reached, r.runs)} | ${pct(row.beat, r.runs)} | ${fixed(row.meanMercLevel)} | ${fixed(row.meanLives)} | ${fixed(row.meanMercsLost, 2)} | ${pct(row.meanBearerLow, 1)} | ${fixed(row.meanFightTime, 0)} | ${fixed(row.meanGoldIn, 0)} | ${fixed(row.meanWagesDue, 0)} |`,
+      `| ${row.phase} | ${pct(row.entered, r.runs)} | ${pct(row.reached, r.runs)} | ${pct(row.beat, r.runs)} | ${fixed(row.meanMercLevel)} | ${fixed(row.meanLives)} | ${fixed(row.meanMercsLost, 2)} | ${pct(row.meanBearerLow, 1)} | ${fixed(row.meanFightTime, 0)} | ${fixed(row.meanGoldIn, 0)} |`,
     );
   }
   const cleared = Object.entries(r.objectives)

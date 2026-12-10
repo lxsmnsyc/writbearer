@@ -44,8 +44,8 @@ Picked at the start of a run. Every background is available from the first run.
 
 | Background | Upside | Downside |
 |---|---|---|
-| Merchant | More gold. Lower wages. | Smaller pack. |
-| Noble | Higher merc loyalty. | Mercs cost more. |
+| Merchant | More gold. | Smaller pack. |
+| Noble | Higher merc loyalty. | To redesign: hiring is free (2026-12-10). |
 | Scholar | More merc experience. Identifies items on pickup. | Less health. |
 | Physician | Heals mercs outside combat. | Fewer shouts. |
 | Fugitive | Better loot. | Bounty hunters chase the party. |

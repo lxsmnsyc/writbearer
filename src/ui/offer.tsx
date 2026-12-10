@@ -20,7 +20,7 @@ interface CardProps {
   onPick: () => void;
 }
 
-/** One merc offered for hire: its job, name, traits and wage. */
+/** One merc offered for hire: its job, name and traits. */
 export function OfferCard(props: CardProps): JSX.Element {
   const job = (): string => JOBS[props.offer.kind].template.job.name;
   return (
@@ -62,7 +62,7 @@ export function OfferCard(props: CardProps): JSX.Element {
           props.onPick();
         }}
       >
-        <Icon name="gold" class="size-4" />
+        <Icon name={props.offer.kind} class="size-4" />
         {props.action}
       </Button>
     </article>
@@ -245,7 +245,7 @@ interface RecruitProps {
   onLeave: () => void;
 }
 
-/** A merc for hire at the Guild House, asking its wage. */
+/** A merc for hire at the Guild House. */
 export function RecruitDialog(props: RecruitProps): JSX.Element {
   const [message, setMessage] = createSignal<string | null>(null);
   return (
@@ -270,9 +270,7 @@ export function RecruitDialog(props: RecruitProps): JSX.Element {
       </p>
       <OfferCard
         offer={props.offer}
-        action={
-          props.offer.wage === 0 ? 'Take: the Guild pays' : `Hire for ${props.offer.wage} gold`
-        }
+        action={`Hire ${props.offer.name}`}
         onPick={() => {
           setMessage(props.onHire());
         }}

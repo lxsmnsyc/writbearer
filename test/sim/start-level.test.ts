@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { wageFor } from '../../src/content/recruits';
 import { spawnMerc } from '../../src/content/roster';
 import RNG from '../../src/core/rng';
-import { START_GOLD } from '../../src/game/game';
 import { START_LEVEL, spawnParty } from '../../src/game/stage';
 import { AREAS_PER_LAYER } from '../../src/gen/layers';
 import { generateStage } from '../../src/gen/stage';
@@ -51,18 +49,6 @@ describe('the start level', () => {
 
   it('counts a phase’s fight areas from the layer module', () => {
     expect(levelAfter(FIGHTS_PER_PHASE)).toBe(START_LEVEL + LEVELS_PER_AREA * FIGHTS_PER_PHASE);
-  });
-});
-
-describe('gold and wages from level 1', () => {
-  it('start gold pays 3 wages at the level after the start', () => {
-    expect(START_GOLD).toBe(3 * wageFor(START_LEVEL + 1));
-  });
-
-  it('wages rise with level from 1 to 29', () => {
-    for (let level = START_LEVEL; level < 29; level++) {
-      expect(wageFor(level + 1)).toBeGreaterThan(wageFor(level));
-    }
   });
 });
 

@@ -72,12 +72,12 @@ describe('the compendium', () => {
     expect(entries()[0]).toMatchObject({
       name: '?',
       known: false,
-      lines: ['A unique Flanged Mace.'],
+      lines: ['A unique Mail Hauberk.'],
     });
-    c.acquire(makeUnique(new RNG(1), UNIQUE_BY_ID.get('debtorsChain')!));
-    expect(entries()[0].name).toBe('Debtor’s Chain');
-    expect(entries()[0].lines).toContain('+30–50% attack');
-    expect(c.data.bases).toContain('flangedMace');
+    c.acquire(makeUnique(new RNG(1), UNIQUE_BY_ID.get('lastContract')!));
+    expect(entries()[0].name).toBe('The Last Contract');
+    expect(entries()[0].lines).toContain('+20–40 armor');
+    expect(c.data.bases).toContain('hauberk');
   });
 
   it('records each merc met once, and gear and cards set in it', () => {

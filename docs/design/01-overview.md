@@ -139,5 +139,5 @@ The UI hides details the player has not discovered in any run yet.
 ## Tone
 
 - Adult. Mercs are paid killers with vices.
-- Unpaid mercs lose heart and follow fewer orders. No merc deserts: a merc whose morale breaks stays in the party, weakened.
+- Mercs lose heart and follow fewer orders. No merc deserts: a merc whose morale breaks stays in the party, weakened.
 - Occult enemies can corrupt mercs.

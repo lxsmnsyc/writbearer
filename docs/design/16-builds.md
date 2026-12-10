@@ -499,7 +499,7 @@ The 4 spells alone: Rush answers a threat to the bearer, Pocket Sand and Hamstri
 | | | Pocket Change | Enemies killed by Cleave drop 50% more gold. | Pocket Change |
 
 - 12 of today's 15 nodes are used: 4 spells, Second Wind and 7 upgrades. Five upgrades are new, because three nodes are dropped.
-- **Dropped:** Hazard Pay and Paid in Full need extra pay at the paymaster, which is neither built nor designed. Haggler is a town discount, which is not a way a spell works. If the user wants overpay, it is a new system and these return as upgrades.
+- **Dropped:** Hazard Pay and Paid in Full need wages, which were removed (2026-12-10). Haggler is a town discount, which is not a way a spell works. If the user wants overpay, it is a new system and these return as upgrades.
 - **Needs:** Knock Aside needs knockback. Cutpurse needs taking enemy buffs (doc 12, Sage). Bribe needs the sim to spend gold. Weapon Habit needs a count of use per weapon type. Pocket Change needs a gold multiplier on a kill.
 
 Two Sellswords at the end of a run:
@@ -698,7 +698,7 @@ If the cost is too high now, option A with the numbers above fixes the "every me
 | Clear offer | On a cleared area, the boss of phases 1 and 2 and the run's start: each living merc picks 1 of 3 from its own spells (common, elite or legendary by source). |
 | Mastery reward | Dropped. An Elite area does not double its chest (GOAL.md, second draft answers). |
 | Full slots | A merc with 4 upgrades gets a card for +2 shards instead. |
-| Trainer | Resets shards for half the merc's wage (`wageFor` in `src/content/recruits.ts`). Upgrades are not reset. |
+| Trainer | Resets shards for gold. Upgrades are not reset. The price is to tune, since wages are gone (2026-12-10). |
 | Recruits | Shards = level − 1, unspent. Mid-run hiring and endless mode are gone: the party picked at the Guild House is the run's party. |
 
 Every cleared area gives every living merc a pick, so builds grow with the run and not with the choice of road.
