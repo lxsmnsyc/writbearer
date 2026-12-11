@@ -52,8 +52,9 @@ A column is a set of areas the party can choose between. Every path crosses ever
 - **Phase 1, column 1:** 1 area, a Hunt. The run's first fight has no choice.
 - **Boss column:** 1 area, in phases 1 and 2. The boss follows the last fight directly, with no Camp.
 - **Tomb:** 1 area, in phase 3, after a Camp Event that always stands there.
-- **Guild House and fork room:** the Guild House's road for the phase leads to the fork room, which stands before column 1. In phase 3 the fork room holds the road choice into column 1. In phases 1 and 2 it holds the region choice, and the chosen region's road leads into its column 1. Neither is an area or gives a level. See [the Guild House](#the-guild-house).
-- **Exits:** every area has 1 to 3 exits. An area that leads into an Event has exactly 1, to the Event. See [Events](#events).
+- **Fork rooms:** every area has exactly 1 exit, to a fork room. The fork room gives the area's rewards and holds the road choice into the next column: 2 roads, or 1 where the next column has a single area. See [fork rooms](#fork-rooms).
+- **Guild House:** the Guild House's road for the phase leads to the phase's first fork room. In phases 1 and 2 its 2 roads are the region choice, and the chosen region's road leads into its column 1. In phase 3 they lead into column 1. See [the Guild House](#the-guild-house).
+- **Boss reward room:** the boss field's exit leads to a reward room with the Guild's portal home. See [the boss reward room](#the-boss-reward-room).
 
 ### Phase 1
 
@@ -103,12 +104,33 @@ Settled by the maintainer on 2026-12-11. The Guild House is the run's hub, as Ag
 - **Every phase starts here.** The Guild House has 3 exits, one road for each phase.
 - **Exits open in order:** the road of phase 1 opens at the start, the road of phase 2 after phase 1's boss, and the road of phase 3 after phase 2's boss, with both keys.
 - **Finished phases close:** once the party returns, the road of a finished phase is closed. No phase is played twice.
-- **The fork room:** each phase's road leads first to a fork room, the same room for every phase. It is not an area, holds no monsters and gives no level. Its two roads are the phase's two choices: in phases 1 and 2, the two regions on offer; in phase 3, the two areas of column 1.
-- **Return:** once a boss of phase 1 or 2 falls, its field's exit is the Guild's road home. Taking it is a cut back to the Guild House.
+- **The first fork room:** each phase's road leads first to a fork room. It gives no rewards. Its two roads are the phase's two choices: in phases 1 and 2, the two regions on offer; in phase 3, the two areas of column 1. See [fork rooms](#fork-rooms).
+- **Return:** once a boss of phase 1 or 2 falls, the party uses the Guild's portal in [the boss reward room](#the-boss-reward-room) to return here.
 - **On each return:** the party vault, the consumables stall and the item merchant open, and every merc rests back to full health and mana.
 - **No hiring:** the party is picked on the [pick screen](05-mercenaries.md#the-pick-screen) before the run. Nothing hires here, before phase 1 or on a return.
 - **The way into the capital:** phase 3's road leads to the sealed capital, opened by the two keys.
 - **Levels:** the Guild House is not an area and gives no level.
+
+## Fork rooms
+
+Settled by the maintainer on 2026-12-11. Every area offers 2 choices for the next, so the choice moves out of the area and into a room of its own, as Aghanim's Labyrinth shows a room's reward and then its two doors.
+
+- **One exit:** every Fight, Elite and Labyrinth area has exactly 1 exit, to its fork room. The area shows no road choice.
+- **The same room:** every fork room is the same small safe room, in the phase's ground and its plainest look. It holds no monsters and is not an area. It gives no level of its own.
+- **Rest point:** the party pauses here after each area. Nothing attacks, and nothing hurries the player on. It does not heal: Camps, blossoms and potions do.
+- **Rewards:** the area's rewards wait here: every living merc's upgrade offer (common, or elite after an Elite or Labyrinth area), the area's chest (by the [road reward](#road-rewards): Gold, Cards or Lives) and a Labyrinth area's bonus gold. The Lives chest's choice of mercs is made here.
+- **Roads:** 2 roads, each with the Guild's signpost naming the area ahead, its objective, its encounter and its road reward. 1 road where the next column has a single area: the boss, or phase 3's Camp.
+- **Events:** an Event stands in the fork room when one rolls. The party takes the rewards, finishes the Event, then picks a road. See [Events](#events).
+- **Phase 3's Camp:** the fork room after column 4 of phase 3 holds the Camp, and its one way on is the stair down to the tomb.
+- **Crossing:** the area behind collapses once the bearer is in the fork room, as it does today when the bearer crosses into a new area. See [stages](11-stages.md#layout).
+
+## The boss reward room
+
+The boss field of phases 1 and 2 has 1 exit, to a reward room. It is built as a fork room with no roads.
+
+- **Rewards:** every living merc's legendary offer and the region's key.
+- **The Guild's portal:** in place of roads, a Guild portal, as Diablo 2's town portal. The bearer walks to it and uses it. A short resolution screen says the contract is settled and the party returns to the Guild House, then the party stands in the Guild House.
+- **No way on:** the portal is the only way out. Phase 3 has no boss reward room: the tomb ends the run.
 
 ## Regions
 
@@ -350,7 +372,7 @@ A Labyrinth area is its own map area, as a Trap room is in Aghanim's Labyrinth. 
 
 - **Offer:** the elite-tier offer, as an Elite area gives. Every living merc picks 1 of 3 cards.
 - **Level:** the area's level. A Labyrinth area gives one. See [experience per area](18-difficulty.md#experience-per-area).
-- **Chest:** the area's chest. It holds Gold, Items or Lives, by the [road reward](#road-rewards) the map showed.
+- **Chest:** the area's chest, in its fork room. It holds Gold, Cards or Lives, by the [road reward](#road-rewards) the map showed.
 - **Bonus gold:** +50% of the road gold for no merc going down, and +25% for no trap hit on the party. A merc goes down when it falls, with or without a life.
 - **No effects:** it rolls no area effects and no mutators. It fields no monsters.
 
@@ -367,11 +389,11 @@ An Event follows Aghanim's event rooms. It stands between two columns, and the p
 
 ### Where an Event stands
 
-- **One exit:** the area before an Event has exactly 1 exit, to the Event. It shows no road choice of its own.
-- **The Event holds the choice:** the exits the area would have shown are shown by the Event, after the party finishes it.
+- **In the fork room:** every area already has 1 exit, to its fork room (2026-12-11). An Event stands in that fork room.
+- **The Event holds the choice:** the fork room's roads open after the party finishes the Event.
 - **Where it belongs:** the Event belongs to the area before it (`MapNode.event`) and the map draws it as a small room between the two columns, on the roads that leave that area.
 - **No column, no level:** an Event is not an area. It replaces no fight and gives no level.
-- **Signpost:** the area's signpost shows an Event symbol and no branches, so the player knows a choice follows.
+- **Signpost:** the signpost into the area shows an Event symbol, so the player knows an Event waits in its fork room.
 - **Labyrinth guarantee:** an Event keeps [the rule above](#the-map-guarantees-a-way-in). When it leads into a Labyrinth column, one of its exits is a Labyrinth area and another is a fight.
 - **Removed from the map:** Event areas, Camp areas, Town areas and Ambush leave the map. Events, Camps and Towns exist only as these nodes.
 

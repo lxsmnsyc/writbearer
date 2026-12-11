@@ -115,7 +115,9 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
     - Phases 1 and 2 are Guild contracts to regions of the world outside the sealed capital, so their levels and monsters are not bound to the Hollow. The player picks the phase's contract from 2 regions at the fork room.
     - The capital is sealed from the outside, and the bearer is trying to get in. The bosses of phases 1 and 2 each give a key. The two keys open the way into the capital for phase 3.
     - Phase 3 stays the capital's interior, the palace and the tomb, with the Camp before the tomb.
-    - Map: the Guild House has 3 exits, one for each phase. Each leads to a fork room, the same room for every phase, whose two roads are the phase's two choices. On a return, the roads of finished phases are closed.
+    - Map: the Guild House has 3 exits, one for each phase. On a return, the roads of finished phases are closed.
+    - Fork rooms: every area has 1 exit, to a fork room, the same safe room each time. It is the rest point after each area, holds the area's rewards (upgrade offers, the chest, lives) and its 2 roads are the choice of the next area. The phase's first fork room, past the Guild House, offers the 2 regions in phases 1 and 2.
+    - The boss of phases 1 and 2 leads to a reward room with something to use that returns the party to the Guild House, such as Diablo 2's portal or a resolution screen.
     - Mercenary selection moves to its own screen before the run, as DotA 2's hero pick. The player confirms 4 mercs, and the run begins at the Guild House, where the party sets up and takes phase 1's road. No recruits stand in the Guild House.
     - Open: the regions themselves, what the keys are, and whether a region can serve either phase. Drafted in `docs/design/17-phases.md`, not settled.
   - **Sixth round (maintainer, 2026-12-10 and 2026-12-11):**
