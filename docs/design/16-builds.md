@@ -17,6 +17,16 @@ These match `docs/roadmaps/writbearer/GOAL.md`. Where a later section disagrees,
 - Doc 09's trees are the pool for spells and upgrades. Synergies are dropped.
 - Per-rank gains are half of today's, so rank 10 is about today's rank 5.
 
+**Rarity tiers (2026-12-11).** The eighth round in `docs/roadmaps/writbearer/GOAL.md` replaces the common and elite tiers with rarities and renames legendaries to Covenants. Where this doc says legendary for a spell-changing upgrade, read Covenant. Where it says common or elite, read the rarities below.
+
+- **Rarities:** an upgrade line rolls one of 8, from least to most grand: common, uncommon, rare, epic, legendary, mythical, ancient, primordial.
+- **Size:** a line's size is its common size today, scaled by its rarity. The scale per rarity is tuned with the run sim.
+- **Cap by rating:** rating 0 and 1 roll only common. Each rating above 1 opens one more rarity, so rating 8 opens primordial. See [ratings](18-difficulty.md#ratings).
+- **Odds:** each rarity rolls less often than the one below. No floor.
+- **Elite:** an Elite or Labyrinth offer rolls its rarity, then shifts it up. The shift may pass the cap. Primordial stays primordial.
+- **Covenants:** the old legendaries, unchanged: up to 3 a spell, from the run's start and the bosses of phases 1 and 2.
+- **Each card:** a card in an offer rolls its own rarity, so one offer can show several.
+
 ## Legendaries
 
 Approved by the maintainer on 2026-11-30. They replace the elite upgrade tables in the job sections below. The base spells, innates, mana costs and cooldowns in those sections stay. The tier rules are in `docs/roadmaps/writbearer/GOAL.md` under "Upgrade tiers".

@@ -233,6 +233,7 @@ The player picks a rating from 0 to 8 before the run. Each rating keeps every ch
 
 - **Traps:** the damage covers every trap: the Labyrinth area's traps, the Vault's ring and the trap field. The trap field rolls only in stone encounters (Cliff Terraces, Chasm Bridges, Ember Kilns, Barracks, Armory, Throne Halls, Royal Crypts and Reliquary), in 45% of their fights. At rating 7 one missed step on a plate in such a fight kills a full-health merc, unless it has a life. Boss and monster warnings do not change.
 - **Extra Elite:** rolled after the encounters, from the `map` stream. It turns one Fight area of columns 2 to 4 into an Elite, never on a road to or from another Elite. The area keeps its encounter and objective.
+- **Upgrade rarities (2026-12-11):** the rating also caps the highest rarity an upgrade line can roll: rating 0 and 1 common, rating 2 uncommon, and so on to rating 8 primordial. See [rarity tiers](16-builds.md#legendaries). This is the one place where a higher rating pays more. It replaces "higher ratings pay no more" for upgrades.
 - **Camps heal half:** applies to Camp Events. Blossoms, potions and Towns do not change.
 - **Rating 0 scope:** the 25% applies to every enemy: monsters, mini-bosses, bosses and the Creditor. Experience does not change.
 - **Order:** every rating change multiplies a monster's written stats. Rating 0's cut, area effects and the director's scale all apply on top of them.

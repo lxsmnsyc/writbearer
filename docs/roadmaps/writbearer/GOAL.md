@@ -108,6 +108,14 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
     - Higher ratings pay no more.
     - The 32 new monsters and 12 new encounters stay. Every fight column, the boss column excluded, opens at least 3 encounters.
     - Docs 17 and 18 are settled.
+  - **Eighth round (maintainer, 2026-12-11):** rarity tiers for upgrade lines. Replaces the common and elite tiers of "Upgrade tiers" (2026-11-29).
+    - Spell upgrade lines roll one of 8 rarities, from least to most grand: common, uncommon, rare, epic, legendary, mythical, ancient, primordial. Epic is heroic, legendary is retold for ages, mythical is of gods, ancient and primordial are older than gods (orchestrator's order, asked to sort).
+    - The lines stay as written. A rarity only scales a line's size.
+    - The run's rating caps the highest rarity that can roll: rating 1 caps at common, each rating opens one more, and rating 8 opens primordial. Rating 0 caps at common.
+    - Each rarity rolls less often than the one below. The odds are tuned with the run sim. No floor: a high rating's variance is accepted, so a run is not flooded with top rarities.
+    - Elite becomes a rarity shift: an Elite area's or a Labyrinth area's offer rolls its rarity, then moves it up. The shift may pass the rating's cap, so an Elite always pays more. Primordial stays primordial.
+    - The spell-changing tier, "legendary" until now, is renamed Covenant, to fit cards as debt notes and to free the name for the rarity. Rules unchanged.
+    - "Higher ratings pay no more" (fourth round) no longer holds for upgrade rarities.
   - **Seventh round (maintainer, 2026-12-11):** the Guild House is the run's hub. Replaces the Waystations and the road from a boss's field into the next phase.
     - Every phase starts at the Guild House. After the bosses of phases 1 and 2 the party returns there. This matches Aghanim's Labyrinth, where every act starts in the same room, and Diablo 2's town, where the party returns when a mission is settled.
     - The Waystation is removed. A shop has no place in the middle of a dungeon.
