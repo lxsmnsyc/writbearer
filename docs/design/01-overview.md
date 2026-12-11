@@ -38,6 +38,7 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 
 - Each phase is a layer of the Hollow with its own biome. See [lore](10-lore.md#why-the-citizen-keeps-going-deeper).
 - Each phase rolls one or two modifiers: night, rain, plague, war zone, faction control.
+- The run begins with a mercenary pick screen, as DotA 2's hero pick: 6 recruits, pick 4, confirm. See [recruiting](05-mercenaries.md#the-pick-screen).
 - Every phase starts at the Guild House, the run's hub. After the bosses of phases 1 and 2 the party returns there to rest, shop and use the vault, as Diablo 2's party returns to town. See [the Guild House](17-phases.md#the-guild-house).
 - Phases 1 and 2 are Guild contracts to regions outside the sealed capital, picked at the fork room past the Guild House. The Guild House has one exit per phase; a finished phase's exit closes. Each boss gives a key. Phase 3 enters the capital with both keys. See [phases](17-phases.md).
 - Each phase has 5 areas: 4 fight columns, then a boss in a closed arena (phases 1 and 2) or the Creditor's tomb (phase 3). A Camp Event always stands before the tomb. See [phases](17-phases.md#the-map-of-a-phase).

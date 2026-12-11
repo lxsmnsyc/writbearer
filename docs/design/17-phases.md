@@ -59,7 +59,7 @@ A column is a set of areas the party can choose between. Every path crosses ever
 
 | Step | Areas | Labyrinth | Events may follow |
 |---|---|---|---|
-| Guild House | Not an area. Recruiting happens here. | No | No |
+| Guild House | Not an area. The run begins here after the pick screen. | No | No |
 | Fork room | Not an area. The region choice. | No | No |
 | Column 1 | 1, a Hunt. | No | Yes |
 | Column 2 | 2 or 3 | Yes | Yes |
@@ -106,7 +106,7 @@ Settled by the maintainer on 2026-12-11. The Guild House is the run's hub, as Ag
 - **The fork room:** each phase's road leads first to a fork room, the same room for every phase. It is not an area, holds no monsters and gives no level. Its two roads are the phase's two choices: in phases 1 and 2, the two regions on offer; in phase 3, the two areas of column 1.
 - **Return:** once a boss of phase 1 or 2 falls, its field's exit is the Guild's road home. Taking it is a cut back to the Guild House.
 - **On each return:** the party vault, the consumables stall and the item merchant open, and every merc rests back to full health and mana.
-- **No hiring:** the six recruits stand here only before phase 1. Nothing hires on a return.
+- **No hiring:** the party is picked on the [pick screen](05-mercenaries.md#the-pick-screen) before the run. Nothing hires here, before phase 1 or on a return.
 - **The way into the capital:** phase 3's road leads to the sealed capital, opened by the two keys.
 - **Levels:** the Guild House is not an area and gives no level.
 
@@ -478,9 +478,9 @@ Every merc has lives, as in Aghanim's Labyrinth. The bearer has none: its death 
 
 ### No hiring
 
-- **The party:** the run starts with mercenary selection at the Guild House: 6 recruits, and the player picks the party from them. That party is the run's party. No Town, Camp, wanderer or Event hires a merc.
+- **The party:** the run starts with the mercenary pick screen: 6 recruits, and the player picks the party of 4 from them. That party is the run's party. No Town, Camp, wanderer or Event hires a merc.
 - **Lives:** every merc holds its own lives from the start, and none leaves the run.
-- **No bench:** the 2 recruits not hired leave once the party leaves the Guild House (maintainer, 2026-12-02).
+- **No bench:** the 2 recruits not picked are gone once the pick is confirmed (maintainer, 2026-12-02; the pick screen 2026-12-11).
 - **No desertion:** a merc whose morale breaks stays in the party. Broken morale keeps half of its Discipline in a fight (maintainer, 2026-12-02). See [morale](05-mercenaries.md#morale).
 
 ### Other places lives touch

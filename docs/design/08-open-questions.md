@@ -44,7 +44,7 @@
 |---|---|
 | Discipline? | Explained in [mercenaries](05-mercenaries.md#discipline). Not raised with stat points. |
 | Job changes? | No. As in Inotia, a merc keeps its job. Dismissal only shrinks the party, since nothing hires after the Guild House. |
-| Hiring after the Guild House? | No. The Guild House offers 6 recruits and the player picks the party. No tavern, wandering merc or Event hires. |
+| Hiring after the pick screen? | No. The pick screen offers 6 recruits and the player picks the party of 4. No tavern, wandering merc or Event hires. |
 | Raising a fallen merc? | Nothing raises one. Mercs have lives, and none is lost for good. See [merc lives](17-phases.md#merc-lives). |
 | Monster modifiers? | Area effects only. Monsters roll no affixes. See [difficulty](18-difficulty.md#area-effects). |
 | Difficulty? | A rating from 0 to 8. See [difficulty](18-difficulty.md#the-rating). |

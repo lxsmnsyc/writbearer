@@ -4,21 +4,30 @@
 
 - Up to 4 mercs. There is no bench (maintainer, 2026-12-02).
 - Four keeps the AI readable and the screen clear. It still leaves room for a tank, a damage dealer, a support and one flexible slot.
-- The run starts at the Guild House with 6 recruits rolled from the seed, drawn by slot. The player picks up to 4 of them as the party.
+- The run starts at the mercenary pick screen with 6 recruits rolled from the seed, drawn by slot. The player picks 4 of them as the party and confirms, and the run begins at the Guild House.
 
 ### Recruiting
 
-Mercs are recruited once, at the Guild House, before phase 1. The player picks the party from the 6 recruits.
+Mercs are recruited once, on the mercenary pick screen, before the run begins. The player picks the party from the 6 recruits.
+
+### The pick screen
+
+Settled by the maintainer on 2026-12-11, after DotA 2's hero pick.
+
+- It is a screen of its own, not a field. It shows the 6 recruits with their jobs, traits and portraits.
+- The player picks 4 and confirms. The run then begins at the Guild House, where the party sets up (stall, merchant, vault) and takes phase 1's road.
+- The rule that the party needs a fighter, any job but the Cleric, is checked on confirm.
+- No recruit stands in the Guild House.
 
 - No tavern, wandering merc, Camp, Town or Event offers a recruit in any phase.
 - A merc never leaves for good by falling, so nothing needs replacing. See [lives and falling](#lives-and-falling).
 - The lore gives the reason: below the rim, no one is left to hire.
 - The run has no endless mode, so no mode offers recruits in every phase.
-- The 2 recruits not hired leave once the party leaves the Guild House.
+- The 2 recruits not picked are gone once the pick is confirmed.
 
 ### In the game so far
 
-- A run begins at the Guild House at the rim, before the first phase: a small, lit, safe field where six recruits wait, rolled from the `recruits` stream. The same seed gives the same recruits. They are drawn by slot: a guard, a striker, a support and three more of any job, six different jobs, each under a different name (see [starting offers](12-new-jobs.md#starting-offers)). Clicking one walks the bearer over to talk to it. The player hires up to four; the other two stay at the Guild House and are gone once the party leaves it. Hiring is free. A quartermaster's stall sells potions. The road east into the first phase opens once a fighter has joined, any job but the Cleric: a Cleric alone cannot kill what attacks the bearer. Mercs start at level 1.
+- Replaced by [the pick screen](#the-pick-screen) (2026-12-11); the field below is how the game does it today. A run begins at the Guild House at the rim, before the first phase: a small, lit, safe field where six recruits wait, rolled from the `recruits` stream. The same seed gives the same recruits. They are drawn by slot: a guard, a striker, a support and three more of any job, six different jobs, each under a different name (see [starting offers](12-new-jobs.md#starting-offers)). Clicking one walks the bearer over to talk to it. The player hires up to four; the other two stay at the Guild House and are gone once the party leaves it. Hiring is free. A quartermaster's stall sells potions. The road east into the first phase opens once a fighter has joined, any job but the Cleric: a Cleric alone cannot kill what attacks the bearer. Mercs start at level 1.
 - All seven starting jobs are offered: Vanguard and Warden (guards), Ranger, Sellsword, Duelist and Arcanist (strikers), and Cleric (support). Each offer has a name and 1 or 2 traits.
 - In the story, no one is hired after the Guild House: no wandering mercs by fires, and none at Camps, Towns or Events. There is no tavern, and no Temple to make good a loss. No merc is lost for good, so none needs replacing. The party holds 4 mercs at most.
 - Traits in the game: Brave (dread never takes hold), Cowardly (runs from the nearest enemy below 25% health), Greedy (less disciplined), Loyal (stays closer, chases 2 tiles less), Glory-seeker (goes for elites first), Veteran (one more target priority), Bloodthirsty (chases 3 tiles further) and Devout (dread builds up at half the rate). Drunkard and Hates a job wait for morale.
@@ -29,7 +38,7 @@ Mercs are recruited once, at the Guild House, before phase 1. The player picks t
 
 The maintainer removed wages and the paymaster on 2026-12-10. They added nothing to the game.
 
-- Hiring at the Guild House is free. The party size cap of 4 is the only limit.
+- Hiring on the pick screen is free. The party size cap of 4 is the only limit.
 - No merc asks for pay at the Guild House. On each return it keeps the vault, the consumables stall and the item merchant, and rests the party. It hires no one after phase 1 begins.
 - Traits no longer change a price. Greedy, Loyal and Veteran keep their Discipline and morale effects.
 - Gold buys potions, consumables and the Guild House merchant's items.
@@ -243,7 +252,7 @@ Every merc has lives. The rules are in [merc lives](17-phases.md#merc-lives) and
 ## Jobs are permanent
 
 - As in Inotia, a merc keeps its job for life. There are no job changes.
-- The party is the one the player picked at the Guild House. Nothing recruits a replacement, so dismissing a merc shrinks the party for good.
+- The party is the one the player picked on the pick screen. Nothing recruits a replacement, so dismissing a merc shrinks the party for good.
 - A dismissed merc leaves with what it has equipped. The player can unequip it first at a Camp.
 - A dismissed merc does not come back in the same run.
 

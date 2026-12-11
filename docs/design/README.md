@@ -60,8 +60,8 @@ Docs 17 and 18 hold the settled rules of the three phases. Where an older doc di
 | Compendium | Hides monster, boss, card and unique details until discovered once. Only the UI hides them. |
 | Squad sets | Added after uniques are tested. |
 | Stages | Open fields, as in Diablo 2, joined seamlessly. Paths collapse behind the party. Bosses fight in closed arenas. |
-| Recruiting | Only at the Guild House, before phase 1. No tavern, wandering merc, Camp, Town or Event hires. |
-| Starting recruits | Six at the Guild House, drawn by slot: a guard, a striker, a support and three more, six jobs. The player hires up to four. Mercs start at level 1. |
+| Recruiting | Only on the mercenary pick screen, before the run begins. No tavern, wandering merc, Camp, Town or Event hires. |
+| Starting recruits | Six on the pick screen, drawn by slot: a guard, a striker, a support and three more, six jobs. The player picks four and confirms. Mercs start at level 1. |
 | Builds | Model B of doc 16: 4 spells, 1 innate and 12 elite upgrades per job; shards raise spell ranks. |
 | Shortcuts | None. They leave the story run. |
 | Endless mode | None. Dropped. |

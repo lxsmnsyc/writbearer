@@ -116,6 +116,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
     - The capital is sealed from the outside, and the bearer is trying to get in. The bosses of phases 1 and 2 each give a key. The two keys open the way into the capital for phase 3.
     - Phase 3 stays the capital's interior, the palace and the tomb, with the Camp before the tomb.
     - Map: the Guild House has 3 exits, one for each phase. Each leads to a fork room, the same room for every phase, whose two roads are the phase's two choices. On a return, the roads of finished phases are closed.
+    - Mercenary selection moves to its own screen before the run, as DotA 2's hero pick. The player confirms 4 mercs, and the run begins at the Guild House, where the party sets up and takes phase 1's road. No recruits stand in the Guild House.
     - Open: the regions themselves, what the keys are, and whether a region can serve either phase. Drafted in `docs/design/17-phases.md`, not settled.
   - **Sixth round (maintainer, 2026-12-10 and 2026-12-11):**
     - Wages and the paymaster are removed. Hiring is free. The Debtor's Chain is removed. Nothing replaces wages as a morale source.
