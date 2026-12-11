@@ -108,6 +108,15 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
     - Higher ratings pay no more.
     - The 32 new monsters and 12 new encounters stay. Every fight column, the boss column excluded, opens at least 3 encounters.
     - Docs 17 and 18 are settled.
+  - **Seventh round (maintainer, 2026-12-11):** the Guild House is the run's hub. Replaces the Waystations and the road from a boss's field into the next phase.
+    - Every phase starts at the Guild House. After the bosses of phases 1 and 2 the party returns there. This matches Aghanim's Labyrinth, where every act starts in the same room, and Diablo 2's town, where the party returns when a mission is settled.
+    - The Waystation is removed. A shop has no place in the middle of a dungeon.
+    - On each return the Guild House offers the vault, the consumables stall, the item merchant and a full rest. It hires no one: recruiting stays once, before phase 1.
+    - Phases 1 and 2 are Guild contracts to regions of the world outside the sealed capital, so their levels and monsters are not bound to the Hollow. The player picks the phase's contract from 2 regions at the fork room.
+    - The capital is sealed from the outside, and the bearer is trying to get in. The bosses of phases 1 and 2 each give a key. The two keys open the way into the capital for phase 3.
+    - Phase 3 stays the capital's interior, the palace and the tomb, with the Camp before the tomb.
+    - Map: the Guild House has 3 exits, one for each phase. Each leads to a fork room, the same room for every phase, whose two roads are the phase's two choices. On a return, the roads of finished phases are closed.
+    - Open: the regions themselves, what the keys are, and whether a region can serve either phase. Drafted in `docs/design/17-phases.md`, not settled.
   - **Sixth round (maintainer, 2026-12-10 and 2026-12-11):**
     - Wages and the paymaster are removed. Hiring is free. The Debtor's Chain is removed. Nothing replaces wages as a morale source.
     - Lore: the fall of the kingdom, why its people changed, and the 300-year timeline (`docs/design/10-lore.md`). Cards are debt notes.

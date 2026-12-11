@@ -11,7 +11,7 @@ This section replaces the rest of this doc where they disagree. The sections aft
 
 ### The shop
 
-- It opens only at the start of a phase: the Guild House, and the Waystations before phases 2 and 3. This follows Aghanim's Labyrinth, where the shop is open only between acts.
+- It opens only at the Guild House, before each phase. The party returns there after the bosses of phases 1 and 2. This follows Aghanim's Labyrinth, where the shop is open only between acts.
 - It sells components and builds recipes. An item sells back for part of its price.
 - No Town. The Town Event is removed: with a shop at every phase start it has no job left.
 
@@ -102,11 +102,11 @@ Equipment weight:
 ### Vault
 
 - The party's storage for the current run, based on rAthena's Kafra storage.
-- It opens only at the Waystation at the start of each phase.
+- It opens only at the Guild House, before each phase.
 - Items in the vault are safe. Items in the pack and on the caravan can be stolen or lost.
 - It has no weight limit and a fixed number of slots.
 - It is emptied when the run ends. Nothing carries over to the next run.
-- **In the game so far:** the vault opens at the Guild's post of each Waystation. It holds 40 stacks with no weight limit. An item taken out must fit the pack.
+- **In the game so far:** the vault opens at the Guild's post of each Waystation. The Waystation is removed (maintainer, 2026-12-11) and the vault moves to the Guild House's strongbox. It holds 40 stacks with no weight limit. An item taken out must fit the pack.
 - Opening it only at phase starts makes the player decide what to carry into the phase and what to leave behind.
 
 ## In the game so far

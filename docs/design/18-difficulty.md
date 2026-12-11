@@ -271,7 +271,7 @@ Clearing a fight area gives each living merc exactly 2 levels. Kills fill those 
 ### Fight areas
 
 - **Give a level:** Fight and Elite areas, with every objective, Labyrinth areas and the boss fields of phases 1 and 2. A Labyrinth area has no monsters, so it gives its level on clearing.
-- **Give none:** Events (Camps and Towns included), Waystations and the Guild House. The tomb gives none, since the run ends there.
+- **Give none:** Events (Camps included) and the Guild House. The tomb gives none, since the run ends there.
 
 ### The split
 

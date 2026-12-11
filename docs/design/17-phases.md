@@ -2,17 +2,20 @@
 
 Design, settled by the maintainer on 2026-12-01. It designs the three phases of the story run. It covers the encounters, the Labyrinth areas, the Events, the road rewards, merc lives and the boss at the end of each phase. It follows the decisions "Road rewards and merc lives" and "Three phases, act 3 style" in `docs/roadmaps/writbearer/GOAL.md`, with their third and fourth rounds (2026-12-01). Where they differ, they replace the earlier drafts of this doc and "Four phases and run length" (2026-11-30).
 
+The seventh round (maintainer, 2026-12-11) makes the Guild House the run's hub and phases 1 and 2 contracts to regions. See [the Guild House](#the-guild-house) and [regions](#regions). Where this doc still describes phases 1 and 2 as steps down the chasm, that is their first region each.
+
 ## Summary
 
 | Phase | Setting | Ground | Encounters | Ends at |
 |---|---|---|---|---|
-| 1 | The outskirts and the approach: the surface, up to the rim of the Hollow. | Earth | 8 | A boss from Brood Mother, Drowned Reeve, Lantern-Eater, Abbess, Drowned Choir |
-| 2 | The exterior of the capital: the chasm walls and the ground outside the city walls. | Rock | 8 | A boss from `Gatekeeper`, Siege Crew, Bridge-Warden, Ossuary Bishop, Usurper |
+| 1 | A contract to a region outside the capital. First region: the outskirts, up to the rim of the Hollow. | Earth | 8 | A boss from Brood Mother, Drowned Reeve, Lantern-Eater, Abbess, Drowned Choir |
+| 2 | A contract to a region outside the capital. First region: the chasm walls and the ground outside the city walls. | Rock | 8 | A boss from `Gatekeeper`, Siege Crew, Bridge-Warden, Ossuary Bishop, Usurper |
 | 3 | The interior of the capital and the palace: the streets, cellars, cloisters, palace and cathedral over the tomb. | Flagstone | 16 | The Creditor's tomb |
 
 - **Run length:** 45 to 60 minutes, so 15 to 20 minutes a phase. See [run length](01-overview.md#run-length).
 - **Areas:** 5 areas a phase. Phases 1 and 2 are 4 fight columns, then the boss. Phase 3 is 4 fight columns, then the tomb. See [the map of a phase](#the-map-of-a-phase).
-- **Start of a phase:** phase 1 begins at the Guild House. Phases 2 and 3 begin at a Waystation that stands before column 1 and is not an area.
+- **Start of a phase:** every phase begins at the Guild House. The party returns there after the bosses of phases 1 and 2. See [the Guild House](#the-guild-house).
+- **Contracts and keys:** phases 1 and 2 are Guild contracts to regions, picked at the Guild House. Each boss gives a key, and the two keys open the capital for phase 3. See [regions](#regions).
 - **Labyrinth, Events and rewards:** the Labyrinth is its own map area. Events stand between columns. A fight's chest holds Gold, Items or Lives. See [Labyrinth areas](#labyrinth-areas), [Events](#events) and [road rewards](#road-rewards).
 - **Lives:** every merc has lives. A merc is never lost for good. See [merc lives](#merc-lives).
 - **Old layers:** the Marches, the Rift Road, the Drowned Undercroft and the Sunken Crown are not phases. Their monsters, bosses and looks are the material the encounters draw on.
@@ -24,7 +27,7 @@ Aghanim's Labyrinth (Continuum Conundrum) is the model. Only its structure is us
 - Each room is a fixed encounter: an enemy roster, a spawn style and a map. Enemies are placed, come in waves, or are fed by a captain.
 - Each act has 4 depths and then its boss. Each depth draws from the act's pool of rooms. Some rooms come back at a later depth, harder.
 - The act's boss is shown at the start of the act, so the team can prepare.
-- A rest room with all shops stands before acts 2 and 3 and before the final boss.
+- Every act starts in the same room, with all shops. A rest room also stands before the final boss.
 
 This game maps those parts as follows.
 
@@ -35,7 +38,7 @@ This game maps those parts as follows.
 | 4 depths and a boss | 4 fight columns and a boss, or the tomb. |
 | Depth bands | An encounter may open only from a given column. |
 | Boss statue at the act's start | The boss's name on the layer map. |
-| Rest room | The Waystation before phases 2 and 3. A Camp Event before the tomb. |
+| Starting room | The Guild House, before every phase. A Camp Event before the tomb. |
 | Trap room | A Labyrinth area. See [Labyrinth areas](#labyrinth-areas). |
 | Event room | An Event. See [Events](#events). |
 | Room rewards | Gold, Items or Lives. See [road rewards](#road-rewards). |
@@ -49,14 +52,15 @@ A column is a set of areas the party can choose between. Every path crosses ever
 - **Phase 1, column 1:** 1 area, a Hunt. The run's first fight has no choice.
 - **Boss column:** 1 area, in phases 1 and 2. The boss follows the last fight directly, with no Camp.
 - **Tomb:** 1 area, in phase 3, after a Camp Event that always stands there.
-- **Waystation:** it stands before column 1 of phases 2 and 3 and holds the road choice into column 1. It has the party vault and the consumables stall. It is not an area and gives no level.
+- **Guild House and fork room:** the Guild House's road for the phase leads to the fork room, which stands before column 1. In phase 3 the fork room holds the road choice into column 1. In phases 1 and 2 it holds the region choice, and the chosen region's road leads into its column 1. Neither is an area or gives a level. See [the Guild House](#the-guild-house).
 - **Exits:** every area has 1 to 3 exits. An area that leads into an Event has exactly 1, to the Event. See [Events](#events).
 
 ### Phase 1
 
 | Step | Areas | Labyrinth | Events may follow |
 |---|---|---|---|
-| Guild House | The start, not an area. | No | No |
+| Guild House | Not an area. Recruiting happens here. | No | No |
+| Fork room | Not an area. The region choice. | No | No |
 | Column 1 | 1, a Hunt. | No | Yes |
 | Column 2 | 2 or 3 | Yes | Yes |
 | Column 3 | 2 or 3 | Yes | Yes |
@@ -67,7 +71,8 @@ A column is a set of areas the party can choose between. Every path crosses ever
 
 | Step | Areas | Labyrinth | Events may follow |
 |---|---|---|---|
-| Waystation | Not an area. | No | No |
+| Guild House | Not an area. | No | No |
+| Fork room | Not an area. The region choice. | No | No |
 | Column 1 | 2 | Yes | Yes |
 | Column 2 | 2 or 3 | Yes | Yes |
 | Column 3 | 2 or 3 | Yes | Yes |
@@ -78,7 +83,8 @@ A column is a set of areas the party can choose between. Every path crosses ever
 
 | Step | Areas | Labyrinth | Events may follow |
 |---|---|---|---|
-| Waystation | Not an area. | No | No |
+| Guild House | Not an area. | No | No |
+| Fork room | Not an area. The road choice into column 1. | No | No |
 | Column 1 | 2 | Yes | Yes |
 | Column 2 | 2 or 3 | Yes | Yes |
 | Column 3 | 2 or 3 | Yes | Yes |
@@ -89,6 +95,40 @@ A column is a set of areas the party can choose between. Every path crosses ever
 - **Labyrinth columns:** 3 in phase 1, 4 in phase 2 and 3 in phase 3. That is 10, as Aghanim's trap depths 1-2 to 1-4, 2-1 to 2-4 and 3-1 to 3-3.
 - **Events may follow:** only columns 1 to 3 are source columns of random Events. Column 4 leads to the boss, or in phase 3 to the Camp.
 - **Levels:** a party gains exactly 2 levels in every column and for every boss. The tomb gives none. See [levels over a run](18-difficulty.md#levels-over-a-run).
+
+## The Guild House
+
+Settled by the maintainer on 2026-12-11. The Guild House is the run's hub, as Aghanim's Labyrinth starts every act in the same room and as Diablo 2's party returns to town when a quest is settled. It replaces the Waystations: a shop in the middle of a dungeon fits neither the world nor the Labyrinth.
+
+- **Every phase starts here.** The Guild House has 3 exits, one road for each phase.
+- **Exits open in order:** the road of phase 1 opens at the start, the road of phase 2 after phase 1's boss, and the road of phase 3 after phase 2's boss, with both keys.
+- **Finished phases close:** once the party returns, the road of a finished phase is closed. No phase is played twice.
+- **The fork room:** each phase's road leads first to a fork room, the same room for every phase. It is not an area, holds no monsters and gives no level. Its two roads are the phase's two choices: in phases 1 and 2, the two regions on offer; in phase 3, the two areas of column 1.
+- **Return:** once a boss of phase 1 or 2 falls, its field's exit is the Guild's road home. Taking it is a cut back to the Guild House.
+- **On each return:** the party vault, the consumables stall and the item merchant open, and every merc rests back to full health and mana.
+- **No hiring:** the six recruits stand here only before phase 1. Nothing hires on a return.
+- **The way into the capital:** phase 3's road leads to the sealed capital, opened by the two keys.
+- **Levels:** the Guild House is not an area and gives no level.
+
+## Regions
+
+Settled in outline by the maintainer on 2026-12-11. The regions themselves are open.
+
+Phases 1 and 2 are Guild contracts. Each sends the party to a region outside the sealed capital, ending at the region's boss, who gives a key. A region is not bound to the Hollow, its four factions or the four old layers, so new regions can bring new levels and monsters.
+
+- **The pick:** the fork room after the Guild House offers 2 regions, one on each road. Taking a road picks the phase's contract. See [the Guild House](#the-guild-house).
+- **A region sets:** its encounter pool, its boss pool, its ground and its look. The map of the phase, its columns, Labyrinth columns and Events stay as [the map of a phase](#the-map-of-a-phase) says.
+- **Keys:** the boss of each contract gives a key. The two keys open the way into the capital for phase 3.
+- **First regions:** the outskirts (phase 1 below) and the chasm walls (phase 2 below) are the first region of each phase, with their encounters and boss pools as written.
+- **Phase 3:** it has no region pick. It is always the capital's interior, the palace and the tomb.
+
+Open questions:
+
+- Which new regions exist, and their encounters and bosses.
+- What the keys are.
+- Whether a region can serve either phase, with its monsters' stats written per phase, or belongs to one.
+- Whether the fork room's signposts show each region's rolled boss, as the layer map shows the boss today.
+- The pick's draws must come after the `map` stream's existing draws, so old seeds keep their maps.
 
 ## Phases
 
@@ -214,7 +254,7 @@ Phase 3 rolls from 16 encounters. The first 8 are the old phase 3's, the interio
 ### Places that are not encounters
 
 - **Camps and Towns** are Events. They take no encounter and are not areas. See [Events](#events). Their scene uses the phase's ground and its plainest look: the look of the phase's first encounter, with no enemies.
-- **Waystations** stand before column 1 of phases 2 and 3. They are not areas. Phase 1 begins at the Guild House.
+- **The Guild House and the fork room** stand before column 1 of every phase. Neither is an area.
 
 ## Choosing an area's encounter
 
@@ -269,9 +309,9 @@ Each of phases 1 and 2 rolls its boss from a pool of 5, from the `map` stream. T
 
 ## Phase 3 and the tomb
 
-Phase 3 begins at the last Waystation and ends at the tomb. It has no boss and gives no legendary.
+Phase 3 begins at the Guild House and ends at the tomb. It has no boss and gives no legendary.
 
-- **The way in:** the Waystation holds the vault and the consumables stall.
+- **The way in:** the road from the Guild House to the capital, opened by the keys of phases 1 and 2.
 - **Fight columns:** columns 1 to 4, each area rolled from phase 3's 16 encounters by the [opening columns](#phase-3-encounters).
 - **The Camp:** every area of column 4 has one exit, to a Camp Event. The Camp is not an area and holds the stair down to the tomb, between two braziers. The bearer's dreams of the tomb are clearest there.
 - **The tomb:** the closed chamber of [the final fight](10-lore.md#the-final-fight). It is the phase's only area after column 4.
@@ -302,7 +342,7 @@ A Labyrinth area is its own map area, as a Trap room is in Aghanim's Labyrinth. 
 ### The map guarantees a way in
 
 - **Pair:** in each Labyrinth column the Labyrinth area stands beside a fight area, in neighbouring rows, as Aghanim's two doors stand side by side. The two share their roads in: every road into one also enters the other. Every road into a Labyrinth column enters such a pair, so a path always meets the choice. Taking the fight does not force the Labyrinth, so the Labyrinth stays optional.
-- **Roads:** every area before the column, and the Waystation or Guild House, has an exit to both rooms of the pair. A room that had one exit on the plan gets a second. The second road may lead to a room that is not beside it on the plan. Such a road takes an edge no other road of the room uses.
+- **Roads:** every area before the column, and the fork room, has an exit to both rooms of the pair. A room that had one exit on the plan gets a second. The second road may lead to a room that is not beside it on the plan. Such a road takes an edge no other road of the room uses.
 - **No fight to pair with:** the roll adds a fight area beside the Labyrinth, up to 3 rooms in the column. Camps, Towns and Events are not areas, so a column of two or more areas always holds two fights in neighbouring rows.
 - **Draw order:** the Labyrinth marks draw from the `map` stream before the encounter roll, because they add roads and the encounter roll must read every road into a room. The draws of the layer map do not move. The encounter roll gives the Labyrinth its encounter by steps 1 to 4.
 

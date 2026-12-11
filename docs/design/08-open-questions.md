@@ -28,7 +28,7 @@
 | Sockets per item? | 4 at most. Fewer for higher qualities: Normal 4, Rare 1. See [quality](06-items-inventory.md#quality). |
 | Card design depth? | Full rAthena card families, including autocast. See [cards](06-items-inventory.md#cards). |
 | Refine failures? | The item breaks with its cards. A rare material turns one failure into a loss of one level. |
-| Vault? | Yes, as storage for the current run. It opens only at the Waystation at the start of each phase. |
+| Vault? | Yes, as storage for the current run. It opens only at the Guild House, before each phase. |
 | Crafting? | Yes, based on Inotia 3's synthesis. See [crafting](06-items-inventory.md#crafting). |
 | Recipe Book size? | Unlimited. |
 | Card drop rate? | 5% for normal monsters. Elites 25%. Bosses always. |

@@ -65,7 +65,8 @@ Docs 17 and 18 hold the settled rules of the three phases. Where an older doc di
 | Builds | Model B of doc 16: 4 spells, 1 innate and 12 elite upgrades per job; shards raise spell ranks. |
 | Shortcuts | None. They leave the story run. |
 | Endless mode | None. Dropped. |
-| Camps and Towns | Events between columns, not map areas. The Town has no tavern and no Temple. |
+| Camps and Towns | Camps are Events between columns, not map areas. The Town is removed. |
+| Guild House | The run's hub. Every phase starts there, and the party returns after the bosses of phases 1 and 2 for the vault, the stall, the merchant and a full rest. |
 | Labyrinth | Its own map area, beside a fight. It has traps and no monsters. |
 | Road rewards | Gold, Items or Lives. |
 | Monster modifiers | Area effects only. Monsters roll no affixes. |

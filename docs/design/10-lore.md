@@ -19,6 +19,7 @@ The whole run builds the party that has to beat the player.
 - The old capital sank into a chasm called the Hollow generations ago.
 - A Blight rises out of the Hollow and spreads across the surface.
 - The Guild of Contracts says a sealed Writ must be carried down to the sunken capital to stop it.
+- The capital is sealed from the outside. Two keys open the way in, and the Guild sends the bearer on a contract for each. See [the way in](#the-way-in).
 - The bearer is a commoner chosen by lot. The bearer cannot fight, so the Guild pays for mercenaries.
 - Each run is a different bearer. The seed decides who.
 
@@ -123,12 +124,22 @@ The journey goes down, in three phases. Each phase has its own area themes. See 
 
 The four old layers (the Marches, the Rift Road, the Drowned Undercroft and the Sunken Crown) are no longer phases. Their monsters, bosses and looks are the material of the area themes.
 
+### The way in
+
+Settled in outline by the maintainer on 2026-12-11. The details are open.
+
+- The capital is sealed from the outside. The bearer is trying to get in.
+- The Guild House is the bearer's base. Every phase starts there, and the party returns after the bosses of phases 1 and 2.
+- Phases 1 and 2 are Guild contracts, each to a region outside the capital. The player picks the region at the fork room past the Guild House. A region need not belong to the Hollow, its factions or the four old layers.
+- The boss of each contract gives a key. The two keys open the way into the capital for phase 3.
+- Open: what the keys are, who made the seal on the capital and how it relates to the Church's seal on the Creditor, and which regions exist.
+
 Reasons to go deeper:
 
 1. **The pull.** The citizen feels drawn downward. Their dreams grow clearer with each layer.
 2. **The Blight.** The Guild says it rises every day and the surface will fall if the Writ does not arrive.
-3. **No way back.** Paths collapse behind the party. Turning back voids the contract, and the mercs leave.
-4. **The Guild's posts.** The Guild keeps a Waystation at the top of phases 2 and 3. The vault is the Guild's strongbox there.
+3. **No way back.** Inside a contract, paths collapse behind the party. Turning back voids the contract, and the mercs leave.
+4. **The Guild House.** The bearer starts every phase at the Guild House and returns there after each key. The vault is the Guild's strongbox there.
 5. **A promised reward.** The Guild promises each background something: a pardon, a fortune, a title, a cure. Every promise is a lie.
 6. **Earlier bearers.** The party finds their remains on the way down, each holding the same Writ.
 

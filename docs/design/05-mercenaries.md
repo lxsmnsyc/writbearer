@@ -23,16 +23,16 @@ Mercs are recruited once, at the Guild House, before phase 1. The player picks t
 - In the story, no one is hired after the Guild House: no wandering mercs by fires, and none at Camps, Towns or Events. There is no tavern, and no Temple to make good a loss. No merc is lost for good, so none needs replacing. The party holds 4 mercs at most.
 - Traits in the game: Brave (dread never takes hold), Cowardly (runs from the nearest enemy below 25% health), Greedy (less disciplined), Loyal (stays closer, chases 2 tiles less), Glory-seeker (goes for elites first), Veteran (one more target priority), Bloodthirsty (chases 3 tiles further) and Devout (dread builds up at half the rate). Drunkard and Hates a job wait for morale.
 - The Cleric's Mercy branch is in the game, and Smite opens Inquisition. The Cleric has no resurrection. Sanctuary waits for Ward to have magical damage to absorb.
-- For tests, `?party=vanguard,ranger` skips the pick, `?seed=` fixes the run and `?area=8` starts in that area, and `?station` starts at the Waystation before it.
+- For tests, `?party=vanguard,ranger` skips the pick, `?seed=` fixes the run and `?area=8` starts in that area, and `?station` starts at the Waystation before it. The Waystation is removed (2026-12-11): `?station` will start at the Guild House before that phase.
 
 ## No wages
 
 The maintainer removed wages and the paymaster on 2026-12-10. They added nothing to the game.
 
 - Hiring at the Guild House is free. The party size cap of 4 is the only limit.
-- No merc asks for pay at a Waystation. The Waystation keeps the vault and the consumables stall.
+- No merc asks for pay at the Guild House. On each return it keeps the vault, the consumables stall and the item merchant, and rests the party. It hires no one after phase 1 begins.
 - Traits no longer change a price. Greedy, Loyal and Veteran keep their Discipline and morale effects.
-- Gold buys potions, consumables and Town services.
+- Gold buys potions, consumables and the Guild House merchant's items.
 - Nothing replaces wages as a morale source. Morale moves with fights, Camps, traits and Events.
 
 ## Morale
