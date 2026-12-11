@@ -20,7 +20,24 @@ These match `docs/roadmaps/writbearer/GOAL.md`. Where a later section disagrees,
 **Rarity tiers (2026-12-11).** The eighth round in `docs/roadmaps/writbearer/GOAL.md` replaces the common and elite tiers with rarities and renames the spell-changing legendaries to Covenants. Where this doc says common or elite for a line, read the rarities below. Legendary is now only a rarity.
 
 - **Rarities:** an upgrade line rolls one of 8, from least to most grand: common, uncommon, rare, epic, legendary, mythical, ancient, primordial.
-- **Size:** a line's size is its common size today, scaled by its rarity. The scale per rarity is tuned with the run sim.
+- **What a rarity gives:** past rare, a card grows wider, not bigger. It holds more lines of the same spell instead of one huge number (maintainer, 2026-12-11). Sizes are first guesses for the run sim to tune; the shape is the rule.
+
+  | Rarity | The card gives | On Crush |
+  |---|---|---|
+  | Common | 1 line at ×1 | Heavy Blow: +15% damage |
+  | Uncommon | 1 line at ×1.5 | +22% damage |
+  | Rare | 1 line at ×2, the old elite | +30% damage |
+  | Epic | 2 different lines of the spell, ×2 each | +30% damage, −20% cooldown |
+  | Legendary | 2 lines, ×3 each | +45% damage, +12 Earth buildup |
+  | Mythical | 3 lines, ×3 each | damage, buildup and cooldown |
+  | Ancient | every line of the spell, ×1.5 each | all of Crush's lines |
+  | Primordial | every line of the spell, ×3 each | all of Crush's lines |
+
+  - ×1 is a line's common size today. No single number on one card grows past ×3, so cooldown and mana lines need no curve of their own.
+  - Lines stay number-only. A card combines lines that already exist, so no job needs new lines.
+  - Every card stays on one spell, so building one spell still pays most.
+  - "The spell's lines" are the lines offered for it now: a (damage) line or a Covenant's line counts only once the spell holds that Covenant.
+  - The lines on a multi-line card are picked at random from the spell's lines, with no line twice.
 - **Weights by rating:** all 8 rarities can roll at every rating. Each rarity rolls less often than the one below. A higher rating moves the weights only slightly toward the top, since higher ratings already give more Elite areas. No floor. See [ratings](18-difficulty.md#ratings).
 - **Elite:** an Elite or Labyrinth offer rolls its rarity, then shifts it up. Primordial stays primordial.
 - **Covenants:** the old spell-changing legendaries, renamed, rules unchanged: up to 3 a spell, from the run's start and the bosses of phases 1 and 2.

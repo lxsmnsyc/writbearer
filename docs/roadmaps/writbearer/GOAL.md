@@ -110,7 +110,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
     - Docs 17 and 18 are settled.
   - **Eighth round (maintainer, 2026-12-11):** rarity tiers for upgrade lines. Replaces the common and elite tiers of "Upgrade tiers" (2026-11-29).
     - Spell upgrade lines roll one of 8 rarities, from least to most grand: common, uncommon, rare, epic, legendary, mythical, ancient, primordial. Epic is heroic, legendary is retold for ages, mythical is of gods, ancient and primordial are older than gods (orchestrator's order, asked to sort).
-    - The lines stay as written. A rarity only scales a line's size.
+    - The lines stay as written and number-only. Up to rare a rarity scales one line's size. Past rare a card holds more lines of the same spell: 2 at epic and legendary, 3 at mythical, every line of the spell at ancient and primordial. No number on one card grows past ×3 its common size. The table is in `docs/design/16-builds.md`.
     - All 8 rarities can roll at every rating, by weights. Each rarity rolls less often than the one below. A higher rating moves the weights only slightly toward the top, since higher ratings already give more Elite areas. The odds are tuned with the run sim. No floor. (A cap by rating was drafted first and replaced the same day.)
     - Elite becomes a rarity shift: an Elite area's or a Labyrinth area's offer rolls its rarity, then moves it up. Primordial stays primordial.
     - The spell-changing tier, "legendary" until now, is renamed Covenant, to fit cards as debt notes and to free the name for the rarity. Rules unchanged. The design docs use Covenant; the code still says legendary until a rename node.
