@@ -128,7 +128,7 @@ Settled by the maintainer on 2026-12-11. Every area offers 2 choices for the nex
 
 The boss field of phases 1 and 2 has 1 exit, to a reward room. It is built as a fork room with no roads.
 
-- **Rewards:** every living merc's legendary offer and the region's key.
+- **Rewards:** every living merc's Covenant offer and the region's key.
 - **The Guild's portal:** in place of roads, a Guild portal, as Diablo 2's town portal. The bearer walks to it and uses it. A short resolution screen says the contract is settled and the party returns to the Guild House, then the party stands in the Guild House.
 - **No way on:** the portal is the only way out. Phase 3 has no boss reward room: the tomb ends the run.
 
@@ -324,14 +324,14 @@ Each of phases 1 and 2 rolls its boss from a pool of 5, from the `map` stream. T
 
 - **Parked:** the Hollowed Saint and the Faceless Regent are Hollowed, who appear only inside the walls. No phase fits them, so they leave the pools until a phase does. The bestiary notes them as parked.
 - **Stats:** a moved boss takes its new phase's boss stats. See [bosses](18-difficulty.md#bosses).
-- **Legendaries:** a story run gives 3: the start and the bosses of phases 1 and 2. Nothing sells a legendary, and the Creditor gives none.
+- **Covenants:** a story run gives 3: the start and the bosses of phases 1 and 2. Nothing sells a Covenant, and the Creditor gives none.
 - **Field look:** each boss field takes the look of the encounter named in its phase's section.
 - **Built today:** the Brood Mother, the `Gatekeeper`, the Abbess and the Hollowed Saint. `resolveBoss` falls back to the first built boss of a pool. Check which of the moved bosses are built.
 - **Pools in code:** `POOLS` in `src/content/bosses/index.ts` becomes two pools of 5. The order of ids inside a pool decides old seeds' rolls, so three-phases records the change in its outcome.
 
 ## Phase 3 and the tomb
 
-Phase 3 begins at the Guild House and ends at the tomb. It has no boss and gives no legendary.
+Phase 3 begins at the Guild House and ends at the tomb. It has no boss and gives no Covenant.
 
 - **The way in:** the road from the Guild House to the capital, opened by the keys of phases 1 and 2.
 - **Fight columns:** columns 1 to 4, each area rolled from phase 3's 16 encounters by the [opening columns](#phase-3-encounters).
@@ -558,14 +558,14 @@ The maintainer does not approve these. The fit nodes and the run sim tune them.
 
 ## Settled
 
-- **Open choices of the first draft:** answered by the maintainer on 2026-12-01. 3 legendaries, with nothing selling one. The Drowned Choir goes to phase 1 and the Usurper to phase 2. The Hollowed Saint and the Faceless Regent are parked. Encounter names show on the map and the signpost. The trap field rolls only in stone encounters. The rating's trap damage covers every trap. The Labyrinth bonus gold is +50% and +25%. The Abbess stays in phase 1. The Necropolis does not take Ritual.
+- **Open choices of the first draft:** answered by the maintainer on 2026-12-01. 3 Covenants, with nothing selling one. The Drowned Choir goes to phase 1 and the Usurper to phase 2. The Hollowed Saint and the Faceless Regent are parked. Encounter names show on the map and the signpost. The trap field rolls only in stone encounters. The rating's trap damage covers every trap. The Labyrinth bonus gold is +50% and +25%. The Abbess stays in phase 1. The Necropolis does not take Ritual.
 - **Trap field:** pressure plates and pits roll in stone encounters only: the Cliff Terraces, Chasm Bridges, Ember Kilns, Barracks, Armory, Throne Halls, Royal Crypts and Reliquary (`FIELD_CHANCE` in `src/gen/stage/hazards.ts`). The Vault's ring and the Labyrinth area's traps are the other traps. See [the rating](18-difficulty.md#the-rating).
 - **Camps and Towns:** they are Events, not areas. Ambush is no longer an objective.
 - **One modifier system:** area effects. Monsters carry no modifier of their own. See [area effects](18-difficulty.md#area-effects).
 - **No raises, no hiring, no endless:** decided on 2026-12-01.
 - **Level scale:** mercs start at level 1 and gain 2 levels per fight area and boss.
 - **Second draft answers:** an Elite area does not double its chest. A merc that stands up is fully healed. Shortcuts leave the story run. An elite large monster keeps its stat boost. An Event may follow a Labyrinth area. Monster stat bands stay and the sim tunes them.
-- **Fourth round (maintainer, 2026-12-01):** job design replaces the Cleric's Resurrection and Martyr legendaries. The Guild House offers 6 recruits and the Town loses its tavern. Wages stay. A merc down in the tomb stays down, and the Creditor collects its soul. Every fight column opens at least 3 encounters. The 32 new monsters and 12 new encounters stay.
+- **Fourth round (maintainer, 2026-12-01):** job design replaces the Cleric's Resurrection and Martyr Covenants. The Guild House offers 6 recruits and the Town loses its tavern. Wages stay. A merc down in the tomb stays down, and the Creditor collects its soul. Every fight column opens at least 3 encounters. The 32 new monsters and 12 new encounters stay.
 - **Wages removed (maintainer, 2026-12-10):** no wages and no paymaster. Hiring is free. Debtor's Chain is gone. Nothing replaces wages as a morale source. This replaces "Wages stay" of the fourth round.
 - **Items and shop (maintainer, 2026-12-10 and 2026-12-11):** no gear drops; monsters drop gold and cards. The shop opens only at phase starts and builds DotA-style recipes, whose lower tiers have more sockets. Quality tiers, affixes, refining, materials and the Town are removed. The Items road reward becomes Cards. A merc that stands up has full mana. See [the item rework](06-items-inventory.md#item-rework-maintainer-2026-12-10-and-2026-12-11).
 - **Fifth round (maintainer, 2026-12-02):** no bench and no desertion. The Silence is dropped. Restless dead rise only from monster bodies. An item's level comes from its fight area. Lore is not a road reward: story text goes in Events, with a choice.

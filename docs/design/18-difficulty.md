@@ -224,7 +224,7 @@ The player picks a rating from 0 to 8 before the run. Each rating keeps every ch
 | 2 | 1 area effect on every fight area. | Every fight area shows an effect on its signpost. The player picks roads by effect. |
 | 3 | 1 more Elite area per phase. Traps deal 60% of max health. Mercs start with 2 lives. | Each phase holds one more Elite on the map, so more paths cross one. Two trap hits kill a merc from full health. |
 | 4 | 2 area effects. | Effects start to combine, such as Brutal with Vampiric. |
-| 5 | Offers show 2 cards instead of 3. Mercs start with 1 life. | Every common, elite and legendary offer, the run's start included, is a pick of 1 from 2. Builds are harder to steer. |
+| 5 | Offers show 2 cards instead of 3. Mercs start with 1 life. | Every common, elite and Covenant offer, the run's start included, is a pick of 1 from 2. Builds are harder to steer. |
 | 6 | 3 area effects. Elite areas roll 1 more area effect than Fight areas, on top of the Elite's usual extra one. | An Elite area shows 2 more effects than a Fight area. |
 | 7 | Bosses get 1 area effect. Camps heal half. Traps deal 100% of max health. | The boss shows its effect on the map. A Camp restores half of the missing health and mana. A trap hit kills from full health. |
 | 8 | 4 area effects. The director never eases a fight below 1. Mercs start with 0 lives. | No relief from a bad standing, and a fallen merc stays down until the area is cleared. Fights scale from 1 to 1.25. |
@@ -233,7 +233,7 @@ The player picks a rating from 0 to 8 before the run. Each rating keeps every ch
 
 - **Traps:** the damage covers every trap: the Labyrinth area's traps, the Vault's ring and the trap field. The trap field rolls only in stone encounters (Cliff Terraces, Chasm Bridges, Ember Kilns, Barracks, Armory, Throne Halls, Royal Crypts and Reliquary), in 45% of their fights. At rating 7 one missed step on a plate in such a fight kills a full-health merc, unless it has a life. Boss and monster warnings do not change.
 - **Extra Elite:** rolled after the encounters, from the `map` stream. It turns one Fight area of columns 2 to 4 into an Elite, never on a road to or from another Elite. The area keeps its encounter and objective.
-- **Upgrade rarities (2026-12-11):** the rating also caps the highest rarity an upgrade line can roll: rating 0 and 1 common, rating 2 uncommon, and so on to rating 8 primordial. See [rarity tiers](16-builds.md#legendaries). This is the one place where a higher rating pays more. It replaces "higher ratings pay no more" for upgrades.
+- **Upgrade rarities (2026-12-11):** all 8 rarities roll at every rating. A higher rating moves their weights slightly toward the top, since it already gives more Elite areas. See [rarity tiers](16-builds.md#covenants). This is the one place where a higher rating pays more. It replaces "higher ratings pay no more" for upgrades.
 - **Camps heal half:** applies to Camp Events. Blossoms, potions and Towns do not change.
 - **Rating 0 scope:** the 25% applies to every enemy: monsters, mini-bosses, bosses and the Creditor. Experience does not change.
 - **Order:** every rating change multiplies a monster's written stats. Rating 0's cut, area effects and the director's scale all apply on top of them.
