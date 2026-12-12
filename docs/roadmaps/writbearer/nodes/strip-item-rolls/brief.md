@@ -1,7 +1,7 @@
 ---
 id: strip-item-rolls
 title: Remove quality, affixes, item tiers, refine and pack weight
-status: active
+status: done
 priority: must
 type: refactor
 milestone: hub-items
@@ -32,6 +32,7 @@ depends_on:
     kind: hard
     why: the smith and Bench that set refine and roll Magic items must be gone first
 added: 2026-12-12
+spent: 225000
 ---
 
 # Remove quality, affixes, item tiers, refine and pack weight
