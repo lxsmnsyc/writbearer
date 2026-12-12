@@ -1,6 +1,6 @@
 ---
 name: hub-run
-version: 1
+version: 2
 status: frozen
 audience: public
 approved: 2026-12-12
@@ -25,10 +25,11 @@ The shape of a run around the Guild House: the pick screen, fork rooms, the boss
 
 ## Interface
 
-- `GameState.keys: number` (0 to 2), saved.
+- `GameState.regionKeys: number` (0 to 2), saved as `keys`. (`GameState.keys` is the set of pressed keys.)
 - A fork room is a stage kind; it is not a `MapNode`. The map graph and its stream draws do not change.
 - Rewards are queued on entering the fork room, not on clearing the area.
 
 ## Changes
 
 - v1: initial.
+- v2: the key counter is `GameState.regionKeys` (boss-reward-room), since `keys` holds pressed keys. Design unchanged.
