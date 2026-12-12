@@ -1,7 +1,7 @@
 ---
 id: covenant-rename
 title: Rename the legendary upgrade tier to Covenant
-status: active
+status: done
 priority: must
 type: refactor
 milestone: hub-items
@@ -29,6 +29,7 @@ reserves: []
 provides: []
 depends_on: []
 added: 2026-12-12
+spent: 191000
 ---
 
 # Rename the legendary upgrade tier to Covenant
