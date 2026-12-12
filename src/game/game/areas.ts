@@ -155,6 +155,10 @@ function joinArea(g: GameState, exit: number): void {
     if (g.node && eventAhead(g, node)) {
       // The one road leads to the Event after this area: no column, no level.
       g.node = { ...g.node, inEvent: true };
+    } else if (g.node && way.ahead === 'fork') {
+      // The one exit leads to the fork room, which holds the roads on. A save
+      // from before fork rooms has roads here, and takes them as it did.
+      g.node = { column: g.node.column, row: g.node.row, inFork: true };
     } else {
       goTo(g, (g.node?.column ?? -1) + 1, node?.next[exit] ?? 0);
     }

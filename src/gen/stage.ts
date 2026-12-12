@@ -3,6 +3,7 @@ import { layerIndexOf, leadsDown } from './layers';
 import generateArena from './stage/arena';
 import { withFightsAhead } from './stage/exits';
 import { generateField } from './stage/field';
+import generateFork from './stage/fork-room';
 import { generateCamp, generateEvent, generateTown } from './stage/havens';
 import { generateMaze } from './stage/maze';
 import type { AreaPlan, Stage } from './stage/types';
@@ -55,6 +56,9 @@ export function generateStage(rng: RNG, index: number, plan: AreaPlan = PLAIN): 
 
 function buildArea(rng: RNG, index: number, plan: AreaPlan): Stage {
   const biome = plan.biome ?? layerIndexOf(index);
+  if (plan.kind === 'fork') {
+    return generateFork(rng, index, plan.ahead, biome, plan.sides);
+  }
   if (leadsDown(index) || plan.kind === 'boss') {
     return generateArena(rng, index, biome, plan.boss);
   }

@@ -89,7 +89,7 @@ export interface RunSave {
   streams: Record<string, number>;
   stageIndex: number;
   // Where on the layer's map the party is, and the areas it crossed
-  node: { column: number; row: number; inEvent?: boolean } | null;
+  node: { column: number; row: number; inEvent?: boolean; inFork?: boolean } | null;
   path: { column: number; row: number }[];
   stage: Stage;
   // The area's Event, by id, and its stream as it stood before it began

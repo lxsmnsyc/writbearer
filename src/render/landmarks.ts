@@ -15,6 +15,7 @@ export const LANDMARK_DISTANCE = 10;
 export const LANDMARKS: Record<Ahead, Landmark | null> = {
   combat: null,
   down: null,
+  fork: null,
   camp: 'smoke',
   town: 'lights',
   elite: 'glow',

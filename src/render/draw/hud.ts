@@ -106,6 +106,9 @@ function place(stage: Stage): string {
   if (stage.kind === 'elite') {
     return `${area}, Elite`;
   }
+  if (stage.kind === 'fork') {
+    return `${area}, Fork`;
+  }
   if (stage.kind === 'camp') {
     return `${area}, Camp`;
   }

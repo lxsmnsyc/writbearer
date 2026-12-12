@@ -123,7 +123,7 @@ describe('Events on the map', () => {
     expect([...seen[2]].toSorted()).toEqual(['camp', 'event']);
   });
 
-  it('give an area with an Event one exit, to the Event, and the Event the area’s exits', () => {
+  it('give an area with an Event one exit, to the Event, and the Event one exit, to the fork room', () => {
     for (const { seed, map } of mapsOf(SEEDS.slice(0, 200), PHASES)) {
       for (const { c, r, node } of areasOf(map).filter((a) => a.node.event)) {
         const before = stand(`ev-${seed}`, map, c, r);
@@ -134,10 +134,8 @@ describe('Events on the map', () => {
         const inside = stand(`ev-${seed}`, map, c, r, true);
         expect(eventAhead(inside, node)).toBe(false);
         const last = c === map.columns.length - 1;
-        expect(aheadOf(inside, node)).toHaveLength(last ? 1 : node.next.length);
-        if (!last) {
-          expect(sidesAhead(inside)).toHaveLength(node.next.length);
-        }
+        // The Event has one exit, to the fork room (the Camp's is the way down)
+        expect(aheadOf(inside, node)).toEqual(last ? ['down'] : ['fork']);
       }
     }
   });

@@ -27,7 +27,7 @@ export interface Ledge {
 
 /** What an area is, and where each of its exits leads, north first. */
 export interface AreaPlan {
-  kind: NodeKind | EventKind | 'waystation' | 'tomb' | 'guild';
+  kind: NodeKind | EventKind | 'waystation' | 'tomb' | 'guild' | 'fork';
   ahead: Ahead[];
   // An Event's scenery, laid round where it happens
   scene?: readonly PropKind[];

@@ -29,6 +29,8 @@ import type GameState from './state';
 const AREA_ROW_STREAM = 100;
 // An Event lays out from its own stream, apart from the area before it
 const EVENT_STREAM = 50;
+// A fork room lays out from its own stream too
+const FORK_STREAM = 4000;
 // How often an ordinary fight from the Rift Road down holds a mini-boss
 const MINI_BOSS_CHANCE = 0.25;
 
@@ -49,13 +51,15 @@ export function here(g: GameState): MapNode | null {
 }
 
 // Whether the party stands in front of an area's Event: the area has one, and
-// the party has not been through it yet.
+// the party has not been through it yet (nor is it in the fork room after it).
 export function eventAhead(g: GameState, node: MapNode | null): boolean {
-  return node?.event !== undefined && g.node?.inEvent !== true;
+  return node?.event !== undefined && g.node?.inEvent !== true && g.node?.inFork !== true;
 }
 
 // What lies beyond each of this area's exits. An area with an Event shows one
-// exit, to the Event; the Event shows the area's exits.
+// exit, to the Event; the Event and any other area show one exit, to the fork
+// room, which shows the roads to the areas of the next column. The last area
+// of a map shows the way down.
 export function aheadOf(g: GameState, node: MapNode | null): Ahead[] {
   if (!node) {
     return g.map.columns[0].map((n) => n.kind);
@@ -66,7 +70,10 @@ export function aheadOf(g: GameState, node: MapNode | null): Ahead[] {
   if (endsMap(g, node)) {
     return ['down'];
   }
-  const next = g.map.columns[(g.node?.column ?? 0) + 1];
+  if (g.node?.inFork !== true) {
+    return ['fork'];
+  }
+  const next = g.map.columns[g.node.column + 1];
   return node.next.map((row) => next[row].kind);
 }
 
@@ -76,10 +83,10 @@ export function fightsAhead(g: GameState, node: MapNode | null): (Fight | undefi
   if (!node) {
     return g.map.columns[0];
   }
-  if (eventAhead(g, node)) {
+  if (eventAhead(g, node) || g.node?.inFork !== true) {
     return [];
   }
-  const next = g.map.columns[(g.node?.column ?? 0) + 1] ?? [];
+  const next = g.map.columns[g.node.column + 1] ?? [];
   return endsMap(g, node) ? [] : node.next.map((row) => next[row]);
 }
 
@@ -148,8 +155,26 @@ function objectiveFor(
   return node?.objective && (g.options.objective ?? node.objective);
 }
 
+// Builds the fork room after the area the party came from: a safe room that
+// draws from its own stream, so no area's layout shifts.
+function buildFork(g: GameState): Stage {
+  const area = FORK_STREAM + g.stageIndex + AREA_ROW_STREAM * (g.node?.row ?? 0);
+  g.pendingEvent = null;
+  return generateStage(g.streams.area(1, Stream.Layout, area), g.stageIndex, {
+    kind: 'fork',
+    ahead: aheadOf(g, here(g)),
+    aheadFights: fightsAhead(g, here(g)),
+    biome: biome(g),
+    sides: sidesAhead(g),
+    rating: g.rating,
+  });
+}
+
 // Builds the area the party is in, as the map has it, or as `kind`.
 export function buildStage(g: GameState, kind?: EventKind): Stage {
+  if (g.node?.inFork && !kind) {
+    return buildFork(g);
+  }
   const node = here(g);
   const row = g.node?.row ?? 0;
   const area = g.stageIndex + AREA_ROW_STREAM * row + (g.node?.inEvent ? EVENT_STREAM : 0);
@@ -206,6 +231,10 @@ export function sidesAhead(g: GameState): ExitSide[] {
   }
   if (node.kind === 'boss') {
     return [];
+  }
+  if (g.node?.inFork !== true && !eventAhead(g, node)) {
+    // One road, straight on to the fork room (or down)
+    return ['east'];
   }
   const before = g.path.at(-2);
   const from = before ? (columns[before.column]?.[before.row]?.cell ?? start) : start;

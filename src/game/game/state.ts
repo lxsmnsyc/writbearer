@@ -163,7 +163,8 @@ export default class GameState {
   // the areas it has crossed
   map: LayerMap = { columns: [], start: { x: 0, y: 0 } };
   // The area the party is in. `inEvent`: it is in the Event after that area.
-  node: { column: number; row: number; inEvent?: boolean } | null = null;
+  // `inFork`: it is in the fork room after that area (and its Event).
+  node: { column: number; row: number; inEvent?: boolean; inFork?: boolean } | null = null;
   path: { column: number; row: number }[] = [];
   mapOpen = false;
   // Whether the party has rested at this area's Camp
