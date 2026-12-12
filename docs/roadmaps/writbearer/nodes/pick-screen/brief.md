@@ -1,7 +1,7 @@
 ---
 id: pick-screen
 title: Mercenary pick screen before the run
-status: active
+status: done
 priority: must
 type: feature
 milestone: hub-items
@@ -34,6 +34,7 @@ depends_on:
     kind: contract
     via: hub-run
 added: 2026-12-12
+spent: 260000
 ---
 
 # Mercenary pick screen before the run
