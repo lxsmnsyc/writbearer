@@ -407,6 +407,18 @@ describe('upgrade tiers', () => {
     expect(offerTier(m, 'elite', new RNG(1), 30)).toContain(line);
   });
 
+  it('keeps the counts of a card above x1 through a save', () => {
+    const m = merc(9, tiered());
+    pickUpgrade(m, byId('crush-1'), 1.5);
+    pickUpgrade(m, byId('crush-3'), 2);
+    expect([...m.upgrades.get('crush')!]).toContain('crush-1*0.5');
+    const back = loadMerc(new Sim(1), roundTrip(saveMerc(m)), 0, 0);
+    expect(countOf(back, 'crush-1')).toBe(1.5);
+    expect(countOf(back, 'crush-3')).toBe(2);
+    expect([...back.upgrades]).toEqual([...m.upgrades]);
+    expect(spellOf(back, CRUSH)).toEqual(spellOf(m, CRUSH));
+  });
+
   it('keeps shards, ranks, lines and covenants through a save', () => {
     const m = merc(9, tiered());
     raise(m, 'crush');

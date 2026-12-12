@@ -20,6 +20,7 @@ import {
   offersFor,
   queueOffers,
 } from '../../src/game/offers';
+import { RARITIES, type Rarity } from '../../src/sim/rarity';
 import { TIER_CARDS, type Tier, countOf, tierOf, upgradeById } from '../../src/sim/builds';
 import Sim from '../../src/sim/sim';
 import type Unit from '../../src/sim/unit';
@@ -98,18 +99,27 @@ describe('upgrade offers', () => {
     for (const offer of offers) {
       expect(offer.tier).toBe('common');
       expect(offer.cards).toHaveLength(TIER_CARDS);
-      for (const id of offer.cards) {
-        expect(tierOf(upgradeById(id)!)).toBe('common');
+      for (const card of offer.cards) {
+        expect(card.rarity).toBeDefined();
+        for (const id of card.lines) {
+          expect(tierOf(upgradeById(id)!)).toBe('common');
+        }
       }
     }
   });
 
-  it('gives an Elite area and a Labyrinth elites, a Vault a common', () => {
+  it('gives an Elite area and a Labyrinth a shifted offer, a Vault an unshifted one', () => {
     expect(clearTier('elite')).toBe('elite');
     expect(clearTier('labyrinth')).toBe('elite');
     expect(clearTier('combat')).toBe('common');
-    const [offer] = offersFor(party(1), 'elite', new RNG(1));
-    expect(offer.cards.every((id) => tierOf(upgradeById(id)!) === 'elite')).toBe(true);
+    // The same seed rolls the same rarities, one step higher
+    const mercs = party(1);
+    const [plain] = offersFor(mercs, 'common', new RNG(1));
+    const [shifted] = offersFor(mercs, 'elite', new RNG(1));
+    const up = (r: Rarity | undefined): number => (r ? RARITIES.indexOf(r) + 1 : 0);
+    expect(shifted.cards.map((c) => RARITIES.indexOf(c.rarity!))).toEqual(
+      plain.cards.map((c) => Math.min(7, up(c.rarity))),
+    );
   });
 
   it('gives a cleared Labyrinth area the elite offer, 2 levels and its bonus gold', () => {
@@ -198,7 +208,11 @@ describe('upgrade offers', () => {
     queueOffers(g, 'covenant', OFFER_STREAM.start);
     expect(g.offers).toHaveLength(1);
     expect(g.offers[0].merc).toBe(1);
-    expect(g.offers[0].cards.every((id) => tierOf(upgradeById(id)!) === 'covenant')).toBe(true);
+    expect(
+      g.offers[0].cards.every((c) =>
+        c.lines.every((id) => tierOf(upgradeById(id)!) === 'covenant'),
+      ),
+    ).toBe(true);
   });
 
   it('offers covenants for the boss of phases 1 and 2, and none after', () => {
@@ -243,7 +257,7 @@ describe('upgrade offers', () => {
     const first = g.offers[0].cards[0];
     expect(pickCard(g, 0)).toBeNull();
     expect(g.offers).toHaveLength(1);
-    expect(countOf(mercs[0], first)).toBe(1);
+    expect(countOf(mercs[0], first.lines[0])).toBeGreaterThanOrEqual(1);
     expect(mercs[1].upgrades.size).toBe(0);
     expect(pickCard(g, 0)).toBeNull();
     expect(g.offers).toHaveLength(0);
@@ -258,7 +272,7 @@ describe('upgrade offers', () => {
     // A card gone since, and an offer of the old shape, are dropped
     const old = [{ title: 'x', cards: [{ merc: 0, upgrade: 'no-such' }] }];
     expect(loadOffers(old as unknown as UpgradeOffer[], mercs)).toEqual([]); // oxlint-disable-line typescript/no-unsafe-type-assertion
-    const gone = [{ ...g.offers[0], cards: ['no-such'] }];
+    const gone = [{ ...g.offers[0], cards: [{ spell: 'crush', lines: ['no-such'] }] }];
     expect(loadOffers(gone, mercs)).toEqual([]);
   });
 
@@ -270,6 +284,18 @@ describe('upgrade offers', () => {
     const loaded = loadOffers(old as unknown as UpgradeOffer[], mercs); // oxlint-disable-line typescript/no-unsafe-type-assertion
     expect(loaded).toEqual(g.offers);
     expect(loaded[0].tier).toBe('covenant');
+  });
+
+  it('loads a card id saved before the rarities as a common or a rare card', () => {
+    const mercs = party(1);
+    const g = stand(mercs);
+    queueOffers(g, 'common', OFFER_STREAM.clear);
+    const lines = JOBS.vanguard.upgrades.filter((u) => tierOf(u) !== 'covenant');
+    const [common] = lines.filter((u) => tierOf(u) === 'common');
+    const [elite] = lines.filter((u) => tierOf(u) === 'elite');
+    const old = [{ title: 'x', tier: 'common', merc: 0, cards: [common.id, elite.id] }];
+    const [loaded] = loadOffers(old as unknown as UpgradeOffer[], mercs); // oxlint-disable-line typescript/no-unsafe-type-assertion
+    expect(loaded.cards.map((c) => c.rarity)).toEqual(['common', 'rare']);
   });
 
   it('offers the Vanguard’s own built commons', () => {

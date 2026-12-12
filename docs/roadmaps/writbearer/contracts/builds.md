@@ -1,6 +1,6 @@
 ---
 name: builds
-version: 5
+version: 6
 status: frozen
 defined_by: ut-rules
 ---
@@ -127,6 +127,42 @@ Behavior:
 - Offers hold only built upgrades (`isBuilt`) the merc can pick, from `buildFor(unit.kind)`. `offerTier` is deterministic for a seed and draws only from the stream it is given.
 - Saves: `upgrades` saves as spell id to id list. An unknown id in a list is kept and written back. An old save's single elite upgrade id is loaded with count 1 if a build resolves it; otherwise it is dropped and the merc gets +1 shard. `SAVE_VERSION` stays 3.
 
+## Version 6 (frozen by upgrade-rarities)
+
+Common and elite lines become 8 rarities (`GOAL.md` "Eighth round", `docs/design/16-builds.md` "Rarity tiers"). Built in `src/sim/rarity.ts`; the v3 to v5 interface stays except as below.
+
+```ts
+// src/sim/rarity.ts
+export const RARITIES: readonly ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythical', 'ancient', 'primordial'];
+export type Rarity = (typeof RARITIES)[number];
+export const RARITY_SCALE: Record<Rarity, { lines: number | 'all'; scale: number }>; // x1, x1.5, x2; 2 lines x2; 2 x3; 3 x3; all x1.5; all x3
+export const MAX_SCALE = 3;
+export interface RarityCard { rarity?: Rarity; spell: string; lines: string[] } // no rarity: a covenant card, one id
+export function rarityWeights(rating: number): number[]; // weight ratio 0.5 + 0.012 * rating per step, each rarity rarer than the one below
+export function rollRarity(rng: RNG, rating: number, shift?: number): Rarity;
+export function shiftRarity(r: Rarity, by?: number): Rarity; // primordial stays
+export function linesFor(unit: Unit, spell: string): Upgrade[]; // built common-tier lines the unit can pick
+export function cardFor(unit: Unit, spell: string, rarity: Rarity, rng: RNG): RarityCard | null;
+export function offerCards(unit: Unit, rng: RNG, rating: number, shift?: number, n?: number): RarityCard[];
+export function cannotTakeCard(unit: Unit, card: RarityCard): string | null;
+export function pickCard(unit: Unit, card: RarityCard): string | null;
+
+// src/sim/builds.ts
+export function pickUpgrade(unit: Unit, upgrade: Upgrade, scale?: number): string | null; // scale default 1
+// src/game/offers.ts
+export interface UpgradeOffer { title: string; tier: Tier; merc: number; cards: RarityCard[] }
+export function offersFor(mercs, tier, rng, n?, rating?): UpgradeOffer[];
+```
+
+Behavior:
+
+- `Tier` and the `tier` tags on upgrades stay `'common' | 'elite' | 'covenant'` as data. `'common'` marks a line at its x1 size. `'elite'` marks the old x2 twin: it still loads from saves and counts, but is no longer offered (a rare card is the common line at x2). The 9 elite lines with no common twin (`ELITE_ONLY` in `src/sim/rarity.ts`) stay in the pool and a card applies them at half scale.
+- A card is one spell. Its lines are drawn at random from the spell's open common lines, none twice: 1, 1, 1, 2, 2, 3 lines for common to mythical, every open line for ancient and primordial. Picking applies each line at the rarity's scale.
+- A pick of scale s holds `floor(s)` entries `id` and, for a part, one entry `id*part` in `unit.upgrades` (x1.5 is `id`, `id*0.5`). `countOf` and `heldOn` sum the weights, so counts can be fractional. `splitHeld` in `src/sim/links.ts` reads an entry.
+- An offer is up to `n` cards, each for a different spell with an open line, each rolling its own rarity. A unit holding a covenant gets a first card for a spell that holds one. Elite and Labyrinth offers (`offersFor` with tier `'elite'`) shift each rarity up one. Covenant offers (`'covenant'`) are unchanged and have no rarity.
+- `offerTier` stays for covenants and for the legacy tiers.
+- Saves: `SAVE_VERSION` unchanged. Held entries save as before. An offer saved with card ids loads each as a common card (a common line), a rare card (an elite line) or a covenant card.
+
 ## Stub
 
 None usable before build-rules: nodes that need it start after it is frozen.
@@ -143,3 +179,4 @@ None usable before build-rules: nodes that need it start after it is frozen.
 - v3 (2026-11-30, frozen by ut-rules): upgrade tiers, stacking lines, pooled offers. Refined from the draft: `tier` optional (default elite), `describe`'s count optional, `patch` an object or a function, the damage rule keyed on a spell's damage legendary, the `requires` gate (asked for by tier-lines), and the added names `LEGENDARY_CAP`, `TIER_CARDS`, `tierOf`, `Held`, `heldOn`, `cannotPick`, `pickUpgrade`, `restoreUpgrades`, `castLinked` and `isLinkedCast`.
 - v4 (2026-11-30, change request from vanguard-tiers, accepted): `castLinked`, `isLinkedCast` and `countOf` live in `src/sim/links.ts`, which does not import the job registry. Job modules import them from there; `builds.ts` re-exports them. `castLinked` reads the folded spell from `unit.skills`.
 - v5 (2026-11-30, run-sim-tiers): `cannotUpgrade`, `applyUpgrade`, `offerUpgrades` and `upgradeOf` are deleted. Use `cannotPick`, `pickUpgrade` and `offerTier`. Mentions of them above are history.
+- v6 (2026-12-12, frozen by upgrade-rarities): the 8 rarities, cards of 1 to all lines of a spell, rolled by weights from the rating, shifted up one by Elite and Labyrinth offers, fractional line counts, `pickUpgrade` takes a scale.

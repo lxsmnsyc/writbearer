@@ -166,19 +166,28 @@ describe('the run sim', () => {
   });
 
   it('plays the three phases and the tomb, with lives, at the standard party', () => {
-    // Seed S11 clears every area it plays and meets the Creditor (S2 until
-    // monsters stopped dropping potions)
-    const run = simulateRun({ seed: 'S11', party: [...STANDARD], phases: 3, replay: false });
-    expect(run.phases).toHaveLength(3);
+    // A seed that clears every area it plays and meets the Creditor. The win
+    // rate is about 4% at rating 1 (2 of S1 to S48), so any change to the
+    // random draws can move the winners: when this fails, find the winning
+    // seeds again and replace the list.
+    let found: ReturnType<typeof simulateRun> | null = null;
+    for (const seed of ['S30', 'S34']) {
+      const run = simulateRun({ seed, party: [...STANDARD], phases: 3, replay: false });
+      if (run.phases.length === 3 && run.phases[2].reachedBoss) {
+        found = run;
+        break;
+      }
+    }
+    expect(found, 'one of the seeds meets the Creditor').not.toBeNull();
+    const run = found!;
     expect(run.phases[2].bossId).toBe('creditor');
-    expect(run.phases[2].reachedBoss).toBe(true);
     expect(run.final).not.toBeNull();
     expect(run.won).toBe(run.final!.beat);
     // Level 1 at the start, 2 levels for each of the 14 areas
     expect(run.final!.mercLevel).toBe(29);
     // The mercs came in with the rating's lives
     expect(run.phases[0].livesAtBoss).toBeGreaterThan(0);
-  }, 180000);
+  }, 300000);
 
   it('replays a lost seed under other choices and says that none won it', () => {
     // At rating 8 a merc has no life, and the Labyrinth's traps kill
@@ -198,21 +207,24 @@ describe('the run sim', () => {
   }, 180000);
 
   it('replays a lost seed and reports the choice that won it', () => {
-    // Seed S5: it loses the first try and "target the lowest health" wins the
-    // replay (S1 until no variation won it any more)
-    const lost = simulateRun({ seed: 'S5', party: [...STANDARD], phases: 3, replay: false });
-    expect(lost.won).toBe(false);
-    const run = simulateRun({ seed: 'S5', party: [...STANDARD], phases: 3 });
-    expect(run.replay).not.toBeNull();
-    expect(run.firstTry).toBe(false);
-    expect(run.won).toBe(true);
-    expect(VARIATIONS.map((v) => v.name)).toContain(run.replay!.won);
+    // The first seed of the list that loses its first try and is won by a replay
+    let run: ReturnType<typeof simulateRun> | null = null;
+    for (const seed of ['S4', 'S3', 'S6', 'S7', 'S9']) {
+      const tried = simulateRun({ seed, party: [...STANDARD], phases: 3 });
+      if (!tried.firstTry && tried.won && tried.replay) {
+        run = tried;
+        break;
+      }
+    }
+    expect(run, 'one of the seeds is won by a replay').not.toBeNull();
+    expect(run!.replay!.won).not.toBeNull();
+    expect(VARIATIONS.map((v) => v.name)).toContain(run!.replay!.won);
     // It tried the variations up to the one that won, no more
-    expect(run.replay!.tried.at(-1)).toBe(run.replay!.won);
-    const r = report([run], 3);
+    expect(run!.replay!.tried.at(-1)).toBe(run!.replay!.won);
+    const r = report([run!], 3);
     expect(r.savedByReplay).toBe(1);
-    expect(r.choices[run.replay!.won!]).toBe(1);
-  }, 240000);
+    expect(r.choices[run!.replay!.won!]).toBe(1);
+  }, 600000);
 
   it('traces every lost run, the same twice for the same seed', () => {
     const lost: string[] = [];

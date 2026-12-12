@@ -168,7 +168,8 @@ const snareRelease: Skill['release'] = (u, _target, sim) => {
         sim.traps.splice(i, 1);
       }
     }
-    const n = MINEFIELD_TRAPS + count(u, 'spareJaws');
+    // A part of Spare Jaws (a half-size card) adds no trap until it is whole
+    const n = MINEFIELD_TRAPS + Math.floor(count(u, 'spareJaws'));
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
       const at = {

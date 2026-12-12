@@ -11,6 +11,7 @@ import {
   spellOf,
   tierOf,
 } from '../sim/builds';
+import { describeHeld } from '../sim/rarity';
 import { SkillMode } from '../sim/skill';
 import { bonusRank, effectiveRank } from '../sim/unit/casting';
 import type Unit from '../sim/unit';
@@ -122,7 +123,7 @@ export default function SpellPanel(props: Props): JSX.Element {
                     <ul class="mb-1 flex flex-wrap gap-x-2 text-[11px]">
                       <For each={held()}>
                         {(line) => (
-                          <Tip text={line.upgrade.describe(rank(base.id), line.count)}>
+                          <Tip text={describeHeld(line.upgrade, rank(base.id), line.count)}>
                             {(anchor) => (
                               <li
                                 {...anchor}
@@ -135,7 +136,7 @@ export default function SpellPanel(props: Props): JSX.Element {
                                 }}
                               >
                                 {line.upgrade.name}
-                                {line.count > 1 ? ` ×${line.count}` : ''}
+                                {line.count > 1 ? ` ×${Number(line.count.toFixed(2))}` : ''}
                               </li>
                             )}
                           </Tip>

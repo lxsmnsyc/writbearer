@@ -5,7 +5,7 @@ import type Unit from './unit';
 import { MAX_RANK } from './stats';
 import { RANK_LISTENERS } from './unit/gear';
 import { effectiveRank } from './unit/casting';
-import { countOf } from './links';
+import { countOf, splitHeld } from './links';
 
 // The link helpers live in a module without the job registry, so job
 // modules can import them without an import cycle.
@@ -126,17 +126,18 @@ export function heldOn(unit: Unit, spell: string): Held[] {
   const lines: Held[] = [];
   const covenants: Held[] = [];
   const seen = new Map<string, Held>();
-  for (const id of unit.upgrades.get(spell) ?? []) {
+  for (const entry of unit.upgrades.get(spell) ?? []) {
+    const { id, weight } = splitHeld(entry);
     const known = seen.get(id);
     if (known) {
-      known.count++;
+      known.count += weight;
       continue;
     }
     const upgrade = upgradeById(id);
     if (!upgrade) {
       continue;
     }
-    const held = { upgrade, count: 1 };
+    const held = { upgrade, count: weight };
     seen.set(id, held);
     (tierOf(upgrade) === 'covenant' ? covenants : lines).push(held);
   }
@@ -150,8 +151,8 @@ export function covenantsOf(unit: Unit, spell?: string): Upgrade[] {
     if (spell !== undefined && on !== spell) {
       continue;
     }
-    for (const id of ids) {
-      const upgrade = upgradeById(id);
+    for (const entry of ids) {
+      const upgrade = upgradeById(splitHeld(entry).id);
       if (upgrade && tierOf(upgrade) === 'covenant' && !out.includes(upgrade)) {
         out.push(upgrade);
       }
@@ -282,13 +283,23 @@ export function cannotPick(unit: Unit, upgrade: Upgrade): string | null {
   return null;
 }
 
-/** Adds an upgrade of any tier to its spell. Returns why it failed, or null. */
-export function pickUpgrade(unit: Unit, upgrade: Upgrade): string | null {
+/**
+ * Adds an upgrade of any tier to its spell, `scale` times (a rarity's size:
+ * 1, 1.5, 2 or 3). Returns why it failed, or null.
+ */
+export function pickUpgrade(unit: Unit, upgrade: Upgrade, scale = 1): string | null {
   const why = cannotPick(unit, upgrade);
   if (why) {
     return why;
   }
-  hold(unit, upgrade.spell, upgrade.id);
+  // Whole times as the id, a part left over as `id*part`
+  const whole = Math.floor(scale);
+  for (let i = 0; i < whole; i++) {
+    hold(unit, upgrade.spell, upgrade.id);
+  }
+  if (scale > whole) {
+    hold(unit, upgrade.spell, `${upgrade.id}*${scale - whole}`);
+  }
   refresh(unit, upgrade.spell);
   startEffect(unit, upgrade);
   return null;

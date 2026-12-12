@@ -21,6 +21,8 @@
 //   full health bar, else a Lives road, else at random.
 // - Event: the first choice the party can afford. A Camp heals the rating's
 //   share of missing health and mana.
+// - Phase start: the Guild House market sells healing draughts, bought for all
+//   the gold the party has.
 // - Lives chest: each life to the merc with the fewest.
 //
 // A lost seed is replayed from the area it failed in, with the party as it
@@ -55,12 +57,14 @@ import { START_GOLD } from '../../src/game/game/state';
 import { LIVES_CHEST } from '../../src/game/game/rewards';
 import { workWalkUps } from '../../src/game/game/walkups';
 import type GameState from '../../src/game/game/state';
+import { buy } from '../../src/game/town';
 import { potionStack, rollCardDrop, rollGold, rollGoldDrop, rollPotion } from '../../src/gen/loot';
 import { type JobKind, isJobKind } from '../../src/content/jobs';
 import { type MiniBossId, miniBossesOf } from '../../src/content/minibosses';
 import { spawnBearer, spawnMerc } from '../../src/content/roster';
 import ObjectiveRun from '../../src/game/objective';
 import { bossGives, clearTier } from '../../src/game/offers';
+import { type RarityCard, offerCards, pickCard } from '../../src/sim/rarity';
 import { START_LEVEL, carryParty, enterStage, wakeBoss } from '../../src/game/stage';
 import { type EventKind, type MapNode, type RunKind, generateLayerMap } from '../../src/gen/graph';
 import { AREAS_PER_LAYER, LAYERS, TOMB_PHASE, itemLevel, typicalLevel } from '../../src/gen/layers';
@@ -74,12 +78,10 @@ import {
   generateTomb,
 } from '../../src/gen/stage';
 import {
-  type Upgrade,
   type Tier as UpgradeTier,
   cannotRaise,
   covenantsOf,
   offerTier,
-  pickUpgrade,
   raise,
 } from '../../src/sim/builds';
 import { Shout, cry } from '../../src/sim/shout';
@@ -362,25 +364,30 @@ const TOMB_WALK_CAP = 30;
 
 /**
  * Gives a merc an upgrade of a tier: it takes 1 card of the 3 the game
- * offers, by `mode`. A merc with no card to take gets nothing. Every call
- * into the upgrade rules stays in here.
+ * offers, by `mode`. A covenant offer holds covenants; any other rolls each
+ * card's rarity at `rating`, an elite offer one step up. A merc with no card
+ * to take gets nothing. Every call into the upgrade rules stays in here.
  */
 export function pickUpgrades(
   merc: Unit,
   tier: UpgradeTier,
   rng: RNG,
   mode: PickMode = 'random',
+  rating: number = DEFAULT_RATING,
 ): void {
-  const offer = offerTier(merc, tier, rng);
-  if (offer.length > 0) {
-    pickUpgrade(merc, mode === 'focus' ? focusCard(merc, offer) : rng.pick(offer));
+  const cards: RarityCard[] =
+    tier === 'covenant'
+      ? offerTier(merc, tier, rng).map((u) => ({ spell: u.spell, lines: [u.id] }))
+      : offerCards(merc, rng, rating, tier === 'elite' ? 1 : 0);
+  if (cards.length > 0) {
+    pickCard(merc, mode === 'focus' ? focusCard(merc, cards) : rng.pick(cards));
   }
   spendShards(merc);
 }
 
 // The card for the spell holding the most covenants, the first spell on
 // a tie or when none holds one. A spell with no card gives way to the next.
-function focusCard(merc: Unit, offer: readonly Upgrade[]): Upgrade {
+function focusCard(merc: Unit, offer: readonly RarityCard[]): RarityCard {
   let best = offer[0];
   let bestScore = -Infinity;
   for (const card of offer) {
@@ -916,6 +923,14 @@ export function stockBelts(sim: Sim, bearer: Unit, pack: Pack, mercs: readonly U
   pack.tidy();
 }
 
+// A phase start at the Guild House: the stall's market sells potions. The
+// sim buys healing draughts for all its gold, until the pack refuses.
+export function visitMarket(pack: Pack): void {
+  while (buy(pack, 'healingDraught') === null) {
+    // Buys until the gold or the pack runs out
+  }
+}
+
 // The living regain `share` of their missing health and mana, as a Camp's
 // fire does in `rest` (src/game/game/station.ts)
 function mend(sim: Sim, share = 1): void {
@@ -1219,7 +1234,7 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
   const offer = (tier: UpgradeTier): void => {
     const now = active();
     for (const m of living()) {
-      pickUpgrades(m, tier, upgradeRngs[now.stream], now.pick ?? mode);
+      pickUpgrades(m, tier, upgradeRngs[now.stream], now.pick ?? mode, rating);
     }
   };
   // A Lives chest's lives, each to the merc with the fewest
@@ -1507,6 +1522,8 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
     if (phase === 0) {
       offer('covenant');
     }
+    visitMarket(pack);
+    stockBelts(sim, bearer, pack, mercs);
     // The Event the party owes on leaving an area
     let owed: Owed | undefined;
     let prev: MapNode | null = null;
