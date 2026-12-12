@@ -1,13 +1,13 @@
 ---
 id: strip-crafting
 title: Remove the Town, smith, Bench, materials and salvage
-status: active
+status: done
 priority: must
 type: refactor
 milestone: hub-items
 size: M
 risk: medium
-verify: pnpm typecheck && pnpm vitest run test/sim/town.test.ts test/gen/event-nodes.test.ts
+verify: pnpm typecheck && pnpm vitest run test/sim/market.test.ts test/gen/event-nodes.test.ts
 exclusive: [e2e-port]
 owns:
   - src/game/town.ts
@@ -38,6 +38,7 @@ depends_on:
     kind: hard
     why: materials stop dropping in that node; this one deletes the pouch and both edit the drop listener's imports
 added: 2026-12-12
+spent: 300000
 ---
 
 # Remove the Town, smith, Bench, materials and salvage
