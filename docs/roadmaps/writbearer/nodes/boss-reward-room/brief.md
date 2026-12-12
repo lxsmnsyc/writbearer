@@ -1,7 +1,7 @@
 ---
 id: boss-reward-room
 title: Boss reward room, key and the Guild portal
-status: todo
+status: active
 priority: must
 type: feature
 milestone: hub-items

@@ -1,7 +1,7 @@
 ---
 id: strip-item-rolls
 title: Remove quality, affixes, item tiers, refine and pack weight
-status: todo
+status: active
 priority: must
 type: refactor
 milestone: hub-items
