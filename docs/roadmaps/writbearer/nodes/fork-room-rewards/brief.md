@@ -1,7 +1,7 @@
 ---
 id: fork-room-rewards
 title: Area rewards and Events wait in the fork room
-status: todo
+status: active
 priority: must
 type: feature
 milestone: hub-items
