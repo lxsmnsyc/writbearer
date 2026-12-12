@@ -1,7 +1,7 @@
 ---
 id: fork-room-stage
 title: Fork rooms: one exit per area, roads chosen in a safe room
-status: active
+status: done
 priority: must
 type: feature
 milestone: hub-items
@@ -30,6 +30,7 @@ depends_on:
     kind: contract
     via: hub-run
 added: 2026-12-12
+spent: 300000
 ---
 
 # Fork rooms: one exit per area, roads chosen in a safe room
