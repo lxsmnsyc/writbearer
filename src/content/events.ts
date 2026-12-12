@@ -1,11 +1,12 @@
 import type RNG from '../core/rng';
 import type { Pack } from '../game/inventory';
-import { rollGold, rollItem } from '../gen/loot';
+import { CARD_OF } from './cards';
+import { plainItem, rollGold } from '../gen/loot';
 import type { PropKind } from '../gen/stage';
 import type { Item } from '../sim/item';
 import { shiftDiscipline, shiftMorale } from '../sim/morale';
 import type Sim from '../sim/sim';
-import { Rank, Side } from '../sim/types';
+import { Side } from '../sim/types';
 import type Unit from '../sim/unit';
 import { gather } from './materials';
 import { type MonsterKind, spawnMonster } from './roster';
@@ -124,14 +125,11 @@ export const EVENTS: readonly EventDef[] = [
         {
           label: 'Search the body',
           pick: () => {
-            scene.give([
-              rollItem(scene.rng, scene.level, Rank.Elite, {}, scene.sim),
-              rollGold(scene.rng, scene.level + 2),
-            ]);
+            scene.give([rollGold(scene.rng, scene.level + 4)]);
             for (const m of mercsOf(scene.sim)) {
               shiftMorale(m, -5);
             }
-            return 'Its gear is good, and the mercs do not like how easily it came off.';
+            return 'Its purse is full, and the mercs do not like how easily it came off.';
           },
         },
         {
@@ -308,8 +306,8 @@ export const EVENTS: readonly EventDef[] = [
               m.hp = Math.max(1, m.hp - m.derived.maxHp * 0.25);
             }
             scene.give([
-              rollItem(scene.rng, scene.level, Rank.Elite, {}, scene.sim),
-              rollItem(scene.rng, scene.level, Rank.Elite, {}, scene.sim),
+              rollGold(scene.rng, scene.level + 2),
+              rollGold(scene.rng, scene.level + 2),
             ]);
             gather(scene.pack.materials, new Map([['iron', 2]]));
             return 'The rubble falls on the diggers twice before it gives. What it hid lies on the floor.';
@@ -330,15 +328,15 @@ export const EVENTS: readonly EventDef[] = [
       const bounty = 15 + 10 * scene.level;
       return {
         figure: 'ranger',
-        text: `A sellsword who left another escort in the night sits by a dying fire. He will sell his kit for ${price} gold, or the party may hand him to the Guild for a bounty.`,
+        text: `A sellsword who left another escort in the night sits by a dying fire. He will sell a card for ${price} gold, or the party may hand him to the Guild for a bounty.`,
         choices: [
           {
-            label: `Buy his kit (${price} gold)`,
+            label: `Buy his card (${price} gold)`,
             why: goldWhy(scene, price),
             pick: () => {
               scene.pack.gold -= price;
-              scene.give([rollItem(scene.rng, scene.level, Rank.Elite, {}, scene.sim)]);
-              return 'He hands it over without looking up. It lies by the fire.';
+              scene.give([plainItem(scene.rng.pick([...CARD_OF.values()]))]);
+              return 'He hands over a card he took from a dead thing, without looking up. It lies by the fire.';
             },
           },
           {

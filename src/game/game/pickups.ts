@@ -1,9 +1,8 @@
 // Items on the floor and chests: dropping, picking up and
 // opening them.
 import { Stream } from '../../core/seed';
-import { Rank } from '../../sim/types';
 import type { Prop } from '../../gen/stage';
-import { rollGold, rollItem, rollPotion } from '../../gen/loot';
+import { rollGold, rollPotion } from '../../gen/loot';
 import type { GroundItem } from '../inventory';
 import type GameState from './state';
 import { itemLevel } from '../../gen/layers';
@@ -14,8 +13,8 @@ export const PICK_REACH = 0.8;
 const CHEST_REACH = 1.3;
 // How near a click must land to a chest, in tiles, to open it
 const CHEST_PICK = 1.1;
-// A chest holds this many pieces of equipment, rolled as an elite's drop.
-const CHEST_ITEMS = 3;
+// A chest with no reward holds this many piles of gold.
+const CHEST_PILES = 3;
 // A chest's gold and potions are rolled this many levels above the area's item level.
 const CHEST_PURSE = 2;
 // How near a click must land to an item, in frame pixels, to pick it up.
@@ -49,20 +48,17 @@ export function loot(g: GameState): void {
       p.open = true;
       g.opening = null;
       const rng = g.streams.get(1, Stream.Loot);
-      // Its items take the area's level, as every drop does.
+      // Its gold takes the area's level, as every drop does.
       const level = itemLevel(g.stageIndex);
       const purse = level + CHEST_PURSE;
       if (p.holds) {
-        const extra = Array.from({ length: p.extra ?? 0 }, () =>
-          rollItem(rng, level, Rank.Elite, {}, g.sim),
-        );
+        // The chest's extra goes in gold: gear no longer drops.
+        const extra = Array.from({ length: p.extra ?? 0 }, () => rollGold(rng, purse));
         g.scatter([...spoilsOf(g, p.holds, rng, level, p.better === true, purse), ...extra], p);
         continue;
       }
-      const items = Array.from({ length: CHEST_ITEMS }, () =>
-        rollItem(rng, level, Rank.Elite, {}, g.sim),
-      );
-      g.scatter([...items, rollGold(rng, purse), rollPotion(rng, purse, 2)], p);
+      const piles = Array.from({ length: CHEST_PILES }, () => rollGold(rng, purse));
+      g.scatter([...piles, rollPotion(rng, purse, 2)], p);
     }
   }
 }

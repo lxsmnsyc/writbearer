@@ -179,16 +179,17 @@ describe('saving an element item', () => {
 });
 
 describe('callers with a sim', () => {
-  it('fires CheckItemRoll for a chest reward and a bench recipe', () => {
+  it('fires CheckItemRoll for a bench recipe, not for a chest', () => {
     const sim = new Sim(1);
     let fired = 0;
     sim.on(SimEvents.CheckItemRoll, ValuePriority.Additive, () => {
       fired++;
     });
     const g = { sim, mercs: () => [], stage: { kind: 'combat' } };
+    // A chest holds no gear now, so only the bench rolls an item.
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    spoilsOf(g as unknown as GameState, 'items', new RNG(1), 6, false);
-    expect(fired).toBeGreaterThan(1);
+    spoilsOf(g as unknown as GameState, 'gold', new RNG(1), 6, false);
+    expect(fired).toBe(0);
     const before = fired;
     const recipe = RECIPES.find((r) => r.id === 'weapon')!;
     recipe.make(new RNG(1), 6, sim);

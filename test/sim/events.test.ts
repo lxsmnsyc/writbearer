@@ -133,11 +133,11 @@ describe('the Events', () => {
     expect(poor.play.choices[0].why?.()).toMatch(/costs 70 gold/);
   });
 
-  it('a dead bearer can be searched for good gear, which the mercs mind, or buried', () => {
+  it('a dead bearer can be searched for gold, which the mercs mind, or buried', () => {
     const searched = begin('deadBearer');
     const before = searched.mercs.map((m) => m.morale);
     choose(searched.play, 'Search');
-    expect(searched.given).toHaveLength(2);
+    expect(searched.given).toHaveLength(1);
     searched.mercs.forEach((m, i) => {
       expect(m.morale).toBeLessThan(before[i]);
     });
@@ -238,8 +238,8 @@ describe('the Events', () => {
   });
 });
 
-describe('Event equipment', () => {
-  it('rolls at the area’s item level, as every drop does', () => {
+describe('Event finds', () => {
+  it('are gold or a card, never gear', () => {
     const picks: [string, string][] = [
       ['deadBearer', 'Search'],
       ['cellar', 'Dig'],
@@ -249,10 +249,9 @@ describe('Event equipment', () => {
       for (let seed = 1; seed <= 5; seed++) {
         const s = begin(id, seed);
         choose(s.play, label);
-        const gear = s.given.filter((i) => i.base.type < ItemType.Gold);
-        expect(gear.length, id).toBeGreaterThan(0);
-        for (const item of gear) {
-          expect(item.itemLevel, id).toBe(5);
+        expect(s.given.length, id).toBeGreaterThan(0);
+        for (const item of s.given) {
+          expect([ItemType.Gold, ItemType.Card], id).toContain(item.base.type);
         }
       }
     }

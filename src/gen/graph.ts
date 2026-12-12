@@ -39,14 +39,14 @@ export const OBJECTIVE_NAME: Record<RunKind, string> = {
  * What a fight's chest holds once its objective is done, as Hades's doors.
  * The signpost and the map show it before the party chooses the road.
  */
-export type Reward = 'gold' | 'items' | 'lives';
+export type Reward = 'gold' | 'cards' | 'lives';
 
 /** The rewards the draw picks from: a fork has at most 3 exits, so 3 kinds always differ. */
-export const REWARDS: readonly Reward[] = ['gold', 'items', 'lives'];
+export const REWARDS: readonly Reward[] = ['gold', 'cards', 'lives'];
 
 export const REWARD_NAME: Record<Reward, string> = {
   gold: 'Gold',
-  items: 'Items',
+  cards: 'Cards',
   lives: 'Lives',
 };
 

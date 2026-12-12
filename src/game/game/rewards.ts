@@ -6,17 +6,16 @@
 // the assign screen (`src/ui/lives.tsx`); what a life does is `merc-lives`.
 import { Stream } from '../../core/seed';
 import type RNG from '../../core/rng';
-import { Rank } from '../../sim/types';
-import { type Item, Quality } from '../../sim/item';
+import { Side } from '../../sim/types';
+import { type Item, ItemType } from '../../sim/item';
+import { CARD_OF } from '../../content/cards';
 import type { Reward, RunKind } from '../../gen/graph';
-import { rollGold, rollItem, rollPotion } from '../../gen/loot';
+import { plainItem, rollGold, rollPotion } from '../../gen/loot';
 import type GameState from './state';
 import { here } from './route';
 
-// The items a Vault adds to its chest, beyond what the area pays
+// The gold piles a Vault adds to its chest, beyond what the area pays
 const VAULT_EXTRA = 2;
-// A fight's chest holds one item, and an Items chest this many more, Magic or better.
-const ITEMS_EXTRA = 2;
 // A Gold chest's pile is this many times a monster's.
 const GOLD_PILE = 4;
 // How many lives a Lives chest gives, for the player to assign
@@ -27,7 +26,7 @@ const CHEST_SOLID = 0.35;
 /** What meeting a bonus challenge adds, by the reward, for the badge. */
 export const BONUS_PAYS: Record<Reward, string> = {
   gold: 'Twice the gold.',
-  items: 'Twice the gold.',
+  cards: 'Twice the gold.',
   lives: 'Twice the gold.',
 };
 
@@ -45,7 +44,7 @@ export interface ChestFill {
 
 /** One kind of reward. */
 export interface RewardDef {
-  // Adds what the chest holds beyond an item, gold and potions.
+  // Adds what the chest holds beyond its gold and potions.
   fill(c: ChestFill): void;
   // What the reward does the moment the objective is done, before the
   // chest is laid, if anything.
@@ -61,17 +60,23 @@ const GOLD_REWARD: RewardDef = {
 /** Every reward kind, by its `Reward` id. */
 export const REWARDS: Record<Reward, RewardDef> = {
   gold: GOLD_REWARD,
-  items: {
-    fill({ g, rng, level, out }) {
-      const jobs = [];
-      for (const m of g.mercs()) {
-        if (m.alive) {
-          jobs.push(m.job.name);
+  cards: {
+    // The cards of the monsters that stood in the area, one each
+    fill({ g, rng, out }) {
+      const seen = new Set<string>();
+      for (const u of g.sim.units) {
+        if (u.side !== Side.Monster || u.still || seen.has(u.kind)) {
+          continue;
+        }
+        seen.add(u.kind);
+        const card = CARD_OF.get(u.kind);
+        if (card) {
+          out.push(plainItem(card));
         }
       }
-      for (let i = 0; i < ITEMS_EXTRA; i++) {
-        const job = jobs.length > 0 ? rng.pick(jobs) : undefined;
-        out.push(rollItem(rng, level, Rank.Elite, { atLeast: Quality.Magic, job }, g.sim));
+      // A chest is never empty: with no card in the area, it holds a random one
+      if (!out.some((i) => i.base.type === ItemType.Card)) {
+        out.push(plainItem(rng.pick([...CARD_OF.values()])));
       }
     },
   },
@@ -83,9 +88,9 @@ export const REWARDS: Record<Reward, RewardDef> = {
   },
 };
 
-// What a fight's chest holds: an item, gold and potions, and its reward,
-// with its gold doubled if the bonus challenge was met. An Elite area's chest is the same.
-// Its items take `level`, and its gold and potions `purse`.
+// What a fight's chest holds: gold and potions, and its reward, with its
+// gold doubled if the bonus challenge was met. An Elite area's chest is the
+// same. No chest holds gear. Its gold and potions take `purse`.
 export function spoilsOf(
   g: GameState,
   reward: Reward,
@@ -95,7 +100,7 @@ export function spoilsOf(
   purse = level,
 ): Item[] {
   const gold = rollGold(rng, purse);
-  const out = [rollItem(rng, level, Rank.Elite, {}, g.sim), gold, rollPotion(rng, purse, 2)];
+  const out = [gold, rollPotion(rng, purse, 2)];
   // A met challenge pays twice the chest's gold, whatever the reward
   if (better) {
     gold.quantity *= 2;

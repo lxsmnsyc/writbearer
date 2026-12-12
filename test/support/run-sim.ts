@@ -30,13 +30,12 @@
 // every variation loses.
 //
 // Loot it skips or orders differently from the game:
-// - Monster drops roll `rollDrops` once per kill on the run's loot stream,
-//   and only potions and gold are kept. The game also rolls cards, uniques,
-//   set pieces and materials on the same stream after the drops, so a seed's
-//   draws differ from the game's (src/game/game/listeners.ts).
+// - Monster drops roll `rollGoldDrop` and `rollCardDrop` once per kill on the
+//   run's loot stream, as the game does (src/game/game/listeners.ts). Only the
+//   gold is kept: the sim holds no cards.
 // - A fight's chest is not laid on the floor: on a clear the party gets a
 //   potion stack of 2, one pile of gold, the chest-side pile and the Gold
-//   reward's multiplier, without the chest's item or the Items fill
+//   reward's multiplier, without the Cards fill (the sim holds no cards)
 //   (src/game/game/pickups.ts, rewards.ts).
 // - Every drop and chest is picked up, and a full pack refuses an item.
 // - Towns sell healing draughts only, and sell nothing of the party's.
@@ -58,8 +57,7 @@ import { LIVES_CHEST } from '../../src/game/game/rewards';
 import { workWalkUps } from '../../src/game/game/walkups';
 import type GameState from '../../src/game/game/state';
 import { buy } from '../../src/game/town';
-import { ItemType } from '../../src/sim/item';
-import { potionStack, rollDrops, rollGold, rollPotion } from '../../src/gen/loot';
+import { potionStack, rollCardDrop, rollGold, rollGoldDrop, rollPotion } from '../../src/gen/loot';
 import { type JobKind, isJobKind } from '../../src/content/jobs';
 import { type MiniBossId, miniBossesOf } from '../../src/content/minibosses';
 import { spawnBearer, spawnMerc } from '../../src/content/roster';
@@ -1194,21 +1192,17 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
     if (dead.side !== Side.Monster || dead.still) {
       return;
     }
-    // Potions and gold drop as the game rolls them, and the party picks
-    // them up. The equipment they roll alongside is left out.
+    // Gold drops as the game rolls it, and the party picks it up.
     if (!fellTurned(dead)) {
-      for (const item of rollDrops(
+      for (const item of rollGoldDrop(
         lootRng,
-        itemLevel(areaIndex),
-        dead.rank,
-        dead.bounty,
-        sim,
         itemLevel(areaIndex) + (dead.rank === Rank.Boss || dead.named ? 1 : 0),
+        dead.bounty,
       )) {
-        if (item.base.type === ItemType.Gold || item.base.potion) {
-          pack.add(item);
-        }
+        pack.add(item);
       }
+      // The card roll takes its draw, as the game's does; the sim keeps no cards.
+      rollCardDrop(lootRng, dead.kind, dead.rank);
     }
     const share = takeKillShare(dead);
     for (const m of share > 0 ? living() : []) {

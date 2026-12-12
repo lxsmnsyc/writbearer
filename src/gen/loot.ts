@@ -355,6 +355,11 @@ export function rollDrops(
   return out;
 }
 
+/** What a slain monster drops by its own death: a pile of gold, sometimes. Nothing else. */
+export function rollGoldDrop(rng: RNG, purseLevel: number, bounty = 1): Item[] {
+  return rng.chance(GOLD_CHANCE) ? [rollGold(rng, purseLevel, bounty)] : [];
+}
+
 // Chance a monster drops its card, by rank, and a gem, from the items design.
 const CARD_CHANCE: Record<Rank, number> = {
   [Rank.Normal]: 0.03,
@@ -366,6 +371,12 @@ const GEM_CHANCE: Record<Rank, number> = {
   [Rank.Elite]: 0.15,
   [Rank.Boss]: 0.5,
 };
+
+/** A monster's card, by its rank's chance. No gems, no gear. */
+export function rollCardDrop(rng: RNG, kind: string, rank: Rank): Item[] {
+  const card = CARD_OF.get(kind);
+  return card && rng.chance(CARD_CHANCE[rank]) ? [plainItem(card)] : [];
+}
 
 // Chance a slain monster drops a unique, by rank.
 const UNIQUE_CHANCE: Record<Rank, number> = {

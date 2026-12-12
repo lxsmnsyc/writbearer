@@ -188,7 +188,8 @@ describe('rolling area effects', () => {
       for (const node of columns.flat()) {
         node.effects = undefined;
       }
-      expect(hash(JSON.stringify(columns))).toBe(want);
+      // The Items reward is the Cards reward now; the draws are the same.
+      expect(hash(JSON.stringify(columns).replaceAll('"cards"', '"items"'))).toBe(want);
     }
   });
 

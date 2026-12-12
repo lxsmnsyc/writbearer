@@ -1,0 +1,1 @@
+- Reset to batch/writbearer, built drops (rollGoldDrop, rollCardDrop), Cards chest, Events, tests. Run-sim seeds rotated (S2 to S11, S1 to S5) since potions no longer drop.

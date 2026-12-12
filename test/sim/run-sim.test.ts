@@ -77,7 +77,7 @@ describe('the run sim', () => {
   });
 
   it('takes a Labyrinth when it is offered and the policy says so', () => {
-    const column = [node(0, 'combat', 'gold'), node(1, 'labyrinth', 'items')];
+    const column = [node(0, 'combat', 'gold'), node(1, 'labyrinth', 'cards')];
     const from = { ...node(0, 'combat'), next: [0, 1] };
     expect(chooseRoad(column, from, new RNG(1), true).kind).toBe('labyrinth');
     // Never taken when the policy says no, and not offered when no road leads there
@@ -167,9 +167,9 @@ describe('the run sim', () => {
   });
 
   it('plays the three phases and the tomb, with lives, at the standard party', () => {
-    // Seed S2 clears every area it plays and meets the Creditor (S16 until
-    // fit-parties changed how the bearer leaves a warning)
-    const run = simulateRun({ seed: 'S2', party: [...STANDARD], phases: 3, replay: false });
+    // Seed S11 clears every area it plays and meets the Creditor (S2 until
+    // monsters stopped dropping potions)
+    const run = simulateRun({ seed: 'S11', party: [...STANDARD], phases: 3, replay: false });
     expect(run.phases).toHaveLength(3);
     expect(run.phases[2].bossId).toBe('creditor');
     expect(run.phases[2].reachedBoss).toBe(true);

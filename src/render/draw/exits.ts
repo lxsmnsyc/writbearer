@@ -34,7 +34,7 @@ const OBJECTIVE_SIGN: Record<Objective, string> = {
 // What a signpost says the fight ahead pays.
 const REWARD_SIGN: Record<Reward, string> = {
   gold: 'pays gold',
-  items: 'pays items',
+  cards: 'pays cards',
   lives: 'pays 4 lives',
 };
 

@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { spawnMerc } from '../../src/content/roster';
+import { spawnMerc, spawnMonster } from '../../src/content/roster';
 import RNG from '../../src/core/rng';
-import { REWARDS as KINDS, type MapNode, type Reward, generateLayerMap } from '../../src/gen/graph';
+import {
+  REWARDS as KINDS,
+  type MapNode,
+  REWARD_NAME,
+  type Reward,
+  generateLayerMap,
+} from '../../src/gen/graph';
 import { MAP_ROLLS } from '../../src/gen/map-rolls';
 import { LIVES_CHEST, giveLife, giveSpareLives, spoilsOf } from '../../src/game/game/rewards';
 import { SAVE_VERSION, isSave } from '../../src/game/save';
 import type GameState from '../../src/game/game/state';
+import { ItemType } from '../../src/sim/item';
 import Sim from '../../src/sim/sim';
 import type Unit from '../../src/sim/unit';
 
@@ -55,8 +62,8 @@ function party(n: number): { sim: Sim; mercs: Unit[] } {
 }
 
 describe('road rewards', () => {
-  it('are Gold, Items or Lives', () => {
-    expect([...KINDS]).toEqual(['gold', 'items', 'lives']);
+  it('are Gold, Cards or Lives', () => {
+    expect([...KINDS]).toEqual(['gold', 'cards', 'lives']);
   });
 
   it('never show one kind twice at a fork, a Labyrinth area counted', () => {
@@ -122,7 +129,7 @@ describe('road rewards', () => {
         expect(spoils.map((i) => i.base.id)).toEqual(
           spoilsOf(stand(mercs, sim, 'combat'), reward, new RNG(5), 6, false).map((i) => i.base.id),
         );
-        return spoils[1].quantity;
+        return spoils[0].quantity;
       };
       expect(gold(true)).toBe(gold(false) * 2);
     }
@@ -135,7 +142,22 @@ describe('road rewards', () => {
     const met = spoilsOf(g, 'lives', new RNG(5), 6, true);
     expect(g.spareLives).toBe(LIVES_CHEST);
     expect(met).toHaveLength(plain.length);
-    expect(met[1].quantity).toBe(plain[1].quantity * 2);
+    expect(met[0].quantity).toBe(plain[0].quantity * 2);
+  });
+
+  it('fills a Cards chest with the card of each monster kind in the area', () => {
+    const { sim, mercs } = party(2);
+    spawnMonster(sim, 'crawler', 3, 3);
+    spawnMonster(sim, 'crawler', 4, 3);
+    const spoils = spoilsOf(stand(mercs, sim, 'combat'), 'cards', new RNG(5), 6, false);
+    const cards = spoils.filter((i) => i.base.type === ItemType.Card);
+    expect(cards).toHaveLength(1);
+    expect(spoils.some((i) => i.base.type < ItemType.Gold)).toBe(false);
+  });
+
+  it('names the Cards reward, and a pre-rename seed rolls the same draws', () => {
+    expect(REWARD_NAME.cards).toBe('Cards');
+    expect(KINDS.indexOf('cards')).toBe(1);
   });
 
   it('rejects a save from before the road rewards', () => {

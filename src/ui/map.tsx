@@ -55,7 +55,7 @@ const iconOf = (node: MapNode): IconName => node.objective ?? node.kind;
 // What a fight pays, by a small icon beside it
 const REWARD_ICON: Record<Reward, IconName> = {
   gold: 'gold',
-  items: 'armingSword',
+  cards: 'card',
   lives: 'life',
 };
 
