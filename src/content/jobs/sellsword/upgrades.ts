@@ -31,9 +31,9 @@ import {
   sandBlind,
 } from './spells';
 
-// The Sellsword's 12 legendaries and its common and elite lines, from
+// The Sellsword's 12 covenants and its common and elite lines, from
 // docs/design/16-builds.md. Numbers are first guesses. A line has no effect of
-// its own: it grows one number of its spell, or of one of its legendaries.
+// its own: it grows one number of its spell, or of one of its covenants.
 
 // The weapon-use and phase counts the run still adds (src/game/game/listeners.ts)
 const HABIT = 'habit.';
@@ -772,7 +772,7 @@ function line(
   };
 }
 
-// A line that grows a number only a legendary reads. Its legendary reads the
+// A line that grows a number only a covenant reads. Its covenant reads the
 // count with `countOf`. The patch changes nothing: a line needs one to count as built.
 function gate(
   id: string,
@@ -788,11 +788,11 @@ function gate(
   });
 }
 
-const LEGENDARIES: Upgrade[] = [
+const COVENANTS: Upgrade[] = [
   {
     id: 'bloodrush',
     spell: 'rush',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Bloodrush',
     describe: () =>
       `After landing, Rushes the next enemy attacking any ally, until none is left within ${BLOODRUSH_RANGE} tiles.`,
@@ -801,7 +801,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'collar',
     spell: 'rush',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Collar',
     describe: () => 'Drags the target back to where the Sellsword started.',
     patch: collar,
@@ -809,7 +809,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'dustUp',
     spell: 'rush',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Dust Up',
     describe: () => 'The landing throws Pocket Sand in a ring, free.',
     patch: dustUp,
@@ -817,7 +817,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'blindBrawl',
     spell: 'pocketSand',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Blind Brawl',
     describe: () => 'Blinded enemies attack the nearest unit, friend or foe.',
     effect: BLIND_BRAWL,
@@ -825,7 +825,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'turncoat',
     spell: 'pocketSand',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Turncoat',
     describe: () =>
       `Pay ${TURNCOAT_GOLD} gold, and the Human it hit with the most health fights for the party for the rest of the area.`,
@@ -834,7 +834,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'grit',
     spell: 'pocketSand',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Grit',
     damage: true,
     describe: (rank) =>
@@ -845,7 +845,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'hobble',
     spell: 'hamstring',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Hobble',
     describe: () =>
       `Slows every enemy within ${HOBBLE_RANGE} tiles of the target, and a second slow roots.`,
@@ -854,7 +854,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'tendonCut',
     spell: 'hamstring',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Tendon Cut',
     describe: () => 'The slow lasts the rest of the area.',
     patch: tendonCut,
@@ -862,7 +862,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'followThrough',
     spell: 'hamstring',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Follow-through',
     describe: () => 'Casts Cleave on the target and its neighbors, free.',
     patch: followThrough,
@@ -870,7 +870,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'harvest',
     spell: 'cleave',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Harvest',
     describe: () => 'A kill casts Cleave again at once.',
     patch: marked,
@@ -879,7 +879,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'goldenEdge',
     spell: 'cleave',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Golden Edge',
     describe: () =>
       `Each ${GOLD_PER_STEP} gold the party carries adds ${pct(GOLDEN_STEP * 100)} damage to all Sellsword spells.`,
@@ -888,7 +888,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'opening',
     spell: 'cleave',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Opening',
     describe: () => 'A hit on a blinded enemy resets Rush.',
     patch: marked,
@@ -1108,6 +1108,6 @@ const LINES: Upgrade[] = [
   line('widerArc', 'cleave', 'elite', 'Wider Arc', (n) => `+${24 * n} degrees of arc.`, wider),
 ];
 
-const SELLSWORD_UPGRADES: Upgrade[] = [...LEGENDARIES, ...LINES];
+const SELLSWORD_UPGRADES: Upgrade[] = [...COVENANTS, ...LINES];
 
 export default SELLSWORD_UPGRADES;

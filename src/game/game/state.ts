@@ -129,7 +129,7 @@ export default class GameState {
   readonly vault = new Vault();
   stationOpen = false;
   // Upgrade offers waiting to be picked, the first open; and the stage index
-  // whose boss has paid its legendary (-1 if none yet)
+  // whose boss has paid its covenant (-1 if none yet)
   offers: UpgradeOffer[] = [];
   offeredAt = -1;
   // Lives from a Lives chest not yet given to a merc, and whether the screen

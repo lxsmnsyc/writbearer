@@ -17,14 +17,14 @@ interface Props {
 const TIER_LABEL: Record<Tier, string> = {
   common: 'Common upgrade',
   elite: 'Elite upgrade',
-  legendary: 'Legendary upgrade',
+  covenant: 'Covenant upgrade',
 };
 
-// The name's color: legendaries in amber, elites in the accent, commons in gray
+// The name's color: covenants in amber, elites in the accent, commons in gray
 const TIER_CLASS: Record<Tier, string> = {
   common: 'text-neutral-300',
   elite: 'text-accent',
-  legendary: 'text-amber-400',
+  covenant: 'text-amber-400',
 };
 
 /**

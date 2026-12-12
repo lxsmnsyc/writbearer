@@ -190,21 +190,21 @@ describe('upgrade offers', () => {
     );
   });
 
-  it('offers a legendary at the run start, for each living merc', () => {
+  it('offers a covenant at the run start, for each living merc', () => {
     const mercs = party(2);
     mercs[0].alive = false;
     const g = stand(mercs);
-    queueOffers(g, 'legendary', OFFER_STREAM.start);
+    queueOffers(g, 'covenant', OFFER_STREAM.start);
     expect(g.offers).toHaveLength(1);
     expect(g.offers[0].merc).toBe(1);
-    expect(g.offers[0].cards.every((id) => tierOf(upgradeById(id)!) === 'legendary')).toBe(true);
+    expect(g.offers[0].cards.every((id) => tierOf(upgradeById(id)!) === 'covenant')).toBe(true);
   });
 
-  it('offers legendaries for the boss of phases 1 and 2, and none after', () => {
+  it('offers covenants for the boss of phases 1 and 2, and none after', () => {
     for (const layer of [0, 1]) {
       const g = stand(party(2), layer * AREAS_PER_LAYER + AREAS_PER_LAYER - 1);
       checkBoss(g);
-      expect(tiers(g)).toEqual(['legendary', 'legendary']);
+      expect(tiers(g)).toEqual(['covenant', 'covenant']);
       // Checking again pays nothing more
       checkBoss(g);
       expect(g.offers).toHaveLength(2);
@@ -259,6 +259,16 @@ describe('upgrade offers', () => {
     expect(loadOffers(old as unknown as UpgradeOffer[], mercs)).toEqual([]); // oxlint-disable-line typescript/no-unsafe-type-assertion
     const gone = [{ ...g.offers[0], cards: ['no-such'] }];
     expect(loadOffers(gone, mercs)).toEqual([]);
+  });
+
+  it('loads an offer saved with the old legendary tier as a covenant', () => {
+    const mercs = party(2);
+    const g = stand(mercs);
+    queueOffers(g, 'covenant', OFFER_STREAM.clear);
+    const old = structuredClone(g.offers).map((o) => ({ ...o, tier: 'legendary' }));
+    const loaded = loadOffers(old as unknown as UpgradeOffer[], mercs); // oxlint-disable-line typescript/no-unsafe-type-assertion
+    expect(loaded).toEqual(g.offers);
+    expect(loaded[0].tier).toBe('covenant');
   });
 
   it('offers the Vanguard’s own built commons', () => {

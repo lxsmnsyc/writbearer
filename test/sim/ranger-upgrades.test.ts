@@ -30,7 +30,7 @@ import {
 import type Unit from '../../src/sim/unit';
 import { setRank } from '../support/build';
 
-// The Ranger's spells, its 12 legendaries and its common and elite lines.
+// The Ranger's spells, its 12 covenants and its common and elite lines.
 
 const SPELLS = ['snare', 'lightningRod', 'aimedShot', 'chargedArrow'];
 
@@ -154,12 +154,12 @@ describe('the Ranger spells', () => {
 });
 
 describe('the Ranger tiers', () => {
-  it('builds 12 legendaries, 3 for each spell, and the lines', () => {
+  it('builds 12 covenants, 3 for each spell, and the lines', () => {
     expect(JOBS.ranger.upgrades).toBe(RANGER_UPGRADES);
-    const legendaries = RANGER_UPGRADES.filter((u) => tierOf(u) === 'legendary');
-    expect(legendaries).toHaveLength(12);
+    const covenants = RANGER_UPGRADES.filter((u) => tierOf(u) === 'covenant');
+    expect(covenants).toHaveLength(12);
     for (const id of SPELLS) {
-      expect(legendaries.filter((u) => u.spell === id)).toHaveLength(3);
+      expect(covenants.filter((u) => u.spell === id)).toHaveLength(3);
     }
     for (const u of RANGER_UPGRADES) {
       expect(isBuilt(u), u.id).toBe(true);
@@ -170,7 +170,7 @@ describe('the Ranger tiers', () => {
     expect(RANGER_UPGRADES.filter((u) => tierOf(u) === 'elite')).toHaveLength(3 + 3 + 2 + 3);
   });
 
-  it('marks the damage lines and the lines that wait for a legendary', () => {
+  it('marks the damage lines and the lines that wait for a covenant', () => {
     const marked = RANGER_UPGRADES.filter((u) => u.damage).map((u) => u.id);
     expect(marked.sort()).toEqual(['barbedJaws', 'minefield', 'spareJaws']);
     expect(upgrade('loudLure').requires).toBe('lure');
@@ -179,7 +179,7 @@ describe('the Ranger tiers', () => {
     expect(upgrade('wideBang').requires).toBe('overload');
   });
 
-  it('holds back damage and legendary lines until their legendary', () => {
+  it('holds back damage and covenant lines until their covenant', () => {
     const { ranger } = rangerWith();
     expect(pickUpgrade(ranger, upgrade('barbedJaws'))).toContain('Minefield');
     expect(pickUpgrade(ranger, upgrade('spareJaws'))).toContain('Minefield');
@@ -191,7 +191,7 @@ describe('the Ranger tiers', () => {
   });
 });
 
-describe('Snare legendaries', () => {
+describe('Snare covenants', () => {
   it('Minefield lays a ring of snares around the bearer, renewed on each cast, that bite', () => {
     const { sim, ranger, bearer } = rangerWith('minefield');
     const e = foe(sim, 2, 0);
@@ -277,7 +277,7 @@ describe('Snare legendaries', () => {
   });
 });
 
-describe('Lightning Rod legendaries', () => {
+describe('Lightning Rod covenants', () => {
   it('Thunderstorm covers the whole area and strikes a random enemy every half second', () => {
     const { sim, ranger } = rangerWith('thunderstorm');
     const a = foe(sim, 12, 0);
@@ -345,7 +345,7 @@ describe('Lightning Rod legendaries', () => {
   });
 });
 
-describe('Aimed Shot legendaries', () => {
+describe('Aimed Shot covenants', () => {
   it('Railshot pierces everything in the line', () => {
     const through = (...more: string[]): number => {
       const { sim, ranger } = rangerWith(...more);
@@ -385,7 +385,7 @@ describe('Aimed Shot legendaries', () => {
   });
 });
 
-describe('Charged Arrow legendaries', () => {
+describe('Charged Arrow covenants', () => {
   it('Chain Lightning keeps jumping while a target is within 4 tiles', () => {
     const reached = (...more: string[]): number => {
       const { sim, ranger } = rangerWith(...more);
@@ -425,7 +425,13 @@ describe('Charged Arrow legendaries', () => {
 
 describe('the lines', () => {
   it('cooldown and mana lines take a share off what is left, and stack', () => {
-    const { ranger } = rangerWith('rgQuickSet', 'rgQuickSet', 'quickerSet', 'lightDraw', 'quickRod');
+    const { ranger } = rangerWith(
+      'rgQuickSet',
+      'rgQuickSet',
+      'quickerSet',
+      'lightDraw',
+      'quickRod',
+    );
     expect(spell(ranger, 'snare').cooldown).toBeCloseTo(7 * 0.92 ** 2 * 0.84);
     expect(spell(ranger, 'aimedShot').cost).toBeCloseTo(10 * 0.92);
     expect(spell(ranger, 'lightningRod').cooldown).toBeCloseTo(15 * 0.92);
@@ -511,7 +517,7 @@ describe('the lines', () => {
   });
 });
 
-describe('legendaries held together', () => {
+describe('covenants held together', () => {
   it('Snare: Minefield bites and Live Wire plants a rod from the same snare, and a ring is wanted again', () => {
     const { sim, ranger, bearer } = rangerWith('minefield', 'lure', 'liveWire');
     const e = foe(sim, 2, 0);

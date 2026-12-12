@@ -17,7 +17,7 @@ import { canTarget } from '../../src/sim/targeting';
 import { DamageFlags, DamagePriority, Range, Rank, ValuePriority } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 
-// The Duelist's 12 legendaries and its common and elite lines.
+// The Duelist's 12 covenants and its common and elite lines.
 
 const SPELLS = ['duel', 'shadowstep', 'lunge', 'flurry'];
 
@@ -125,14 +125,14 @@ function firstBlow(spellId: string, ids: string[], kind: 'cantor' | 'hollowSoldi
 }
 
 describe('the Duelist tiers', () => {
-  it('has 12 legendaries, three per spell, and 28 lines, each built', () => {
+  it('has 12 covenants, three per spell, and 28 lines, each built', () => {
     const { upgrades, spells } = JOBS.duelist;
     expect(upgrades).toBe(DUELIST_UPGRADES);
-    expect(upgrades.filter((u) => tierOf(u) === 'legendary')).toHaveLength(12);
+    expect(upgrades.filter((u) => tierOf(u) === 'covenant')).toHaveLength(12);
     expect(upgrades.filter((u) => tierOf(u) === 'common')).toHaveLength(18);
     expect(upgrades.filter((u) => tierOf(u) === 'elite')).toHaveLength(10);
     for (const s of spells) {
-      const own = upgrades.filter((u) => u.spell === s.id && tierOf(u) === 'legendary');
+      const own = upgrades.filter((u) => u.spell === s.id && tierOf(u) === 'covenant');
       expect(own).toHaveLength(3);
     }
     for (const u of upgrades) {
@@ -141,10 +141,10 @@ describe('the Duelist tiers', () => {
     }
   });
 
-  it('marks En Garde, the damage legendary of Duel, and its lines', () => {
+  it('marks En Garde, the damage covenant of Duel, and its lines', () => {
     const marked = DUELIST_UPGRADES.filter((u) => u.damage).map((u) => u.id);
     expect(marked).toEqual(['dlEnGarde', 'dlSharpReply', 'dlSharperReply']);
-    expect(tierOf(upgrade('dlEnGarde'))).toBe('legendary');
+    expect(tierOf(upgrade('dlEnGarde'))).toBe('covenant');
     const { duelist } = duelistWith([]);
     expect(pickUpgrade(duelist, upgrade('dlSharpReply'))).toBe('Needs En Garde first.');
     expect(pickUpgrade(duelist, upgrade('dlEnGarde'))).toBeNull();
@@ -153,7 +153,7 @@ describe('the Duelist tiers', () => {
   });
 });
 
-describe('Duel legendaries', () => {
+describe('Duel covenants', () => {
   it('Spectacle: non-elites within 8 tiles watch, and flee when the elite falls', () => {
     const { sim, duelist } = duelistWith(['dlSpectacle']);
     const elite = foe(sim, 2, 0, true);
@@ -225,7 +225,7 @@ describe('Duel legendaries', () => {
   });
 });
 
-describe('Shadowstep legendaries', () => {
+describe('Shadowstep covenants', () => {
   it('Murder Chain: a kill steps to the next caster or healer, with no limit', () => {
     const { sim, duelist } = duelistWith(['dlMurderChain']);
     const chain = [foe(sim, 4, 0, false, 'cantor'), foe(sim, 6, 2, false, 'cantor')];
@@ -267,7 +267,7 @@ describe('Shadowstep legendaries', () => {
   });
 });
 
-describe('Lunge legendaries', () => {
+describe('Lunge covenants', () => {
   it('Untouchable: every evade fires Lunge as a critical, free, with no cooldown', () => {
     const { sim, duelist } = duelistWith(['dlUntouchable']);
     const brute = foe(sim, 3, 0);
@@ -322,7 +322,7 @@ describe('Lunge legendaries', () => {
   });
 });
 
-describe('Flurry legendaries', () => {
+describe('Flurry covenants', () => {
   it('Blade Storm: 3 seconds of spinning, hitting everything within 2 tiles', () => {
     const { sim, duelist } = duelistWith(['dlBladeStorm']);
     const a = foe(sim, 1, 0);
@@ -365,7 +365,7 @@ describe('Flurry legendaries', () => {
   });
 });
 
-describe('a spell holding all 3 legendaries', () => {
+describe('a spell holding all 3 covenants', () => {
   it('Duel still binds, with its watchers', () => {
     const { sim, duelist } = duelistWith(['dlSpectacle', 'dlKingslayer', 'dlEnGarde']);
     const elite = foe(sim, 2, 0, true);
@@ -475,7 +475,7 @@ describe('Duelist lines', () => {
     expect(spell(hands.duelist, 'flurry').cooldown).toBe(3);
   });
 
-  it('legendary number lines wait for their legendary and grow its number', () => {
+  it('covenant number lines wait for their covenant and grow its number', () => {
     const { sim, duelist } = duelistWith([]);
     expect(pickUpgrade(duelist, upgrade('dlBigCrowd'))).toBe('Needs Spectacle first.');
     expect(pickUpgrade(duelist, upgrade('dlLongShadow'))).toBe('Needs Shadow first.');
@@ -504,7 +504,7 @@ const perms = <T>(items: T[]): T[][] => {
   return out;
 };
 
-describe('legendaries in any pick order', () => {
+describe('covenants in any pick order', () => {
   it('Duel: Spectacle, Kingslayer and En Garde all act on a boss', () => {
     for (const order of perms(['dlSpectacle', 'dlKingslayer', 'dlEnGarde'])) {
       const { sim, duelist } = duelistWith(order);
@@ -564,7 +564,7 @@ describe('legendaries in any pick order', () => {
   });
 });
 
-describe('Duelist legendary limits', () => {
+describe('Duelist covenant limits', () => {
   it('Hemorrhage stays at 10 stacks and a bounded drip in a long fight', () => {
     const { sim, duelist } = duelistWith(['dlHemorrhage']);
     const target = foe(sim, 1, 0);

@@ -26,7 +26,7 @@ describe('the job registry', () => {
     expect(isJobKind('bearer')).toBe(false);
   });
 
-  // A job on the upgrade tiers counts its legendaries; one not yet moved counts
+  // A job on the upgrade tiers counts its covenants; one not yet moved counts
   // its old elite upgrades. Either way 12, 3 for each spell.
   it('gives every job 4 spells, an innate and 12 upgrades, 3 for each spell', () => {
     for (const kind of JOB_KINDS) {
@@ -36,7 +36,7 @@ describe('the job registry', () => {
       expect(def.innate.name, kind).not.toBe('');
       expect(def.innate.describe(), kind).not.toBe('');
       const tiered = def.upgrades.some((u) => u.tier !== undefined);
-      const twelve = tiered ? def.upgrades.filter((u) => u.tier === 'legendary') : def.upgrades;
+      const twelve = tiered ? def.upgrades.filter((u) => u.tier === 'covenant') : def.upgrades;
       expect(twelve, kind).toHaveLength(12);
       for (const spell of spells) {
         expect(

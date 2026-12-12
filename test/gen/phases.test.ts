@@ -134,7 +134,7 @@ describe('a story run in phases', () => {
     }
   });
 
-  it('gives a legendary for the bosses of phases 1 and 2, none for the tomb, 3 a run with the start', () => {
+  it('gives a covenant for the bosses of phases 1 and 2, none for the tomb, 3 a run with the start', () => {
     const boss = [0, 1, 2].map((phase) => bossGives(phase * AREAS_PER_LAYER + AREAS_PER_LAYER - 1));
     expect(boss).toEqual([true, true, false]);
     // The start gives one more

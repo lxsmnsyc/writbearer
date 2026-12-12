@@ -16,7 +16,7 @@ import { DamageKind, Side } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 
 const REMOVED = ['clResurrection', 'clMartyr', 'clStrongRise'];
-const TIERS = ['common', 'elite', 'legendary'] as const;
+const TIERS = ['common', 'elite', 'covenant'] as const;
 
 // A merc down by a plain blow, so its body is whole
 function fall(sim: Sim, kind: 'vanguard' | 'cleric', x: number, z: number): Unit {
@@ -90,7 +90,7 @@ describe('no raises', () => {
     expect(down.alive).toBe(true);
   });
 
-  it('the Cleric holds neither raise legendary nor a line that needs one', () => {
+  it('the Cleric holds neither raise covenant nor a line that needs one', () => {
     const ids: string[] = [];
     for (const u of CLERIC_UPGRADES) {
       ids.push(u.id);
@@ -128,7 +128,7 @@ describe('no raises', () => {
       // It plays on: Heal still casts and Wrath can still be picked
       expect(back.skills.some((s) => s.id === 'heal')).toBe(true);
       const wrath = CLERIC_UPGRADES.find((u) => u.id === 'clWrath');
-      expect(wrath && tierOf(wrath)).toBe('legendary');
+      expect(wrath && tierOf(wrath)).toBe('covenant');
       expect(wrath && cannotPick(back, wrath)).toBeNull();
       expect(wrath && pickUpgrade(back, wrath)).toBeNull();
     }

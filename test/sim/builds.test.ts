@@ -7,16 +7,16 @@ import RNG from '../../src/core/rng';
 import { SimEvents } from '../../src/sim/events';
 import { loadMerc, saveMerc } from '../../src/game/save';
 import {
-  LEGENDARY_CAP,
+  COVENANT_CAP,
   MAX_RANK,
   type Tier,
   type Upgrade,
   cannotPick,
   castLinked,
   countOf,
+  covenantsOf,
   heldOn,
   isLinkedCast,
-  legendariesOf,
   offerTier,
   pickUpgrade,
   raise,
@@ -56,18 +56,18 @@ const costly = (spell: string, n: number, tier: Tier, extra: Partial<Upgrade> = 
     ...extra,
   });
 
-// Tiered pool: 2 commons, 1 elite and 3 legendaries per spell. Challenge
-// deals no damage: it has a damage legendary and a damage common.
+// Tiered pool: 2 commons, 1 elite and 3 covenants per spell. Challenge
+// deals no damage: it has a damage covenant and a damage common.
 function tiered(): Upgrade[] {
   const pool: Upgrade[] = [];
   for (const s of SPELLS) {
     pool.push(costly(s.id, 1, 'common'), costly(s.id, 2, 'common'), costly(s.id, 3, 'elite'));
     for (const n of [4, 5, 6]) {
-      pool.push(upgrade(s.id, n, { tier: 'legendary', patch: { cooldown: n } }));
+      pool.push(upgrade(s.id, n, { tier: 'covenant', patch: { cooldown: n } }));
     }
   }
   pool.push(
-    upgrade('challenge', 7, { tier: 'legendary', damage: true }),
+    upgrade('challenge', 7, { tier: 'covenant', damage: true }),
     costly('challenge', 8, 'common', { damage: true }),
   );
   return pool;
@@ -106,14 +106,14 @@ function pick(m: Unit, id: string): void {
 
 const roundTrip = <T>(value: T): T => structuredClone(value);
 
-describe('the Cleric legendaries in the build model', () => {
-  it('holds all 3 Heal legendaries at once, and offers each (1,000 seeds)', () => {
+describe('the Cleric covenants in the build model', () => {
+  it('holds all 3 Heal covenants at once, and offers each (1,000 seeds)', () => {
     const cleric = spawnMerc(new Sim(1), 'cleric', 10, 0, 0);
-    const heal = JOBS.cleric.upgrades.filter((u) => u.spell === 'heal' && u.tier === 'legendary');
+    const heal = JOBS.cleric.upgrades.filter((u) => u.spell === 'heal' && u.tier === 'covenant');
     expect(heal.map((u) => u.id).sort()).toEqual(['clChainMend', 'clTriage', 'clWrath']);
     const seen = new Set<string>();
     for (let seed = 0; seed < 1000; seed++) {
-      for (const u of offerTier(cleric, 'legendary', new RNG(seed))) {
+      for (const u of offerTier(cleric, 'covenant', new RNG(seed))) {
         seen.add(u.id);
       }
     }
@@ -121,7 +121,7 @@ describe('the Cleric legendaries in the build model', () => {
       expect(seen.has(u.id), u.id).toBe(true);
       expect(pickUpgrade(cleric, u), u.id).toBeNull();
     }
-    expect(legendariesOf(cleric, 'heal')).toHaveLength(LEGENDARY_CAP);
+    expect(covenantsOf(cleric, 'heal')).toHaveLength(COVENANT_CAP);
   });
 });
 
@@ -262,7 +262,7 @@ describe('upgrade tiers', () => {
     expect(countOf(m, 'crush-3')).toBe(12);
   });
 
-  it('folds commons and elites first, then legendaries, whatever the pick order', () => {
+  it('folds commons and elites first, then covenants, whatever the pick order', () => {
     const m = merc(5, tiered());
     pick(m, 'crush-4');
     pick(m, 'crush-1');
@@ -279,22 +279,22 @@ describe('upgrade tiers', () => {
     expect(cast.cooldown).toBe(4);
   });
 
-  it('holds up to 3 legendaries on a spell, each once', () => {
-    const pool = [...tiered(), upgrade('crush', 9, { tier: 'legendary' })];
+  it('holds up to 3 covenants on a spell, each once', () => {
+    const pool = [...tiered(), upgrade('crush', 9, { tier: 'covenant' })];
     const m = merc(5, pool);
     pick(m, 'crush-4');
     expect(cannotPick(m, byId('crush-4'))).toBe('Already held.');
     pick(m, 'crush-5');
     pick(m, 'crush-6');
-    expect(legendariesOf(m, 'crush').map((u) => u.id)).toEqual(['crush-4', 'crush-5', 'crush-6']);
-    expect(pickUpgrade(m, byId('crush-9'))).toBe(`The spell holds ${LEGENDARY_CAP} legendaries.`);
-    expect(legendariesOf(m, 'crush')).toHaveLength(3);
-    expect(offerTier(m, 'legendary', new RNG(1), 20).some((u) => u.spell === 'crush')).toBe(false);
+    expect(covenantsOf(m, 'crush').map((u) => u.id)).toEqual(['crush-4', 'crush-5', 'crush-6']);
+    expect(pickUpgrade(m, byId('crush-9'))).toBe(`The spell holds ${COVENANT_CAP} covenants.`);
+    expect(covenantsOf(m, 'crush')).toHaveLength(3);
+    expect(offerTier(m, 'covenant', new RNG(1), 20).some((u) => u.spell === 'crush')).toBe(false);
   });
 
   it('offers 3 cards of the tier asked, the same for a seed', () => {
     const m = merc(5, tiered());
-    for (const tier of ['common', 'elite', 'legendary'] as const) {
+    for (const tier of ['common', 'elite', 'covenant'] as const) {
       const offer = offerTier(m, tier, new RNG(11));
       expect(offer).toHaveLength(3);
       expect(new Set(offer).size).toBe(3);
@@ -305,16 +305,16 @@ describe('upgrade tiers', () => {
     }
   });
 
-  it('leaves a held legendary out of the offers', () => {
+  it('leaves a held covenant out of the offers', () => {
     const m = merc(5, tiered());
     pick(m, 'crush-4');
     for (let seed = 0; seed < 200; seed++) {
-      const offer = offerTier(m, 'legendary', new RNG(seed), 30);
+      const offer = offerTier(m, 'covenant', new RNG(seed), 30);
       expect(offer.map((u) => u.id)).not.toContain('crush-4');
     }
   });
 
-  it('always offers a card for the spell holding a legendary (1,000 seeds)', () => {
+  it('always offers a card for the spell holding a covenant (1,000 seeds)', () => {
     const m = merc(5, tiered());
     pick(m, 'crush-4');
     for (let seed = 0; seed < 1000; seed++) {
@@ -328,7 +328,7 @@ describe('upgrade tiers', () => {
     }
   });
 
-  it('pulls equally toward each spell holding a legendary', () => {
+  it('pulls equally toward each spell holding a covenant', () => {
     const m = merc(5, tiered());
     pick(m, 'crush-4');
     pick(m, 'intercept-4');
@@ -347,7 +347,7 @@ describe('upgrade tiers', () => {
     expect(seen.intercept).toBeGreaterThan(400);
   });
 
-  it('offers a no-damage spell no damage line before its damage legendary', () => {
+  it('offers a no-damage spell no damage line before its damage covenant', () => {
     const m = merc(5, tiered());
     const line = byId('challenge-8');
     expect(cannotPick(m, line)).toBe('Needs challenge 7 first.');
@@ -360,9 +360,9 @@ describe('upgrade tiers', () => {
     expect(offerTier(m, 'common', new RNG(1), 30)).toContain(line);
   });
 
-  it('lets an unbuilt damage legendary hold back no damage line', () => {
+  it('lets an unbuilt damage covenant hold back no damage line', () => {
     const pool = tiered().filter((u) => u.id !== 'challenge-7');
-    pool.push(upgrade('challenge', 7, { tier: 'legendary', damage: true, patch: undefined }));
+    pool.push(upgrade('challenge', 7, { tier: 'covenant', damage: true, patch: undefined }));
     const m = merc(5, pool);
     expect(cannotPick(m, byId('challenge-8'))).toBeNull();
     expect(offerTier(m, 'common', new RNG(1), 30)).toContain(byId('challenge-8'));
@@ -395,7 +395,7 @@ describe('upgrade tiers', () => {
     expect(castLinked(m, 'smite')).toBe(false);
   });
 
-  it('offers a line that requires a legendary only once the unit holds it', () => {
+  it('offers a line that requires a covenant only once the unit holds it', () => {
     const line = costly('intercept', 9, 'elite', { requires: 'intercept-4' });
     const m = merc(5, [...tiered(), line]);
     expect(cannotPick(m, line)).toBe('Needs intercept 4 first.');
@@ -407,7 +407,7 @@ describe('upgrade tiers', () => {
     expect(offerTier(m, 'elite', new RNG(1), 30)).toContain(line);
   });
 
-  it('keeps shards, ranks, lines and legendaries through a save', () => {
+  it('keeps shards, ranks, lines and covenants through a save', () => {
     const m = merc(9, tiered());
     raise(m, 'crush');
     raise(m, 'crush');
@@ -424,7 +424,7 @@ describe('upgrade tiers', () => {
     expect(back.skillRank('intercept')).toBe(2);
     expect([...back.upgrades]).toEqual([...m.upgrades]);
     expect(countOf(back, 'crush-1')).toBe(2);
-    expect(legendariesOf(back).map((u) => u.id)).toEqual(['crush-5']);
+    expect(covenantsOf(back).map((u) => u.id)).toEqual(['crush-5']);
     expect(spellOf(back, CRUSH)).toEqual(spellOf(m, CRUSH));
     expect(back.skills[3]).toEqual(spellOf(m, CRUSH));
   });

@@ -24,7 +24,7 @@ export function countOf(unit: Unit, upgrade: string): number {
 const LINKING = new WeakMap<Unit, Set<string>>();
 
 /**
- * Fires one of the unit's spells for a link legendary: free, at the
+ * Fires one of the unit's spells for a link covenant: free, at the
  * spell's own rank, with every line it holds. It spends no mana, starts no
  * cooldown and does not stop the cast in progress. It emits only
  * `UnitSkillRelease`, at once: there is no windup.

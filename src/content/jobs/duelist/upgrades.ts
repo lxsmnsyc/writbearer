@@ -32,10 +32,10 @@ import {
   thrustRange,
 } from './spells';
 
-// The Duelist's 12 legendaries, 3 a spell, and its common and elite lines,
-// from docs/design/16-builds.md. Numbers are first guesses. A legendary
+// The Duelist's 12 covenants, 3 a spell, and its common and elite lines,
+// from docs/design/16-builds.md. Numbers are first guesses. A covenant
 // wraps the release of the spell as the lines before it left it, so the
-// lines keep working. A link legendary fires its spell through `castLinked`.
+// lines keep working. A link covenant fires its spell through `castLinked`.
 
 type Release = Skill['release'];
 
@@ -177,7 +177,7 @@ const damagePatch =
   (base: Skill): Partial<Skill> =>
     BOOSTED.has(base.release) ? {} : { release: boost(spell, base.release) };
 
-// ---------- Duel legendaries ----------
+// ---------- Duel covenants ----------
 
 const SPECTACLE_RADIUS = 8;
 const LINE_STEP_CROWD = 0.6;
@@ -243,7 +243,7 @@ const SPECTACLE: Passive = {
 /**
  * Duel works on a boss: the party may still hit it, but it can attack only
  * the Duelist. The base release reads the mark, so the other Duel
- * legendaries wrap it in any order.
+ * covenants wrap it in any order.
  */
 const kingslayer = (spell: Skill): Partial<Skill> => ({
   release: marked(KINGSLAYING, spell.release),
@@ -306,7 +306,7 @@ const EN_GARDE: Passive = {
   },
 };
 
-// ---------- Shadowstep legendaries ----------
+// ---------- Shadowstep covenants ----------
 
 const CHAIN_MAX = 30;
 
@@ -422,7 +422,7 @@ const cutThrough = (spell: Skill): Partial<Skill> => ({
   },
 });
 
-// ---------- Lunge legendaries ----------
+// ---------- Lunge covenants ----------
 
 const DISARM_TIME = 4;
 const LINE_STEP_DISARM = 0.3;
@@ -512,7 +512,7 @@ const flurryStep = (spell: Skill): Partial<Skill> => ({
   },
 });
 
-// ---------- Flurry legendaries ----------
+// ---------- Flurry covenants ----------
 
 const STORM_TIME = 3;
 const STORM_RADIUS = 2;
@@ -673,11 +673,11 @@ const vanishingEdge = (spell: Skill): Partial<Skill> => ({
 // ---------- The list ----------
 
 const DUELIST_UPGRADES: Upgrade[] = [
-  // Duel legendaries
+  // Duel covenants
   {
     id: 'dlSpectacle',
     spell: 'duel',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Spectacle',
     describe: () =>
       `Every non-elite within ${SPECTACLE_RADIUS} tiles stops to watch the Duel, and flees when the elite falls.`,
@@ -687,7 +687,7 @@ const DUELIST_UPGRADES: Upgrade[] = [
   {
     id: 'dlKingslayer',
     spell: 'duel',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Kingslayer',
     describe: () =>
       'Works on bosses. The party can still hit the boss, but it can attack only the Duelist.',
@@ -696,18 +696,18 @@ const DUELIST_UPGRADES: Upgrade[] = [
   {
     id: 'dlEnGarde',
     spell: 'duel',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'En Garde',
     damage: true,
     describe: (rank) =>
       `Riposte's parry chance doubles during the Duel, and each parry counters for ${GARDE_BASE + GARDE_PER_RANK * rank}%.`,
     effect: EN_GARDE,
   },
-  // Shadowstep legendaries
+  // Shadowstep covenants
   {
     id: 'dlMurderChain',
     spell: 'shadowstep',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Murder Chain',
     describe: () => 'A kill steps to the next caster or healer, with no limit.',
     patch: murderChain,
@@ -715,7 +715,7 @@ const DUELIST_UPGRADES: Upgrade[] = [
   {
     id: 'dlShadow',
     spell: 'shadowstep',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Shadow',
     describe: () => `Leaves a copy that repeats the Duelist's attacks for ${SHADOW_TIME} seconds.`,
     patch: shadow,
@@ -724,16 +724,16 @@ const DUELIST_UPGRADES: Upgrade[] = [
   {
     id: 'dlCutThrough',
     spell: 'shadowstep',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Cut Through',
     describe: () => 'The arrival Lunges through the line behind the target, free.',
     patch: cutThrough,
   },
-  // Lunge legendaries
+  // Lunge covenants
   {
     id: 'dlUntouchable',
     spell: 'lunge',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Untouchable',
     describe: () => 'Every evade or parry fires Lunge at the attacker as a critical.',
     effect: UNTOUCHABLE,
@@ -741,7 +741,7 @@ const DUELIST_UPGRADES: Upgrade[] = [
   {
     id: 'dlDisarm',
     spell: 'lunge',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Disarm',
     describe: () => `The target cannot attack for ${DISARM_TIME} seconds.`,
     patch: disarm,
@@ -749,16 +749,16 @@ const DUELIST_UPGRADES: Upgrade[] = [
   {
     id: 'dlFlurryStep',
     spell: 'lunge',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Flurry Step',
     describe: () => 'Casts Flurry on arrival, free.',
     patch: flurryStep,
   },
-  // Flurry legendaries
+  // Flurry covenants
   {
     id: 'dlBladeStorm',
     spell: 'flurry',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Blade Storm',
     describe: () =>
       `${STORM_TIME} seconds of spinning on the move, hitting everything within ${STORM_RADIUS} tiles.`,
@@ -768,7 +768,7 @@ const DUELIST_UPGRADES: Upgrade[] = [
   {
     id: 'dlHemorrhage',
     spell: 'flurry',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Hemorrhage',
     describe: () =>
       'Each hit adds a bleed stack, with no limit. A bleeding enemy that dies spreads its stacks.',
@@ -778,7 +778,7 @@ const DUELIST_UPGRADES: Upgrade[] = [
   {
     id: 'dlVanishingEdge',
     spell: 'flurry',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Vanishing Edge',
     describe: () => 'The last hit Shadowsteps to the next caster or healer, free.',
     patch: vanishingEdge,

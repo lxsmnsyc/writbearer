@@ -167,7 +167,7 @@ function levelMercs(g: GameState): void {
   standAtClear(g);
 }
 
-// The boss of phase 1 or 2 falls: each living merc picks a legendary, once.
+// The boss of phase 1 or 2 falls: each living merc picks a covenant, once.
 export function checkBoss(g: GameState): void {
   if (
     !g.boss ||
@@ -181,7 +181,7 @@ export function checkBoss(g: GameState): void {
   g.offeredAt = g.stageIndex;
   levelMercs(g);
   if (bossGives(g.stageIndex)) {
-    queueOffers(g, 'legendary', OFFER_STREAM.boss + g.stageIndex);
+    queueOffers(g, 'covenant', OFFER_STREAM.boss + g.stageIndex);
   }
 }
 

@@ -19,8 +19,8 @@ import { rulesFor } from './rating';
 /** Area stream ids for each source of offers, apart from the layouts'. */
 export const OFFER_STREAM = { clear: 3000, boss: 4000, start: 5000 };
 
-/** The phases (1 and 2) whose boss gives a legendary in story. With the start offer, a run gives 3. */
-export const BOSS_LEGENDARY_LAYERS = 2;
+/** The phases (1 and 2) whose boss gives a covenant in story. With the start offer, a run gives 3. */
+export const BOSS_COVENANT_LAYERS = 2;
 
 /** One merc's offer: the ids of its cards, and which tier they are. */
 export interface UpgradeOffer {
@@ -81,9 +81,9 @@ export function queueOffers(g: GameState, tier: Tier, stream: number): void {
 export const clearTier = (stageKind: string): Tier =>
   stageKind === 'elite' || stageKind === 'labyrinth' ? 'elite' : 'common';
 
-/** The boss of this phase gives a legendary, in story only for phases 1 and 2. */
+/** The boss of this phase gives a covenant, in story only for phases 1 and 2. */
 export const bossGives = (stageIndex: number): boolean =>
-  Math.floor(stageIndex / AREAS_PER_LAYER) < BOSS_LEGENDARY_LAYERS;
+  Math.floor(stageIndex / AREAS_PER_LAYER) < BOSS_COVENANT_LAYERS;
 
 /** Why card `i` of an offer cannot be taken, or null. */
 export function cannotTake(mercs: readonly Unit[], offer: UpgradeOffer, i: number): string | null {
@@ -117,9 +117,11 @@ export function loadOffers(saved: readonly UpgradeOffer[], mercs: readonly Unit[
     if (typeof offer.tier !== 'string' || typeof offer.merc !== 'number') {
       continue;
     }
-    const kept: UpgradeOffer = { ...offer, cards: [] };
+    // A save from before the rename names the tier 'legendary'.
+    const tier = (offer.tier as string) === 'legendary' ? 'covenant' : offer.tier;
+    const kept: UpgradeOffer = { ...offer, tier, cards: [] };
     for (const [i, id] of offer.cards.entries()) {
-      if (typeof id === 'string' && cannotTake(mercs, offer, i) === null) {
+      if (typeof id === 'string' && cannotTake(mercs, { ...offer, tier }, i) === null) {
         kept.cards.push(id);
       }
     }

@@ -14,7 +14,7 @@ import { canTarget } from '../../src/sim/targeting';
 import { DamageKind, DamagePriority, Range, Rank, ValuePriority } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 
-// The Warden's 12 legendaries and its common and elite lines.
+// The Warden's 12 covenants and its common and elite lines.
 
 const SPELLS = ['cover', 'execute', 'tripwire', 'pursue'];
 
@@ -160,11 +160,11 @@ function stopsShot(sim: Sim, archer: Unit, target: Unit): boolean {
 
 type Picks = (string | [string, number])[];
 
-const LINES = WARDEN_UPGRADES.filter((u) => tierOf(u) !== 'legendary');
-const LEGENDS = WARDEN_UPGRADES.filter((u) => tierOf(u) === 'legendary');
+const LINES = WARDEN_UPGRADES.filter((u) => tierOf(u) !== 'covenant');
+const LEGENDS = WARDEN_UPGRADES.filter((u) => tierOf(u) === 'covenant');
 
 describe('the Warden upgrades', () => {
-  it('has 12 legendaries, 3 per spell, and 32 lines, each built', () => {
+  it('has 12 covenants, 3 per spell, and 32 lines, each built', () => {
     const { upgrades, spells } = JOBS.warden;
     expect(upgrades).toBe(WARDEN_UPGRADES);
     expect(LEGENDS).toHaveLength(12);
@@ -184,7 +184,7 @@ describe('the Warden upgrades', () => {
     }
   });
 
-  it('marks the damage legendary of Cover and Tripwire, and their damage lines', () => {
+  it('marks the damage covenant of Cover and Tripwire, and their damage lines', () => {
     expect(LEGENDS.filter((u) => u.damage).map((u) => u.id)).toEqual(['vendetta', 'reversal']);
     expect(LINES.filter((u) => u.damage).map((u) => u.id)).toEqual([
       'grudge',
@@ -194,17 +194,17 @@ describe('the Warden upgrades', () => {
     ]);
   });
 
-  it('gives each line that names a legendary the id of one on its own spell', () => {
+  it('gives each line that names a covenant the id of one on its own spell', () => {
     for (const u of LINES) {
       if (u.requires !== undefined) {
         const need = upgrade(u.requires);
-        expect(tierOf(need), u.id).toBe('legendary');
+        expect(tierOf(need), u.id).toBe('covenant');
         expect(need.spell, u.id).toBe(u.spell);
       }
     }
   });
 
-  it('refuses a damage line or a requires line until its legendary is held', () => {
+  it('refuses a damage line or a requires line until its covenant is held', () => {
     const { warden } = wardenWith([]);
     for (const u of LINES) {
       if (u.damage || u.requires) {
@@ -216,7 +216,7 @@ describe('the Warden upgrades', () => {
   });
 });
 
-describe('Cover legendaries', () => {
+describe('Cover covenants', () => {
   it('Sanctuary: doubles the cover and also covers allies within 4 tiles', () => {
     const { sim, warden, bearer } = wardenWith(['sanctuary']);
     const plain = wardenWith([]);
@@ -295,7 +295,7 @@ describe('Cover legendaries', () => {
   });
 });
 
-describe('Execute legendaries', () => {
+describe('Execute covenants', () => {
   it('Headsman: one swing strikes every marked enemy within 5 tiles', () => {
     const { sim, warden } = wardenWith(['headsman']);
     const main = marked(sim, warden, 2, 0);
@@ -352,7 +352,7 @@ describe('Execute legendaries', () => {
   });
 });
 
-describe('Tripwire legendaries', () => {
+describe('Tripwire covenants', () => {
   it('Perimeter: a 6-tile ring around the party that lasts the area and trips each crosser', () => {
     const { sim, warden, bearer } = wardenWith(['perimeter'], { x: -1, z: 0 });
     setWire(sim, warden);
@@ -417,7 +417,7 @@ describe('Tripwire legendaries', () => {
   });
 });
 
-describe('Pursue legendaries', () => {
+describe('Pursue covenants', () => {
   it('Hound: chains through every other marked enemy on the field at 70% damage', () => {
     const { sim, warden } = wardenWith(['hound']);
     const first = marked(sim, warden, 5, 0);
@@ -558,7 +558,7 @@ describe('Execute lines', () => {
     expect(spell(warden, 'execute').cooldown).toBeCloseTo(8 * 0.81, 5);
   });
 
-  it('lines of a legendary grow its number: Long Swing, Crown Bite and Wide Rites', () => {
+  it('lines of a covenant grow its number: Long Swing, Crown Bite and Wide Rites', () => {
     const { sim, warden } = wardenWith(['headsman', ['longSwing', 2]]);
     const main = marked(sim, warden, 2, 0);
     const edge = marked(sim, warden, 1 + 5.8, 0);
@@ -687,7 +687,7 @@ describe('Pursue lines', () => {
     expect(spell(warden, 'pursue').cooldown).toBeCloseTo(4 * 0.81, 5);
   });
 
-  it('lines of a legendary grow its number: Long Scent and Last Breath', () => {
+  it('lines of a covenant grow its number: Long Scent and Last Breath', () => {
     const chain = (n: number): number => {
       const { sim, warden } = wardenWith([
         'hound',

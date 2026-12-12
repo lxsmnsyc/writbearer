@@ -145,9 +145,9 @@ function joinArea(g: GameState, exit: number): void {
   const way = g.stage.exits[exit];
   if (g.stage.kind === 'guild') {
     // From the Guild House, the road leads into the first phase. The run
-    // opens with a legendary for each merc, before the first area.
+    // opens with a covenant for each merc, before the first area.
     goTo(g, 0, exit);
-    queueOffers(g, 'legendary', OFFER_STREAM.start);
+    queueOffers(g, 'covenant', OFFER_STREAM.start);
   } else if (g.stage.station) {
     goTo(g, 0, exit);
   } else {

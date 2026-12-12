@@ -6,7 +6,7 @@ import { potionStack, rollGold } from '../../src/gen/loot';
 import type { MapNode } from '../../src/gen/graph';
 import { areaBudget } from '../../src/gen/stage';
 import RNG from '../../src/core/rng';
-import { legendariesOf } from '../../src/sim/builds';
+import { covenantsOf } from '../../src/sim/builds';
 import Sim from '../../src/sim/sim';
 import { warn } from '../../src/sim/warning';
 import { setZone } from '../../src/sim/zone';
@@ -141,18 +141,18 @@ describe('the run sim', () => {
     expect(spent.hp).toBe(spent.derived.maxHp);
   });
 
-  it('in focus mode builds the spell that holds a legendary', () => {
+  it('in focus mode builds the spell that holds a covenant', () => {
     for (const kind of ['vanguard', 'cleric', 'warden'] as const) {
       const m = spawnMerc(new Sim(1), kind, 5, 0, 0);
       const rng = new RNG(3);
-      pickUpgrades(m, 'legendary', rng, 'focus');
-      const [legendary] = legendariesOf(m);
-      expect(legendary).toBeDefined();
+      pickUpgrades(m, 'covenant', rng, 'focus');
+      const [covenant] = covenantsOf(m);
+      expect(covenant).toBeDefined();
       for (let i = 0; i < 6; i++) {
         pickUpgrades(m, i % 2 === 0 ? 'common' : 'elite', rng, 'focus');
       }
       for (const [spell, ids] of m.upgrades) {
-        expect(spell === legendary.spell || ids.length === 0).toBe(true);
+        expect(spell === covenant.spell || ids.length === 0).toBe(true);
       }
     }
   });

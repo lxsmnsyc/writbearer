@@ -81,7 +81,7 @@ import {
   type Upgrade,
   type Tier as UpgradeTier,
   cannotRaise,
-  legendariesOf,
+  covenantsOf,
   offerTier,
   pickUpgrade,
   raise,
@@ -100,7 +100,7 @@ import dodge from './dodge';
 
 /**
  * How a merc picks 1 of its 3 cards: `random` takes any card, `focus` takes
- * the card for the spell that holds the most legendaries, as the intended
+ * the card for the spell that holds the most covenants, as the intended
  * play builds one spell.
  */
 export type PickMode = 'random' | 'focus';
@@ -384,15 +384,15 @@ export function pickUpgrades(
   spendShards(merc);
 }
 
-// The card for the spell holding the most legendaries, the first spell on
+// The card for the spell holding the most covenants, the first spell on
 // a tie or when none holds one. A spell with no card gives way to the next.
 function focusCard(merc: Unit, offer: readonly Upgrade[]): Upgrade {
   let best = offer[0];
   let bestScore = -Infinity;
   for (const card of offer) {
     const order = merc.spells.findIndex((s) => s.id === card.spell);
-    // More legendaries first, then the earlier spell
-    const score = legendariesOf(merc, card.spell).length * 100 - order;
+    // More covenants first, then the earlier spell
+    const score = covenantsOf(merc, card.spell).length * 100 - order;
     if (score > bestScore) {
       best = card;
       bestScore = score;
@@ -1524,9 +1524,9 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
     };
     results.push(result);
     const soulsBefore = souls;
-    // The run's start gives each merc a legendary.
+    // The run's start gives each merc a covenant.
     if (phase === 0) {
-      offer('legendary');
+      offer('covenant');
     }
     // The Event the party owes on leaving an area
     let owed: Owed | undefined;
@@ -1608,7 +1608,7 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
         result.objectives.push({ objective: 'boss', cleared: 'played' });
         levelUp();
         if (bossGives(index)) {
-          offer('legendary');
+          offer('covenant');
         }
         continue;
       }

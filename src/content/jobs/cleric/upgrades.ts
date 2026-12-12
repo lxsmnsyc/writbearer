@@ -21,10 +21,10 @@ import { SMITE_REACH, flockOf } from '../../cleric';
 import listen from '../../passives';
 import { rankOf } from '../../skills';
 
-// The Cleric's 12 legendaries and its common and elite lines, from
+// The Cleric's 12 covenants and its common and elite lines, from
 // docs/design/16-builds.md. Numbers are first guesses. A line reads its count
 // with `countOf` where it runs, so lines stack with no cap. A line wraps the
-// release of the spell as the lines before it left it; a legendary wraps last.
+// release of the spell as the lines before it left it; a covenant wraps last.
 
 const n = countOf;
 
@@ -33,7 +33,7 @@ const left = (share: number, count: number): number => (1 - share) ** count;
 
 const pct = (value: number): string => `${Math.round(value * 100)}%`;
 
-// A line that only grows a number a legendary reads where it runs
+// A line that only grows a number a covenant reads where it runs
 const NUMBER: Partial<Skill> = {};
 
 // Starts and stops several lifecycles as one.
@@ -74,7 +74,7 @@ const isAlive = (u: Unit): boolean => u.alive;
 // Undead and Occult units, which Smite burns harder
 const isBane = (e: Unit): boolean => e.race === Race.Undead || e.element === Element.Occult;
 
-// Numbers of Smite and its lines, read by the legendaries of other spells
+// Numbers of Smite and its lines, read by the covenants of other spells
 const SMITE_BASE = 110;
 const SMITE_PER_RANK = 10;
 const SMITE_BANE = 1.5;
@@ -257,7 +257,7 @@ const TRIAGE_GAP = 6;
 const TRIAGED = new WeakMap<Unit, Map<Unit, number>>();
 
 // The Clerics inside a Heal now, so only the outermost patch runs the three
-// legendaries. They then act on the whole Heal in any pick order.
+// covenants. They then act on the whole Heal in any pick order.
 const MENDING = new WeakSet<Unit>();
 
 /** Wrath. The strike on the nearest enemy of the healed ally, for the healed amount. */
@@ -298,11 +298,11 @@ function chainMend(u: Unit, target: Unit, healed: number): void {
 }
 
 /**
- * The 3 legendaries of Heal. Each one's patch is this one wrapper: the
+ * The 3 covenants of Heal. Each one's patch is this one wrapper: the
  * outermost runs, after every line, and does what the Cleric holds. Triage
  * grows the Heal first, then Chain Mend and Wrath read the whole Heal.
  */
-const healLegendaries = (spell: Skill): Partial<Skill> => ({
+const healCovenants = (spell: Skill): Partial<Skill> => ({
   release(u, target, sim) {
     if (MENDING.has(u) || !target?.alive) {
       spell.release(u, target, sim);
@@ -470,7 +470,7 @@ const exorcism = (spell: Skill): Partial<Skill> => ({
       spell.release(u, target, sim);
       return;
     }
-    // Worn to 1 health, so the spell as the other legendaries leave it kills the target
+    // Worn to 1 health, so the spell as the other covenants leave it kills the target
     target.hp = 1;
     target.aware = true;
     spell.release(u, target, sim);
@@ -573,7 +573,7 @@ const CLERIC_UPGRADES: Upgrade[] = [
   {
     id: 'clHostWard',
     spell: 'ward',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Host Ward',
     describe: () => `Wards the whole party, each at ${pct(HOST_SHARE)} of the pool.`,
     patch: (spell) => hostWard(spell),
@@ -581,7 +581,7 @@ const CLERIC_UPGRADES: Upgrade[] = [
   {
     id: 'clReflectingWard',
     spell: 'ward',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Reflecting Ward',
     damage: true,
     describe: () =>
@@ -591,7 +591,7 @@ const CLERIC_UPGRADES: Upgrade[] = [
   {
     id: 'clMendingWard',
     spell: 'ward',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Mending Ward',
     describe: () => 'A Ward that breaks casts Heal, free, on its holder.',
     effect: MENDING_WARD,
@@ -647,30 +647,30 @@ const CLERIC_UPGRADES: Upgrade[] = [
   {
     id: 'clWrath',
     spell: 'heal',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Wrath',
     damage: true,
     describe: () =>
       'Each Heal also strikes the nearest enemy of the healed ally for the healed amount as Radiant damage, with the bonus of Smite against the Undead and the Occult.',
-    patch: (spell) => healLegendaries(spell),
+    patch: (spell) => healCovenants(spell),
   },
   {
     id: 'clChainMend',
     spell: 'heal',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Chain Mend',
     describe: () =>
       `Each Heal also mends the ${CHAIN_COUNT} hurt allies nearest the target, within ${CHAIN_REACH} tiles of it, for ${pct(CHAIN_SHARE)} of the healed amount each.`,
-    patch: (spell) => healLegendaries(spell),
+    patch: (spell) => healCovenants(spell),
   },
   {
     id: 'clTriage',
     spell: 'heal',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Triage',
     describe: () =>
       `A Heal grows by 1% for each 1% of health the target is missing. A Heal on an ally below ${pct(TRIAGE_BELOW)} health starts no cooldown, once per ally every ${TRIAGE_GAP} s.`,
-    patch: (spell) => healLegendaries(spell),
+    patch: (spell) => healCovenants(spell),
   },
   {
     id: 'clDeepMend',
@@ -714,7 +714,7 @@ const CLERIC_UPGRADES: Upgrade[] = [
   {
     id: 'clHallowedField',
     spell: 'sacredGround',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Hallowed Field',
     damage: true,
     describe: (rank) =>
@@ -724,7 +724,7 @@ const CLERIC_UPGRADES: Upgrade[] = [
   {
     id: 'clSanctuary',
     spell: 'sacredGround',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Sanctuary',
     describe: () => 'No ally on the ground can drop below 1 health.',
     effect: SANCTUARY,
@@ -732,7 +732,7 @@ const CLERIC_UPGRADES: Upgrade[] = [
   {
     id: 'clBulwark',
     spell: 'sacredGround',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Bulwark of Faith',
     describe: () => 'Each second, the Ward of every ally on the ground is cast again, free.',
     patch: (spell) => bulwark(spell),
@@ -819,7 +819,7 @@ const CLERIC_UPGRADES: Upgrade[] = [
   {
     id: 'clExorcism',
     spell: 'smite',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Exorcism',
     describe: () =>
       `Destroys any non-boss Undead or Occult below ${pct(EXORCISM_BELOW)} health, and it explodes against others of its kind within ${EXPLODE_REACH} tiles.`,
@@ -828,7 +828,7 @@ const CLERIC_UPGRADES: Upgrade[] = [
   {
     id: 'clJudgement',
     spell: 'smite',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Judgement',
     describe: () =>
       `Also strikes every enemy that hurt an ally in the last ${JUDGEMENT_TIME} seconds.`,
@@ -838,7 +838,7 @@ const CLERIC_UPGRADES: Upgrade[] = [
   {
     id: 'clHolyGround',
     spell: 'smite',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Holy Ground',
     describe: () =>
       `A kill lays a small Sacred Ground, cast free, for ${HOLY_GROUND_TIME} seconds.`,

@@ -57,7 +57,7 @@ interface Props {
 
 /**
  * A merc's 4 spells, in the order it casts them: rank and cap, a + to spend
- * a shard, the lines and legendaries each holds with their counts, and the
+ * a shard, the lines and covenants each holds with their counts, and the
  * order for each.
  */
 export default function SpellPanel(props: Props): JSX.Element {
@@ -129,7 +129,7 @@ export default function SpellPanel(props: Props): JSX.Element {
                                 class="truncate"
                                 classList={{
                                   'font-semibold text-amber-300':
-                                    tierOf(line.upgrade) === 'legendary',
+                                    tierOf(line.upgrade) === 'covenant',
                                   'text-accent': tierOf(line.upgrade) === 'elite',
                                   'text-neutral-300': tierOf(line.upgrade) === 'common',
                                 }}
