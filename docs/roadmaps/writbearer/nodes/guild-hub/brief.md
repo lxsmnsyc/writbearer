@@ -1,7 +1,7 @@
 ---
 id: guild-hub
 title: The Guild House is the hub: three roads, returns, no Waystation
-status: todo
+status: active
 priority: must
 type: feature
 milestone: hub-items
