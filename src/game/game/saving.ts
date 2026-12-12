@@ -25,7 +25,6 @@ export function snapshot(g: GameState): RunSave {
     mercs: g.mercs().map((m) => saveMerc(m)),
     gold: g.pack.gold,
     pack: g.pack.items.map((i) => saveItem(i)),
-    materials: [...g.pack.materials],
     vault: g.vault.items.map((i) => saveItem(i)),
     standing: g.director.standing,
     miniBosses: [...g.metMiniBosses],

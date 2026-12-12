@@ -219,7 +219,7 @@ export default class GameState {
   get saving(): boolean {
     const o = this.options;
     const placed = [o.party, o.area, o.event, o.objective].some((v) => v !== undefined);
-    return !placed && !o.station && !o.tomb && !o.town;
+    return !placed && !o.station && !o.tomb;
   }
 
   // Whether the party has a merc that can kill what attacks the bearer.

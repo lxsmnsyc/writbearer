@@ -1,4 +1,4 @@
-// Small safe fields: the Waystation, the Guild House, a Town, a Camp and an Event.
+// Small safe fields: the Waystation, the Guild House, a Camp and an Event.
 import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
 import { layerIndexOf } from '../layers';
@@ -51,7 +51,7 @@ export function edgeTrees(
   place: Spot,
   look?: EncounterLook,
 ): void {
-  // Camps, Events and Towns pass their phase's first encounter's look.
+  // Camps and Events pass their phase's first encounter's look.
   const tall = look ? coverOf(look, stage.biome) : tallFor(stage.biome);
   for (let i = 0; i < 16; i++) {
     const x = rng.range(1.5, stage.width - 1.5);
@@ -127,30 +127,6 @@ export function generateGuild(rng: RNG, ahead: Ahead[], sides?: readonly ExitSid
   stage.town = { x: mid.x, z: mid.z + 2.4 };
   add('strongbox', mid.x + 2, mid.z + 4.4);
   edgeTrees(stage, add, rng, mid);
-  return stage;
-}
-
-/**
- * A Town, in the layers where people still live: a small safe field round a
- * well, with a smithy, a Synthesis bench, a chapel and a market stall.
- */
-export function generateTown(
-  rng: RNG,
-  index: number,
-  ahead: Ahead[],
-  biome: number,
-  sides?: readonly ExitSide[],
-): Stage {
-  const { stage, add } = smallField(rng, index, 'town', ahead, biome, sides);
-  const well = { x: stage.width / 2, z: stage.depth / 2 };
-  add('well', well.x, well.z);
-  stage.town = { x: well.x - 1.4, z: well.z };
-  add('anvil', well.x - 2, well.z - 3.2);
-  add('bench', well.x + 2.2, well.z - 3.2);
-  add('chapel', well.x + 3.6, well.z + 0.2);
-  add('stall', well.x - 2, well.z + 3.2);
-  add('torch', well.x + 0.4, well.z - 1.8);
-  edgeTrees(stage, add, rng, { x: well.x, z: well.z }, phaseLook(biome));
   return stage;
 }
 

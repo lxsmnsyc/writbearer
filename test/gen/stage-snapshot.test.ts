@@ -86,7 +86,7 @@ describe('generated stages', () => {
       for (const index of [1, 10, 26]) {
         const sides = ['east', 'south'] as const;
         const ahead = ['combat', 'elite'] as AreaPlan['ahead'];
-        for (const kind of ['camp', 'town'] as const) {
+        for (const kind of ['camp'] as const) {
           const plan: AreaPlan = { kind, ahead, sides };
           out[`${kind}/${seed}/${index}`] = hash(stageAt(seed, index, plan));
         }

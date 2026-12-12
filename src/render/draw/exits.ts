@@ -17,7 +17,6 @@ const AHEAD_NAME: Record<Exclude<Ahead, 'down'>, string> = {
   labyrinth: 'Labyrinth: traps, no monsters, an elite upgrade',
   fork: 'The fork: a safe room, then the roads',
   camp: 'Camp: rest by a fire',
-  town: 'Town: smith, bench, market',
   event: 'Event: someone on the road',
   boss: 'The walled ring',
 };

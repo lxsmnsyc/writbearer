@@ -1,9 +1,10 @@
-// Places the party stops at: a Waystation's post (the vault), a
-// Town's well, and a Camp's fire.
+// Places the party stops at: a Waystation's post (the vault), the
+// Guild House's market stall, and a Camp's fire.
 import { Side } from '../../sim/types';
 import { RESTED, shiftMorale } from '../../sim/morale';
 import { storeInVault, takeFromVault } from '../inventory';
 import { takeCard } from '../offers';
+import { buy as buyPotion, sell as sellItem } from '../town';
 import type GameState from './state';
 import { LEAVE_REACH, MEET_REACH } from './state';
 import { rulesFor } from '../rating';
@@ -43,13 +44,13 @@ export function pickCard(g: GameState, i: number): string | null {
   return why;
 }
 
-// Opens the Town's panel when the bearer walks up to the well.
+// Opens the market panel when the bearer walks up to the Guild stall.
 export function visitTown(g: GameState): void {
-  const well = g.stage.town;
-  if (!well || g.townOpen) {
+  const stall = g.stage.town;
+  if (!stall || g.townOpen) {
     return;
   }
-  const d = Math.hypot(g.bearer.x - well.x, g.bearer.z - well.z);
+  const d = Math.hypot(g.bearer.x - stall.x, g.bearer.z - stall.z);
   if (d > LEAVE_REACH) {
     g.townMet = false;
   } else if (d <= MEET_REACH && !g.townMet && g.bearer.alive) {
@@ -61,7 +62,7 @@ export function visitTown(g: GameState): void {
   }
 }
 
-/** Closes the Town's panel. Walking back to the well opens it again. */
+/** Closes the market panel. Walking back to the stall opens it again. */
 export function closeTown(g: GameState): void {
   g.townOpen = false;
   g.hooks.onTown?.(false);
@@ -111,6 +112,20 @@ export function takeOut(g: GameState, uid: number): string | null {
   const why = g.stage.station
     ? takeFromVault(g.pack, g.vault, uid)
     : 'The vault opens only at a Waystation.';
+  g.itemsChanged();
+  return why;
+}
+
+/** The market sells a potion. */
+export function buy(g: GameState, id: string): string | null {
+  const why = buyPotion(g.pack, id);
+  g.itemsChanged();
+  return why;
+}
+
+/** The market buys a pack item. */
+export function sell(g: GameState, uid: number): string | null {
+  const why = sellItem(g.pack, uid);
   g.itemsChanged();
   return why;
 }

@@ -1,7 +1,6 @@
 import type Unit from '../sim/unit';
-import { type EquipSlot, type Item, isCard, isPotion } from '../sim/item';
+import { type EquipSlot, isCard, isPotion } from '../sim/item';
 import type { Shout } from '../sim/shout';
-import type { Recipe } from '../content/recipes';
 import type { LayerMap, RunKind } from '../gen/graph';
 import { beltToPack, equipFromPack, packToBelt, socketCard, unequipToPack } from './inventory';
 import type { Pack, Vault } from './inventory';
@@ -18,7 +17,6 @@ import * as fight from './game/fight';
 import * as recruits from './game/recruits';
 import * as encounter from './game/encounter';
 import * as station from './game/station';
-import * as smith from './game/smith';
 import * as shouts from './game/shouts';
 import * as input from './game/input';
 import * as pickups from './game/pickups';
@@ -267,44 +265,19 @@ export default class Game {
     return route.layerMap(this.s);
   }
 
-  /** Closes the Town's panel. Walking back to the well opens it again. */
+  /** Closes the stall's panel. Walking back to it opens it again. */
   closeTown(): void {
     station.closeTown(this.s);
   }
 
-  /** Every item the smith can work on: the pack's, then what each merc wears. */
-  smithable(): { item: Item; merc: Unit | null }[] {
-    return smith.smithable(this.s);
-  }
-
-  /** The smith refines an item one level. Returns what happened. */
-  refineItem(item: Item, bless: boolean): string {
-    return smith.refineItem(this.s, item, bless);
-  }
-
-  /** The smith adds a socket. Returns what happened. */
-  socketItem(item: Item): string {
-    return smith.socketItem(this.s, item);
-  }
-
-  /** The bench makes a recipe. Returns why it could not, or null. */
-  craft(recipe: Recipe): string | null {
-    return smith.craft(this.s, recipe);
-  }
-
-  /** The bench breaks a pack item down into materials. */
-  salvage(uid: number): string | null {
-    return smith.salvage(this.s, uid);
-  }
-
   /** The Market sells a potion. */
   buy(id: string): string | null {
-    return smith.buy(this.s, id);
+    return station.buy(this.s, id);
   }
 
   /** The Market buys a pack item. */
   sell(uid: number): string | null {
-    return smith.sell(this.s, uid);
+    return station.sell(this.s, uid);
   }
 
   /** The upgrade offer open now, which pauses the game until a card is taken. */

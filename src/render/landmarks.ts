@@ -17,7 +17,6 @@ export const LANDMARKS: Record<Ahead, Landmark | null> = {
   down: null,
   fork: null,
   camp: 'smoke',
-  town: 'lights',
   elite: 'glow',
   labyrinth: null,
   event: 'sparks',

@@ -51,7 +51,7 @@ export const phaseOf = (index: number): number => Math.floor(index / AREAS_PER_L
 /** An area's column within its phase, from 1. */
 export const columnOf = (index: number): number => (index % AREAS_PER_LAYER) + 1;
 
-/** The level loot, the smith and Events use: 2 plus the area's index in the run. */
+/** The level loot and Events use: 2 plus the area's index in the run. */
 export const itemLevel = (index: number): number => 2 + index;
 
 /**

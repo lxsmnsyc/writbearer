@@ -108,4 +108,25 @@ describe('fork rooms in the run', () => {
     expect(save.node && 'inFork' in save.node).toBe(false);
     expect(isSave({ ...save, version: 8 })).toBe(true);
   });
+
+  it('loads a save taken in a Town or on a road to one, as a Camp, and drops the pouch', () => {
+    const g = started('town');
+    const save = snapshot(g);
+    // What a save of the Town's day held: a Town stage with its well, a road to one, a pouch
+    const old = structuredClone(save);
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    const stage = old.stage as unknown as { kind: string; town?: unknown };
+    stage.kind = 'town';
+    stage.town = { x: 5, z: 5 };
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    (old.stage.exits[0] as unknown as { ahead: string }).ahead = 'town';
+    (old as { materials?: [string, number][] }).materials = [['iron', 3]];
+    expect(isSave(old)).toBe(true);
+    const loaded = new GameState(CANVAS, {}, { seed: 'town' });
+    reset(loaded, old, undefined);
+    expect(loaded.stage.kind).toBe('camp');
+    expect(loaded.stage.town).toBeUndefined();
+    expect(loaded.stage.exits[0].ahead).toBe('camp');
+    expect('materials' in loaded.pack).toBe(false);
+  });
 });

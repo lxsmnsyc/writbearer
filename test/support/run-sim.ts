@@ -20,7 +20,7 @@
 // - Road: a Labyrinth when one is offered and the rating's traps are under a
 //   full health bar, else a Lives road, else at random.
 // - Event: the first choice the party can afford. A Camp heals the rating's
-//   share of missing health and mana. A Town buys healing draughts.
+//   share of missing health and mana.
 // - Lives chest: each life to the merc with the fewest.
 //
 // A lost seed is replayed from the area it failed in, with the party as it
@@ -38,7 +38,6 @@
 //   reward's multiplier, without the Cards fill (the sim holds no cards)
 //   (src/game/game/pickups.ts, rewards.ts).
 // - Every drop and chest is picked up, and a full pack refuses an item.
-// - Towns sell healing draughts only, and sell nothing of the party's.
 import { EventPriority } from '../../src/core/event-emitter';
 import type RNG from '../../src/core/rng';
 import { RunStreams, Stream } from '../../src/core/seed';
@@ -56,7 +55,6 @@ import { START_GOLD } from '../../src/game/game/state';
 import { LIVES_CHEST } from '../../src/game/game/rewards';
 import { workWalkUps } from '../../src/game/game/walkups';
 import type GameState from '../../src/game/game/state';
-import { buy } from '../../src/game/town';
 import { potionStack, rollCardDrop, rollGold, rollGoldDrop, rollPotion } from '../../src/gen/loot';
 import { type JobKind, isJobKind } from '../../src/content/jobs';
 import { type MiniBossId, miniBossesOf } from '../../src/content/minibosses';
@@ -120,8 +118,6 @@ export interface RunOptions {
   labyrinth?: Choice['labyrinth'];
   // Gets a line for each fight area as it ends, to follow a run
   trace?: (line: string) => void;
-  // Told each time the party visits a Town
-  notes?: (what: 'town') => void;
   // Gets the trace of a lost run, as a block of lines
   losses?: (block: string) => void;
   // Told of every hit on the bearer in the first try: the attacker's kind,
@@ -140,7 +136,7 @@ export interface Levers {
   // the game's, 0 holds every area to the first area's budget (default 1)
   threat?: number;
   // Heals every merc and the bearer to full before every area, as an upper
-  // bound on the Life road rewards, potions and Towns the sim leaves out
+  // bound on the Life road rewards and potions the sim leaves out
   rest?: boolean;
 }
 
@@ -920,13 +916,6 @@ export function stockBelts(sim: Sim, bearer: Unit, pack: Pack, mercs: readonly U
   pack.tidy();
 }
 
-// A Town: the Market sells healing draughts for the gold the party has.
-export function visitTown(pack: Pack): void {
-  while (buy(pack, 'healingDraught') === null) {
-    // Buys until the gold or the pack runs out
-  }
-}
-
 // The living regain `share` of their missing health and mana, as a Camp's
 // fire does in `rest` (src/game/game/station.ts)
 function mend(sim: Sim, share = 1): void {
@@ -1074,8 +1063,8 @@ export function simulateRun(options: RunOptions): RunResult {
     tried: [],
     won: null,
   };
-  // The replays say nothing: the first try's trace and notes stand for the seed
-  const quiet: RunOptions = { ...options, trace: undefined, notes: undefined, losses: undefined };
+  // The replays say nothing: the first try's trace stands for the seed
+  const quiet: RunOptions = { ...options, trace: undefined, losses: undefined };
   for (const choice of VARIATIONS) {
     replay.tried.push(choice.name);
     const run = playRun(quiet, choice, loss.step);
@@ -1480,10 +1469,6 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
     if (due.kind === 'camp') {
       // The living regain the rating's share of what they lack
       mend(sim, rules.campHeal);
-      stockBelts(sim, bearer, pack, mercs);
-    } else if (due.kind === 'town') {
-      visitTown(pack);
-      options.notes?.('town');
       stockBelts(sim, bearer, pack, mercs);
     } else {
       playEvent(due);

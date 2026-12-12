@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RECIPES } from '../../src/content/recipes';
 import { spawnMerc } from '../../src/content/roster';
-import { spoilsOf } from '../../src/game/game/rewards';
-import type GameState from '../../src/game/game/state';
 import RNG from '../../src/core/rng';
 import { type ItemSave, loadItem, saveItem } from '../../src/game/save';
 import { itemLines, itemName, rollItem } from '../../src/gen/loot';
@@ -175,24 +172,5 @@ describe('saving an element item', () => {
     const { element: _e, elementLevel: _l, ...saved } = clone(saveItem(plain));
     const loaded = loadItem(saved)!;
     expect(loaded.element).toBeUndefined();
-  });
-});
-
-describe('callers with a sim', () => {
-  it('fires CheckItemRoll for a bench recipe, not for a chest', () => {
-    const sim = new Sim(1);
-    let fired = 0;
-    sim.on(SimEvents.CheckItemRoll, ValuePriority.Additive, () => {
-      fired++;
-    });
-    const g = { sim, mercs: () => [], stage: { kind: 'combat' } };
-    // A chest holds no gear now, so only the bench rolls an item.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    spoilsOf(g as unknown as GameState, 'gold', new RNG(1), 6, false);
-    expect(fired).toBe(0);
-    const before = fired;
-    const recipe = RECIPES.find((r) => r.id === 'weapon')!;
-    recipe.make(new RNG(1), 6, sim);
-    expect(fired).toBe(before + 1);
   });
 });

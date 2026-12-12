@@ -71,7 +71,7 @@ test('the road out stays shut until a fighter is hired', async ({ page }) => {
   const cleric = (await recruits(page)).find((r) => r.kind === 'cleric')!;
   await hire(page, cleric);
   const canvas = page.locator('canvas');
-  // North first, clear of the recruits and the Town's well, then east to the road.
+  // North first, clear of the recruits and the market stall, then east to the road.
   const at = async (i: number): Promise<number> =>
     Number((await canvas.getAttribute('data-bearer'))?.split(',')[i]);
   await page.keyboard.down('w');

@@ -106,8 +106,6 @@ describe('a story run in phases', () => {
         expect(['combat', 'elite']).toContain(node.kind);
         expect(node.next).toEqual([]);
       }
-      // No town leads on from the last phase's areas
-      expect(columns.flat().some((n) => n.event === 'town')).toBe(false);
     }
   });
 

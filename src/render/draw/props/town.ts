@@ -3,7 +3,7 @@ import { C } from '../../palette';
 import { block } from './shapes';
 import type { PropLooks } from './types';
 
-/** The Guild House, Towns and Waystations: buildings and the places to trade. */
+/** The Guild House and Waystations: buildings and the places to trade. */
 const TOWN_PROPS: PropLooks = {
   signpost: {
     draw: (ctx, _p, base) => {
@@ -76,66 +76,6 @@ const TOWN_PROPS: PropLooks = {
       ctx.fillRect(base.x - 12, base.y - 7, 24, 1);
       ctx.fillStyle = C.gold;
       ctx.fillRect(base.x - 1, base.y - 6, 3, 3);
-    },
-  },
-  well: {
-    draw: (ctx, p, base) => {
-      // A round stone well with a winch over it.
-      block(ctx, base, 0.55, 9, p.seed, C.stoneA);
-      fillPoly(ctx, quad(pt(base.x - 10, base.y - 8), pt(base.x - 10, base.y - 24), 1, 1), C.wood);
-      fillPoly(ctx, quad(pt(base.x + 10, base.y - 8), pt(base.x + 10, base.y - 24), 1, 1), C.wood);
-      fillPoly(ctx, quad(pt(base.x - 11, base.y - 24), pt(base.x + 11, base.y - 24), 1, 1), C.wood);
-    },
-  },
-  anvil: {
-    draw: (ctx, p, base) => {
-      // The smith's anvil on its stump, the forge glowing behind.
-      block(ctx, pt(base.x + 6, base.y - 4), 0.35, 14, p.seed, C.stoneB);
-      ctx.fillStyle = C.flame;
-      ctx.fillRect(base.x + 3, base.y - 12, 5, 2);
-      block(ctx, base, 0.2, 6, p.seed, C.wood);
-      fillPoly(
-        ctx,
-        [
-          pt(base.x - 7, base.y - 9),
-          pt(base.x + 6, base.y - 9),
-          pt(base.x + 4, base.y - 6),
-          pt(base.x - 4, base.y - 6),
-        ],
-        C.ink,
-      );
-    },
-  },
-  bench: {
-    draw: (ctx, p, base) => {
-      // The Synthesis bench: a table of jars and a mortar.
-      block(ctx, base, 0.45, 8, p.seed, C.wood);
-      ctx.fillStyle = C.bone;
-      ctx.fillRect(base.x - 6, base.y - 12, 2, 4);
-      ctx.fillStyle = C.teal;
-      ctx.fillRect(base.x - 1, base.y - 13, 2, 5);
-      ctx.fillStyle = C.venom;
-      ctx.fillRect(base.x + 4, base.y - 11, 2, 3);
-    },
-  },
-  chapel: {
-    draw: (ctx, p, base) => {
-      // A small chapel of the old faith, before the Church went under.
-      block(ctx, base, 1, 26, p.seed, C.stoneA);
-      fillPoly(
-        ctx,
-        [
-          pt(base.x - 34, base.y - 24),
-          pt(base.x, base.y - 44),
-          pt(base.x + 34, base.y - 24),
-          pt(base.x, base.y - 6),
-        ],
-        C.stoneB,
-      );
-      fillPoly(ctx, quad(pt(base.x, base.y - 42), pt(base.x, base.y - 56), 1, 1), C.bone);
-      fillPoly(ctx, quad(pt(base.x - 4, base.y - 52), pt(base.x + 4, base.y - 52), 1, 1), C.bone);
-      ctx.fillStyle = C.flame;
-      ctx.fillRect(base.x + 10, base.y - 14, 4, 6);
     },
   },
   stall: {

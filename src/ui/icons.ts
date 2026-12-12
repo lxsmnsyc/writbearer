@@ -1,7 +1,6 @@
 import type { ComponentProps, JSX } from 'solid-js';
 import { MONSTER_DEFS } from '../content/monsters/defs';
 import { isPairKind } from '../content/monsters/defs/kinds';
-import GiAnvil from '~icons/game-icons/anvil';
 import GiAnvilImpact from '~icons/game-icons/anvil-impact';
 import GiShiningHeart from '~icons/game-icons/shining-heart';
 import GiBellShield from '~icons/game-icons/bell-shield';
@@ -17,10 +16,8 @@ import GiBullseye from '~icons/game-icons/bullseye';
 import GiBurstBlob from '~icons/game-icons/burst-blob';
 import GiCampfire from '~icons/game-icons/campfire';
 import GiCardPickup from '~icons/game-icons/card-pickup';
-import GiCauldron from '~icons/game-icons/cauldron';
 import GiChainMail from '~icons/game-icons/chain-mail';
 import GiCheckedShield from '~icons/game-icons/checked-shield';
-import GiChemicalDrop from '~icons/game-icons/chemical-drop';
 import GiCloak from '~icons/game-icons/cloak';
 import GiCrescentStaff from '~icons/game-icons/crescent-staff';
 import GiCrossMark from '~icons/game-icons/cross-mark';
@@ -31,7 +28,6 @@ import GiCutDiamond from '~icons/game-icons/cut-diamond';
 import GiDeathSkull from '~icons/game-icons/death-skull';
 import GiDervishSwords from '~icons/game-icons/dervish-swords';
 import GiDiabloSkull from '~icons/game-icons/diablo-skull';
-import GiDrop from '~icons/game-icons/drop';
 import GiEarthCrack from '~icons/game-icons/earth-crack';
 import GiEarthSpit from '~icons/game-icons/earth-spit';
 import GiElectric from '~icons/game-icons/electric';
@@ -68,7 +64,6 @@ import GiLockedChest from '~icons/game-icons/locked-chest';
 import GiMagicPotion from '~icons/game-icons/magic-potion';
 import GiMaze from '~icons/game-icons/maze';
 import GiMeditation from '~icons/game-icons/meditation';
-import GiMetalBar from '~icons/game-icons/metal-bar';
 import GiMountains from '~icons/game-icons/mountains';
 import GiMusicSpell from '~icons/game-icons/music-spell';
 import GiOpenBook from '~icons/game-icons/open-book';
@@ -80,7 +75,6 @@ import GiPopeCrown from '~icons/game-icons/pope-crown';
 import GiReturnArrow from '~icons/game-icons/return-arrow';
 import GiRing from '~icons/game-icons/ring';
 import GiRobe from '~icons/game-icons/robe';
-import GiRolledCloth from '~icons/game-icons/rolled-cloth';
 import GiRoundShield from '~icons/game-icons/round-shield';
 import GiScrollQuill from '~icons/game-icons/scroll-quill';
 import GiScrollUnfurled from '~icons/game-icons/scroll-unfurled';
@@ -99,7 +93,6 @@ import GiSpartanHelmet from '~icons/game-icons/spartan-helmet';
 import GiSpiderAlt from '~icons/game-icons/spider-alt';
 import GiSpiderFace from '~icons/game-icons/spider-face';
 import GiSpikedHalo from '~icons/game-icons/spiked-halo';
-import GiSpikedShell from '~icons/game-icons/spiked-shell';
 import GiSprint from '~icons/game-icons/sprint';
 import GiStiletto from '~icons/game-icons/stiletto';
 import GiStoneWall from '~icons/game-icons/stone-wall';
@@ -116,7 +109,6 @@ import GiTrashCan from '~icons/game-icons/trash-can';
 import GiTreasureMap from '~icons/game-icons/treasure-map';
 import GiTwoCoins from '~icons/game-icons/two-coins';
 import GiUpgrade from '~icons/game-icons/upgrade';
-import GiVillage from '~icons/game-icons/village';
 import GiVisoredHelm from '~icons/game-icons/visored-helm';
 import GiWeight from '~icons/game-icons/weight';
 import GiWizardFace from '~icons/game-icons/wizard-face';
@@ -156,13 +148,7 @@ export const ICONS = {
   mastery: GiLaurelCrown,
   life: GiShiningHeart,
   gem: GiCutDiamond,
-  // Materials
-  chitin: GiSpikedShell,
   bone: GiBrokenBone,
-  rag: GiRolledCloth,
-  iron: GiMetalBar,
-  venomEssence: GiChemicalDrop,
-  occultEssence: GiDrop,
   radiantEssence: GiSunbeams,
   blessing: GiAnvilImpact,
   // Skills and tree nodes, by id
@@ -225,7 +211,6 @@ export const ICONS = {
   elite: GiSkullCrossedBones,
   camp: GiCampfire,
   event: GiHelp,
-  town: GiVillage,
   boss: GiDiabloSkull,
   start: GiHouse,
   waystation: GiTowerFlag,
@@ -244,8 +229,6 @@ export const ICONS = {
   hold: GiFlagObjective,
   guard: GiShield,
   advance: GiSprint,
-  smith: GiAnvil,
-  bench: GiCauldron,
   market: GiShoppingBag,
   vault: GiLockedChest,
   ritual: GiPentagramRose,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BASE_BY_ID } from '../../src/content/items';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { Pack } from '../../src/game/inventory';
-import { potionStack, rollGold } from '../../src/gen/loot';
+import { potionStack } from '../../src/gen/loot';
 import type { MapNode } from '../../src/gen/graph';
 import { areaBudget } from '../../src/gen/stage';
 import RNG from '../../src/core/rng';
@@ -25,7 +25,6 @@ import {
   stockBelts,
   threatScale,
   tombIndexOf,
-  visitTown,
 } from '../support/run-sim';
 
 // The three-phase run sim's shape. It gates no numbers: those are read from
@@ -268,16 +267,6 @@ describe('the run sim', () => {
     }
     expect(merc.beltPotion('health')?.quantity ?? 0).toBeLessThan(before);
     expect(merc.hp).toBeGreaterThan(merc.derived.maxHp * 0.2);
-  });
-
-  it('buys draughts in a Town with the gold in the pack', () => {
-    const sim = new Sim(1);
-    spawnBearer(sim, 2, 2);
-    spawnMerc(sim, 'vanguard', 5, 3, 2);
-    const pack = new Pack();
-    pack.add(rollGold(new RNG(1), 10, 100));
-    visitTown(pack);
-    expect(pack.healingPotion()?.quantity ?? 0).toBeGreaterThan(0);
   });
 
   // Turned back on with merc lives: a merc that falls stands up again, so the

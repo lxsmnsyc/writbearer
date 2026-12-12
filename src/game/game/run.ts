@@ -5,7 +5,7 @@ import RNG from '../../core/rng';
 import Sim from '../../sim/sim';
 import { Effects } from '../../render/effects';
 import { Views } from '../../render/view';
-import { generateGuild, generateStage, withFightsAhead } from '../../gen/stage';
+import { type Stage, generateGuild, withFightsAhead } from '../../gen/stage';
 import { AREAS_PER_LAYER, PHASES } from '../../gen/layers';
 import { EVENT_BY_ID } from '../../content/events';
 import { BASE_BY_ID, STARTER_PACK } from '../../content/items';
@@ -29,6 +29,23 @@ import { startLives } from '../lives';
 const TOMB_INDEX = PHASES.length * AREAS_PER_LAYER - 1;
 
 // Lays out the saved area again, as it stood when the party entered it.
+// A save from before the Town was removed may hold a Town stage, or an exit
+// whose road leads to one. The Town becomes a Camp without a fire.
+function dropTown(stage: Stage): void {
+  // The kinds below are gone from the types, so compare as strings
+  const kind: string = stage.kind;
+  if (kind === 'town') {
+    stage.kind = 'camp';
+    delete stage.town;
+  }
+  for (const exit of stage.exits) {
+    const ahead: string = exit.ahead;
+    if (ahead === 'town') {
+      exit.ahead = 'camp';
+    }
+  }
+}
+
 function resumeArea(g: GameState, save: RunSave): void {
   g.node = save.node && { ...save.node };
   // A save from the old fourth layer holds a column past the last phase's
@@ -39,6 +56,7 @@ function resumeArea(g: GameState, save: RunSave): void {
   }
   g.path = save.path.map((p) => ({ ...p }));
   g.stage = structuredClone(save.stage);
+  dropTown(g.stage);
   for (const id of save.eventsSeen) {
     g.eventsSeen.add(id);
   }
@@ -93,12 +111,6 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
     g.stageIndex = TOMB_INDEX;
     g.node = null;
     g.stage = buildTomb(g);
-  } else if (g.options.town) {
-    goTo(g, columnAt(g), 0);
-    g.stage = generateStage(g.streams.area(1, Stream.Layout, g.stageIndex), g.stageIndex, {
-      kind: 'town',
-      ahead: ['combat'],
-    });
   } else if (g.options.event) {
     goTo(g, columnAt(g), 0);
     // The party stands in the Event after the area, so its exits are the area's

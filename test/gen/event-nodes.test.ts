@@ -87,7 +87,7 @@ describe('Events on the map', () => {
     }
   });
 
-  it('are never an area: no map holds a camp, event, town or ambush', () => {
+  it('are never an area: no map holds a camp, event or ambush', () => {
     for (const { map } of mapsOf(SEEDS.slice(0, 200), PHASES)) {
       for (const node of map.columns.flat()) {
         expect(['combat', 'elite', 'labyrinth', 'boss']).toContain(node.kind);
@@ -107,7 +107,7 @@ describe('Events on the map', () => {
     }
   });
 
-  it('give a Town in phases 1 and 2 only, and a Camp or story Event in all', () => {
+  it('give a Camp or a story Event in every phase, and no Town', () => {
     const seen: Record<number, Set<EventKind>> = { 0: new Set(), 1: new Set(), 2: new Set() };
     for (const seed of SEEDS) {
       for (const phase of PHASES) {
@@ -118,8 +118,9 @@ describe('Events on the map', () => {
         }
       }
     }
-    expect([...seen[0]].toSorted()).toEqual(['camp', 'event', 'town']);
-    expect([...seen[1]].toSorted()).toEqual(['camp', 'event', 'town']);
+    // The Town is gone: phases 1 and 2 roll the same two kinds as phase 3
+    expect([...seen[0]].toSorted()).toEqual(['camp', 'event']);
+    expect([...seen[1]].toSorted()).toEqual(['camp', 'event']);
     expect([...seen[2]].toSorted()).toEqual(['camp', 'event']);
   });
 

@@ -101,7 +101,8 @@ export interface RunSave {
   mercs: MercSave[];
   gold: number;
   pack: ItemSave[];
-  materials: [string, number][];
+  // Dropped with crafting: old saves hold it, and loading ignores it
+  materials?: [string, number][];
   vault: ItemSave[];
   // The level director's standing for the run, from -1 to 1
   standing?: number;
@@ -293,9 +294,6 @@ function loadSpells(unit: Unit, s: MercSave): void {
 export function loadPack(s: RunSave, pack: Pack, vault: Vault): void {
   pack.gold = s.gold;
   pack.items.push(...loadItems(s.pack));
-  for (const [id, n] of s.materials) {
-    pack.materials.set(id, n);
-  }
   vault.items.push(...loadItems(s.vault));
 }
 

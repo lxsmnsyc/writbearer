@@ -1,5 +1,4 @@
 import { For, type JSX, Show, createSignal } from 'solid-js';
-import { MATERIAL_NAME } from '../content/materials';
 import type Game from '../game/game';
 import { socketFor } from '../game/inventory';
 import { itemName } from '../gen/loot';
@@ -83,7 +82,6 @@ export default function Inventory(props: Props): JSX.Element {
   const pack = (): Item[] => (v() ? [...props.game.pack.items] : []);
   const gold = (): number => (v() ? props.game.pack.gold : 0);
   const weight = (): number => (v() ? props.game.pack.weight : 0);
-  const materials = (): [string, number][] => (v() ? [...props.game.pack.materials] : []);
   const worn = (slot: EquipSlot): Item | undefined =>
     v() ? merc()?.equipment.get(slot) : undefined;
   const belt = (slot: number): Item | null => (v() ? (merc()?.belt[slot] ?? null) : null);
@@ -360,27 +358,7 @@ export default function Inventory(props: Props): JSX.Element {
         </ul>
 
         <footer class="mt-3 flex items-center gap-3">
-          <ul class="flex flex-1 flex-wrap gap-1.5" aria-label="Pouch">
-            <For
-              each={materials()}
-              fallback={<li class="text-xs text-neutral-600">No materials yet.</li>}
-            >
-              {([id, n]) => (
-                <Tip text={MATERIAL_NAME.get(id) ?? id}>
-                  {(anchor) => (
-                    <li
-                      {...anchor}
-                      class="flex h-7 items-center gap-1 rounded-md bg-white/4 px-2 text-xs text-neutral-300 ring-1 ring-white/6"
-                    >
-                      <Icon name={isIconName(id) ? id : 'bone'} class="size-4 text-neutral-400" />
-                      {n}
-                      <span class="sr-only">{MATERIAL_NAME.get(id) ?? id}</span>
-                    </li>
-                  )}
-                </Tip>
-              )}
-            </For>
-          </ul>
+          <div class="flex-1" />
           <Tip text="Drag an item from the pack here to drop it at the bearer's feet.">
             {(anchor) => (
               <div

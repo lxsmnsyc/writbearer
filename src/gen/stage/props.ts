@@ -22,10 +22,6 @@ export type PropKind =
   | 'post'
   | 'strongbox'
   | 'sarcophagus'
-  | 'well'
-  | 'anvil'
-  | 'bench'
-  | 'chapel'
   | 'stall'
   | 'campfire'
   | 'gate'
@@ -68,10 +64,6 @@ export const SOLID: Partial<Record<PropKind, number>> = {
   campfire: 0.3,
   post: 1.1,
   sarcophagus: 0.9,
-  well: 0.6,
-  anvil: 0.4,
-  bench: 0.5,
-  chapel: 1.1,
   stall: 0.6,
   strongbox: 0.4,
   gate: 0.5,

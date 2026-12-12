@@ -35,7 +35,7 @@ export interface GameHooks {
   onStation?: (open: boolean) => void;
   // Called when the layer's map opens or closes.
   onMap?: (open: boolean) => void;
-  // Called when the bearer reaches a Town's well, and when its panel closes.
+  // Called when the bearer reaches the Guild's market stall, and when its panel closes.
   onTown?: (open: boolean) => void;
   // Called when the bearer walks up to an Event, as it changes, and with
   // null when it closes.
@@ -67,8 +67,6 @@ export interface GameOptions {
   station?: boolean;
   // Starts in the Creditor's tomb, at the end of the run
   tomb?: boolean;
-  // Starts in a Town, in the area given by `area`
-  town?: boolean;
   // Starts at this Event, by its id, in the area given by `area`
   event?: string;
   // The difficulty rating, 0 to 8. 1 when absent.

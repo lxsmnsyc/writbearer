@@ -8,7 +8,6 @@ import { shiftDiscipline, shiftMorale } from '../sim/morale';
 import type Sim from '../sim/sim';
 import { Side } from '../sim/types';
 import type Unit from '../sim/unit';
-import { gather } from './materials';
 import { type MonsterKind, spawnMonster } from './roster';
 
 // Events, from the overview: a text choice with consequences, in a small
@@ -252,8 +251,12 @@ export const EVENTS: readonly EventDef[] = [
             why: goldWhy(scene, alms),
             pick: () => {
               scene.pack.gold -= alms;
-              gather(scene.pack.materials, new Map([['blessing', 1]]));
-              return 'The Cantor presses a smith’s blessing into the bearer’s hand. It goes in the pouch.';
+              for (const u of scene.sim.living(Side.Party)) {
+                if (u !== scene.sim.bearer) {
+                  shiftMorale(u, 5);
+                }
+              }
+              return 'The Cantor lays a hand on each of the party and murmurs. The mercs walk lighter.';
             },
           },
           goOn('The bearer passes by. The Penitents do not look up.'),
@@ -309,7 +312,6 @@ export const EVENTS: readonly EventDef[] = [
               rollGold(scene.rng, scene.level + 2),
               rollGold(scene.rng, scene.level + 2),
             ]);
-            gather(scene.pack.materials, new Map([['iron', 2]]));
             return 'The rubble falls on the diggers twice before it gives. What it hid lies on the floor.';
           },
         },

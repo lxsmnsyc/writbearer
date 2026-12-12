@@ -196,8 +196,9 @@ describe('the Events', () => {
     expect(s.mercs[0].morale).toBeGreaterThan(before[0]);
     expect(s.mercs[1].morale).toBeLessThan(before[1]);
     const alms = begin('penitents');
+    const calm = alms.mercs.map((m) => m.morale);
     choose(alms.play, 'Leave alms');
-    expect(alms.pack.materials.get('blessing')).toBe(1);
+    expect(alms.mercs[1].morale).toBeGreaterThan(calm[1]);
   });
 
   it('the dice win or lose the stake, by the seed', () => {
@@ -213,14 +214,13 @@ describe('the Events', () => {
     expect([...outcomes].sort((a, b) => a - b)).toEqual([-50, 50]);
   });
 
-  it('digging out the cellar hurts the mercs and finds gear', () => {
+  it('digging out the cellar hurts the mercs and finds gold', () => {
     const s = begin('cellar');
     choose(s.play, 'Dig');
     for (const m of s.mercs) {
       expect(m.hp).toBeCloseTo(m.derived.maxHp * 0.75);
     }
     expect(s.given).toHaveLength(2);
-    expect(s.pack.materials.get('iron')).toBe(2);
   });
 
   it('a deserter hires no one: his kit, a bounty, or the road', () => {

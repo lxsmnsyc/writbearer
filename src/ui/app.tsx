@@ -61,7 +61,6 @@ function runOptions(): GameOptions {
     area: Number.isInteger(area) && area > 0 ? area : undefined,
     station: params.has('station'),
     tomb: params.has('tomb'),
-    town: params.has('town'),
     event: params.get('event') ?? undefined,
     rating: parseRating(params.get('rating')) ?? undefined,
     objective: [...OBJECTIVES, 'labyrinth' as const].find((o) => o === params.get('objective')),

@@ -2,14 +2,14 @@ import type RNG from '../core/rng';
 import type { EncounterId } from './encounters/types';
 import { AREAS_PER_LAYER } from './layers';
 
-/** What waits in an area of a layer's map. Camps, Towns and Events are not areas: see `EventKind`. */
+/** What waits in an area of a layer's map. Camps and Events are not areas: see `EventKind`. */
 export type NodeKind = 'combat' | 'elite' | 'labyrinth' | 'boss';
 
 /**
- * What an Event between two columns is: a story event, a Camp or a Town. An
+ * What an Event between two columns is: a story event or a Camp. An
  * Event stands after an area (`MapNode.event`), and the player cannot pick it.
  */
-export type EventKind = 'event' | 'camp' | 'town';
+export type EventKind = 'event' | 'camp';
 
 /**
  * What a fight area asks of the party before its exits open, as Aghanim's

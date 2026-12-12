@@ -112,9 +112,6 @@ function place(stage: Stage): string {
   if (stage.kind === 'camp') {
     return `${area}, Camp`;
   }
-  if (stage.kind === 'town') {
-    return `${area}, Town`;
-  }
   if (stage.kind === 'event') {
     return `${area}, Event`;
   }

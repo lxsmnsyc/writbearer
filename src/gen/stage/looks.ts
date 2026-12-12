@@ -28,7 +28,7 @@ export function lookOf(id: EncounterId | undefined): EncounterLook | undefined {
   return id ? encounterById(id).look : undefined;
 }
 
-/** The look of a phase's first encounter, which Camps, Events and Towns take. */
+/** The look of a phase's first encounter, which Camps and Events take. */
 export function phaseLook(biome: number): EncounterLook | undefined {
   return ENCOUNTERS[biome]?.[0]?.look;
 }

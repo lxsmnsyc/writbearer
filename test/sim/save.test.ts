@@ -5,7 +5,15 @@ import { spawnMerc } from '../../src/content/roster';
 import { UNIQUE_BY_ID } from '../../src/content/uniques';
 import RNG from '../../src/core/rng';
 import { RunStreams, Stream } from '../../src/core/seed';
-import { loadItem, loadMerc, saveItem, saveMerc } from '../../src/game/save';
+import { Pack, Vault } from '../../src/game/inventory';
+import {
+  type RunSave,
+  loadItem,
+  loadMerc,
+  loadPack,
+  saveItem,
+  saveMerc,
+} from '../../src/game/save';
 import { makeUnique, rollItem } from '../../src/gen/loot';
 import { raise } from '../../src/sim/builds';
 import { EquipSlot } from '../../src/sim/item';
@@ -102,5 +110,19 @@ describe('the save', () => {
     for (const stream of [Stream.Loot, Stream.Combat]) {
       expect(loaded.get(1, stream).random()).toBe(run.get(1, stream).random());
     }
+  });
+
+  it('loads a run saved with a materials pouch, dropping the pouch', () => {
+    const old = {
+      gold: 42,
+      pack: [],
+      vault: [],
+      materials: [['iron', 3]],
+    };
+    const pack = new Pack();
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    loadPack(old as unknown as RunSave, pack, new Vault());
+    expect(pack.gold).toBe(42);
+    expect('materials' in pack).toBe(false);
   });
 });

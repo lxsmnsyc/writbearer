@@ -31,7 +31,6 @@ const NAME: Record<NodeKind, string> = {
 const EVENT_NAME: Record<EventKind, string> = {
   event: 'Event',
   camp: 'Camp',
-  town: 'Town',
 };
 
 // Elites and the boss in red, fights in grey.
@@ -42,11 +41,10 @@ const KIND_COLOR: Record<NodeKind, string> = {
   boss: '#ef4444',
 };
 
-// Camps in gold, Events in violet, Towns in teal
+// Camps in gold, Events in violet
 const EVENT_COLOR: Record<EventKind, string> = {
   camp: '#e8b04a',
   event: '#a78bfa',
-  town: '#2dd4bf',
 };
 
 // A fight by its objective, the rest by their kind
@@ -321,9 +319,8 @@ export default function LayerMapPanel(props: Props): JSX.Element {
         its marked monsters are slain, a Horde once its waves are beaten, a Labyrinth once the way
         through is found. The small gold mark is what a fight’s chest pays; a dashed edge means
         mutators, which make it harder and add an item. Hover a room for its name. At a Camp the
-        party rests back to full. A Town has a smith, a bench and a market. The roads not taken
-        collapse behind the bearer. <span class="kbd">M</span> or <span class="kbd">Esc</span> to
-        close.
+        party rests back to full. The roads not taken collapse behind the bearer.{' '}
+        <span class="kbd">M</span> or <span class="kbd">Esc</span> to close.
       </p>
     </Panel>
   );

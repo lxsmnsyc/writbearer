@@ -4,7 +4,7 @@ import generateArena from './stage/arena';
 import { withFightsAhead } from './stage/exits';
 import { generateField } from './stage/field';
 import generateFork from './stage/fork-room';
-import { generateCamp, generateEvent, generateTown } from './stage/havens';
+import { generateCamp, generateEvent } from './stage/havens';
 import { generateMaze } from './stage/maze';
 import type { AreaPlan, Stage } from './stage/types';
 
@@ -64,9 +64,6 @@ function buildArea(rng: RNG, index: number, plan: AreaPlan): Stage {
   }
   if (plan.kind === 'camp') {
     return generateCamp(rng, index, plan.ahead, biome, plan.sides);
-  }
-  if (plan.kind === 'town') {
-    return generateTown(rng, index, plan.ahead, biome, plan.sides);
   }
   if (plan.kind === 'event') {
     return generateEvent(rng, index, plan.ahead, plan.scene ?? [], biome, plan.sides);
