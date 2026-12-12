@@ -1,7 +1,7 @@
 ---
 id: boss-reward-room
 title: Boss reward room, key and the Guild portal
-status: active
+status: done
 priority: must
 type: feature
 milestone: hub-items
@@ -29,6 +29,7 @@ depends_on:
     kind: hard
     why: the reward room is a fork room with no roads, built on that node's reward placement in areas.ts and fight.ts
 added: 2026-12-12
+spent: 345000
 ---
 
 # Boss reward room, key and the Guild portal
