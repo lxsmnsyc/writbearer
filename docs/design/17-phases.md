@@ -385,6 +385,8 @@ A Labyrinth area is its own map area, as a Trap room is in Aghanim's Labyrinth. 
 
 ## Events
 
+A redesign of the Events (no monsters, most choices on one merc) is drafted in [omens and Events](19-omens-and-events.md#events-redesign), not settled. This section is the game as built until it settles.
+
 An Event follows Aghanim's event rooms. It stands between two columns, and the player cannot pick it. It appears at random, and its list is gated by phase. No Event is guaranteed, except the Camp before the tomb.
 
 ### Where an Event stands

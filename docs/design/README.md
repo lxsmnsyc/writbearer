@@ -30,6 +30,7 @@ Docs 17 and 18 hold the settled rules of the three phases. Where an older doc di
 16. [Builds: skill trees or fixed spells with upgrades](16-builds.md) (draft)
 17. [Phases: encounters, Labyrinth areas, Events, road rewards and merc lives](17-phases.md)
 18. [Difficulty: monster pairs, area effects, the rating, levels and monster strength](18-difficulty.md)
+19. [Omens and Events: the Major Arcana and the Event redesign](19-omens-and-events.md) (draft)
 
 ## Decisions so far
 
