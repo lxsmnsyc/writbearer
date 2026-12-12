@@ -142,8 +142,8 @@ export function mouseDown(g: GameState, e: MouseEvent): void {
   const exit = exitAt(g, e.clientX, e.clientY);
   if (exit !== null) {
     const e2 = g.stage.exits[exit];
-    if (e2.ahead === 'down' && g.boss?.alive) {
-      g.say(`The way down is shut while ${g.boss.name} lives.`);
+    if (g.boss?.alive) {
+      g.say(`The way is shut while ${g.boss.name} lives.`);
       return;
     }
     const o = g.objective;

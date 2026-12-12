@@ -130,6 +130,18 @@ const DUNGEON_PROPS: PropLooks = {
       }
     },
   },
+  portal: {
+    draw: (ctx, _p, base) => {
+      // The Guild's portal: a tall ring of stone round a pale, still gate.
+      const ring = (rx: number, ry: number): Pt[] =>
+        Array.from({ length: 12 }, (_, i) => {
+          const a = (i / 12) * Math.PI * 2;
+          return pt(base.x + Math.cos(a) * rx, base.y - 16 + Math.sin(a) * ry);
+        });
+      fillPoly(ctx, ring(11, 16), C.stoneA, C.stoneLine);
+      fillPoly(ctx, ring(7, 12), C.void, C.gold);
+    },
+  },
   blossom: {
     draw: (ctx, p, base) => {
       // A pale flower on a short stalk, its heart drawn after the light. Once

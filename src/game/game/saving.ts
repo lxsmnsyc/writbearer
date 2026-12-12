@@ -30,6 +30,7 @@ export function snapshot(g: GameState): RunSave {
     miniBosses: [...g.metMiniBosses],
     ...(g.rating === DEFAULT_RATING ? {} : { rating: g.rating }),
     ...(g.spareLives > 0 ? { spareLives: g.spareLives } : {}),
+    ...(g.regionKeys > 0 ? { keys: g.regionKeys } : {}),
     ...(g.offers.length > 0 ? { offers: structuredClone(g.offers) } : {}),
   };
 }

@@ -117,6 +117,8 @@ export interface RunSave {
   offers?: UpgradeOffer[];
   // Lives from a Lives chest not yet given to a merc
   spareLives?: number;
+  // Region keys held (0 to 2). Absent in older saves: 0
+  keys?: number;
 }
 
 // Every base an item can be made on, cards and gems included.

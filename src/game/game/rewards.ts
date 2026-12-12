@@ -134,6 +134,26 @@ export interface Owed {
   // The offer tier, and the stream it draws from
   tier: Tier;
   stream: number;
+  // A boss reward room: the region's key, and no chest
+  key?: boolean;
+}
+
+/** The name of each region key, by how many the party holds once it is taken. */
+export const KEY_NAME = ['', 'The first key', 'The second key'];
+
+/** What a boss of phase 1 or 2 owes: each merc's covenant offer and the region's key. */
+export function oweBoss(g: GameState): Owed {
+  return {
+    kind: 'hunt',
+    reward: null,
+    better: false,
+    mutators: 0,
+    share: 0,
+    kinds: [],
+    tier: 'covenant',
+    stream: OFFER_STREAM.boss + g.stageIndex,
+    key: true,
+  };
 }
 
 /** Notes what the area just cleared owes, before its monsters and objective are gone. */
@@ -156,6 +176,11 @@ export function owe(g: GameState, kind: RunKind, better: boolean): Owed {
  */
 export function pay(g: GameState, owed: Owed): void {
   queueOffers(g, owed.tier, owed.stream);
+  if (owed.key) {
+    g.regionKeys = Math.min(g.regionKeys + 1, KEY_NAME.length - 1);
+    g.say(`${KEY_NAME[g.regionKeys]} is yours.`);
+    return;
+  }
   layChest(g, owed);
 }
 

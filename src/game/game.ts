@@ -21,6 +21,7 @@ import * as shouts from './game/shouts';
 import * as input from './game/input';
 import * as pickups from './game/pickups';
 import * as rewards from './game/rewards';
+import * as areas from './game/areas';
 import { MAX_FRAME, advance } from './game/tick';
 import render from './game/render';
 
@@ -298,6 +299,21 @@ export default class Game {
   /** Lives from a Lives chest not yet given to a merc. */
   get spareLives(): number {
     return this.s.spareLives;
+  }
+
+  /** The region keys the party holds, 0 to 2. */
+  get regionKeys(): number {
+    return this.s.regionKeys;
+  }
+
+  /** Whether the screen after the Guild's portal is open. */
+  get resolutionOpen(): boolean {
+    return this.s.resolutionOpen;
+  }
+
+  /** Closes the resolution screen; the party goes on through the portal. */
+  closeResolution(): void {
+    areas.closeResolution(this.s);
   }
 
   /** Whether the screen that gives lives is open. */

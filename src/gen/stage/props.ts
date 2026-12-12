@@ -16,6 +16,7 @@ export type PropKind =
   | 'candle'
   | 'chest'
   | 'stair'
+  | 'portal'
   | 'brazier'
   | 'torch'
   | 'signpost'

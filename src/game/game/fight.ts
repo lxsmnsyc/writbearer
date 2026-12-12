@@ -21,8 +21,8 @@ import { type BonusState, SWIFT_TIME } from '../bonus';
 import { type AreaScore, PHASE_NAME, type Phase } from '../director';
 import type GameState from './state';
 import type { BonusStatus, ComingGroup } from './types';
-import { OFFER_STREAM, bossGives, queueOffers } from '../offers';
-import { BONUS_PAYS, REWARDS, owe, pay } from './rewards';
+import { bossGives } from '../offers';
+import { BONUS_PAYS, REWARDS, owe, oweBoss, pay } from './rewards';
 import { here } from './route';
 import { standAtClear } from '../lives';
 
@@ -194,7 +194,13 @@ export function checkBoss(g: GameState): void {
   g.offeredAt = g.stageIndex;
   levelMercs(g);
   if (bossGives(g.stageIndex)) {
-    queueOffers(g, 'covenant', OFFER_STREAM.boss + g.stageIndex);
+    // The reward room beyond the field holds the covenant offers and the key. A
+    // save from before it leads straight down, and they are paid here.
+    if (g.stage.exits.some((e) => e.ahead === 'fork')) {
+      g.owed = oweBoss(g);
+    } else {
+      pay(g, oweBoss(g));
+    }
   }
 }
 

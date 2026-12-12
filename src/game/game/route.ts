@@ -60,10 +60,18 @@ export function aheadOf(g: GameState, node: MapNode | null): Ahead[] {
     return g.map.columns[0].map((n) => n.kind);
   }
   if (g.node?.inFork === true) {
+    // The boss reward room has no roads, only the Guild's portal
+    if (node.kind === 'boss') {
+      return [];
+    }
     const next = g.map.columns[g.node.column + 1] ?? [];
     return endsMap(g, node) ? ['down'] : node.next.map((row) => next[row].kind);
   }
-  if (node.kind === 'boss' || (g.node?.inEvent === true && endsMap(g, node))) {
+  if (node.kind === 'boss') {
+    // The boss field leads to its reward room
+    return ['fork'];
+  }
+  if (g.node?.inEvent === true && endsMap(g, node)) {
     return ['down'];
   }
   return ['fork'];
@@ -163,7 +171,9 @@ function buildFork(g: GameState): Stage {
   };
   // An Event or Camp rolled after the area stands in its fork room, unless the
   // party went through it already (a save from before)
-  if (node?.event === 'camp' && !g.node?.inEvent) {
+  if (node?.kind === 'boss') {
+    plan.haven = { portal: true };
+  } else if (node?.event === 'camp' && !g.node?.inEvent) {
     plan.haven = { camp: true };
   } else if (node?.event === 'event' && !g.node?.inEvent) {
     // Drawn from the stream and seen-list the Event stage used, so seeds keep their Events

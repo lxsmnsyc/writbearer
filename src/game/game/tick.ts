@@ -10,7 +10,7 @@ import { rest, visitStation, visitTown } from './station';
 import { visitEvent } from './encounter';
 import { workWalkUps } from './walkups';
 import { checkBoss, checkObjective, exitsOpen, noteMonsters, relieve, soundAlarms } from './fight';
-import { leave, moveOn, workGround } from './areas';
+import { leave, moveOn, visitPortal, workGround } from './areas';
 import { breakSeal, endFinale } from './tomb';
 
 // Never simulate more than this much time in one frame, so a stalled tab
@@ -77,16 +77,14 @@ function step(g: GameState): void {
     g.say(`${g.boss?.name ?? 'Something'} rises. There is no way back.`);
   }
   rest(g);
+  visitPortal(g);
   breakSeal(g);
   endFinale(g);
   // The way down opens only once the boss is dead.
   // The bearer leaves only by the exit it was sent to.
   const exit = g.stage.exits.findIndex(
     (e, i) =>
-      i === g.leaving &&
-      exitsOpen(g) &&
-      g.bearer.distanceTo(e) <= EXIT_REACH &&
-      !(e.ahead === 'down' && g.boss?.alive),
+      i === g.leaving && exitsOpen(g) && g.bearer.distanceTo(e) <= EXIT_REACH && !g.boss?.alive,
   );
   if (g.bearer.alive && exit >= 0 && g.stage.exits[exit].taken !== true) {
     leave(g, exit);

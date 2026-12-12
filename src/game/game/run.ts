@@ -105,6 +105,8 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   g.eventsSeen.clear();
   g.eventOpen = false;
   g.owed = null;
+  g.regionKeys = save?.keys ?? 0;
+  g.resolutionOpen = false;
   rollMap(g);
   if (save) {
     resumeArea(g, save);

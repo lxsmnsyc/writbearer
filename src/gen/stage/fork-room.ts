@@ -8,7 +8,7 @@ import type { PropKind } from './props';
 import type { Stage } from './types';
 
 /** What else stands in a fork room: the Camp's fire, or an Event with its scenery. */
-export type ForkHaven = { camp: true } | { scene: readonly PropKind[] };
+export type ForkHaven = { camp: true } | { portal: true } | { scene: readonly PropKind[] };
 
 // Where the area's chest may stand, tried in order: the first off the roads.
 const CHEST_SPOTS = [
@@ -36,7 +36,12 @@ export default function generateFork(
 ): Stage {
   const { stage, add } = smallField(rng, index, 'fork', ahead, biome, sides);
   const mid = { x: stage.width / 2, z: stage.depth / 2 };
-  if (haven && 'camp' in haven) {
+  if (haven && 'portal' in haven) {
+    // The boss reward room: no roads, the Guild's portal in the middle
+    add('portal', mid.x, mid.z);
+    stage.portal = mid;
+    stage.exit = { x: stage.width - 3, z: mid.z };
+  } else if (haven && 'camp' in haven) {
     add('campfire', mid.x, mid.z);
     stage.rest = mid;
   } else if (haven) {
@@ -50,7 +55,9 @@ export default function generateFork(
   }
   // The chest spot is fixed without drawing, off the roads, so no layout shifts
   const spots = CHEST_SPOTS.map((s) => ({ x: s.x * stage.width, z: s.z * stage.depth }));
-  stage.reward = spots.find((s) => !onRoads(stage, s.x, s.z, 2.2)) ?? spots[0];
+  if (!stage.portal) {
+    stage.reward = spots.find((s) => !onRoads(stage, s.x, s.z, 2.2)) ?? spots[0];
+  }
   edgeTrees(stage, add, rng, mid, phaseLook(biome));
   return stage;
 }

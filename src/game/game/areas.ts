@@ -307,7 +307,39 @@ function collapse(g: GameState): void {
 // The bearer took the way down: down to the next layer's Waystation, or
 // the tomb. Party and all, and nothing else.
 function descend(g: GameState, exit: number): void {
-  if (g.stage.exits[exit]?.ahead === 'down' && inTombPhase(g)) {
+  goDown(g, g.stage.exits[exit]?.ahead === 'down' && inTombPhase(g));
+}
+
+// The party is within reach of the Guild's portal in a boss reward room, with
+// no offer left to pick: the resolution screen opens.
+const PORTAL_REACH = 1.8;
+export function visitPortal(g: GameState): void {
+  const at = g.stage.portal;
+  if (!at || g.resolutionOpen || g.offers.length > 0 || !g.bearer.alive) {
+    return;
+  }
+  if (Math.hypot(g.bearer.x - at.x, g.bearer.z - at.z) <= PORTAL_REACH) {
+    g.resolutionOpen = true;
+    g.keys.clear();
+    g.itemsChanged();
+  }
+}
+
+// Closes the resolution screen: the party goes on through the portal. Until
+// the Guild House hub stands, that is the way down as before.
+export function closeResolution(g: GameState): void {
+  if (!g.resolutionOpen) {
+    return;
+  }
+  g.resolutionOpen = false;
+  g.keys.clear();
+  goDown(g, false);
+  g.itemsChanged();
+}
+
+// The way down: to the next phase's Waystation, or the tomb.
+function goDown(g: GameState, toTomb: boolean): void {
+  if (toTomb) {
     // Below the last phase's Camp lies only the tomb.
     g.stageIndex++;
     g.node = null;

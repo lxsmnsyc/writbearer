@@ -60,7 +60,13 @@ function buildArea(rng: RNG, index: number, plan: AreaPlan): Stage {
     return generateFork(rng, index, plan.ahead, biome, plan.sides, plan.haven);
   }
   if (leadsDown(index) || plan.kind === 'boss') {
-    return generateArena(rng, index, biome, plan.boss);
+    return generateArena(
+      rng,
+      index,
+      biome,
+      plan.boss,
+      plan.kind === 'boss' ? plan.ahead : undefined,
+    );
   }
   if (plan.kind === 'camp') {
     return generateCamp(rng, index, plan.ahead, biome, plan.sides);

@@ -1,7 +1,7 @@
 // A layer's last area: the boss's wide field and the way down.
 import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
-import { OUT } from './exits';
+import { type Ahead, OUT, placeExits } from './exits';
 import { KEEP_ENTRANCE, KEEP_EXIT } from './field';
 import { bossLook, coverOf, decorOf, scatter } from './looks';
 import { approachPack } from './packs';
@@ -25,6 +25,7 @@ export default function generateArena(
   index: number,
   biome: number,
   bossId?: string,
+  ahead?: Ahead[],
 ): Stage {
   const width = BOSS_WIDTH;
   const depth = BOSS_DEPTH;
@@ -51,9 +52,15 @@ export default function generateArena(
   };
   const add = adder(stage, rng);
 
-  add('stair', exit.x, exit.z);
-  add('brazier', exit.x - 1.2, exit.z - 1.6);
-  add('brazier', exit.x - 1.2, exit.z + 1.6);
+  if (ahead?.[0] === 'fork') {
+    // The one exit leads to the boss reward room
+    placeExits(stage, add, ['fork'], depth / 2);
+    stage.down = false;
+  } else {
+    add('stair', exit.x, exit.z);
+    add('brazier', exit.x - 1.2, exit.z - 1.6);
+    add('brazier', exit.x - 1.2, exit.z + 1.6);
+  }
 
   // Old blood round where the boss waits
   for (let i = 0; i < 10; i++) {

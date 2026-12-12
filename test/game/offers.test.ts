@@ -42,6 +42,8 @@ function stand(mercs: Unit[], stageIndex = 0, kind = 'boss'): GameState {
     offers: [] as UpgradeOffer[],
     offeredAt: -1,
     stageIndex,
+    stage: { exits: [] },
+    regionKeys: 0,
     streams: new RunStreams('OFFERS'),
     saving: false,
     over: false,

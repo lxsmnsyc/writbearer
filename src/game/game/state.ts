@@ -101,7 +101,9 @@ export default class GameState {
   // What this fight's chest holds once its objective is done, its bonus
   // challenge, and whether that was met once the objective was done
   prize: Reward | null = null;
-  // What the cleared area owes, paid on entering its fork room
+  // What the cleared area owes, paid on entering its fork room. Not saved, so
+  // do not persist between a clear and the crossing: the fork-entry save holds
+  // the offers and the chest.
   owed: Owed | null = null;
   bonus: Bonus | null = null;
   bonusMet: boolean | null = null;
@@ -138,6 +140,11 @@ export default class GameState {
   // that gives them is open
   spareLives = 0;
   livesOpen = false;
+  // The region keys the party holds (0 to 2), one per boss of phases 1 and 2.
+  // Not `keys`, which holds the pressed keys. Saved.
+  regionKeys = 0;
+  // Whether the short screen after the Guild's portal is open
+  resolutionOpen = false;
   stationMet = false;
   townOpen = false;
   townMet = false;
@@ -203,6 +210,7 @@ export default class GameState {
       this.stationOpen ||
       this.offers.length > 0 ||
       this.livesOpen ||
+      this.resolutionOpen ||
       this.mapOpen ||
       this.townOpen ||
       this.eventOpen ||

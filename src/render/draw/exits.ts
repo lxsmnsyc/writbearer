@@ -47,7 +47,7 @@ export function drawExits(s: Scene, f: Frame, fog: Fogs): void {
     if (!fog.known(e.x, e.z) || e.closed === true || e.taken === true) {
       return;
     }
-    const shut = f.exitsShut || (e.ahead === 'down' && (f.boss?.alive ?? false));
+    const shut = f.exitsShut || (f.boss?.alive ?? false);
     const hot = !shut && (f.hoverExit === i || f.leaving === i);
     // A square on the floor, a diamond on screen, that breathes when idle.
     const r = EXIT_PLATE * (hot ? 1 : 0.92 + 0.08 * Math.sin(f.time * 3 + i));
