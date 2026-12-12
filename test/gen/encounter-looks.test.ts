@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import RNG from '../../src/core/rng';
 import { BOSS_LOOK, ENCOUNTERS, encounterById } from '../../src/gen/encounters';
 import type { EncounterDef } from '../../src/gen/encounters';
@@ -15,11 +15,10 @@ const ALL = ENCOUNTERS.flat();
 
 const indexOf = (phase: number): number => phase * AREAS_PER_LAYER + 2;
 
-const areaOf = (
-  def: EncounterDef,
-  seed: number,
-  objective: AreaPlan['objective'] = 'hunt',
-): Stage =>
+// Stages are generated once per file and shared by the tests, as generating them is the whole cost
+const MADE = new Map<string, Stage>();
+
+const makeArea = (def: EncounterDef, seed: number, objective: AreaPlan['objective']): Stage =>
   generateStage(new RNG(seed), indexOf(def.phase), {
     kind: 'combat',
     ahead: ['combat', 'camp'],
@@ -28,6 +27,20 @@ const areaOf = (
     encounter: def.id,
     objective,
   });
+
+const areaOf = (
+  def: EncounterDef,
+  seed: number,
+  objective: AreaPlan['objective'] = 'hunt',
+): Stage => {
+  const key = `${def.id} ${seed} ${objective}`;
+  let stage = MADE.get(key);
+  if (stage === undefined) {
+    stage = makeArea(def, seed, objective);
+    MADE.set(key, stage);
+  }
+  return stage;
+};
 
 const reaches = (nav: Nav, from: Spot, to: Spot, near = 1.5): boolean => {
   const end = nav.path(from, to).at(-1);
@@ -54,6 +67,20 @@ function expectReached(stage: Stage, label: string): void {
 }
 
 describe('encounter looks', () => {
+  // Warm the shared stages here, where the hook timeout is long, not in the first test
+  beforeAll(() => {
+    for (const def of ALL) {
+      for (const seed of SEEDS) {
+        areaOf(def, seed);
+      }
+      for (const objective of def.objectives) {
+        for (const seed of SEEDS.slice(0, 10)) {
+          areaOf(def, seed, objective);
+        }
+      }
+    }
+  }, 120_000);
+
   it('lays each of the 32 encounters with its layout and patch counts', () => {
     expect(ALL).toHaveLength(32);
     for (const def of ALL) {
@@ -107,17 +134,20 @@ describe('encounter looks', () => {
     }
   });
 
-  it('reaches every place of every objective the encounter lists', () => {
-    for (const def of ALL) {
-      for (const objective of def.objectives) {
-        for (const seed of SEEDS.slice(0, 10)) {
-          const stage = areaOf(def, seed, objective);
-          expect(placesOf(stage).length, def.id).toBeGreaterThan(0);
-          expectReached(stage, `${def.id} ${objective} ${seed}`);
+  // One test per phase, so each stays well inside the 5 s limit on a busy machine
+  for (const [phase, defs] of ENCOUNTERS.entries()) {
+    it(`reaches every place of every objective the encounters of phase ${phase} list`, () => {
+      for (const def of defs) {
+        for (const objective of def.objectives) {
+          for (const seed of SEEDS.slice(0, 10)) {
+            const stage = areaOf(def, seed, objective);
+            expect(placesOf(stage).length, def.id).toBeGreaterThan(0);
+            expectReached(stage, `${def.id} ${objective} ${seed}`);
+          }
         }
       }
-    }
-  });
+    });
+  }
 
   it('reaches every place around burial pits, over many seeds', () => {
     for (const def of ALL.filter((d) => d.look.props.includes('pit'))) {

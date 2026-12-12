@@ -167,11 +167,12 @@ describe('Labyrinth areas on the map', () => {
     expect(pairs).toBeGreaterThan(5000);
   });
 
-  it('is met by every path in each Labyrinth column of fights, which the fight does not force', () => {
-    let paths = 0;
-    let met = 0;
-    for (const seed of SEEDS) {
-      for (const phase of PHASES) {
+  // One test per phase, so each stays well inside the 5 s limit on a busy machine
+  for (const phase of PHASES) {
+    it(`is met by every path in each Labyrinth column of fights of phase ${phase}, which the fight does not force`, () => {
+      let paths = 0;
+      let met = 0;
+      for (const seed of SEEDS) {
         const map = rolled(seed, phase);
         for (const path of walks(map)) {
           paths++;
@@ -180,10 +181,10 @@ describe('Labyrinth areas on the map', () => {
           }
         }
       }
-    }
-    // Camps, Towns and Events are not areas, so every column holds a pair on every path
-    expect(met).toBe(paths);
-  });
+      // Camps, Towns and Events are not areas, so every column holds a pair on every path
+      expect(met).toBe(paths);
+    });
+  }
 
   it('keeps the map as it was, apart from the Labyrinths, the roads and the fights added', () => {
     for (const seed of SEEDS.slice(0, 200)) {

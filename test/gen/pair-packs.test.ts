@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import RNG from '../../src/core/rng';
 import { type MonsterKind, isBuilt } from '../../src/content/roster';
 import {
@@ -19,8 +19,27 @@ import type { AreaPlan, Stage } from '../../src/gen/stage/types';
 const SEEDS = [1, 2, 3, 4, 5];
 const built = isBuilt;
 
-// A fight of an encounter at a column of its phase
+// A fight of an encounter at a column of its phase. Stages are generated once per
+// file and shared by the tests, as generating them is the whole cost of the file.
+const MADE = new Map<string, Stage>();
+
 function fightAt(
+  seed: number,
+  phase: number,
+  column: number,
+  id: AreaPlan['encounter'],
+  extra: Partial<AreaPlan> = {},
+): Stage {
+  const key = `${seed} ${phase} ${column} ${id} ${extra.kind ?? 'combat'} ${extra.objective ?? ''} ${(extra.effects ?? []).join()}`;
+  let stage = MADE.get(key);
+  if (stage === undefined) {
+    stage = makeFight(seed, phase, column, id, extra);
+    MADE.set(key, stage);
+  }
+  return stage;
+}
+
+function makeFight(
   seed: number,
   phase: number,
   column: number,
@@ -77,6 +96,16 @@ function checkPacks(stage: Stage, large: MonsterKind, small: MonsterKind, elite:
 }
 
 describe('pair packs', () => {
+  // Warm the shared stages here, where the hook timeout is long, not in the first test
+  beforeAll(() => {
+    for (const { phase, column, seed, id } of cases()) {
+      for (const kind of ['combat', 'elite'] as const) {
+        fightAt(seed, phase, column, id, { kind });
+      }
+      fightAt(seed, phase, column, id, { objective: 'hunt' });
+    }
+  }, 120_000);
+
   it('holds only the pair, in large packs of 1 large and 2 to 4 small', () => {
     for (const { phase, column, seed, id } of cases()) {
       const { large, small } = pairOf(encounterById(id), built);
