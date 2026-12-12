@@ -57,7 +57,7 @@ export function generateStage(rng: RNG, index: number, plan: AreaPlan = PLAIN): 
 function buildArea(rng: RNG, index: number, plan: AreaPlan): Stage {
   const biome = plan.biome ?? layerIndexOf(index);
   if (plan.kind === 'fork') {
-    return generateFork(rng, index, plan.ahead, biome, plan.sides);
+    return generateFork(rng, index, plan.ahead, biome, plan.sides, plan.haven);
   }
   if (leadsDown(index) || plan.kind === 'boss') {
     return generateArena(rng, index, biome, plan.boss);

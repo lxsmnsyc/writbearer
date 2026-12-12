@@ -10,7 +10,9 @@ import { Side } from '../../sim/types';
 import { type Item, ItemType } from '../../sim/item';
 import { CARD_OF } from '../../content/cards';
 import type { Reward, RunKind } from '../../gen/graph';
+import type { Tier } from '../../sim/builds';
 import { plainItem, rollGold, rollPotion } from '../../gen/loot';
+import { OFFER_STREAM, clearTier, queueOffers } from '../offers';
 import type GameState from './state';
 import { here } from './route';
 
@@ -40,6 +42,8 @@ export interface ChestFill {
   // The chest's gold pile, and everything it holds so far
   gold: Item;
   out: Item[];
+  // The kinds of monster that stood in the area, for a Cards chest
+  kinds: readonly string[];
 }
 
 /** One kind of reward. */
@@ -62,14 +66,9 @@ export const REWARDS: Record<Reward, RewardDef> = {
   gold: GOLD_REWARD,
   cards: {
     // The cards of the monsters that stood in the area, one each
-    fill({ g, rng, out }) {
-      const seen = new Set<string>();
-      for (const u of g.sim.units) {
-        if (u.side !== Side.Monster || u.still || seen.has(u.kind)) {
-          continue;
-        }
-        seen.add(u.kind);
-        const card = CARD_OF.get(u.kind);
+    fill({ rng, out, kinds }) {
+      for (const kind of kinds) {
+        const card = CARD_OF.get(kind);
         if (card) {
           out.push(plainItem(card));
         }
@@ -98,6 +97,7 @@ export function spoilsOf(
   level: number,
   better: boolean,
   purse = level,
+  kinds: readonly string[] = monsterKinds(g),
 ): Item[] {
   const gold = rollGold(rng, purse);
   const out = [gold, rollPotion(rng, purse, 2)];
@@ -105,38 +105,87 @@ export function spoilsOf(
   if (better) {
     gold.quantity *= 2;
   }
-  REWARDS[reward].fill({ g, rng, level, better, gold, out });
+  REWARDS[reward].fill({ g, rng, level, better, gold, out, kinds });
   return out;
 }
 
-// Lays the fight's chest at its reward spot, with gold beside it, once the
-// objective is done.
-export function layChest(g: GameState, kind: RunKind, better: boolean): void {
+// The kinds of monster standing or fallen in the area, each once.
+function monsterKinds(g: GameState): string[] {
+  const seen = new Set<string>();
+  for (const u of g.sim.units) {
+    if (u.side === Side.Monster && !u.still) {
+      seen.add(u.kind);
+    }
+  }
+  return [...seen];
+}
+
+/** What a cleared area owes the party: its chest, its bonus gold and each merc's upgrade offer. */
+export interface Owed {
+  kind: RunKind;
+  reward: Reward | null;
+  better: boolean;
+  // The area's mutator count, which adds items to the chest
+  mutators: number;
+  // A Labyrinth area's bonus gold share
+  share: number;
+  // The monsters of the area, for a Cards chest
+  kinds: string[];
+  // The offer tier, and the stream it draws from
+  tier: Tier;
+  stream: number;
+}
+
+/** Notes what the area just cleared owes, before its monsters and objective are gone. */
+export function owe(g: GameState, kind: RunKind, better: boolean): Owed {
+  return {
+    kind,
+    reward: g.prize,
+    better,
+    mutators: here(g)?.mutators?.length ?? 0,
+    share: g.labyrinthGold?.share ?? 0,
+    kinds: monsterKinds(g),
+    tier: clearTier(g.stage.kind),
+    stream: OFFER_STREAM.clear + g.stageIndex,
+  };
+}
+
+/**
+ * Pays what an area owes: each living merc's upgrade offer, then the chest
+ * with its gold beside it. Done where the party stands, the fork room.
+ */
+export function pay(g: GameState, owed: Owed): void {
+  queueOffers(g, owed.tier, owed.stream);
+  layChest(g, owed);
+}
+
+// Lays the fight's chest at the stage's reward spot, with gold beside it.
+export function layChest(g: GameState, owed: Owed): void {
   const at = g.stage.reward;
   if (!at) {
     return;
   }
-  const holds = g.prize ?? undefined;
   g.stage.props.push({
     kind: 'chest',
     x: at.x,
     z: at.z,
     r: CHEST_SOLID,
     seed: 0.5,
-    holds,
-    better,
-    extra: (here(g)?.mutators?.length ?? 0) + (kind === 'vault' ? VAULT_EXTRA : 0),
+    holds: owed.reward ?? undefined,
+    better: owed.better,
+    extra: owed.mutators + (owed.kind === 'vault' ? VAULT_EXTRA : 0),
+    kinds: owed.kinds,
   });
   g.sim.obstacles.push({ x: at.x, z: at.z, r: CHEST_SOLID });
   // The floor stays as it is, with this area and any joined to it.
   g.sim.setWorld(g.sim.floor);
   const loot = g.streams.get(1, Stream.Loot);
-  const gold = Array.from({ length: kind === 'vault' ? 2 : 1 }, () =>
+  const gold = Array.from({ length: owed.kind === 'vault' ? 2 : 1 }, () =>
     rollGold(loot, 6 + g.stageIndex),
   );
   // A Labyrinth area pays more of the road gold for a clean run.
   for (const pile of gold) {
-    pile.quantity = Math.round(pile.quantity * (1 + (g.labyrinthGold?.share ?? 0)));
+    pile.quantity = Math.round(pile.quantity * (1 + owed.share));
   }
   g.scatter(gold, { x: at.x - 1, z: at.z });
 }

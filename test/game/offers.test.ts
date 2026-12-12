@@ -75,8 +75,9 @@ function field(mercs: Unit[], kind: string): GameState {
     views: { snap: () => {} },
     director: { endArea: () => {} },
     pack: { items: [] },
-    sim: { living: () => [], obstacles: [], setWorld: () => {}, floor: null },
-    stage: { kind, reward: { x: 1, z: 1 }, props: [] },
+    sim: { living: () => [], units: [], obstacles: [], setWorld: () => {}, floor: null },
+    // No exit to a fork room: a save from before pays at the clear
+    stage: { kind, reward: { x: 1, z: 1 }, props: [], exits: [] },
     scatter: () => {},
   });
   return g;

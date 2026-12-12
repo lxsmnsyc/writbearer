@@ -44,6 +44,8 @@ export interface Prop {
   open?: boolean;
   holds?: Reward;
   better?: boolean;
+  // The monsters of the area the chest came from, for a Cards chest
+  kinds?: string[];
   // Items added for the fight's mutators
   extra?: number;
 }

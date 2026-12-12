@@ -33,7 +33,8 @@ export function viewersOf(f: Frame): Viewer[] {
   });
   // The safe places are lit: the Guild House, Waystations and Camps.
   for (const { stage } of f.areas) {
-    if (LIT.has(stage.kind)) {
+    // A Camp standing in a fork room is lit too
+    if (LIT.has(stage.kind) || (stage.kind === 'fork' && stage.rest)) {
       const r = rectOf(stage);
       viewers.push({ x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2, radius: LIT_RADIUS });
     }

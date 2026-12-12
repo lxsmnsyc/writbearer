@@ -104,6 +104,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   g.finale = null;
   g.eventsSeen.clear();
   g.eventOpen = false;
+  g.owed = null;
   rollMap(g);
   if (save) {
     resumeArea(g, save);

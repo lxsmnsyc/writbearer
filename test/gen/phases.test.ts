@@ -123,9 +123,9 @@ describe('a story run in phases', () => {
         row = here(g)!.next[0] ?? 0;
       }
       expect(columns).toEqual([1, 2, 3, 4]);
-      // The last area leads on to the Camp, and the Camp to the stair down
-      expect(aheadOf(g, here(g))).toEqual(['camp']);
-      g.node = { ...g.node!, inEvent: true };
+      // The last area leads on to the fork room, which holds the Camp and the stair down
+      expect(aheadOf(g, here(g))).toEqual(['fork']);
+      g.node = { ...g.node!, inFork: true };
       expect(aheadOf(g, here(g))).toEqual(['down']);
       // Below the last fight is the tomb, the last area of the run
       expect(g.stageIndex + 1).toBe(AREAS_PER_LAYER * PHASES.length - 1);

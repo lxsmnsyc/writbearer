@@ -27,7 +27,6 @@ import {
   aheadOf,
   biome,
   buildStage,
-  eventAhead,
   fightsAhead,
   goTo,
   here,
@@ -36,6 +35,7 @@ import {
   sidesAhead,
 } from './route';
 import { beginEvent } from './encounter';
+import { pay } from './rewards';
 import { restoreAll } from '../../sim/strip';
 import { markEntry } from '../../sim/progress';
 import { persist } from './saving';
@@ -125,6 +125,12 @@ export function enter(g: GameState, joined = false): void {
     g.effects.stain(s.x, s.z, s.r, '#560b0b');
   }
   beginEvent(g);
+  // The fork room holds what the area behind owes: each merc's offer and the chest
+  if (g.stage.kind === 'fork' && g.owed) {
+    const owed = g.owed;
+    g.owed = null;
+    pay(g, owed);
+  }
 }
 
 // The party sets out by an exit. A road on joins the next area beyond it,
@@ -152,13 +158,19 @@ function joinArea(g: GameState, exit: number): void {
     goTo(g, 0, exit);
   } else {
     const node = here(g);
-    if (g.node && eventAhead(g, node)) {
-      // The one road leads to the Event after this area: no column, no level.
+    if (g.node && way.ahead === 'fork') {
+      // The one exit leads to the fork room, which holds the rewards, any
+      // Event or Camp, and the roads on. A save from before fork rooms has
+      // roads here, and takes them as it did.
+      g.node = {
+        column: g.node.column,
+        row: g.node.row,
+        inFork: true,
+        ...(g.node.inEvent ? { inEvent: true } : {}),
+      };
+    } else if (g.node && (way.ahead === 'event' || way.ahead === 'camp')) {
+      // A save from before: the one road leads to the Event after this area
       g.node = { ...g.node, inEvent: true };
-    } else if (g.node && way.ahead === 'fork') {
-      // The one exit leads to the fork room, which holds the roads on. A save
-      // from before fork rooms has roads here, and takes them as it did.
-      g.node = { column: g.node.column, row: g.node.row, inFork: true };
     } else {
       goTo(g, (g.node?.column ?? -1) + 1, node?.next[exit] ?? 0);
     }

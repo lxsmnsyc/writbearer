@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import RNG from '../../src/core/rng';
 import { RunStreams } from '../../src/core/seed';
-import { aheadOf, eventAhead, fightsAhead, sidesAhead } from '../../src/game/game/route';
+import { aheadOf, fightsAhead, sidesAhead } from '../../src/game/game/route';
 import type GameState from '../../src/game/game/state';
 import { SAVE_VERSION, isSave } from '../../src/game/save';
 import { type EventKind, type LayerMap, type MapNode, generateLayerMap } from '../../src/gen/graph';
@@ -30,13 +30,13 @@ function stand(
   map: LayerMap,
   column: number,
   row: number,
-  inEvent = false,
+  inFork = false,
 ): GameState {
   const g = {
     streams: new RunStreams(seed),
     stageIndex: 0,
     map,
-    node: { column, row, ...(inEvent ? { inEvent } : {}) },
+    node: { column, row, ...(inFork ? { inFork } : {}) },
     path: [{ column, row }],
   };
   return g as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
@@ -124,19 +124,19 @@ describe('Events on the map', () => {
     expect([...seen[2]].toSorted()).toEqual(['camp', 'event']);
   });
 
-  it('give an area with an Event one exit, to the Event, and the Event one exit, to the fork room', () => {
+  it('give an area with an Event one exit, to the fork room, which holds the Event and then the roads', () => {
     for (const { seed, map } of mapsOf(SEEDS.slice(0, 200), PHASES)) {
       for (const { c, r, node } of areasOf(map).filter((a) => a.node.event)) {
         const before = stand(`ev-${seed}`, map, c, r);
-        expect(eventAhead(before, node)).toBe(true);
-        expect(aheadOf(before, node)).toEqual([node.event]);
+        expect(aheadOf(before, node)).toEqual(['fork']);
         expect(sidesAhead(before)).toHaveLength(1);
         expect(fightsAhead(before, node)).toEqual([]);
+        // The fork room holds the roads on (the last column's is the way down)
         const inside = stand(`ev-${seed}`, map, c, r, true);
-        expect(eventAhead(inside, node)).toBe(false);
         const last = c === map.columns.length - 1;
-        // The Event has one exit, to the fork room (the Camp's is the way down)
-        expect(aheadOf(inside, node)).toEqual(last ? ['down'] : ['fork']);
+        expect(aheadOf(inside, node)).toEqual(
+          last ? ['down'] : node.next.map((n) => map.columns[c + 1][n].kind),
+        );
       }
     }
   });
@@ -151,7 +151,7 @@ describe('the Camp before the tomb', () => {
       for (const [r, node] of last.entries()) {
         expect(node.event).toBe('camp');
         expect(node.next).toEqual([]);
-        expect(aheadOf(stand('t', map, 3, r), node)).toEqual(['camp']);
+        expect(aheadOf(stand('t', map, 3, r), node)).toEqual(['fork']);
         expect(aheadOf(stand('t', map, 3, r, true), node)).toEqual(['down']);
       }
     }

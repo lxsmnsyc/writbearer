@@ -54,7 +54,10 @@ export function loot(g: GameState): void {
       if (p.holds) {
         // The chest's extra goes in gold: gear no longer drops.
         const extra = Array.from({ length: p.extra ?? 0 }, () => rollGold(rng, purse));
-        g.scatter([...spoilsOf(g, p.holds, rng, level, p.better === true, purse), ...extra], p);
+        g.scatter(
+          [...spoilsOf(g, p.holds, rng, level, p.better === true, purse, p.kinds), ...extra],
+          p,
+        );
         continue;
       }
       const piles = Array.from({ length: CHEST_PILES }, () => rollGold(rng, purse));

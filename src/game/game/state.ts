@@ -28,7 +28,7 @@ import type MutatorRun from '../mutators';
 import type Director from '../director';
 import type Flow from '../../sim/flow';
 import type { UpgradeOffer } from '../offers';
-import { giveSpareLives } from './rewards';
+import { type Owed, giveSpareLives } from './rewards';
 import type { GameHooks, GameOptions } from './types';
 
 // The most mercs in the party, living or dead.
@@ -101,6 +101,8 @@ export default class GameState {
   // What this fight's chest holds once its objective is done, its bonus
   // challenge, and whether that was met once the objective was done
   prize: Reward | null = null;
+  // What the cleared area owes, paid on entering its fork room
+  owed: Owed | null = null;
   bonus: Bonus | null = null;
   bonusMet: boolean | null = null;
   // A Labyrinth area's bonus gold, which its chest's loose gold grows by

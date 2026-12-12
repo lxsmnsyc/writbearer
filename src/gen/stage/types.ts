@@ -8,6 +8,7 @@ import type { Plan } from '../fields';
 import type { BossCard } from './bosses';
 import type { Collapse } from './collapse';
 import type { Ahead, Exit, ExitSide, Fight } from './exits';
+import type { ForkHaven } from './fork-room';
 import type { Patch } from './ground';
 import type { Hazard } from './hazards';
 import type { Gate } from './maze';
@@ -31,6 +32,8 @@ export interface AreaPlan {
   ahead: Ahead[];
   // An Event's scenery, laid round where it happens
   scene?: readonly PropKind[];
+  // What else a fork room holds: the Camp's fire, or an Event
+  haven?: ForkHaven;
   // The layer whose ground and monsters it has, when not its own
   biome?: number;
   // A fight's objective, and the objective and reward of each fight its

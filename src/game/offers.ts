@@ -61,8 +61,8 @@ export function offersFor(
 
 /**
  * Queues an offer of `tier` for every living merc, drawn from one stream of
- * the run. It does not save: a save resumes at the area's entrance, and the
- * replayed area draws the same offers from the same stream.
+ * the run. A clear's offers queue on entering the fork room, and the save
+ * taken there keeps them.
  */
 export function queueOffers(g: GameState, tier: Tier, stream: number): void {
   const rng = g.streams.area(1, Stream.Loot, stream);
