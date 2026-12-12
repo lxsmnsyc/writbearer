@@ -1,6 +1,6 @@
 ---
 name: items-v2
-version: 2
+version: 3
 status: draft
 audience: public
 approved:
@@ -11,62 +11,76 @@ defined_by: items-design
 
 ## Purpose
 
-The reworked items: slots, the recipe graph, tiers, sockets, job weapons, armor, trinkets, Uniques, prices and card rules. Used by item-slots, recipes-shop, job-kits and card-percent. Drafted by the items-design spike from `docs/design/06-items-inventory.md` "Item rework", revised from the maintainer's answers of 2026-12-13.
+The reworked items: slots, job weapon tiers, the shared item pool, recipes, sockets, prices and card rules. Used by item-slots, recipes-shop, job-kits and card-percent. Drafted by the items-design spike from `docs/design/06-items-inventory.md` "Item rework", revised from the maintainer's answers of 2026-12-13 (two rounds).
 
 ## Design
 
 All numbers are first guesses for the run sim to tune. Every item has fixed stats. No copy of an item differs from another, except for the cards set in it.
+
+### Roles come from builds
+
+A merc's role comes from its upgrade path (`docs/design/16-builds.md`: rarity lines and Covenants). Items amplify that role. They never decide it.
+
+| Item kind | Who can wear it | Role effect |
+|---|---|---|
+| Job weapon | Its job only | None. It grows only in tier. |
+| Body, Head, trinkets | Every job | Finished items amplify one role. |
+
+A Cleric that picks Heal and Ward lines builds Support items. A Cleric that picks Smite lines, Wrath and Hallowed Field builds Caster items. Both use the same weapon.
 
 ### Slots
 
 | Slot | Holds |
 |---|---|
 | Weapon | The job's weapon. For a shield job the shield is part of the weapon item ("Sword and Tower Shield"). |
-| Body | Body armor: heavy, light or cloth. |
-| Head | A helm or a hood. |
-| Trinket 1 | A component, an intermediate or a trinket Unique. |
+| Body | The body base or a finished Body item. |
+| Head | The head base or a finished Head item. |
+| Trinket 1 | A component, an intermediate or a finished trinket. |
 | Trinket 2 | The same. |
 
 - No offhand slot. Cloak and boots go.
 - Two-handed is a figure rule and a damage rule only: about 25% more damage than a one-handed weapon, no block. It takes no slot.
+- **No armor weight.** Heavy, light and cloth go, and no armor is limited by job. Any job can wear any Body or Head item, so armor restricts no role. A job limit on heavy armor would lock the Tank bodies to 3 jobs, which is the restriction this revision removes. A Body item's armor comes from its parts.
 
-### The recipe graph
+### Recipe rules
 
-Items are built as in DotA 2: a recipe is a set of parts plus a fee, and the same part feeds many recipes. There are no fixed lines.
+Items are built as in DotA 2.
+
+- **Exact parts.** Every built item has exactly one recipe: a list of exact item ids plus a fee. An id may repeat. No item stands in for another.
+- **Order is free.** Parts can be bought in any order and worn while saving. A component or intermediate is worn as a trinket; a body or head base in its slot.
+- **Shared parts.** Each component feeds 2 or more intermediates, and each intermediate feeds 2 finished items of 1 or 2 roles.
+- An item with a card in it cannot go into a recipe (doc 06).
+- The shop lists the weapon line of each job in the party and the whole shared pool, from the run's start.
 
 | Tier | What it is | Recipe | Sockets |
 |---|---|---|---|
-| Base | Components, job weapon bases, armor bases. | Bought plain. | Weapon base 4, others 3 |
-| Built | Intermediates. Job-agnostic, worn as trinkets. | 2 components + fee | 2 |
-| Advanced | Job weapons and armor. | 1 weapon or armor base + 1 intermediate + fee | 1 |
-| Unique | Named finished items. | Weapon or armor: base + 2 intermediates + fee. Trinket: 2 intermediates + fee. | 0 |
+| Base | Components, the body and head bases, job weapon bases | Bought plain | Weapon base 4, others 3 |
+| Built | Intermediates | 2 components + fee | 2 |
+| Advanced | Finished role items; Advanced weapons | See below | 1 |
+| Unique | Top weapons only | Advanced weapon + 2 components + fee | 0 |
 
-- **Composition rule.** A held item stands in for its own parts, and the fee paid in it counts toward the target's fee. So an item builds into every recipe whose parts include all of its parts. Example: Bastion Shield (base + Signet) builds into Gravewarden's Bulwark (base + Signet + War Band) and into The Standing Order (base + Signet + Pilgrim's Knot).
-- **Order is free.** A player can hold War Band as a trinket first and add the base later. Every path to an item costs the same.
-- **Shared parts.** Each component feeds 2 intermediates. Each intermediate feeds 8 to 13 finished items across jobs, armor and trinkets.
-- **Job identity.** Weapon bases, Advanced weapons and weapon Uniques are job-only (`jobs` set). Components, intermediates, armor and trinkets are job-agnostic, except heavy armor. Every weapon of a job keeps the job's one signature shape (GOAL.md minimalist rule): a built weapon changes the shape's size and one detail, and never adds a second shape.
-- **Per job:** 1 weapon base, 2 Advanced weapons, 3 weapon Uniques. Advanced X and Y each take one intermediate. Unique 1 takes both (X + Y), Unique 2 takes X + Z, Unique 3 takes Y + W. So each Advanced weapon builds into 2 Uniques.
-- An item with a card in it cannot go into a recipe (doc 06).
-- The shop lists every item of the party's jobs and every job-agnostic item from the run's start, Uniques included.
+No Unique has an effect. The top weapon tier keeps the name because it sits at the top of the socket scale.
 
 ### Prices
 
-| What | Gold |
-|---|---|
-| Component | 100 |
-| Weapon base or armor base | 100 |
-| Intermediate | 2 components + 100 fee = 300 |
-| Advanced (weapon or armor) | base + intermediate + 200 fee = 600 |
-| Weapon or armor Unique | base + 2 intermediates + 500 fee = 1,200. From an Advanced: + intermediate + 300. |
-| Trinket Unique | 2 intermediates + 300 fee = 900 |
+| What | Recipe | Gold |
+|---|---|---|
+| Component, body base, head base | Bought plain | 100 |
+| Weapon base | Each merc starts with it; buying another costs 100 | 100 |
+| Intermediate | 2 components + 100 fee | 300 |
+| Finished trinket | 1 intermediate + 1 component + 200 fee | 600 |
+| Finished Body or Head | base + 1 intermediate + 1 component + 100 fee | 600 |
+| Advanced weapon | weapon base + 1 job part + 100 fee | 300 (200 over the base) |
+| Top weapon (Unique tier) | Advanced weapon + 2 job parts + 200 fee | 700 (600 over the base) |
 
+- Every finished role item costs 600, so roles compete on effect, not price.
 - **Sell-back:** 50% of the item's full price. An item sold in the same Guild House visit it was bought or built in returns 100%. Cards in a sold item are lost.
-- **Start kit:** each merc starts with its job's weapon base and nothing else. See [Decisions](#decisions), Q9.
+- **Start kit:** each merc starts with its job's weapon base and nothing else.
 - **Start gold:** `START_GOLD` is a parameter, set by measurement in recipes-shop. See [Gauging start gold](#gauging-start-gold).
 
 ### Gold per phase
 
-From today's economy (`rollGold` in `src/gen/loot.ts`: 4 to 12 times the purse level; `spoilsOf` and `layChest` in `src/game/game/rewards.ts`). Phase 3 drops no gold (Q8).
+From today's economy (`rollGold` in `src/gen/loot.ts`: 4 to 12 times the purse level; `spoilsOf` and `layChest` in `src/game/game/rewards.ts`). Phase 3 drops no gold.
 
 | Shop visit | Gold to spend | Source |
 |---|---|---|
@@ -75,157 +89,137 @@ From today's economy (`rollGold` in `src/gen/loot.ts`: 4 to 12 times the purse l
 | Before phase 3 | leftover + about 2,300 | Estimate: phase 2 earns about 2,250, plus about 530 for 2 Gold rewards, less potions. |
 | After phase 3 | none | Phase 3 drops cards and gives levels only. |
 
-The run spends about S + 3,300 for a party of 4. As a check, that buys body and head bases for all 4 mercs (800), 1 weapon Unique (1,200), 1 other Advanced weapon (600) and a few components worn as trinkets. A typical run ends with 1 Unique. Prices sit on one scale: if recipes-shop measures more or less gold, scale every price and fee by the same factor.
-
-### Components
-
-Each component is a Base trinket (3 sockets, 100 gold).
-
-| Component | Stat | Builds into |
-|---|---|---|
-| Iron Plate | +15 armor | Signet, War Band |
-| Whetstone | +12% attack | War Band, Blade Ring |
-| Bloodstone | +80 max health | Signet, Pilgrim's Knot |
-| Feather Band | +6 AGI | Blade Ring, Hunter's Charm |
-| Hawk Lens | +6 DEX | Hunter's Charm, Seer's Lens |
-| Ink Stone | +6 INT | Scholar's Locket, Lantern |
-| Prayer Beads | +6 WIL | Scholar's Locket, Pilgrim's Knot |
-| Warding Cloth | +15 resistance | Lantern, Seer's Lens |
-
-### Intermediates
-
-Built tier, 2 sockets, 300 gold, worn as trinkets. Stats are the sum of the two components.
-
-| Intermediate | Recipe | Stats | Builds into |
-|---|---|---|---|
-| Signet | Iron Plate + Bloodstone | +15 armor, +80 health | Bastion Shield, Gravewarden's Bulwark, The Standing Order, The Bearer's Shadow, Penitent's Lash, Saint's Reliquary, Plate Hauberk, The Last Contract, The Collector's Ledger |
-| War Band | Whetstone + Iron Plate | +12% attack, +15 armor | Spiked Shield, Gravewarden's Bulwark, The Breach Door, Headsman's Maul, The Escort's Due, Writ of Reprisal, The Severance Clause, Studded Jerkin, Thornhide, Barbute, The Hollow Crown |
-| Blade Ring | Whetstone + Feather Band | +12% attack, +6 AGI | The Breach Door, The Long Reckoning, Bastard Sword, The Fine Print, The Severance Clause, Swept-Hilt Rapier, The Satisfaction, Penitent's Lash, Wayfarer's Token |
-| Hunter's Charm | Hawk Lens + Feather Band | +6 DEX, +6 AGI | Writ of Reprisal, Yew Longbow, The Bell-Tower Bow, The Long Reckoning, Hooked Sword, The Fine Print, The Escape Clause, Rapier, The Satisfaction, The Second's Blade, Brigandine, Thornhide, Wayfarer's Token |
-| Seer's Lens | Hawk Lens + Warding Cloth | +6 DEX, +15 resistance | The Escape Clause, The Second's Blade, The Pyre Writ, Great Helm, The Hollow Crown, Mantled Hood, The Hollowed Mask, Widow's Lantern |
-| Scholar's Locket | Ink Stone + Prayer Beads | +6 INT, +6 WIL | The Stormcaller Bow, Ember Staff, The Concordance, The Pyre Writ, Sun Censer, The Final Absolution, The Last Rites, Choir Vestments, Debtor's Shroud |
-| Lantern | Ink Stone + Warding Cloth | +6 INT, +15 resistance | Copper-Strung Bow, The Bell-Tower Bow, The Stormcaller Bow, Rime Staff, The Concordance, Rimecaller, The Last Rites, Warded Hauberk, The Last Contract, Warded Vestments, Debtor's Shroud, Widow's Lantern |
-| Pilgrim's Knot | Prayer Beads + Bloodstone | +6 WIL, +80 health | The Standing Order, Escort Mace, The Escort's Due, The Bearer's Shadow, Rimecaller, Iron Censer, The Final Absolution, Saint's Reliquary, Confessor's Cowl, The Hollowed Mask, The Collector's Ledger |
+The run spends about S + 3,300 for a party of 4, about 825 + S/4 a merc. As a check, that buys each merc an Advanced weapon (800 for 4) and one finished item (2,400 for 4), with a few components left for trinkets. One or two mercs reach a top weapon instead of a second item. Prices sit on one scale: if recipes-shop measures more or less gold, scale every price and fee by the same factor.
 
 ### Job weapons
 
-"Dmg" is weapon damage, "matk" magic attack. Stats are the item's total. An Advanced item's intermediate stats are included in its row; a Unique's include both intermediates. Spell names follow v1; job-kits checks each effect against the spell's code.
+Each job has one weapon line of 3 steps, one per shop visit: the base before phase 1, Advanced before phase 2, the top before phase 3. Each step is stronger and has no effect. A step keeps the job's one signature shape (GOAL.md minimalist rule) and only makes it larger; it never adds a second shape.
 
-**Vanguard.** Shape: a tower shield. Base: Sword and Tower Shield. Dmg 29-36, armor 20, block 35% (stops 60%).
+- **Job part:** Whetstone for the Vanguard, Warden, Ranger, Sellsword and Duelist; Ink Stone for the Arcanist and Cleric. The parts' own stats are not added: a step's stats are the row below.
+- Advanced: about +25% damage or magic attack over the base. Top: about +60%. Shield weapons also gain 5 armor and 5 points of block chance a step.
+- "Dmg" is weapon damage, "matk" magic attack.
 
-| Item | Tier | Recipe | Builds into | Stats | Effect |
-|---|---|---|---|---|---|
-| Bastion Shield | Advanced | base + Signet | Gravewarden's Bulwark, The Standing Order | armor 40, block 45%, +80 health | Shield Wall lasts 2 s longer. |
-| Spiked Shield | Advanced | base + War Band | Gravewarden's Bulwark, The Breach Door | dmg 33-41, armor 35, block 40% | A blocked melee hit returns 20% of the blocked damage. |
-| Gravewarden's Bulwark | Unique | base + Signet + War Band | | dmg 33-41, armor 55, block 50%, +80 health | While the bearer stands within 3 tiles, hits on the bearer roll the wearer's block chance. |
-| The Standing Order | Unique | base + Signet + Pilgrim's Knot | | armor 45, block 45%, +160 health, +6 WIL | Intercept's cooldown is 3 s shorter. Intercept heals the bearer for 5% of the wearer's max health. |
-| The Breach Door | Unique | base + War Band + Blade Ring | | dmg 40-50, armor 35, +6 AGI | Each block cuts Crush's cooldown by 1 s. Crush knocks foes back 2 tiles. |
-
-**Warden.** Shape: a maul head as big as the figure's chest. Base: Mace and Buckler. Dmg 34-42, armor 8, block 20% (stops 45%).
-
-| Item | Tier | Recipe | Builds into | Stats | Effect |
-|---|---|---|---|---|---|
-| Headsman's Maul | Advanced | base + War Band | The Escort's Due, Writ of Reprisal | dmg 40-50, armor 23 | Execute deals 20% more damage. |
-| Escort Mace | Advanced | base + Pilgrim's Knot | The Escort's Due, The Bearer's Shadow | dmg 34-42, +80 health, +6 WIL | Cover's ward is 20% larger. |
-| The Escort's Due | Unique | base + War Band + Pilgrim's Knot | | dmg 42-52, armor 23, +80 health, +6 WIL | Interpose shares 10% more of each hit. While Interpose holds, the wearer deals 25% more damage. |
-| Writ of Reprisal | Unique | base + War Band + Hunter's Charm | | dmg 46-57, +6 DEX, +6 AGI | A foe that hits the bearer is marked for 5 s. The wearer deals 30% more damage to marked foes. |
-| The Bearer's Shadow | Unique | base + Pilgrim's Knot + Signet | | armor 23, block 20%, +160 health, +6 WIL | The wearer heals 25% of the damage it takes for the bearer, over 4 s. |
-
-**Ranger.** Shape: a bow as tall as the figure. Base: Hunting Bow, two-handed. Dmg 24-32.
-
-| Item | Tier | Recipe | Builds into | Stats | Effect |
-|---|---|---|---|---|---|
-| Yew Longbow | Advanced | base + Hunter's Charm | The Bell-Tower Bow, The Long Reckoning | dmg 28-38, +6 DEX, +6 AGI | Reach +1 tile. |
-| Copper-Strung Bow | Advanced | base + Lantern | The Bell-Tower Bow, The Stormcaller Bow | dmg 24-32, +6 INT, +15 resistance | Static builds up 25% faster. |
-| The Bell-Tower Bow | Unique | base + Hunter's Charm + Lantern | | dmg 30-40, +6 DEX, +6 AGI, +6 INT | Every 4th basic attack is a Charged Arrow at no mana cost. |
-| The Long Reckoning | Unique | base + Hunter's Charm + Blade Ring | | dmg 34-48, +6 DEX, +12 AGI | Reach +2 tiles. Aimed Shot pierces every foe in its line. |
-| The Stormcaller Bow | Unique | base + Lantern + Scholar's Locket | | dmg 28-37, +12 INT, +6 WIL | Static builds up twice as fast. Charged Arrow deals 25% more damage. |
-
-**Sellsword.** Shape: a sword longer than the figure. Base: Sword and Buckler. Dmg 29-36, armor 8, block 20%.
-
-| Item | Tier | Recipe | Builds into | Stats | Effect |
-|---|---|---|---|---|---|
-| Bastard Sword | Advanced | base + Blade Ring | The Fine Print, The Severance Clause | two-handed, dmg 36-45, +6 AGI | Cleave's arc is 30° wider. |
-| Hooked Sword | Advanced | base + Hunter's Charm | The Fine Print, The Escape Clause | dmg 31-39, armor 8, block 20%, +6 DEX, +6 AGI | Hamstring lasts 1 s longer. |
-| The Fine Print | Unique | base + Blade Ring + Hunter's Charm | | dmg 38-47, armor 8, block 20%, +6 DEX, +12 AGI | Foes hit by Hamstring or Pocket Sand in the last 5 s take 25% more damage from the wearer. |
-| The Severance Clause | Unique | base + Blade Ring + War Band | | two-handed, dmg 45-56, +15 armor, +6 AGI | Cleave hits all around the wearer. Each foe it hits restores 2% of the wearer's max health. |
-| The Escape Clause | Unique | base + Hunter's Charm + Seer's Lens | | dmg 33-41, armor 8, block 20%, +12 DEX, +15 resistance | Pocket Sand's area is 1 tile wider. Second Wind can trigger once more an area. |
-
-**Duelist.** Shape: a rapier as long as the figure. Base: Stiletto and Buckler. Dmg 19-25, armor 8, block 20%.
-
-| Item | Tier | Recipe | Builds into | Stats | Effect |
-|---|---|---|---|---|---|
-| Rapier | Advanced | base + Hunter's Charm | The Satisfaction, The Second's Blade | dmg 22-29, +6 DEX, +6 AGI | Lunge reaches 1 tile further. |
-| Swept-Hilt Rapier | Advanced | base + Blade Ring | The Satisfaction, Penitent's Lash | dmg 24-31, +6 AGI | Flurry strikes once more. |
-| The Satisfaction | Unique | base + Hunter's Charm + Blade Ring | | dmg 27-35, +6 DEX, +12 AGI | In a Duel the wearer takes 30% less damage from its foe, and its Ripostes against that foe always crit. |
-| The Second's Blade | Unique | base + Hunter's Charm + Seer's Lens | | dmg 25-33, +12 DEX, +15 resistance | Riposte chance +10 points. Shadowstep's cooldown is 2 s shorter. |
-| Penitent's Lash | Unique | base + Blade Ring + Signet | | dmg 26-34, +80 health, +15 armor, +30% attack | Each blow it lands costs the wearer 2% of max health. Each kill restores 15%. |
-
-**Arcanist.** Shape: a staff topped by a large orb; the orb burns for Fire items and is ice for Frost items. Base: Ash Staff, two-handed. Dmg 12-21, matk 30.
-
-| Item | Tier | Recipe | Builds into | Stats | Effect |
-|---|---|---|---|---|---|
-| Ember Staff | Advanced | base + Scholar's Locket | The Concordance, The Pyre Writ | matk 36, +6 INT, +6 WIL | Fire spells deal 15% more damage. |
-| Rime Staff | Advanced | base + Lantern | The Concordance, Rimecaller | matk 36, +6 INT, +15 resistance | Frost spells deal 15% more damage. |
-| The Concordance | Unique | base + Scholar's Locket + Lantern | | matk 44, +12 INT, +6 WIL, +15 resistance | Fire and Frost spells deal 20% more damage to a foe hit by the other element in the last 4 s. |
-| The Pyre Writ | Unique | base + Scholar's Locket + Seer's Lens | | matk 48, +6 INT, +6 WIL, +6 DEX | A Burning foe that dies bursts for 20% of its max health as Fire damage to foes within 1.5 tiles. It never hurts friends. |
-| Rimecaller | Unique | base + Lantern + Pilgrim's Knot | | matk 48, +6 INT, +6 WIL, +80 health | Frost spells add twice the buildup. Fire spells cannot be cast. |
-
-**Cleric.** Shape: a censer on a long staff, trailing smoke. Base: Pilgrim Staff, two-handed. Dmg 10-16, matk 32.
-
-| Item | Tier | Recipe | Builds into | Stats | Effect |
-|---|---|---|---|---|---|
-| Iron Censer | Advanced | base + Pilgrim's Knot | The Final Absolution, Saint's Reliquary | matk 38, +6 WIL, +80 health | Heals restore 10% more. |
-| Sun Censer | Advanced | base + Scholar's Locket | The Final Absolution, The Last Rites | matk 38, +6 INT, +6 WIL | Smite deals 15% more damage. |
-| The Final Absolution | Unique | base + Pilgrim's Knot + Scholar's Locket | | matk 48, +6 INT, +12 WIL, +80 health | Smite jumps to 2 more foes. A foe killed by Smite heals the party for 5% of their max health. |
-| Saint's Reliquary | Unique | base + Pilgrim's Knot + Signet | | matk 48, +6 WIL, +160 health, +15 armor | Heals restore 30% more. Healing past full health becomes Ward, up to 15% of max health. |
-| The Last Rites | Unique | base + Scholar's Locket + Lantern | | matk 50, +12 INT, +6 WIL, +15 resistance | Smite deals 25% more damage to the Undead. Sacred Ground lasts 2 s longer. |
-
-### Armor
-
-Armor is shared by weight, not by job, and is not drawn on the figure. Each base has 2 Advanced items and 1 Unique, in the same shape as a job's weapons.
-
-| Base (100) | Worn by | Stats |
-|---|---|---|
-| Mail Hauberk (heavy body) | Vanguard, Warden, Sellsword | armor 50 |
-| Leather Jerkin (light body) | anyone | armor 20 |
-| Grey Vestments (cloth body) | anyone | armor 13 |
-| Kettle Helm (heavy head) | Vanguard, Warden, Sellsword | armor 12 |
-| Hood (light head) | anyone | armor 5, +5 resistance |
-
-| Item | Tier | Recipe | Builds into | Stats and effect |
+| Job | Shape | Base (free) | Advanced (base + 1 part + 100) | Top (Advanced + 2 parts + 200) |
 |---|---|---|---|---|
-| Plate Hauberk | Advanced | Mail Hauberk + Signet | The Last Contract | armor 65, +80 health |
-| Warded Hauberk | Advanced | Mail Hauberk + Lantern | The Last Contract | armor 50, +15 resistance, +6 INT |
-| The Last Contract | Unique | Mail Hauberk + Signet + Lantern | | armor 65, +80 health, +15 resistance. When the bearer would die, the wearer takes the blow and falls instead. Once an area. |
-| Studded Jerkin | Advanced | Leather Jerkin + War Band | Thornhide | armor 35, +12% attack |
-| Brigandine | Advanced | Leather Jerkin + Hunter's Charm | Thornhide | armor 20, +6 DEX, +6 AGI |
-| Thornhide | Unique | Leather Jerkin + War Band + Hunter's Charm | | armor 35, +12% attack, +6 DEX, +6 AGI. Melee attackers take 25% of their blow back. |
-| Choir Vestments | Advanced | Grey Vestments + Scholar's Locket | Debtor's Shroud | armor 13, +6 INT, +6 WIL |
-| Warded Vestments | Advanced | Grey Vestments + Lantern | Debtor's Shroud | armor 13, +6 INT, +15 resistance |
-| Debtor's Shroud | Unique | Grey Vestments + Scholar's Locket + Lantern | | armor 13, +12 INT, +6 WIL, +15 resistance. Spells cost 20% less mana. The wearer takes 10% more physical damage. |
-| Barbute | Advanced | Kettle Helm + War Band | The Hollow Crown | armor 27, +12% attack |
-| Great Helm | Advanced | Kettle Helm + Seer's Lens | The Hollow Crown | armor 12, +15 resistance, +6 DEX |
-| The Hollow Crown | Unique | Kettle Helm + War Band + Seer's Lens | | armor 27, +15 resistance, +20% attack. Dread builds up twice as fast. |
-| Confessor's Cowl | Advanced | Hood + Pilgrim's Knot | The Hollowed Mask | armor 5, +5 resistance, +6 WIL, +80 health |
-| Mantled Hood | Advanced | Hood + Seer's Lens | The Hollowed Mask | armor 5, +20 resistance, +6 DEX |
-| The Hollowed Mask | Unique | Hood + Pilgrim's Knot + Seer's Lens | | +80 health, +20 resistance. Dread never builds up on the wearer. The wearer deals 15% more damage to foes with Dread. |
+| Vanguard | Tower shield | Sword and Tower Shield: dmg 29-36, armor 20, block 35% (stops 60%) | Steel Sword and Tower Shield: dmg 36-45, armor 25, block 40% | Knight's Sword and Tower Shield: dmg 46-58, armor 30, block 45% |
+| Warden | Maul head as big as the chest | Maul, two-handed: dmg 36-45 | Iron Maul: dmg 45-56 | Great Maul: dmg 58-72 |
+| Ranger | Bow as tall as the figure | Hunting Bow, two-handed: dmg 24-32 | Longbow: dmg 30-40 | Warbow: dmg 38-51 |
+| Sellsword | Sword longer than the figure | Sword and Buckler: dmg 29-36, armor 8, block 20% | Steel Sword and Buckler: dmg 36-45, armor 13, block 25% | Greatsword and Buckler: dmg 46-58, armor 18, block 30% |
+| Duelist | Rapier as long as the figure | Rapier: dmg 19-25 | Fine Rapier: dmg 24-31 | Master's Rapier: dmg 30-40 |
+| Arcanist | Staff topped by a large orb | Orb Staff, two-handed: dmg 12-21, matk 30 | Crystal Orb Staff: matk 38 | Great Orb Staff: matk 48 |
+| Cleric | Censer on a long staff, trailing smoke | Censer Staff, two-handed: dmg 10-16, matk 32 | Silver Censer Staff: matk 40 | Gilded Censer Staff: matk 51 |
 
-### Trinket Uniques
+- The Warden and Duelist lose v1's buckler, so each keeps one shape. The Warden's maul becomes two-handed and gains the 25% two-handed damage in place of block.
+- Damage on staff rows above Base stays at the base's dmg; only matk grows.
 
-2 intermediates + 300 fee, 900 in all. Anyone can wear them.
+### Components
 
-| Unique | Recipe | Stats and effect |
+Base tier, 3 sockets, 100 gold, worn as trinkets.
+
+| Component | Stat | Builds into |
 |---|---|---|
-| Widow's Lantern | Lantern + Seer's Lens | +6 INT, +6 DEX, +30 resistance. Takes 15% less Occult damage. The bearer sees hidden foes within 5 tiles of the wearer. |
-| Wayfarer's Token | Hunter's Charm + Blade Ring | +6 DEX, +12 AGI, +12% attack. Cannot be rooted. +10% move speed. |
-| The Collector's Ledger | Signet + Pilgrim's Knot | +160 health, +6 WIL. +5% attack, armor and max health for each card in the wearer's other items. |
+| Iron Plate | +15 armor | Signet, War Band, Warded Mantle; Bulwark Plate, Jailer's Helm |
+| Whetstone | +12% attack | War Band, Blade Ring; Brigand's Coat, Brawler's Ring; physical job weapons |
+| Bloodstone | +80 max health | Signet, Pilgrim's Knot; Oath Ring, Unbroken Charm |
+| Feather Band | +6 AGI | Blade Ring, Hunter's Charm; Skirmisher's Jerkin |
+| Hawk Lens | +6 DEX | Hunter's Charm, Seer's Lens; Marksman's Lens, Binder's Cowl, Iron Hook, Blight Vial |
+| Ink Stone | +6 INT | Scholar's Locket, Lantern; Scholar's Circlet, Vigil Lamp, Focus Stone, Piercing Prism; Arcanist and Cleric weapons |
+| Prayer Beads | +6 WIL | Scholar's Locket, Pilgrim's Knot, Chapel Bell; Choir Vestments |
+| Sage's Pearl | +20% mana regeneration | Lantern, Chapel Bell; Pilgrim's Token, Sage's Hood |
+| Warding Cloth | +15 resistance | Seer's Lens, Warded Mantle; Warded Hauberk, Aegis Robe |
+
+| Base | Slot | Stats | Builds into |
+|---|---|---|---|
+| Leather Jerkin | Body | armor 20 | every finished Body item |
+| Hood | Head | armor 5, +5 resistance | every finished Head item |
+
+### Intermediates
+
+Built tier, 2 sockets, 300 gold, worn as trinkets. Stats are the sum of the two components. No effect.
+
+| Intermediate | Recipe | Stats | Builds into |
+|---|---|---|---|
+| Signet | Iron Plate + Bloodstone + 100 | +15 armor, +80 health | Bulwark Plate, Oath Ring (Tank) |
+| Warded Mantle | Iron Plate + Warding Cloth + 100 | +15 armor, +15 resistance | Warded Hauberk, Unbroken Charm (Tank) |
+| Pilgrim's Knot | Prayer Beads + Bloodstone + 100 | +6 WIL, +80 health | Choir Vestments, Pilgrim's Token (Support) |
+| Chapel Bell | Prayer Beads + Sage's Pearl + 100 | +6 WIL, +20% mana regeneration | Aegis Robe, Vigil Lamp (Support) |
+| War Band | Whetstone + Iron Plate + 100 | +12% attack, +15 armor | Brigand's Coat, Brawler's Ring (Damage) |
+| Blade Ring | Whetstone + Feather Band + 100 | +12% attack, +6 AGI | Skirmisher's Jerkin (Damage), Iron Hook (Control) |
+| Hunter's Charm | Hawk Lens + Feather Band + 100 | +6 DEX, +6 AGI | Marksman's Lens (Damage), Jailer's Helm (Control) |
+| Lantern | Ink Stone + Sage's Pearl + 100 | +6 INT, +20% mana regeneration | Sage's Hood, Focus Stone (Caster) |
+| Scholar's Locket | Ink Stone + Prayer Beads + 100 | +6 INT, +6 WIL | Scholar's Circlet (Caster), Blight Vial (Control) |
+| Seer's Lens | Hawk Lens + Warding Cloth + 100 | +6 DEX, +15 resistance | Piercing Prism (Caster), Binder's Cowl (Control) |
+
+### Finished items by role
+
+Advanced tier, 1 socket, 600 gold. Stats are the sum of the parts. Each has one effect, written as modifiers (see [Interface](#interface)).
+
+Each role uses 2 slot kinds and has 2 items in each:
+
+| Role | Body | Head | Trinket | Amplifies |
+|---|---|---|---|---|
+| Tank | 2 | | 2 | Damage taken (`reduce` by `Category.Kind`), heals received, status buildup taken |
+| Support | 2 | | 2 | Heals (`UnitHeal` at `HealPriority.Amplify`), Wards (`unit.ward`), spells with `mends` |
+| Damage | 2 | | 2 | Physical hits (`amplify` by `Category.Rank` and `Category.AttackRange`), crit |
+| Caster | | 2 | 2 | Magical hits (`amplify` by `Category.Kind`), mana cost, cooldowns, resistance |
+| Control | | 2 | 2 | Control statuses and afflictions: buildup, duration, damage to afflicted foes |
+
+**Control statuses** (`CONTROL_STATUSES`): `stun`, `rooted`, `freeze`, `chill`, `petrify`, `blind`, `slowed`. **Afflictions:** `burn`, `poison`, `bleed`. All are `StatusDef` ids in `src/sim/statuses.ts`.
+
+| Item | Role | Slot | Recipe | Stats | Effect | Fits, for example |
+|---|---|---|---|---|---|---|
+| Bulwark Plate | Tank | Body | Leather Jerkin + Signet + Iron Plate + 100 | armor 50, +80 health | Takes 10% less physical damage. | Shield Wall, Intercept, Cover |
+| Warded Hauberk | Tank | Body | Leather Jerkin + Warded Mantle + Warding Cloth + 100 | armor 35, +30 resistance | Takes 15% less magical damage. | Challenge, Body Double |
+| Oath Ring | Tank | Trinket | Signet + Bloodstone + 200 | +15 armor, +160 health | Heals on the wearer restore 20% more. | any tank with a healer |
+| Unbroken Charm | Tank | Trinket | Warded Mantle + Bloodstone + 200 | +15 armor, +15 resistance, +80 health | Control statuses build up on the wearer at 0.7 times the rate. | front-line mercs |
+| Choir Vestments | Support | Body | Leather Jerkin + Pilgrim's Knot + Prayer Beads + 100 | armor 20, +12 WIL, +80 health | Heals the wearer casts restore 15% more. | Heal, Chain Mend, Sacred Ground |
+| Aegis Robe | Support | Body | Leather Jerkin + Chapel Bell + Warding Cloth + 100 | armor 20, +6 WIL, +20% mana regeneration, +15 resistance | Wards the wearer gives hold 20% more. | Ward, Host Ward, Bulwark of Faith |
+| Pilgrim's Token | Support | Trinket | Pilgrim's Knot + Sage's Pearl + 200 | +6 WIL, +80 health, +20% mana regeneration | Healing past full health becomes Ward, up to 10% of the target's max health. | Heal, Triage, Sacred Ground |
+| Vigil Lamp | Support | Trinket | Chapel Bell + Ink Stone + 200 | +6 WIL, +6 INT, +20% mana regeneration | Spells with `mends` have 15% shorter cooldowns. | Heal, Mending Ward |
+| Brigand's Coat | Damage | Body | Leather Jerkin + War Band + Whetstone + 100 | armor 35, +24% attack | +15% damage to elites and bosses. | Execute, Aimed Shot, Duel |
+| Skirmisher's Jerkin | Damage | Body | Leather Jerkin + Blade Ring + Feather Band + 100 | armor 20, +12% attack, +12 AGI | +5 crit points. | Flurry, Lunge, Untouchable |
+| Brawler's Ring | Damage | Trinket | War Band + Whetstone + 200 | +24% attack, +15 armor | +15% melee damage. | Cleave, Crush, Pursue |
+| Marksman's Lens | Damage | Trinket | Hunter's Charm + Hawk Lens + 200 | +12 DEX, +6 AGI | +15% ranged damage. | Aimed Shot, Charged Arrow |
+| Scholar's Circlet | Caster | Head | Hood + Scholar's Locket + Ink Stone + 100 | armor 5, +5 resistance, +12 INT, +6 WIL | +12% magical damage. | Smite, Fireball, Wrath |
+| Sage's Hood | Caster | Head | Hood + Lantern + Sage's Pearl + 100 | armor 5, +5 resistance, +6 INT, +40% mana regeneration | Spells cost 15% less mana. | casters that run dry |
+| Focus Stone | Caster | Trinket | Lantern + Ink Stone + 200 | +12 INT, +20% mana regeneration | Spell cooldowns 10% shorter. | Frost Shard, Smite, Lightning Rod |
+| Piercing Prism | Caster | Trinket | Seer's Lens + Ink Stone + 200 | +6 INT, +6 DEX, +15 resistance | Magical hits ignore 20% of the target's resistance. | Fireball, Hallowed Field |
+| Binder's Cowl | Control | Head | Hood + Seer's Lens + Hawk Lens + 100 | armor 5, +20 resistance, +12 DEX | Control statuses from the wearer build up 25% faster. | Frost Nova, Pocket Sand, Crush |
+| Jailer's Helm | Control | Head | Hood + Hunter's Charm + Iron Plate + 100 | armor 20, +5 resistance, +6 DEX, +6 AGI | Control statuses from the wearer last 1 s longer. | Snare, Tripwire, Hamstring |
+| Iron Hook | Control | Trinket | Blade Ring + Hawk Lens + 200 | +12% attack, +6 AGI, +6 DEX | +15% damage to foes under a control status. | Thermal Shock, Tremor |
+| Blight Vial | Control | Trinket | Scholar's Locket + Hawk Lens + 200 | +6 INT, +6 WIL, +6 DEX | Burn, Poison and Bleed from the wearer build up 20% faster and deal 20% more damage. | Firebolt, Hemorrhage, Grit |
+
+- **Total: 20 finished items**, 6 Body, 4 Head, 10 trinkets. That is the least that gives each role 2 choices in each slot kind it uses. Each role skips one armor slot, and that slot is filled from another role, so a merc can mix: a Warden in Bulwark Plate (Tank) and Jailer's Helm (Control). With all 3 slot kinds per role the pool would be 30.
+- **Summons** are not a role or a category: the mercs' summons (Standard's banner, Shadow's copy, Turncoat) are one Covenant each, with no shared code path to amplify.
+- The pool totals 41 items: 9 components, 2 armor bases, 10 intermediates, 20 finished items. Plus 21 weapon steps (7 jobs x 3).
+
+### Worked example: one Cleric, two builds
+
+Assumptions: the party splits gold evenly, so the Cleric's share is about S/4, 250 and 575 at the three visits; S = 400 here for the example only. Unspent gold carries over.
+
+**Support Cleric** (Heal and Ward lines, Chain Mend, Host Ward):
+
+| Visit | Gold | Buys | Worn after |
+|---|---|---|---|
+| Before phase 1 | 100 | Prayer Beads (100) | Censer Staff; Prayer Beads |
+| Before phase 2 | 250 | Bloodstone (100), Pilgrim's Knot fee (100) | Censer Staff; Pilgrim's Knot. 50 left |
+| Before phase 3 | 575 + 50 | Leather Jerkin (100), Prayer Beads (100), Choir Vestments fee (100); Ink Stone (100), Advanced fee (100); Sage's Pearl (100) | Silver Censer Staff; Choir Vestments; Sage's Pearl. 25 left |
+
+**Offensive Cleric** (Smite lines, Wrath, Judgement, Hallowed Field):
+
+| Visit | Gold | Buys | Worn after |
+|---|---|---|---|
+| Before phase 1 | 100 | Ink Stone (100) | Censer Staff; Ink Stone |
+| Before phase 2 | 250 | Prayer Beads (100), Scholar's Locket fee (100) | Censer Staff; Scholar's Locket. 50 left |
+| Before phase 3 | 575 + 50 | Hood (100), Ink Stone (100), Scholar's Circlet fee (100); Ink Stone (100), Advanced fee (100); Hawk Lens (100) | Silver Censer Staff; Scholar's Circlet; Hawk Lens. 25 left |
+
+Same job, same weapon line. The support ends with +15% heals; the offensive one with +12% magical damage on Smite, Wrath and Hallowed Field.
 
 ### Existing items
 
-- **Uniques in `src/content/uniques.ts`:** 7 of 8 become recipe Uniques with fixed values: The Last Contract, Thornhide, The Hollow Crown, Gravewarden's Bulwark (new effect), Penitent's Lash, Saint's Reliquary and Widow's Lantern. Mire Treads goes with boots; its root immunity moves to Wayfarer's Token.
-- **Bases in `BASES`:** the Arming Sword, Tower Shield, Flanged Mace, Buckler, Hunting Bow, Stiletto, Ash Staff and Pilgrim Staff fold into the 7 weapon bases. The Hauberk, Jerkin, Vestments, Kettle Helm and Hood stay as armor bases. The Yew Longbow and Iron Censer become Advanced weapons. The Pilgrim Shroud, Road Boots, Iron Ring and Bone Amulet go.
-- **Sets in `src/content/sets.ts`:** removed (Q4).
+- **Uniques in `src/content/uniques.ts`:** removed. Their effects were tied to one job or one old shape. See Q2.
+- **Bases in `BASES`:** the Arming Sword, Tower Shield, Flanged Mace, Buckler, Hunting Bow, Stiletto, Ash Staff and Pilgrim Staff fold into the 7 weapon bases. The Jerkin and Hood stay as the body and head bases. The Hauberk, Vestments, Kettle Helm, Yew Longbow, Iron Censer, Pilgrim Shroud, Road Boots, Iron Ring and Bone Amulet go.
+- **Sets in `src/content/sets.ts`:** removed.
 
 ### Cards
 
@@ -277,13 +271,14 @@ Buildup and status cards (Q7), per value:
 | Penitent Slinger (Weapon) | +3% crit | unchanged: a chance |
 | Gems (any) | +2 STR, DEX, VIT or INT | unchanged: flat base stat |
 
+
 ### Gauging start gold
 
 `START_GOLD` is not picked by feel. recipes-shop sets it with the run sim, after its buy rule lands.
 
 | Step | Value |
 |---|---|
-| Tool | `simulateRun` in `test/support/run-sim.ts`, with recipes-shop's buy rule: each merc aims at the first Unique in its job's table; buy a body base first, then the cheapest missing part toward the aim, merc by merc. |
+| Tool | `simulateRun` in `test/support/run-sim.ts`, with recipes-shop's buy rule: each merc aims at one finished item by its job (Vanguard and Warden: Bulwark Plate; Ranger: Marksman's Lens; Sellsword and Duelist: Brawler's Ring; Arcanist: Scholar's Circlet; Cleric: Choir Vestments), then the Advanced weapon. Buy the cheapest missing part toward the aim, merc by merc. |
 | Seeds | 48, first try only (`replay: false`), rating 1, the parties `run-sim.test.ts` uses. |
 | Candidates | 100, 200, 300, 400, 500, 600. |
 | Baseline | v1's start: weapon, body and head free, `START_GOLD` 180. |
@@ -294,36 +289,45 @@ Buildup and status cards (Q7), per value:
 ### Left out
 
 - Per-copy rolls, quality, affixes, refine, item level and weight (strip-item-rolls).
-- STR and DEX requirements. The `jobs` list gates weapons and heavy armor.
+- STR and DEX requirements, and armor weight. The `jobs` field gates weapons only.
+- Named Uniques with effects, per-job weapon effects, and the v2 per-job weapon trees.
+- The v2 composition rule: no item stands in for its parts.
 - Cloak, boots, offhand and the second accessory slot as their own types.
+- A Summon role or category.
 - Taking a card out, the Card collector, card fusion, the Smith and durability.
 - Sets.
 - Gold and items in phase 3.
 
 ### Decisions
 
-Maintainer, 2026-12-13, unless marked.
+Maintainer, 2026-12-13, unless marked. Round 1 answered v1's questions; round 2 answered v2's.
 
 | Q | Answer | What changed |
 |---|---|---|
 | 1. Armor slots | Body + Head, shield inside the weapon. | Kept. |
 | 2. Trinkets | 2 trinkets, 5 slots. | Kept. |
-| 3. Lines per job | Rejected. "Dota 2 has no fixed lines, the recipes depend on their composition." | Lines replaced by the recipe graph: 8 components, 8 shared intermediates, a composition rule, 2 Advanced and 3 Uniques per job (21 job Uniques). Weapons stay job-only and keep one shape per job. Armor and trinkets use the same intermediates. |
+| 3. Lines per job | Rejected: "Dota 2 has no fixed lines." | v2 per-job weapon trees, then rejected in round 2 (R2). |
 | 4. Sets | Remove. | Kept. |
 | 5. Sell-back | 50%, 100% in the visit of purchase. | Kept. |
-| 6. Card percent base | "It depends. Review Ragnarok and Diablo 2." | One rule per bonus kind, from RO and D2 (Cards table). Base stats and resistance stay flat; health, mana, attack, armor, accuracy and evasion are a percent of the wearer's total; chances stay points. The `{ base, percent }` modifier is dropped. |
-| 7. Buildup cards | "Depends on the value it describes, maybe additive, maybe multiplicative." | One rule per value (buildup table): added buildup is a share of the target's threshold and adds; the taken rate multiplies. |
-| 8. Phase 3 gold | Orchestrator: phase 3 drops no gold and no items, only cards and levels. The Creditor stays the final boss; hub-run unchanged. | Gold curve now ends at visit 3. Phase 3's Gold road reward and Labyrinth bonus gold do not roll. |
-| 9. Start kit | "The player decides what to buy based on the recipe they aim for." | Each merc starts with its weapon base only. A merc without a weapon has no basic attack damage (`deriveStats` adds weapon damage to attack), no job shape on the figure, and every job weapon recipe starts from the base, so it is never a wasted gift. Armor and trinkets are bought. |
-| 10. Start gold | "This needs gauging not guessing." | `START_GOLD` is a parameter set by the measurement in [Gauging start gold](#gauging-start-gold), run in recipes-shop. |
+| 6. Card percent base | "It depends. Review Ragnarok and Diablo 2." | One rule per bonus kind (Cards table). Kept in round 2. |
+| 7. Buildup cards | "Depends on the value it describes." | One rule per value (buildup table). Kept in round 2. |
+| 8. Phase 3 gold | Orchestrator: phase 3 drops no gold and no items. | Kept in round 2. |
+| 9. Start kit | Weapon base only. | Kept in round 2. |
+| 10. Start gold | "This needs gauging not guessing." | `START_GOLD` set by [Gauging start gold](#gauging-start-gold). Kept in round 2; the buy rule now aims at finished items. |
+| R1. Exact parts (v2 Q2) | Exact parts, as DotA 2. | Every item has one recipe of exact ids plus a fee. The composition rule goes. |
+| R2. Per-job weapon trees | Rejected: they fix what each merc can build. A merc's role comes from its builds; items amplify it. | Body, Head and trinkets are one shared pool for every job, grouped by role: Tank, Support, Damage, Caster, Control. Finished items amplify the categories builds already use. |
+| R3. Job weapon | Job-only, one shape, grows only in tier, no role effect. Weapon + exact parts + fee. | 3 steps (Base, Advanced, top), one per shop visit. Parts: Whetstone or Ink Stone. No named weapon Uniques. |
+| R4. One shape per job (v2 Q4) | Warden maul, Duelist rapier, Arcanist orb staff. | The Warden and Duelist lose the buckler. The orb no longer changes with element items. |
+| R5. Base stat cards (v2 Q3) | Card and buildup rules from v2 kept. | Flat points. |
+| R6. Counts | Lean: at least 2 choices per role per slot kind it uses. | 20 finished items, 2 slot kinds per role. |
+| R7. Armor weight | Items-design, under R2. | Dropped. Any job wears any armor, so armor restricts no role. |
 
 ### Open questions
 
-1. **Uniques per job.** (a) 3 per job, 21 in all, so each Advanced weapon builds into 2 Uniques. (b) 2 per job, 14 in all: drop Unique 3, so Advanced Y builds into one. Recommended: (a). With (b) half the Advanced weapons have only one way on, which is a line again.
-2. **Composition rule.** (a) A held item stands in for its parts, so both Advanced weapons build into Unique 1. (b) Exact parts only, as DotA 2: each Unique names one Advanced item as a part. Recommended: (a). With (b) each Unique has one parent and the graph becomes a tree per job.
-3. **Base stat cards.** (a) Flat points, as RO and D2. (b) A percent of the wearer's base stat (Mite +9% AGI). Recommended: (a). Base stats already scale derived stats by percent, so (b) compounds.
-4. **One shape per job.** v1 gave the Warden, Duelist and Arcanist two shapes. (a) One shape each: the Warden's maul, the Duelist's rapier, the Arcanist's orb staff colored by element. (b) Keep two shapes for those three. Recommended: (a), per the minimalist rule.
-5. **Phase 3 road rewards.** The Gold reward no longer rolls there. (a) Phase 3 roads offer Cards or Lives only. (b) Replace Gold with a doubled Cards chest. Recommended: (a). It needs no new reward.
+1. **Slot kinds per role.** (a) Each role uses 2 slot kinds: 20 finished items. (b) Each role uses Body, Head and Trinket: 30. Recommended: (a). It meets the 2-choice floor at the least content cost, and a merc mixes roles across its armor slots.
+2. **Old Uniques.** (a) Remove `src/content/uniques.ts`. (b) Bring the 8 back as finished role items with their effects (The Last Contract as a Tank Body, Saint's Reliquary as a Support trinket). Recommended: (a). The pool already has 2 choices per slot and role; (b) adds 8 effects to build and test.
+3. **Weapon step parts.** (a) Whetstone or Ink Stone, shared components. (b) A weapon-only material (Smith's Ingot, 100) that is not worn. Recommended: (a). No new item, and a spare Whetstone stays useful as a trinket.
+4. **Phase 3 road rewards (v2 Q5).** The Gold reward no longer rolls there. (a) Phase 3 roads offer Cards or Lives only. (b) Replace Gold with a doubled Cards chest. Recommended: (a). It needs no new reward.
 
 ## Interface
 
@@ -331,8 +335,11 @@ Maintainer, 2026-12-13, unless marked.
 /** The tier an item sits on. Lower tiers have more sockets. */
 export const enum ItemTier {
   Base = 0,
+  // Intermediates
   Built = 1,
+  // Finished role items and Advanced weapons
   Advanced = 2,
+  // Top weapons only. No effect.
   Unique = 3,
 }
 
@@ -350,21 +357,23 @@ export const enum ItemType {
   Weapon = 0,
   Body = 1,
   Head = 2,
-  // Components, intermediates and trinket Uniques
+  // Components, intermediates and finished trinkets
   Trinket = 3,
   Gold = 4,
   Potion = 5,
   Card = 6,
 }
 
+/** The role a finished item amplifies. Weapons, bases, components and intermediates have none. */
+export type ItemRole = 'tank' | 'support' | 'damage' | 'caster' | 'control';
+
+/** Status ids that count as control for items. */
+export const CONTROL_STATUSES: readonly string[]; // stun, rooted, freeze, chill, petrify, blind, slowed
+
 /** What a card fits. Gems fit any. */
 export type CardFit = 'weapon' | 'armor' | 'trinket' | 'any';
 
-/**
- * A recipe: its direct parts and the whole fee. Parts are Base or Built
- * item ids, never Advanced or Unique. A held item whose parts are all among
- * these stands in for them, and the fee paid in it counts toward `fee`.
- */
+/** A recipe: exact part ids, repeats allowed, and the fee. Nothing stands in for a part. */
 export interface Recipe {
   parts: readonly string[];
   fee: number;
@@ -381,8 +390,10 @@ export interface ItemDef {
   // Gold for a Base item. Built and higher have none: see priceOf.
   price?: number;
   recipe?: Recipe;
-  // Job names that can wear it. Absent means anyone.
-  jobs?: readonly string[];
+  // Weapons only: the one job that can wear it. Absent means anyone.
+  job?: string;
+  // Finished role items only; groups the shop
+  role?: ItemRole;
   // Figure only: a two-handed weapon draws no shield
   hands?: 1 | 2;
   // Fixed stats
@@ -390,11 +401,8 @@ export interface ItemDef {
   matk?: number;
   armor?: number;
   block?: { chance: number; amount: number };
+  // Stats and the finished item's effect
   modifiers?: readonly Modifier[];
-  // An effect beyond stats while worn, as Socketable.setup
-  effect?: { describe: string; setup: (unit: Unit) => Lifecycle };
-  // Uniques only
-  lore?: string;
 }
 
 export const SOCKETS: Record<ItemTier, number> = { 0: 3, 1: 2, 2: 1, 3: 0 };
@@ -415,15 +423,15 @@ export interface Item {
 
 /** The full price: plain price, or parts plus fee, all the way down. */
 export function priceOf(def: ItemDef): number;
-/** Every item this one builds into, by the composition rule. Derived, not written. */
+/** Every item whose recipe lists this one. Derived, not written. */
 export function buildsInto(def: ItemDef): readonly ItemDef[];
-/** Gold still owed to build `target` from the held items, or null if a part is missing from the shop. */
+/** Gold still owed to build `target`: the fee plus the full price of each part not held. Null if a part is missing from the shop. */
 export function costToBuild(target: ItemDef, held: readonly Item[]): number | null;
 /** Whether an item can go into a recipe: false once it holds a card. */
 export function canBuildFrom(item: Item): boolean;
 ```
 
-Cards keep `Socketable`, with `fits: CardFit`. The `Modifier` union gains three buildup members and no `{ base, percent }`:
+Cards keep `Socketable`, with `fits: CardFit`. The `Modifier` union gains the 3 v2 buildup members and 9 item members:
 
 ```ts
 export type Modifier =
@@ -431,22 +439,45 @@ export type Modifier =
   | { base: BaseStat; add: number }
   // Cards: `percent` for totals, `add` for resistance and chances only
   | { stat: DerivedStat; add?: number; percent?: number }
+  // Kind is now allowed for amplify too (Scholar's Circlet)
   | { amplify: Category; key: number; percent: number }
   | { reduce: Category; key: number; percent: number }
   | { defense: Element; level: number }
   | { spell: string; rank: number }
-  // New: each basic attack hit adds `share` × the target's threshold of this status (Crawler: 0.15)
+  // v2: each basic attack hit adds `share` × the target's threshold of this status (Crawler: 0.15)
   | { buildupOnHit: string; share: number }
-  // New: the wearer's buildup of this status is `percent` higher; sources add
+  // v2: the wearer's buildup of this status is `percent` higher; sources add
   | { buildupDealt: string; percent: number }
-  // New: incoming buildup of this status is multiplied by `factor`; sources multiply
-  | { buildupTaken: string; factor: number };
+  // v2: incoming buildup of this status is multiplied by `factor`; sources multiply
+  | { buildupTaken: string; factor: number }
+  // New: heals the wearer casts ('dealt') or receives ('taken') are `percent` larger, at HealPriority.Amplify
+  | { heal: 'dealt' | 'taken'; percent: number }
+  // New: Ward the wearer gives is `percent` larger
+  | { wardGiven: number }
+  // New: healing past full health becomes Ward, up to `share` × the target's max health
+  | { overhealWard: number }
+  // New: spells cost `percent` less mana
+  | { manaCost: number }
+  // New: spell cooldowns `percent` shorter; `mends` limits it to spells with `mends`
+  | { cooldown: number; mends?: boolean }
+  // New: this status, when the wearer applies it, lasts `add` seconds longer
+  | { statusTime: string; add: number }
+  // New: the wearer's hits deal `percent` more to a foe holding any of these statuses
+  | { vsStatus: readonly string[]; percent: number }
+  // New: the wearer's magical hits ignore `percent` of the target's resistance
+  | { pierce: 'resistance'; percent: number }
+  // New: damage over time of this status from the wearer is `percent` higher
+  | { statusDamage: string; percent: number };
 ```
 
 - Status keys are `StatusDef` ids.
+- `amplify` with `Category.Kind` needs one row in the amplify step of `src/sim/mechanics/damage.ts`: `[Category.Kind, event.kind]`.
+- Ward today is written straight to `unit.ward`. `wardGiven` and `overhealWard` need one helper that every Ward source calls: `giveWard(source, target, value)`.
 - A test checks every card against the Cards table: `{ stat, add }` only for `resistance`, `crit`, `blockChance` and Riposte chance; every other derived stat by `percent`.
+- A test checks every built item: its recipe's parts exist, its stats equal the sum of its parts (weapons excepted), and every finished item has a `role`.
 
 ## Changes
 
 - v1: initial.
 - v2: maintainer answers of 2026-12-13. Recipe graph with shared intermediates and a composition rule replaces fixed lines; start kit is the weapon base only; phase 3 drops no gold; per-kind card and buildup rules; start gold gauged by the run sim.
+- v3: shared role-grouped item pool, job weapons grow in tier, exact parts (2026-12-13)

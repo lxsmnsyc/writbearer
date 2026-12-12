@@ -1,6 +1,6 @@
 ---
 id: job-kits
-title: Job kits and recipe lines as content
+title: Weapon tiers and the shared item pool as content
 status: todo
 priority: must
 type: feature
@@ -17,8 +17,8 @@ depends_on:
 added: 2026-12-12
 ---
 
-# Job kits and recipe lines as content
+# Weapon tiers and the shared item pool as content
 
 ## Goal
 
-Each job starts with its weapon base only and builds its weapons through the recipe graph in `contracts/items-v2.md`: 2 Advanced weapons and 3 weapon Uniques per job, made from the shared intermediates, plus the armor and trinket Uniques with their effects. Every weapon keeps the job's one signature shape. Refine into briefs (maybe one per job) once items-design is approved.
+Build the item content of `contracts/items-v2.md`: each job's weapon line of 3 steps (Base, Advanced, top), job-only, one signature shape, no effect; and the shared pool open to every job (9 components, 2 armor bases, 10 intermediates, 20 finished items in 5 roles) with exact recipes. Add the 9 new `Modifier` members the finished items use, `amplify` by `Category.Kind`, and the `giveWard` helper. Refine into briefs (maybe weapons, then the pool by role) once items-design is approved.

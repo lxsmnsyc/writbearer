@@ -48,3 +48,18 @@ The maintainer answered the 10 questions. `contracts/items-v2.md` is now version
 - Phase 3 drops no gold and no items (orchestrator's call). The gold curve ends at visit 3.
 - Start kit: the weapon base only. `START_GOLD` is set by a 48-seed run-sim measurement in recipes-shop.
 - 5 new open questions in the contract, each with a recommendation.
+
+## Revision 3 (2026-12-13)
+
+The maintainer rejected the v2 per-job weapon trees: they fix what each merc can build. `contracts/items-v2.md` is now version 3, still draft.
+
+- Exact parts, as DotA 2: one recipe of exact ids plus a fee per item. The composition rule goes.
+- Job weapons: job-only, one shape, 3 steps (Base, Advanced, top), one per shop visit. Each step adds about 25% then 60% damage or magic attack, no effect. Parts: Whetstone or Ink Stone. The Warden and Duelist lose the buckler.
+- Body, Head and trinkets: one shared pool for every job. 9 components, 2 armor bases (Leather Jerkin, Hood), 10 intermediates, 20 finished items in 5 roles (Tank, Support, Damage, Caster, Control). Each role uses 2 slot kinds with 2 items in each. Every finished item costs 600.
+- Finished items amplify categories the builds already use: `Category.Kind`, `Category.Rank`, `Category.AttackRange`, heals at `HealPriority.Amplify`, `unit.ward`, `Skill.mends`, status ids. 9 new `Modifier` members; `amplify` accepts `Category.Kind`; Ward needs a `giveWard` helper.
+- Armor weight dropped: any job wears any armor, so armor restricts no role.
+- `src/content/uniques.ts` removed (open question 2).
+- Worked example: the same Cleric as Support (Choir Vestments, +15% heals) and as Caster (Scholar's Circlet, +12% magical damage), each with a Silver Censer Staff.
+- 4 open questions: slot kinds per role, old Uniques, weapon step parts, phase 3 road rewards.
+
+For the orchestrator: job-kits now builds the weapon tiers and the shared pool, including the 9 new modifiers. The run-sim buy rule in "Gauging start gold" aims at one finished item per job.

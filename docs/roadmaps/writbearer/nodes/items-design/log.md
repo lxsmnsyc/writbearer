@@ -18,3 +18,5 @@
 - Q6/Q7 research: iRO Card Reference (Hydra, Abysmal Knight, Raydric, Savage Babe), kRO renewal card guide (Apocalipse VIT +2, Alchemist set +7% Max HP), StrategyWiki (Pupa +700 HP), Maxroll D2 runes and damage calculation (on- vs off-weapon enhanced damage, chance stacking). Fandom and purediablo pages refused the fetch.
 - Resistance kept flat: `hardDefense` in `src/sim/mechanics/damage.ts` uses the total on a fixed scale, and most wearers have 0.
 - Start gold before phase 1 has no seed variance, so the gauge measures phase 1 survival and gold at visit 2 instead.
+- Revision 3 from the second round of answers. Grepped `Category` (`src/sim/stats.ts`: Race, TargetElement, AttackElement, AttackRange, Rank, Kind; Kind is reduce only in `damage.ts`), `HealPriority.Amplify`, `unit.ward`, `Skill.mends` and the status ids. No shared summon code exists, so Summon is not a role.
+- Pool sized at 20 finished items: 5 roles x 2 slot kinds x 2. All finished items cost 600 so the budget (about 825 + S/4 a merc) buys an Advanced weapon and one finished item each.
