@@ -1,7 +1,7 @@
 ---
 id: loot-gold-cards
 title: Monsters drop gold and cards only; the Items reward becomes Cards
-status: todo
+status: active
 priority: must
 type: feature
 milestone: hub-items

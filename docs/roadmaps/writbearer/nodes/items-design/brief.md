@@ -1,7 +1,7 @@
 ---
 id: items-design
 title: Design the item recipes, slots and job kits
-status: todo
+status: active
 priority: must
 type: spike
 milestone: hub-items
