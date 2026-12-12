@@ -1,0 +1,39 @@
+# Outcome: items-design
+
+## Verdict
+
+Drafted. The Design and Interface sections of `contracts/items-v2.md` are written, status draft, for the maintainer's review. The "Item rework" section of `docs/design/06-items-inventory.md` now states the rules and links to the contract for the full content. No game code changed.
+
+## What was drafted
+
+- **Slots (recommended):** Weapon, Body, Head, 2 trinkets. Shields are part of the shield jobs' weapon item. Alternative: Weapon, Offhand (shields only), Body, 1 trinket.
+- **Recipe rule:** each step is the item below + 1 component + a fee. Lines fork once at the Base kit. Sockets: weapon kit 4, other Base 3, Built 2, Advanced 1, Unique 0.
+- **Prices:** components 100. Fees 100, 200, 300. A Unique is 900 over the free kit. Sell-back 50%, or 100% during the visit of purchase.
+- **Gold estimate:** about 180, 1,200 and 2,500 at the three shop visits, from `rollGold` and the chest code, assuming about 18 kills an area. A typical run ends with 1 Unique.
+- **Job kits:** 7 jobs, 2 lines each, each line one shape on the figure and ending in a named Unique (14).
+- **Components:** 8, each also a Base trinket.
+- **Armor:** 5 shared lines by weight (heavy, light, cloth body; heavy, light head), each ending in a Unique.
+- **Trinkets:** 5 built, 3 Uniques.
+- **Existing items:** 7 of 8 Uniques kept as recipe Uniques; Mire Treads goes. `BASES` fold into kits and armor bases.
+- **Cards:** percent of the wearer's total. Flat N becomes N%, flat base stat N becomes 3N%. Chances stay in points. Buildup becomes a share of the target's threshold. Card fits shrink to Weapon, Armor, Trinket.
+- **Interface:** `ItemTier`, new `EquipSlot` and `ItemType`, `Recipe`, `ItemDef`, `Item`, `SOCKETS`, `SELL_SHARE`, and a new `{ base, percent }` modifier.
+
+## Open questions (in the contract, each with a recommendation)
+
+1. Armor slots and shields: Body + Head with the shield in the weapon (recommended), or Body + Offhand.
+2. Trinkets: 2 (recommended) or 1.
+3. Lines per job: 2 now (recommended) or 3.
+4. Sets: remove (recommended), turn into trinket Uniques, or park.
+5. Sell-back: 50% with a same-visit refund (recommended), flat 50%, or flat 75%.
+6. Card percent base: the wearer's total (recommended) or the item's own stats.
+7. Buildup cards: share of the threshold (recommended) or flat.
+8. Phase 3 gold has no shop after it: cut it and raise card drops (recommended), let the Camp's stall take it, or leave it.
+9. Starting kit: weapon, body and head free (recommended), or weapon only.
+10. Start gold: keep 180 (recommended) or raise to 200.
+
+## For the orchestrator
+
+- The kill count per area (18) is a guess. recipes-shop's run-sim rule should measure gold per visit; prices scale by one factor.
+- Question 8 touches loot-gold-cards, which runs now. That node changes no gold amounts, so nothing conflicts yet.
+- job-kits should check each effect against its spell's code; some name statuses loosely.
+- 22 Uniques with code effects is the biggest cost in job-kits. Splitting it per job fits.

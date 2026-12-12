@@ -1,0 +1,13 @@
+# Log: items-design
+
+## 2026-12-12
+
+- Read the brief, the contract stub, doc 06 "Item rework", `BASES`, `uniques.ts`, `sets.ts`, `cards.ts`, doc 05 stats and the seven job modules.
+- Gold: `rollGold` gives 4 to 12 times the purse level. Monsters drop gold 20% of the time. The chest rolls at purse L + 2 (x4 for a Gold reward, x2 for a met challenge). The pile beside it rolls at 6 + area index. Item level is 2 + area index, 5 areas a phase, 3 phases. I assumed about 18 kills an area; no measured number was at hand. The run-sim-3 outcome measured about 1,185 gold at phase 1's end, close to my 1,150 to 1,440.
+- Three shop visits get about 180, 1,200 and 2,500 gold. Phase 3 gold (about 4,000) has no shop after it. Put to the maintainer as question 8.
+- Slots: chose the shield inside the weapon item. The Vanguard's signature shape is its shield, so one item keeps one shape and no job gets a dead offhand slot.
+- Components double as Base trinkets. This answers what a "component bought plain" with 3 sockets is worn in, and makes 2 trinket slots useful.
+- One recipe rule: item below + 1 component + fee. Flat fees 100/200/300 and 100 per component keep prices readable.
+- 2 lines per job (14 job Uniques) plus 5 armor and 3 trinket Uniques. 7 of the 8 current Uniques keep a home; Mire Treads goes with boots.
+- Cards: today's engine applies `percent` to the wearer's total, so I kept that as the base. Base stats need a new `{ base, percent }` modifier. Status thresholds scale with the target's VIT, DEX or WIL (`threshold('vit')` in `src/sim/statuses.ts`), so flat buildup cards fade; proposed a share of the threshold.
+- Spell names in effects are from the job modules. Effects that name a status (Burning, Dread) were checked against today's game only loosely; job-kits should check each effect against the spell's code.

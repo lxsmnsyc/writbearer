@@ -21,27 +21,37 @@ Items are built as in DotA 2: components combine, with a gold fee for some, into
 
 | Tier | What it is | Sockets |
 |---|---|---|
-| Base | The job's kit, or a component or trinket bought plain. Plain stats. | 3 or 4 |
-| Built | 2 or 3 components. Stats and a small effect. | 2 |
-| Advanced | A built item and components. A stronger effect. | 1 |
-| Unique | The top of a line. A named item with lore and one effect that shapes the build, such as The Last Contract. | 0 |
+| Base | The job's kit, an armor base, or a component bought plain. Plain stats. | Weapon kit 4, others 3 |
+| Built | A Base item, 1 component and a fee. A built trinket is 2 components and a fee. Stats and a small effect. | 2 |
+| Advanced | A Built item, 1 component and a fee. A stronger effect. | 1 |
+| Unique | An Advanced item, 1 component and a fee. A named item with lore and one effect that shapes the build, such as The Last Contract. | 0 |
 
+- **One rule for every line:** each step takes the item below it, one component and a fee.
+- **A job's weapon line forks once,** at its Base kit, into 2 lines. After the fork each line is straight and ends in a named Unique. Each line is drawn as one exaggerated shape on the figure, such as the Ranger's bow as tall as the figure.
 - **Sockets trade against tier,** as in Ragnarok Online: the lower the tier, the more sockets. A base full of cards can stand beside a unique late in the run.
-- **No quality tiers, affixes or refining.** The recipe tier is the item's only step. The smith, refine breaking, materials, salvage and the Bench are removed.
+- **No quality tiers, affixes or refining.** The recipe tier is the item's only step. The smith, refine breaking, materials, salvage and the Bench are removed. Every copy of an item is the same.
 - **Uniques** are built, not dropped. The shop shows them from the run's start, so the player can save toward one across phases.
+- **Prices (draft, 2026-12-12):** a component costs 100 gold. Fees are 100 for Built, 200 for Advanced and 300 for Unique. A Unique costs 900 over the free starting kit. An item sells back for 50% of its full price, or 100% during the Guild House visit it was bought in. The prices fit about 180, 1,200 and 2,500 gold at the three shop visits, so a typical run ends with 1 Unique.
+
+The full content (each job's lines, components, armor, trinkets, Uniques and the gold estimate) is in [the items-v2 contract](../roadmaps/writbearer/contracts/items-v2.md#design). It is a draft for the maintainer's review.
 
 ### Slots
 
-- 4 or 5 slots: 1 weapon, 2 armor slots and 1 or 2 trinkets (2026-12-10). Which armor slots, where shields go and the trinket count are open.
-- **Weapon and armor:** the job's kit. It grows through the same recipe lines: the starting sword builds into a better sword.
-- **Trinkets:** bought and built.
+- 4 or 5 slots: 1 weapon, 2 armor slots and 1 or 2 trinkets (2026-12-10).
+- **Draft (2026-12-12), not decided:** 5 slots: Weapon, Body, Head and 2 trinkets. A shield is part of the shield jobs' weapon item ("Sword and Tower Shield"), so there is no offhand slot. Cloak and boots go. The alternative is Weapon, Offhand (shields only), Body and 1 trinket.
+- **Weapon:** the job's kit line. The starting sword builds into a better sword.
+- **Armor:** shared by weight (heavy, light, cloth), not by job. One straight line per base, each ending in a Unique.
+- **Trinkets:** every component is a Base trinket, so the player wears components while saving for a recipe, as in DotA 2. Built trinkets take 2 components.
+- **Two-handed weapons** take nothing from the player, since there is no offhand slot. They deal about 25% more damage than a one-handed kit and have no block.
 - **The pack** holds components and cards until they are used. It has slots only, no weight.
 
 ### Cards
 
 - Monster cards and sockets stay. See [cards](#cards) for why they exist.
-- **Cards scale by percent,** not by flat numbers, so a card is worth its socket for the whole run.
+- **Cards scale by percent,** not by flat numbers, so a card is worth its socket for the whole run. Draft: a card's number is a percent of the wearer's total for that stat. A flat stat of N becomes N%, and a flat base stat of N becomes 3N% (Mite's +3 AGI becomes +9% AGI). Chances (crit, block) stay in points. A buildup card adds a share of the target's threshold.
+- **Card fits shrink to 3** (draft): Weapon, Armor and Trinket.
 - **An item with cards in it cannot go into a recipe.** The fork is plain: fill a base with cards, or climb the tree. No card is lost by surprise, and none is taken out.
+- **Sets** are not in the rework. Draft: remove `src/content/sets.ts`.
 
 ## The old design
 
