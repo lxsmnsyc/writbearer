@@ -1,7 +1,7 @@
 ---
 id: ie-item-carry
 title: Carry limit, heavy armor slowdown and two-handed weapons
-status: todo
+status: dropped
 priority: should
 type: feature
 outline: false
@@ -35,6 +35,9 @@ depends_on:
     kind: hard
     why: edits a feature module under src/sim/unit/ instead of the Unit class
 ---
+
+Dropped 2026-12-12: pack weight and the carry limit are removed; two-handed weapons go to items-design.
+
 
 # Carry limit, heavy armor slowdown and two-handed weapons
 

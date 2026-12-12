@@ -1,7 +1,7 @@
 ---
 id: ie-loot-fixes
 title: Loot and set mismatches
-status: todo
+status: dropped
 priority: could
 type: feature
 outline: true
@@ -12,6 +12,9 @@ depends_on:
     kind: behavior
     via: concealment
 ---
+
+Dropped 2026-12-12: gear no longer drops; uniques are built (items-design); sets go to items-design.
+
 
 # Loot and set mismatches
 

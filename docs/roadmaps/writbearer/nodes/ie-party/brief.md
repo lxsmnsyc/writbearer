@@ -13,6 +13,9 @@ depends_on:
     why: this node starts from a game with no mid-run hire
 ---
 
+Note 2026-12-12: wages and the Bench are removed, and the 2 recruits not picked on the pick screen are gone (`pick-screen`). What may remain: contracts, betrayal, dismissal.
+
+
 # Bench, contracts and injuries
 
 ## Goal

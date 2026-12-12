@@ -1,5 +1,5 @@
 ---
-milestones: [starting-jobs, combat-core, more-jobs, bestiary, gauntlets-stages, items-economy, story-bearer]
+milestones: [starting-jobs, hub-items, combat-core, more-jobs, bestiary, gauntlets-stages, items-economy, story-bearer]
 merge:
   mode: auto
   method: merge
@@ -24,6 +24,7 @@ The game matches its design notes in `docs/design/`. Every item there is built, 
 In order. Only starting-jobs is broken into briefs; the rest are outline nodes, refined as they come within two waves (`plan.py refine`).
 
 - starting-jobs: the build model (rules, offers, the seven jobs drawn as spells and upgrades), the four designed jobs, the job registry, CheckTarget, hidden units, recruits by slot.
+- hub-items: the 2026-12-10 to 12-11 decisions (sixth to eighth rounds): the pick screen, fork rooms, the boss reward room and the Guild House hub; no gear drops, the Town and crafting removed, items without rolls, the item recipes and merchant; Covenants and the 8 upgrade rarities. Added 2026-12-12.
 - combat-core: threat, cast events and interrupts, autocast, element gaps, engine systems for later jobs, merc autonomy.
 - more-jobs: the six jobs of doc 12, new jobs beyond docs 09 and 12 (designed in mj-new-jobs-design), the seven outlined jobs, the shard trainer.
 - bestiary: monster types, new monsters, mini-bosses, the boss pool and new bosses.
@@ -33,7 +34,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 ## Priorities
 
-- must: the starting-jobs milestone.
+- must: the starting-jobs milestone (done), then hub-items (2026-12-12). Regions stay should until their design is settled.
 - should: the rest of the designed game.
 - could: tuning, polish and side systems (determinism, final numbers, portraits, caravan, loot fixes).
 - later: parked (the seven outlined jobs, the Web Worker).
@@ -61,9 +62,11 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 
 `plan.py` warns about files that many detailed nodes edit. The job and upgrade nodes of starting-jobs no longer edit core simulation files. `job-hooks` adds the hooks they need first (`contracts/job-hooks.md`). Each job's spells, passives and statuses live in its own module. Most of the remaining overlap is the terrain and boss nodes of later milestones. They edit `src/gen/stage.ts` (2,251 lines), `src/render/renderer.ts` (2,178 lines) and `src/game/game.ts` (2,651 lines). Four behavior-preserving split nodes run first (maintainer, 2026-11-03): split-job-skills (`src/content/skills.ts`, `passives.ts`), split-game, split-renderer and split-stage-gen. The nodes that edit those files depend on them with `hard` edges. The small shared files (`src/sim/*.ts`, `src/render/zones.ts`, `floor.ts`, `src/game/stage.ts`) are not split: merge in the order `plan.py status` prints. The ai.ts split (split-ai, 2026-11-04) leaves `src/sim/ai/monster.ts` as an ordered list of monster steps: monster-type nodes own their own module under `src/sim/ai/` and append one step there. `src/sim/unit.ts`, `src/sim/events.ts` and `src/content/roster.ts` are split too (maintainer, 2026-11-05): split-unit, split-events and split-roster run in the first combat-core wave, and the nodes that edited those files depend on them with `hard` edges. `SimEvents` stays one enum in `events.ts`, so event nodes still append one line there. The three-phases nodes (`no-endless`, `phases-core-3`, `encounter-roll-16`, `labyrinth-area`, `event-nodes`, `road-rewards`, `merc-lives` and the rest of the 2026-12-01 batch) edit `src/gen/graph.ts`, `src/game/game/run.ts`, `src/game/save.ts` and `test/support/run-sim.ts` in turn. `plan.py check` warns about those files. The dependency edges put the nodes in order, so they do not edit a file at the same time: merge in the order `plan.py status` prints.
 
+The hub-items nodes share `src/game/save.ts`, `test/support/run-sim.ts`, `src/game/game/areas.ts` and `state.ts` (2026-12-12). They are not split: the hub chain (pick-screen, fork-room-stage, fork-room-rewards, boss-reward-room, guild-hub) is ordered by hard edges, and so are the item strips, so at most three hub-items nodes (one per track: hub, items, upgrades) edit them at once. Merge in the order `plan.py status` prints.
+
 ## Numbered resources
 
-- None. No migrations or numbered decision records in this repo.
+- `SAVE_VERSION` in `src/game/save.ts` (8 on 2026-12-12). A hub-items node that changes the save shape bumps it by one when it lands, in merge order; prefer mapping old fields in the loader over a bump. No migrations or numbered decision records otherwise.
 
 ## Sources
 
@@ -135,7 +138,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
     - No gear drops: monsters drop gold and cards. The Items road reward becomes Cards.
     - The shop opens only at phase starts and builds DotA-style recipes. Lower tiers have more sockets, as in Ragnarok Online. Uniques are the top of the tree. An item with cards cannot go into a recipe. Cards scale by percent.
     - Removed: quality tiers, affixes, refining, materials, salvage, the Bench, pack weight and the Town.
-    - Open: the Major Arcana (phase omens, reversal chosen by the player, replacing shrines) and the Event redesign (no monsters, most choices on one merc). Both are drafted, not settled.
+    - Open: the Major Arcana (phase omens, reversal chosen by the player, replacing shrines) and the Event redesign (no monsters, most choices on one merc). Both are drafted, not settled. The drafts are in `docs/design/19-omens-and-events.md` (written down 2026-12-12).
   - **Fifth round (maintainer, 2026-12-02):**
     - Recruits: the six starting recruits stay random. A party without a Warden must be able to win (`fit-parties`: Vanguard, Ranger, Cleric, Arcanist wins every rating 1 seed).
     - Slingers stay as they are. A party with few ranged mercs loses more often, and picking the party is a decision the player must get right.

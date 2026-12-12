@@ -15,3 +15,5 @@ Design items with no node yet, from `COVERAGE.md`. Decide at a checkpoint whethe
 - `pnpm test` failed once in 734 during the PR #26 review and passed on reruns; the failing test was not captured. Suspect `test/sim/concealment.test.ts` (5 s timeout, load-sensitive).
 - Revenant Knight bestiary text (`src/content/bestiary.ts`, `revenantKnight.how`) says Neutral blows "lose a third"; against Spectral 2 they lose 30%. Reword with the next bestiary pass.
 - Item requirements in red show only in the inventory: shop and vault tooltips do not pass `unit` to `ItemCard`. `ItemCard` also finds the requirement line by its text (`startsWith('Requires ')`); return it as a field from `itemLines` when ie-item-bonuses or ie-cards touch the tooltip.
+- Major Arcana (phase omens, reversal chosen by the player, replacing shrines) and the Event redesign (no monsters, most choices on one merc): drafted in `docs/design/19-omens-and-events.md`, not settled (sixth round). No node until the maintainer settles them.
+- "Cards are debt notes" (sixth round) is lore. It may reach card names and tooltips; decide with card-percent or ie-cards.

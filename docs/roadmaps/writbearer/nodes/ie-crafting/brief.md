@@ -1,7 +1,7 @@
 ---
 id: ie-crafting
 title: Recipes and Camp crafting
-status: todo
+status: dropped
 priority: should
 type: feature
 outline: true
@@ -12,6 +12,9 @@ depends_on:
     kind: hard
     why: crafting stands at Camp Events and recipes at Town Events, which that node builds
 ---
+
+Dropped 2026-12-12: the item rework replaces crafting with shop recipes (recipes-shop, job-kits).
+
 
 # Recipes and Camp crafting
 
