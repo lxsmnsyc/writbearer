@@ -1,7 +1,7 @@
 ---
 id: fork-room-rewards
 title: Area rewards and Events wait in the fork room
-status: active
+status: done
 priority: must
 type: feature
 milestone: hub-items
@@ -30,6 +30,7 @@ depends_on:
     kind: hard
     why: places rewards in the room that node builds, and edits areas.ts after it
 added: 2026-12-12
+spent: 310000
 ---
 
 # Area rewards and Events wait in the fork room
