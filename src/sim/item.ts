@@ -1,6 +1,5 @@
 import type { Lifecycle } from '../core/lifecycle';
 import type { Modifier, Weapon } from './stats';
-import type { Element } from './types';
 import type Unit from './unit';
 
 export const enum EquipSlot {
@@ -52,28 +51,8 @@ export interface Socketable {
   setup?: (unit: Unit) => Lifecycle;
 }
 
-/** From Diablo 2. Fewer affixes leave room for more sockets. */
-export const enum Quality {
-  Inferior = 0,
-  Normal = 1,
-  Superior = 2,
-  Magic = 3,
-  Rare = 4,
-  // A named item with fixed bonuses, each rolled in a range, and an effect
-  Unique = 5,
-  // A piece of a squad set: fixed bonuses, and more for the party
-  Set = 6,
-}
-
 /** What a weapon is, which decides who can wield it and how it is drawn. */
 export type WeaponKind = 'sword' | 'mace' | 'bow' | 'dagger' | 'staff';
-
-/** From Diablo 2: the stronger versions of a base that drop at higher item levels. */
-export const enum Tier {
-  Normal = 0,
-  Exceptional = 1,
-  Elite = 2,
-}
 
 /** The least base STR and DEX a merc needs to wield or wear an item. */
 export interface Requirements {
@@ -93,17 +72,14 @@ export interface ItemBase {
   name: string;
   type: ItemType;
   weapon?: WeaponKind;
-  // Item level needed for it to drop, as Diablo 2's qlvl
+  // The level a potion kind comes at. Not a drop level: nothing rolls gear.
   level: number;
-  weight: number;
   maxSockets: number;
-  // Absent means Normal
-  tier?: Tier;
   // Absent means none
   requirements?: Requirements;
   // Jobs that can use it, by job name. Absent means anyone.
   jobs?: readonly string[];
-  // Rolled per copy: weapon damage, armor, block
+  // Spans of weapon damage and armor: an item takes the middle
   damage?: { min: Span; max: Span };
   // Magic attack, for staves and holy symbols
   matk?: Span;
@@ -117,59 +93,27 @@ export interface ItemBase {
   socket?: Socketable;
 }
 
-/** One rolled affix: which, and its rolled values. */
-export interface AffixRoll {
-  id: string;
-  values: number[];
-}
-
-/** One copy of an item, rolled when it dropped. */
+/** One copy of an item: its base, sockets and cards. */
 export interface Item {
   uid: number;
   base: ItemBase;
-  itemLevel: number;
-  quality: Quality;
-  // The rolled base values
+  // The base's middle values
   rolls: { min?: number; max?: number; armor?: number; matk?: number };
-  affixes: AffixRoll[];
-  // What the affixes give, worked out when the item was rolled
+  // What a unique or a set piece gives beyond its base
   bonuses: Modifier[];
   sockets: number;
   // Cards and gems set into the sockets, at most `sockets` of them
   cards: ItemBase[];
-  // Refine level, +0 to +10, raised by a Blacksmith
-  refine: number;
   // A unique's id, its rolled values, and what it does beyond stats while worn
   unique?: string;
   uniqueValues?: number[];
   effect?: (unit: Unit) => Lifecycle;
   // A squad set's piece, by its id
   piece?: string;
-  // A rare's rolled name, such as "Grave Fang"
+  // A unique's or a set piece's own name
   name?: string;
-  // A rare's element: the weapon's attack element, or an armor piece's defense element
-  element?: Element;
-  // The defense level of an armor piece's element, 1 or 2
-  elementLevel?: number;
   // Gold only
   quantity: number;
-}
-
-/** An affix: a prefix or suffix that adds bonuses, as in Diablo 2. */
-export interface Affix {
-  id: string;
-  kind: 'prefix' | 'suffix';
-  // The word it adds to the name: "Sturdy", or "of the Bear"
-  name: string;
-  // Only one affix per group on an item
-  group: string;
-  // Minimum item level, as Diablo 2's alvl
-  level: number;
-  frequency: number;
-  types: readonly ItemType[];
-  rolls: readonly Span[];
-  // What the rolled values do
-  bonuses: (values: number[]) => Modifier[];
 }
 
 /** The slot an item goes into, given the accessory slot to use. */
@@ -192,6 +136,14 @@ export function slotFor(item: Item, second = false): EquipSlot | null {
     default:
       return null;
   }
+}
+
+/** A unique, a set piece or neither: what an item is beyond its base. */
+export function specialOf(item: Item): 'unique' | 'set' | null {
+  if (item.unique !== undefined) {
+    return 'unique';
+  }
+  return item.piece === undefined ? null : 'set';
 }
 
 /** Whether a job can use an item at all. */
@@ -246,33 +198,6 @@ export function weaponOf(item: Item): Weapon | null {
   };
 }
 
-// What each refine level adds: flat attack to weapons, flat armor to armor.
-export const REFINE_ATTACK = 3;
-export const REFINE_ARMOR = 2;
-export const MAX_REFINE = 10;
-
-/** Whether a Blacksmith can refine an item at all: weapons and armor, not accessories. */
-export const refinable = (item: Item): boolean =>
-  item.base.type === ItemType.Weapon ||
-  item.base.type === ItemType.Shield ||
-  item.base.type === ItemType.Head ||
-  item.base.type === ItemType.Body ||
-  item.base.type === ItemType.Cloak ||
-  item.base.type === ItemType.Boots;
-
-function refineModifiers(item: Item): Modifier[] {
-  if (item.refine <= 0) {
-    return [];
-  }
-  if (item.base.type === ItemType.Weapon) {
-    return [
-      { stat: 'atkMin', add: item.refine * REFINE_ATTACK },
-      { stat: 'atkMax', add: item.refine * REFINE_ATTACK },
-    ];
-  }
-  return refinable(item) ? [{ stat: 'armor', add: item.refine * REFINE_ARMOR }] : [];
-}
-
 /** Whether an item is a card or a gem, for sockets. */
 export const isCard = (item: Item): boolean => item.base.type === ItemType.Card;
 
@@ -286,7 +211,7 @@ export function canSocket(card: Item, into: Item): boolean {
   );
 }
 
-/** Every stat bonus an item gives its wearer, base values and affixes alike. */
+/** Every stat bonus an item gives its wearer, base values and a unique's or set piece's bonuses. */
 export function itemModifiers(item: Item): Modifier[] {
   const out: Modifier[] = [];
   if (item.rolls.armor) {
@@ -296,7 +221,6 @@ export function itemModifiers(item: Item): Modifier[] {
     out.push({ stat: 'blockChance', add: item.base.block.chance });
     out.push({ stat: 'blockAmount', add: item.base.block.amount });
   }
-  out.push(...refineModifiers(item));
   out.push(...item.bonuses);
   for (const card of item.cards) {
     out.push(...(card.socket?.modifiers ?? []));

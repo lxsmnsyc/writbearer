@@ -1,32 +1,32 @@
 import { itemName } from '../../gen/loot';
 import type { GroundItem } from '../../game/inventory';
-import { ItemType, Quality } from '../../sim/item';
+import { type Item, ItemType, specialOf } from '../../sim/item';
 import type { Fogs } from '../fog';
 import { C } from '../palette';
 import type { Frame } from '../renderer';
 import { SCALE, type Scene } from './scene';
 
-// The glint over an item on the floor, by quality. Plain items have none.
-const QUALITY_COLOR: Partial<Record<Quality, string>> = {
-  [Quality.Superior]: C.bone,
-  [Quality.Magic]: C.teal,
-  [Quality.Rare]: C.gold,
-  [Quality.Unique]: C.gold,
-  [Quality.Set]: C.teal,
+/** The glint over an item on the floor: a unique or a set piece has one. Plain items have none. */
+const glintOf = (item: Item): string | undefined => {
+  const special = specialOf(item);
+  if (special === null) {
+    return undefined;
+  }
+  return special === 'unique' ? C.gold : C.teal;
 };
 
-/** Label colors by quality: grey for crude, white for plain, teal for magic, gold for rare. */
-export const LABEL_COLOR: Record<Quality, string> = {
-  [Quality.Inferior]: '#7a7a7a',
-  [Quality.Normal]: '#cfcac0',
-  [Quality.Superior]: '#ffffff',
-  [Quality.Magic]: '#5fd4c0',
-  [Quality.Rare]: '#d9a845',
-  // As Diablo 2's uniques: a darker gold
-  [Quality.Unique]: '#b08a52',
-  // As Diablo 2's sets: green
-  [Quality.Set]: '#6fc25a',
-};
+/** The color of an item's label: gold for a unique, green for a set piece, plain otherwise. */
+export function labelColor(item: Item): string {
+  if (item.base.type === ItemType.Gold) {
+    return C.gold;
+  }
+  // As Diablo 2's uniques: a darker gold, and its sets: green
+  const special = specialOf(item);
+  if (special === null) {
+    return '#cfcac0';
+  }
+  return special === 'unique' ? '#b08a52' : '#6fc25a';
+}
 
 /** The height of an item's floor label, in screen pixels. */
 export const LABEL_HEIGHT = 18;
@@ -39,7 +39,7 @@ export interface ItemLabel {
   w: number;
 }
 
-// Items on the floor: a small shape for what it is, and a glint for its quality.
+// Items on the floor: a small shape for what it is, and a glint on uniques and set pieces.
 export function drawItems(s: Scene, f: Frame, fog: Fogs): void {
   const { ctx } = s;
   for (const g of f.ground) {
@@ -75,7 +75,7 @@ export function drawItems(s: Scene, f: Frame, fog: Fogs): void {
     } else {
       ctx.fillRect(b.x - 2, b.y - 2, 5, 3);
     }
-    const glint = QUALITY_COLOR[g.item.quality];
+    const glint = glintOf(g.item);
     if (glint && Math.sin(f.time * 4 + g.item.uid) > 0) {
       ctx.fillStyle = glint;
       ctx.fillRect(b.x + 2, b.y - 3, 1, 1);
@@ -83,7 +83,7 @@ export function drawItems(s: Scene, f: Frame, fog: Fogs): void {
   }
 }
 
-// Item names over the floor, as Diablo 2's labels, in the quality's color.
+// Item names over the floor, as Diablo 2's labels, in the item's color.
 // Each label drawn is pushed to `labels`, for clicks. Drawn on the screen,
 // in the font and alignment the caller set.
 export function drawItemLabels(s: Scene, f: Frame, fog: Fogs, labels: ItemLabel[]): void {
@@ -106,10 +106,7 @@ export function drawItemLabels(s: Scene, f: Frame, fog: Fogs, labels: ItemLabel[
     labels.push({ item: g, x, y, w });
     out.fillStyle = 'rgba(0,0,0,0.65)';
     out.fillRect(x - w / 2, y - 14, w, LABEL_HEIGHT);
-    out.fillStyle = LABEL_COLOR[g.item.quality];
-    if (g.item.base.type === ItemType.Gold) {
-      out.fillStyle = C.gold;
-    }
+    out.fillStyle = labelColor(g.item);
     out.fillText(name, x, y);
   }
 }

@@ -19,7 +19,6 @@ const ring = (id: string): ItemBase => ({
   name: id,
   type: ItemType.Accessory,
   level: 1,
-  weight: 1,
   maxSockets: 1,
 });
 

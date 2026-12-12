@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { PIECE_BY_ID, SET_BY_ID, applySets, setCount } from '../../src/content/sets';
-import RNG from '../../src/core/rng';
 import { loadItem, saveItem } from '../../src/game/save';
-import { itemLines, makeSetPiece, rollSetPiece } from '../../src/gen/loot';
-import { EquipSlot, type Item, Quality, slotFor } from '../../src/sim/item';
+import { itemLines, makeSetPiece } from '../../src/gen/loot';
+import { EquipSlot, type Item, slotFor } from '../../src/sim/item';
 import { effectiveDiscipline } from '../../src/sim/morale';
 import Sim from '../../src/sim/sim';
 import { Category, bonusKey } from '../../src/sim/stats';
-import { DamageKind, Rank } from '../../src/sim/types';
+import { DamageKind } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 
 const piece = (id: string): Item => makeSetPiece(PIECE_BY_ID.get(id)!.piece);
@@ -98,19 +97,8 @@ describe('squad sets', () => {
     expect(bearer.derived.evasion).toBe(evasion + 25);
   });
 
-  it('drop rarely, as named green items with their set in the tooltip', () => {
-    const rng = new RNG(4);
-    let normal = 0;
-    let boss = 0;
-    for (let i = 0; i < 5000; i++) {
-      normal += rollSetPiece(rng, 10, Rank.Normal) ? 1 : 0;
-      boss += rollSetPiece(rng, 10, Rank.Boss) ? 1 : 0;
-    }
-    expect(normal).toBeLessThan(60);
-    expect(boss).toBeGreaterThan(800);
-    expect(rollSetPiece(new RNG(1), 1, Rank.Boss)).toBeNull();
+  it('read as named green items with their set in the tooltip', () => {
     const helm = piece('ironHelm');
-    expect(helm.quality).toBe(Quality.Set);
     expect(helm.sockets).toBe(0);
     const lines = itemLines(helm);
     expect(lines).toContain('+20 armor');

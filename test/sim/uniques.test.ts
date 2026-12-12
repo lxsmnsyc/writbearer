@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { UNIQUES, UNIQUE_BY_ID } from '../../src/content/uniques';
 import RNG from '../../src/core/rng';
-import { itemLines, itemName, makeUnique, rollUnique, socketLimit } from '../../src/gen/loot';
-import { EquipSlot, Quality, slotFor } from '../../src/sim/item';
+import { itemLines, itemName, makeUnique } from '../../src/gen/loot';
+import { EquipSlot, slotFor } from '../../src/sim/item';
 import { SimEvents } from '../../src/sim/events';
 import Sim from '../../src/sim/sim';
 import { DREAD, ROOTED } from '../../src/sim/statuses';
-import { DamageFlags, DamageKind, Rank, ValuePriority } from '../../src/sim/types';
+import { DamageFlags, DamageKind, ValuePriority } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 
 const wear = (unit: Unit, id: string): ReturnType<typeof makeUnique> => {
@@ -21,28 +21,14 @@ describe('uniques', () => {
     const rng = new RNG(3);
     for (const def of UNIQUES) {
       const item = makeUnique(rng, def);
-      expect(item.quality).toBe(Quality.Unique);
       expect(itemName(item)).toBe(def.name);
       item.uniqueValues!.forEach((v, i) => {
         expect(v).toBeGreaterThanOrEqual(def.rolls[i].min);
         expect(v).toBeLessThanOrEqual(def.rolls[i].max);
       });
       expect(itemLines(item).at(-1)).toContain(def.lore);
-      expect(socketLimit(item)).toBe(def.sockets);
+      expect(item.sockets).toBe(def.sockets);
     }
-  });
-
-  it('drop rarely, from bosses about a third of the time', () => {
-    const rng = new RNG(5);
-    let boss = 0;
-    let normal = 0;
-    for (let i = 0; i < 2000; i++) {
-      boss += rollUnique(rng, 20, Rank.Boss) ? 1 : 0;
-      normal += rollUnique(rng, 20, Rank.Normal) ? 1 : 0;
-    }
-    expect(boss / 2000).toBeGreaterThan(0.25);
-    expect(boss / 2000).toBeLessThan(0.35);
-    expect(normal / 2000).toBeLessThan(0.01);
   });
 });
 

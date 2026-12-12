@@ -239,7 +239,6 @@ export default class GameState {
   }
 
   itemsChanged(): void {
-    this.bearer.burden = this.pack.speed;
     applySets(this.sim);
     // Whatever the party holds counts as acquired.
     for (const item of this.pack.items) {

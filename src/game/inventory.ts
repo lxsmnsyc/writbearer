@@ -17,11 +17,8 @@ import type Sim from '../sim/sim';
 import { Side } from '../sim/types';
 import type Unit from '../sim/unit';
 
-// The bearer's pack, as rAthena's inventory: limited by slots and by weight.
+// The bearer's pack, as rAthena's inventory: limited by slots.
 const PACK_SLOTS = 30;
-const PACK_WEIGHT = 400;
-// Above half the weight limit, the bearer walks this much slower.
-const HEAVY_SPEED = 0.75;
 // In a fight, an item is handed over only from this close.
 const HAND_REACH = 2;
 // A fight is on when an awake monster is this close to the bearer.
@@ -39,17 +36,7 @@ export class Pack {
   readonly items: Item[] = [];
   gold = 0;
 
-  get weight(): number {
-    return this.items.reduce((sum, i) => sum + i.base.weight * i.quantity, 0);
-  }
-
-  readonly maxWeight = PACK_WEIGHT;
   readonly slots = PACK_SLOTS;
-
-  /** How the load slows the bearer, as rAthena's 50% rule. */
-  get speed(): number {
-    return this.weight > PACK_WEIGHT / 2 ? HEAVY_SPEED : 1;
-  }
 
   /** Why an item cannot go in, or null if it can. */
   refuses(item: Item): string | null {
@@ -58,9 +45,6 @@ export class Pack {
     }
     if (this.items.length >= PACK_SLOTS && !this.stackFor(item)) {
       return 'The pack is full.';
-    }
-    if (this.weight + item.base.weight * item.quantity > PACK_WEIGHT) {
-      return 'The pack is too heavy for that.';
     }
     return null;
   }

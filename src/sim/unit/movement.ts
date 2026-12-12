@@ -21,9 +21,9 @@ export function isFlankedBy(unit: Unit, attacker: Unit): boolean {
   return (Math.cos(unit.angle) * dx + Math.sin(unit.angle) * dz) / d < -0.35;
 }
 
-/** Move speed after slows and the load carried. */
+/** Move speed after slows. */
 export function speedOf(unit: Unit): number {
-  let speed = unit.kit.moveSpeed * unit.burden;
+  let speed = unit.kit.moveSpeed;
   for (const s of unit.statuses.values()) {
     speed *= s.def.slow ?? 1;
   }

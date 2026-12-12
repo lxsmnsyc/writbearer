@@ -32,7 +32,7 @@ export function buy(pack: Pack, id: string): string | null {
   return null;
 }
 
-/** What the Market pays for an item: more for its level, quality and refine. */
+/** What the Market pays for an item: more for the base's level. */
 export function sellValue(item: Item): number {
   if (item.base.type === ItemType.Gold) {
     return 0;
@@ -43,7 +43,7 @@ export function sellValue(item: Item): number {
   if (item.base.type === ItemType.Card) {
     return 30;
   }
-  return Math.round(4 * item.itemLevel * (1 + item.quality) + 10 * item.refine);
+  return 8 * Math.max(1, item.base.level);
 }
 
 /** Sells a pack item. Returns why it could not, or null. */

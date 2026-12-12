@@ -110,7 +110,6 @@ import GiTreasureMap from '~icons/game-icons/treasure-map';
 import GiTwoCoins from '~icons/game-icons/two-coins';
 import GiUpgrade from '~icons/game-icons/upgrade';
 import GiVisoredHelm from '~icons/game-icons/visored-helm';
-import GiWeight from '~icons/game-icons/weight';
 import GiWizardFace from '~icons/game-icons/wizard-face';
 import GiWizardStaff from '~icons/game-icons/wizard-staff';
 
@@ -221,7 +220,6 @@ export const ICONS = {
   // The interface
   close: GiCrossMark,
   locked: GiPadlock,
-  weight: GiWeight,
   pack: GiKnapsack,
   rally: GiFlyingFlag,
   focus: GiTargeting,

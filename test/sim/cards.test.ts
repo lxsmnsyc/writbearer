@@ -4,7 +4,7 @@ import { BASE_BY_ID } from '../../src/content/items';
 import { MONSTERS, spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import RNG from '../../src/core/rng';
 import { Pack, socketCard, unequipToPack } from '../../src/game/inventory';
-import { itemLines, plainItem, rollCards } from '../../src/gen/loot';
+import { itemLines, plainItem, rollCardDrop } from '../../src/gen/loot';
 import { EquipSlot } from '../../src/sim/item';
 import { SimEvents } from '../../src/sim/events';
 import Sim from '../../src/sim/sim';
@@ -29,13 +29,13 @@ describe('card drops', () => {
     const rng = new RNG(7);
     let cards = 0;
     for (let i = 0; i < 4000; i++) {
-      cards += rollCards(rng, 'husk', Rank.Normal).filter(
+      cards += rollCardDrop(rng, 'husk', Rank.Normal).filter(
         (c) => c.base === CARD_BY_MONSTER.husk,
       ).length;
     }
     expect(cards / 4000).toBeGreaterThan(0.02);
     expect(cards / 4000).toBeLessThan(0.04);
-    const boss = rollCards(rng, 'gatekeeper', Rank.Boss);
+    const boss = rollCardDrop(rng, 'gatekeeper', Rank.Boss);
     expect(boss.some((c) => c.base === CARD_BY_MONSTER.gatekeeper)).toBe(true);
   });
 });

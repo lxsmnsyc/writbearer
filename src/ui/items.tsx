@@ -1,14 +1,14 @@
 import type { Placement } from 'solid-floating-ui';
 import { For, type JSX, Show, splitProps } from 'solid-js';
 import { itemLines, itemName } from '../gen/loot';
-import { LABEL_COLOR } from '../render/renderer';
-import { type Item, type ItemBase, ItemType, Quality, meetsRequirements } from '../sim/item';
+import { labelColor } from '../render/renderer';
+import { type Item, type ItemBase, ItemType, meetsRequirements, specialOf } from '../sim/item';
 import type Unit from '../sim/unit';
 import { type IconName, isIconName } from './icons';
 import { Icon, Tooltip } from './kit';
 
 // Items as icons, as in Diablo 2: each in a square slot, framed in its
-// quality's color, with its full card in a tooltip.
+// kind's color, with its full card in a tooltip.
 
 const TYPE_ICON: Record<ItemType, IconName> = {
   [ItemType.Weapon]: 'armingSword',
@@ -36,16 +36,6 @@ const TYPE_NAME: Record<ItemType, string> = {
   [ItemType.Card]: 'Card',
 };
 
-const QUALITY_NAME: Record<Quality, string> = {
-  [Quality.Inferior]: 'Crude',
-  [Quality.Normal]: '',
-  [Quality.Superior]: 'Fine',
-  [Quality.Magic]: 'Magic',
-  [Quality.Rare]: 'Rare',
-  [Quality.Unique]: 'Unique',
-  [Quality.Set]: 'Set',
-};
-
 /** The icon for a kind of item. */
 export function baseIcon(base: ItemBase): IconName {
   if (isIconName(base.id)) {
@@ -57,10 +47,6 @@ export function baseIcon(base: ItemBase): IconName {
   return TYPE_ICON[base.type];
 }
 
-/** The color of an item's name and frame, as its floor label. */
-export const qualityColor = (item: Item): string =>
-  item.base.type === ItemType.Gold ? '#e8b04a' : LABEL_COLOR[item.quality];
-
 /** An item's full card: name, kind, what it does. */
 export function ItemCard(props: {
   item: Item;
@@ -69,7 +55,8 @@ export function ItemCard(props: {
   extra?: JSX.Element;
 }): JSX.Element {
   const kind = (): string => {
-    const q = QUALITY_NAME[props.item.quality];
+    const special = specialOf(props.item);
+    const q = special === null ? '' : special[0].toUpperCase() + special.slice(1);
     const type = props.item.base.weapon
       ? props.item.base.weapon[0].toUpperCase() + props.item.base.weapon.slice(1)
       : TYPE_NAME[props.item.base.type];
@@ -77,16 +64,10 @@ export function ItemCard(props: {
   };
   return (
     <div class="w-60">
-      <p class="text-sm font-semibold" style={{ color: qualityColor(props.item) }}>
+      <p class="text-sm font-semibold" style={{ color: labelColor(props.item) }}>
         {itemName(props.item)}
       </p>
-      <p class="mb-2 text-[11px] text-neutral-500">
-        {kind()}
-        <Show when={props.item.base.type !== ItemType.Gold}>
-          {' '}
-          · item level {props.item.itemLevel}
-        </Show>
-      </p>
+      <p class="mb-2 text-[11px] text-neutral-500">{kind()}</p>
       <ul class="space-y-0.5">
         <For each={itemLines(props.item)}>
           {(line) => (
@@ -112,21 +93,16 @@ export function ItemCard(props: {
   );
 }
 
-/** An item's icon in its quality's color, with stack, refine and sockets. */
+/** An item's icon in its kind's color, with stack and sockets. */
 export function ItemFace(props: { item: Item; class?: string; version?: number }): JSX.Element {
-  // Stacks and refines change in place: read through `version` to see them.
+  // Stacks change in place: read through `version` to see them.
   const item = (): Item => ((props.version ?? 0) >= 0 ? props.item : props.item);
   const filled = (): number => item().cards.length;
   return (
     <>
-      <span style={{ color: qualityColor(item()) }}>
+      <span style={{ color: labelColor(item()) }}>
         <Icon name={baseIcon(item().base)} class={props.class ?? 'size-8'} />
       </span>
-      <Show when={item().refine > 0}>
-        <span class="absolute top-0.5 left-1 text-[10px] font-bold text-accent">
-          +{item().refine}
-        </span>
-      </Show>
       <Show when={item().quantity > 1 && item().base.type !== ItemType.Gold}>
         <span class="absolute right-1 bottom-0.5 text-[10px] font-bold text-neutral-100">
           {item().quantity}
@@ -187,12 +163,11 @@ export function ItemSlot(props: SlotProps): JSX.Element {
           aria-label={name()}
           {...rest}
           {...anchor}
-          data-quality={own.item.quality}
           class={`relative grid place-items-center rounded-lg ring-1 transition outline-none hover:brightness-125 focus-visible:ring-2 focus-visible:ring-accent ${own.size === 'lg' ? 'size-16' : 'size-14'} ${own.class ?? ''}`}
           classList={{ 'opacity-40 grayscale': own.dim === true }}
           style={{
-            background: `radial-gradient(circle at 50% 40%, ${qualityColor(own.item)}22, #00000066 75%)`,
-            '--tw-ring-color': `${qualityColor(own.item)}55`,
+            background: `radial-gradient(circle at 50% 40%, ${labelColor(own.item)}22, #00000066 75%)`,
+            '--tw-ring-color': `${labelColor(own.item)}55`,
           }}
         >
           <ItemFace

@@ -60,7 +60,6 @@ const card = (monster: BuiltKind, name: string, level: number, socket: Socketabl
   name: `${name} Card`,
   type: ItemType.Card,
   level,
-  weight: 1,
   maxSockets: 0,
   socket,
 });
@@ -230,7 +229,6 @@ const gem = (
   name,
   type: ItemType.Card,
   level: 1,
-  weight: 1,
   maxSockets: 0,
   socket: { fits: 'any', describe, modifiers: socket },
 });

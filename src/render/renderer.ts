@@ -31,7 +31,7 @@ import { drawStanding } from './draw/standing';
 // renderer holds the camera, the caches and the order they are drawn in.
 export { H, SCALE, W } from './draw/scene';
 export { EXIT_PLATE } from './draw/exits';
-export { LABEL_COLOR } from './draw/items';
+export { labelColor } from './draw/items';
 
 export interface Frame {
   sim: Sim;

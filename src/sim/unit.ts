@@ -148,8 +148,6 @@ export default class Unit {
   phase: number | null = null;
   toggles: Toggles | undefined;
   hunt: Hunt | undefined;
-  // Move speed multiplier from what the unit carries, such as the bearer's pack
-  burden = 1;
   // Where the bearer was told to walk.
   order: { x: number; z: number } | null = null;
   // The path being followed around obstacles, and the goal it was found for

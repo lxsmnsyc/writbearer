@@ -8,7 +8,6 @@ function monsterCard(kind: PairKind, name: string, level: number, socket: Socket
     name: `${name} Card`,
     type: ItemType.Card,
     level,
-    weight: 1,
     maxSockets: 0,
     socket,
   };

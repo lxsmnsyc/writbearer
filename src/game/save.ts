@@ -3,16 +3,16 @@ import { CARDS } from '../content/cards';
 import { BASE_BY_ID } from '../content/items';
 import { isJobKind } from '../content/jobs';
 import { type MercKind, spawnMerc } from '../content/roster';
+import { PIECE_BY_ID } from '../content/sets';
 import { UNIQUE_BY_ID } from '../content/uniques';
 import { areaOf, layerOf } from '../gen/layers';
-import { freshUid } from '../gen/loot';
+import { plainItem } from '../gen/loot';
 import type { Stage } from '../gen/stage';
 import { type Toggles, copyToggles } from '../sim/ai';
 import { restoreUpgrades, upgradeById } from '../sim/builds';
 import { isRested } from '../sim/corpse';
-import type { AffixRoll, EquipSlot, Item, ItemBase, Quality } from '../sim/item';
+import type { EquipSlot, Item, ItemBase } from '../sim/item';
 import type Sim from '../sim/sim';
-import type { Element } from '../sim/types';
 import type { BaseStats, Modifier } from '../sim/stats';
 import type Unit from '../sim/unit';
 import type { Pack, Vault } from './inventory';
@@ -25,26 +25,29 @@ import { Store, deleteRecord, readRecord, writeRecord } from './store';
 // and the position of each random stream. Loading it resumes at the area's
 // entrance. It is deleted when the run ends.
 
-/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas; v5: Labyrinth areas and their added roads change every map; v6: road rewards are Gold, Items (Cards since loot-gold-cards, the same draw) or Lives, so a resumed save's roads and rewards would differ; v7: Events stand between columns, so every map and the party's place (`inEvent`) change; v8: the Silence is gone, so the Rift Road's maps change). Older saves are not loaded. */
+/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas; v5: Labyrinth areas and their added roads change every map; v6: road rewards are Gold, Items (Cards since loot-gold-cards, the same draw) or Lives, so a resumed save's roads and rewards would differ; v7: Events stand between columns, so every map and the party's place (`inEvent`) change; v8: the Silence is gone, so the Rift Road's maps change). Older saves are not loaded. Items lost their rolls (strip-item-rolls) with no bump: a v8 save with the old item fields loads, as bases. */
 export const SAVE_VERSION = 8;
 
 export interface ItemSave {
   base: string;
-  itemLevel: number;
-  quality: Quality;
-  rolls: Item['rolls'];
-  affixes: AffixRoll[];
-  bonuses: Modifier[];
+  // Rolled values are not kept: an item loads as its base, so these are ignored.
+  // Old saves hold them (itemLevel, quality, rolls, affixes, refine, element,
+  // elementLevel); bonuses of a unique or a set piece are worked out on load,
+  // and others are kept only when the save has no quality or affixes (an old one).
+  itemLevel?: number;
+  quality?: number;
+  rolls?: Item['rolls'];
+  affixes?: unknown[];
+  bonuses?: Modifier[];
+  refine?: number;
+  element?: number;
+  elementLevel?: number;
   sockets: number;
   cards: string[];
-  refine: number;
   unique?: string;
   uniqueValues?: number[];
   piece?: string;
   name?: string;
-  // Absent in older saves: no element
-  element?: Element;
-  elementLevel?: number;
   quantity: number;
 }
 
@@ -125,51 +128,51 @@ const ALL_BASES: ReadonlyMap<string, ItemBase> = new Map([
 export function saveItem(item: Item): ItemSave {
   return {
     base: item.base.id,
-    itemLevel: item.itemLevel,
-    quality: item.quality,
-    rolls: { ...item.rolls },
-    affixes: item.affixes.map((a) => ({ id: a.id, values: [...a.values] })),
-    bonuses: item.bonuses.map((b) => ({ ...b })),
     sockets: item.sockets,
     cards: item.cards.map((c) => c.id),
-    refine: item.refine,
+    bonuses: item.bonuses.map((b) => ({ ...b })),
     unique: item.unique,
     uniqueValues: item.uniqueValues && [...item.uniqueValues],
     piece: item.piece,
     name: item.name,
-    element: item.element,
-    elementLevel: item.elementLevel,
     quantity: item.quantity,
   };
 }
 
+// An old save may name a tiered base (its id ends in Exceptional or Elite): load its Normal one.
+const TIER_SUFFIX = /(Exceptional|Elite)$/;
+
 /** An item from a save, with a new id. Null if its base no longer exists. */
 export function loadItem(s: ItemSave): Item | null {
-  const base = ALL_BASES.get(s.base);
+  const base = ALL_BASES.get(s.base) ?? ALL_BASES.get(s.base.replace(TIER_SUFFIX, ''));
   if (!base) {
     return null;
   }
   const def = s.unique === undefined ? undefined : UNIQUE_BY_ID.get(s.unique);
-  return {
-    uid: freshUid(),
-    base,
-    itemLevel: s.itemLevel,
-    quality: s.quality,
-    rolls: { ...s.rolls },
-    affixes: s.affixes,
-    bonuses: s.bonuses,
-    sockets: s.sockets,
-    cards: s.cards.map((id) => ALL_BASES.get(id)).filter((c) => c !== undefined),
-    refine: s.refine,
-    unique: s.unique,
-    uniqueValues: s.uniqueValues,
-    effect: def && s.uniqueValues ? def.effect?.(s.uniqueValues) : undefined,
-    piece: s.piece,
-    name: s.name,
-    element: s.element,
-    elementLevel: s.elementLevel,
-    quantity: s.quantity,
-  };
+  const piece = s.piece === undefined ? undefined : PIECE_BY_ID.get(s.piece);
+  // The base's values and a unique's or set piece's own bonuses; nothing else
+  const item = plainItem(base);
+  item.sockets = def ? s.sockets : Math.min(s.sockets, base.maxSockets);
+  item.cards = s.cards
+    .map((id) => ALL_BASES.get(id))
+    .filter((c) => c !== undefined)
+    .slice(0, item.sockets);
+  item.quantity = s.quantity;
+  if (def && s.uniqueValues) {
+    item.unique = s.unique;
+    item.uniqueValues = s.uniqueValues;
+    item.name = s.name;
+    item.bonuses = def.modifiers(s.uniqueValues);
+    item.effect = def.effect?.(s.uniqueValues);
+  } else if (piece) {
+    item.piece = s.piece;
+    item.name = s.name;
+    item.bonuses = [...piece.piece.modifiers];
+  } else if (s.quality === undefined && s.affixes === undefined && s.bonuses) {
+    // A save from after the rolls went keeps fixed bonuses; an old one held affixes' bonuses
+    item.bonuses = s.bonuses;
+  }
+  return item;
 }
 
 const loadItems = (saves: readonly ItemSave[]): Item[] =>

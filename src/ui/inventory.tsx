@@ -15,7 +15,7 @@ import {
 import type Unit from '../sim/unit';
 import { type IconName, isIconName } from './icons';
 import { EmptySlot, ItemSlot } from './items';
-import { CloseMark, Icon, Meter, Notice, Tabs, Tip } from './kit';
+import { CloseMark, Icon, Notice, Tabs, Tip } from './kit';
 
 // What handing an item over does: wear it, belt it, or socket it.
 const action = (item: Item): string => {
@@ -81,7 +81,6 @@ export default function Inventory(props: Props): JSX.Element {
   const merc = (): Unit | undefined => mercs()[mercIndex()];
   const pack = (): Item[] => (v() ? [...props.game.pack.items] : []);
   const gold = (): number => (v() ? props.game.pack.gold : 0);
-  const weight = (): number => (v() ? props.game.pack.weight : 0);
   const worn = (slot: EquipSlot): Item | undefined =>
     v() ? merc()?.equipment.get(slot) : undefined;
   const belt = (slot: number): Item | null => (v() ? (merc()?.belt[slot] ?? null) : null);
@@ -276,18 +275,7 @@ export default function Inventory(props: Props): JSX.Element {
             <Icon name="gold" class="size-4" />
             {gold()}
           </span>
-          <div class="flex flex-1 items-center gap-2 text-xs text-neutral-500">
-            <Icon name="weight" class="size-4" />
-            <Meter
-              class="h-1.5 flex-1"
-              value={weight()}
-              max={props.game.pack.maxWeight}
-              color={weight() > props.game.pack.maxWeight * 0.8 ? '#d9474f' : '#8a8f9c'}
-            />
-            <span>
-              {weight()} / {props.game.pack.maxWeight}
-            </span>
-          </div>
+          <div class="flex-1" />
           <button
             type="button"
             aria-label="Close"

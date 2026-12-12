@@ -7,6 +7,7 @@ import RNG from '../../src/core/rng';
 import { RunStreams, Stream } from '../../src/core/seed';
 import { Pack, Vault } from '../../src/game/inventory';
 import {
+  type ItemSave,
   type RunSave,
   loadItem,
   loadMerc,
@@ -14,19 +15,17 @@ import {
   saveItem,
   saveMerc,
 } from '../../src/game/save';
-import { makeUnique, rollItem } from '../../src/gen/loot';
+import { makeUnique, plainItem } from '../../src/gen/loot';
 import { raise } from '../../src/sim/builds';
 import { EquipSlot } from '../../src/sim/item';
 import Sim from '../../src/sim/sim';
-import { Rank } from '../../src/sim/types';
 
 // Through a structured clone, as IndexedDB keeps it. It refuses functions.
 const roundTrip = <T>(value: T): T => structuredClone(value);
 
 describe('the save', () => {
-  it('keeps an item’s rolls, affixes, refine and cards, under a new id', () => {
-    const item = rollItem(new RNG(3), 12, Rank.Boss);
-    item.refine = 4;
+  it('keeps an item’s base, sockets and cards, under a new id', () => {
+    const item = plainItem(BASE_BY_ID.get('armingSword')!);
     item.sockets = 1;
     item.cards = [CARDS[0]];
     const loaded = loadItem(roundTrip(saveItem(item)))!;
@@ -37,6 +36,35 @@ describe('the save', () => {
       effect: undefined,
     });
     expect(loaded.cards[0]).toBe(CARDS[0]);
+  });
+
+  it('loads an old item with quality, affixes, refine, tier and item level as its base, cards kept', () => {
+    const sword = BASE_BY_ID.get('armingSword')!;
+    const old: ItemSave = {
+      base: 'armingSwordElite',
+      itemLevel: 30,
+      quality: 4,
+      rolls: { min: 99, max: 150 },
+      affixes: [{ id: 'sturdy', values: [5] }],
+      bonuses: [{ stat: 'armor', add: 50 }],
+      sockets: 9,
+      cards: [CARDS[0].id, CARDS[1].id, CARDS[2].id, CARDS[3].id, CARDS[4].id],
+      refine: 7,
+      element: 1,
+      elementLevel: 2,
+      name: 'Grave Fang',
+      quantity: 1,
+    };
+    const loaded = loadItem(roundTrip(old))!;
+    const plain = plainItem(sword);
+    expect(loaded.base).toBe(sword);
+    expect(loaded.rolls).toEqual(plain.rolls);
+    expect(loaded.bonuses).toEqual([]);
+    expect(loaded.name).toBeUndefined();
+    expect(loaded.sockets).toBe(sword.maxSockets);
+    // More cards than the capped sockets: the extra ones are dropped
+    expect(loaded.cards).toEqual(CARDS.slice(0, sword.maxSockets));
+    expect('refine' in loaded || 'quality' in loaded || 'affixes' in loaded).toBe(false);
   });
 
   it('gives a unique back its effect', () => {
@@ -58,7 +86,7 @@ describe('the save', () => {
     merc.discipline = 61;
     merc.xp = 120;
     merc.hp = 50;
-    const armor = rollItem(new RNG(5), 8, Rank.Elite, { types: [BASE_BY_ID.get('hauberk')!.type] });
+    const armor = plainItem(BASE_BY_ID.get('hauberk')!);
     merc.equip(EquipSlot.Body, armor);
     merc.belt[2] = null;
 

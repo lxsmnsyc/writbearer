@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { BASE_BY_ID } from '../../src/content/items';
 import RNG from '../../src/core/rng';
 import { Pack } from '../../src/game/inventory';
 import { WARES, buy, sell, sellValue } from '../../src/game/town';
-import { rollGold, rollItem } from '../../src/gen/loot';
-import { Rank } from '../../src/sim/types';
+import { plainItem, rollGold } from '../../src/gen/loot';
 
 // The Guild stall's market, all that is left of the Town.
 describe('the market', () => {
@@ -21,7 +21,7 @@ describe('the market', () => {
 
   it('buys an item from the pack for its value', () => {
     const pack = new Pack();
-    const item = rollItem(new RNG(2), 8, Rank.Boss);
+    const item = plainItem(BASE_BY_ID.get('armingSword')!);
     pack.add(item);
     const value = sellValue(item);
     expect(sell(pack, item.uid)).toBeNull();

@@ -75,7 +75,6 @@ describe('the belt', () => {
     const pack = new Pack();
     pack.add(potionStack(HEAL, 8));
     expect(pack.items).toHaveLength(1);
-    expect(pack.weight).toBe(16);
     const uid = pack.items[0].uid;
     expect(packToBelt(sim, bearer, pack, ranger, uid)).toBeNull();
     expect(ranger.belt[0]!.quantity).toBe(BELT_STACK);

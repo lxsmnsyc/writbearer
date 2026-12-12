@@ -9,8 +9,6 @@ import type GameState from '../../src/game/game/state';
 import { Pack } from '../../src/game/inventory';
 import { enterStage } from '../../src/game/stage';
 import { itemLevel } from '../../src/gen/layers';
-import { rollDrops } from '../../src/gen/loot';
-import { ItemType } from '../../src/sim/item';
 import { type AreaPlan, type Stage, generateStage } from '../../src/gen/stage';
 import {
   LEVELS_PER_AREA,
@@ -327,21 +325,5 @@ describe('depth from phase and column', () => {
       expect(purseLevel({ stageIndex: 10 }, m)).toBe(itemLevel(10) + 1);
       expect(xpWeight(m)).toBe(XP_WEIGHT.miniBoss);
     }
-  });
-
-  it('drops a boss’s equipment at the area’s level, not above it', () => {
-    const g = { stageIndex: 7 } as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
-    const sim = new Sim(1);
-    const rng = new RNG(3);
-    let seen = 0;
-    for (let i = 0; i < 20; i++) {
-      for (const item of rollDrops(rng, lootLevel(g), Rank.Boss, 1, sim, itemLevel(7) + 1)) {
-        if (item.base.type < ItemType.Gold) {
-          seen++;
-          expect(item.itemLevel).toBe(itemLevel(7));
-        }
-      }
-    }
-    expect(seen).toBeGreaterThan(0);
   });
 });
