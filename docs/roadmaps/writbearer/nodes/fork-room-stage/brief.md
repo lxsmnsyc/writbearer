@@ -1,7 +1,7 @@
 ---
 id: fork-room-stage
 title: Fork rooms: one exit per area, roads chosen in a safe room
-status: todo
+status: active
 priority: must
 type: feature
 milestone: hub-items
