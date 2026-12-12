@@ -109,7 +109,7 @@ describe('a story run in phases', () => {
     }
   });
 
-  it('walks phase 3 from the Waystation to the tomb at index 14', () => {
+  it('walks phase 3 from the Guild House to the tomb at index 14', () => {
     for (const seed of SEEDS) {
       const g = stand(seed, TOMB_PHASE * AREAS_PER_LAYER);
       rollMap(g);

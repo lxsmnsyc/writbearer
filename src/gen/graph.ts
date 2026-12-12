@@ -144,7 +144,7 @@ export interface MapNode {
  * A layer's map: its areas as rooms on a plan, a column for each step from
  * the start, the last the boss's arena. Each road joins two rooms side by
  * side on the plan, so the map shows the world as it lies: a road that
- * leaves north on the map leaves north in the world. The Waystation, or
+ * leaves north on the map leaves north in the world. The Guild House, or
  * the Guild House, stands on `start` and leads into every room of the first
  * column.
  */
@@ -362,7 +362,7 @@ const TOMB_SHORT = 1;
 
 /**
  * Rolls a layer's map from the `map` stream. `opening` is how many areas
- * its first column has: 2 below a Waystation, 1 where the run begins.
+ * its first column has: 2 below a Guild House, 1 where the run begins.
  * `depth` is the layer, counting from 0. A layer has 5 columns: 4 of
  * fights, then the boss. With `tomb`, the map is the story's last phase:
  * the 4 fight columns only, and every area of the last one leads down to

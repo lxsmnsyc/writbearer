@@ -159,7 +159,7 @@ export default class GameState {
   rating: Rating = DEFAULT_RATING;
   // A line shown under the hint for a while, such as who left unpaid
   notice: { text: string; until: number } | null = null;
-  // This layer's map, the area the party is in (null at a Waystation) and
+  // This layer's map, the area the party is in (null at a Guild House) and
   // the areas it has crossed
   map: LayerMap = { columns: [], start: { x: 0, y: 0 } };
   // The area the party is in. `inEvent`: it is in the Event after that area.

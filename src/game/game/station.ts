@@ -1,5 +1,4 @@
-// Places the party stops at: a Waystation's post (the vault), the
-// Guild House's market stall, and a Camp's fire.
+// Places the party stops at: the Guild House's post (the vault), its market stall, and a Camp's fire.
 import { Side } from '../../sim/types';
 import { RESTED, shiftMorale } from '../../sim/morale';
 import { storeInVault, takeFromVault } from '../inventory';
@@ -12,7 +11,7 @@ import { rulesFor } from '../rating';
 // How near the fire the bearer must come for the party to rest at a Camp
 const REST_REACH = 2.2;
 
-// Opens the Waystation's post when the bearer walks up to it.
+// Opens the Guild House's post when the bearer walks up to it.
 export function visitStation(g: GameState): void {
   const post = g.stage.station;
   if (!post || g.stationOpen) {
@@ -68,7 +67,7 @@ export function closeTown(g: GameState): void {
   g.hooks.onTown?.(false);
 }
 
-/** Closes the Waystation's post. Walking back to it opens it again. */
+/** Closes the vault's post. Walking back to it opens it again. */
 export function closeStation(g: GameState): void {
   g.stationOpen = false;
   g.hooks.onStation?.(false);
@@ -98,20 +97,20 @@ export function rest(g: GameState): void {
   );
 }
 
-/** Moves an item from the pack into the vault, at a Waystation only. */
+/** Moves an item from the pack into the vault, at the Guild House only. */
 export function store(g: GameState, uid: number): string | null {
   const why = g.stage.station
     ? storeInVault(g.pack, g.vault, uid)
-    : 'The vault opens only at a Waystation.';
+    : 'The vault opens only at the Guild House.';
   g.itemsChanged();
   return why;
 }
 
-/** Moves an item from the vault into the pack, at a Waystation only. */
+/** Moves an item from the vault into the pack, at the Guild House only. */
 export function takeOut(g: GameState, uid: number): string | null {
   const why = g.stage.station
     ? takeFromVault(g.pack, g.vault, uid)
-    : 'The vault opens only at a Waystation.';
+    : 'The vault opens only at the Guild House.';
   g.itemsChanged();
   return why;
 }

@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { spawnMerc } from '../../src/content/roster';
-import { RunStreams, Stream } from '../../src/core/seed';
+import RNG from '../../src/core/rng';
 import { Pack, Vault, storeInVault, takeFromVault } from '../../src/game/inventory';
 import { spawnParty } from '../../src/game/stage';
 import { leave } from '../../src/game/game/areas';
 import type GameState from '../../src/game/game/state';
 import { Morale, moraleOf } from '../../src/sim/morale';
 import { plainItem } from '../../src/gen/loot';
-import { generateWaystation, navFor } from '../../src/gen/stage';
+import { generateGuild, navFor } from '../../src/gen/stage';
 import { BASE_BY_ID } from '../../src/content/items';
 import Sim from '../../src/sim/sim';
 import { Side } from '../../src/sim/types';
 
-const station = (): ReturnType<typeof generateWaystation> =>
-  generateWaystation(new RunStreams('ASHEN').area(1, Stream.Layout, 1008), 8);
+const station = (): ReturnType<typeof generateGuild> =>
+  generateGuild(new RNG(8), ['fork', 'fork', 'fork']);
 
 describe('morale', () => {
   it('never costs the party a merc: a broken one goes on with it into the next area', () => {
@@ -69,15 +69,15 @@ describe('the vault', () => {
   });
 });
 
-describe('the Waystation', () => {
-  it('is safe, has the post, and the road on is open', () => {
+describe('the Guild House vault', () => {
+  it('is safe, has the post, and the open road is reachable', () => {
     const stage = station();
     expect(stage.packs).toHaveLength(0);
     expect(stage.boss).toBeUndefined();
     expect(stage.station).toBeDefined();
     expect(stage.props.some((p) => p.kind === 'post')).toBe(true);
     const nav = navFor(stage);
-    for (const goal of [stage.station!, stage.exit]) {
+    for (const goal of [stage.station!, stage.exit, stage.town!]) {
       const end = nav.path(stage.entrance, goal).at(-1)!;
       expect(Math.hypot(end.x - goal.x, end.z - goal.z)).toBeLessThan(1);
     }

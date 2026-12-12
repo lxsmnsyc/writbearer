@@ -331,17 +331,17 @@ export default class Game {
     rewards.setLivesOpen(this.s, open);
   }
 
-  /** Closes the Waystation's post. Walking back to it opens it again. */
+  /** Closes the vault's post. Walking back to it opens it again. */
   closeStation(): void {
     station.closeStation(this.s);
   }
 
-  /** Moves an item from the pack into the vault, at a Waystation only. */
+  /** Moves an item from the pack into the vault, at the Guild House only. */
   store(uid: number): string | null {
     return station.store(this.s, uid);
   }
 
-  /** Moves an item from the vault into the pack, at a Waystation only. */
+  /** Moves an item from the vault into the pack, at the Guild House only. */
   takeOut(uid: number): string | null {
     return station.takeOut(this.s, uid);
   }

@@ -335,8 +335,10 @@ export function deleteSave(): void {
 /** Where a saved run stands, for the player to recognise it. */
 export function describeSave(save: RunSave): string {
   const layer = layerOf(save.stageIndex).name;
-  if (save.stage.kind === 'waystation') {
-    return `${layer}, the Waystation`;
+  // A save at an old Waystation loads in the Guild House (kind compared as a string)
+  const kind: string = save.stage.kind;
+  if (kind === 'waystation' || kind === 'guild') {
+    return `${layer}, the Guild House`;
   }
   if (save.stage.kind === 'tomb') {
     return 'The Tomb';

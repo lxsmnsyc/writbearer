@@ -11,7 +11,7 @@
 // The mercs go ahead of the bearer, which keeps behind them.
 //
 // What it leaves out: equipment from loot and morale (the gold the party
-// holds at each Waystation is reported), mutators'
+// holds at each Guild House is reported), mutators'
 // effects, the level director (every fight at its usual threat, and no relief
 // blossoms), the bonus challenges and Horn-Bearers' alarms. A Vault's key is
 // taken the moment its holder dies.
@@ -270,7 +270,7 @@ export interface PhaseResult {
   bearerLow: number;
   // Seconds of sim time spent in areas, Events and the boss arena
   fightTime: number;
-  // Gold in the pack as the phase's Waystation opens
+  // Gold in the pack as the phase's Guild House opens
   goldIn: number | null;
   // Fight areas by objective and how each was cleared
   objectives: { objective: RunKind | 'boss'; cleared: Cleared }[];
@@ -1713,7 +1713,7 @@ export interface PhaseRow {
   meanMercsLost: number | null;
   meanBearerLow: number | null;
   meanFightTime: number | null;
-  // Gold in the pack as the phase's Waystation opened
+  // Gold in the pack as the phase's Guild House opened
   meanGoldIn: number | null;
 }
 
@@ -1940,7 +1940,7 @@ export function formatReport(title: string, r: Report): string {
     '',
     `${r.runs} runs, ${r.won} won (${r.firstTryWon} on the first try, ${r.savedByReplay} by a replay under other choices). Ends: bearer died ${r.ends.bearer}, party died ${r.ends.party}, boss outlasted ${r.ends['boss-time']}.`,
     '',
-    '| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation |',
+    '| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Guild House |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const row of r.rows) {
@@ -1967,7 +1967,7 @@ export function formatReport(title: string, r: Report): string {
   lines.push(
     '',
     `Replay: ${r.replayed} seeds lost on the first try; ${r.savedByReplay} won by a variation, ${r.unbeatable} unbeatable (every variation lost). Winning choices: ${won || 'none'}. A win by a variation can be combat luck: another choice only changes how the fights run. A seed lost under all 8 variations is the strong signal.`,
-    `Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Waystations or menus): ${fixed(r.meanRunTime / 60)} min over every run, ${r.meanFullRunTime === null ? '-' : `${fixed(r.meanFullRunTime / 60)} min`} over runs reaching the last boss. The target is 45 to 60 minutes of play.`,
+    `Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Guild House returns or menus): ${fixed(r.meanRunTime / 60)} min over every run, ${r.meanFullRunTime === null ? '-' : `${fixed(r.meanFullRunTime / 60)} min`} over runs reaching the last boss. The target is 45 to 60 minutes of play.`,
     `Unbeatable seeds (failed area, phase:area): ${r.unbeatableAt.length > 0 ? r.unbeatableAt.join(', ') : 'none'}.`,
     `Labyrinth share: ${pct(r.labyrinthShare, 1)} of the areas played.`,
     `Capped areas (sim faults, the party could not finish them within the cap): ${r.capped.length}${r.capped.length > 0 ? `: ${r.capped.join(', ')}` : ''}.`,

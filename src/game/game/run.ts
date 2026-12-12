@@ -5,8 +5,8 @@ import RNG from '../../core/rng';
 import Sim from '../../sim/sim';
 import { Effects } from '../../render/effects';
 import { Views } from '../../render/view';
-import { type Stage, generateGuild, withFightsAhead } from '../../gen/stage';
-import { AREAS_PER_LAYER, PHASES } from '../../gen/layers';
+import type { Stage } from '../../gen/stage';
+import { AREAS_PER_LAYER, PHASES, phaseOf } from '../../gen/layers';
 import { EVENT_BY_ID } from '../../content/events';
 import { BASE_BY_ID, STARTER_PACK } from '../../content/items';
 import { potionStack } from '../../gen/loot';
@@ -20,8 +20,8 @@ import { loadOffers } from '../offers';
 import { DEFAULT_RATING, savedRating, setRating } from '../rating';
 import type GameState from './state';
 import { PARTY_SIZE, START_GOLD } from './state';
-import { aheadOf, buildStage, columnAt, fightsAhead, goTo, rollMap, sidesAhead } from './route';
-import { GUILD_STREAM, buildTomb, buildWaystation, enter } from './areas';
+import { buildStage, columnAt, goTo, rollMap } from './route';
+import { buildGuild, buildTomb, enter } from './areas';
 import watchSim from './listeners';
 import { startLives } from '../lives';
 
@@ -57,6 +57,19 @@ function resumeArea(g: GameState, save: RunSave): void {
   g.path = save.path.map((p) => ({ ...p }));
   g.stage = structuredClone(save.stage);
   dropTown(g.stage);
+  // The Guild House is laid out again as the hub. A save at an old Waystation
+  // (the kind is gone from the types) stands in the Guild House between
+  // phases, with the keys the finished phases gave.
+  const kind: string = g.stage.kind;
+  if (kind === 'waystation') {
+    g.stageIndex = phaseOf(g.stageIndex) * AREAS_PER_LAYER;
+    g.regionKeys = Math.max(g.regionKeys, phaseOf(g.stageIndex));
+    g.node = null;
+    g.path = [];
+  }
+  if (kind === 'waystation' || kind === 'guild') {
+    g.stage = buildGuild(g);
+  }
   for (const id of save.eventsSeen) {
     g.eventsSeen.add(id);
   }
@@ -122,15 +135,12 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   } else if (g.options.station) {
     g.stageIndex -= g.stageIndex % AREAS_PER_LAYER;
     g.node = null;
-    g.stage = buildWaystation(g);
+    // The phases before this one are finished, and gave a key each
+    g.regionKeys = Math.max(g.regionKeys, phaseOf(g.stageIndex));
+    g.stage = buildGuild(g);
   } else if (g.startsAtGuild) {
     g.node = null;
-    g.stage = generateGuild(
-      g.streams.area(1, Stream.Layout, GUILD_STREAM),
-      aheadOf(g, null),
-      sidesAhead(g),
-    );
-    withFightsAhead(g.stage, fightsAhead(g, null));
+    g.stage = buildGuild(g);
   } else {
     goTo(g, columnAt(g), 0);
     g.stage = buildStage(g);
@@ -143,6 +153,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   const repick =
     !!save &&
     g.stage.kind === 'guild' &&
+    save.stageIndex === 0 &&
     (save.mercs.length < PARTY_SIZE || !save.mercs.some((m) => FIGHTERS.includes(m.kind)));
   g.bearer = spawnParty(g.sim, g.stage, g.options.party ?? [], g.options.level);
   if (save) {
@@ -174,7 +185,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   g.stationOpen = false;
   g.notice = null;
   g.hooks.onStation?.(false);
-  // An offer open at the save opens again, and its Waystation draws no more.
+  // An offer open at the save opens again, and its fork room draws no more.
   g.offers = loadOffers(save?.offers ?? [], g.mercs());
   g.offeredAt = g.offers.length > 0 ? g.stageIndex : -1;
   g.spareLives = save?.spareLives ?? 0;

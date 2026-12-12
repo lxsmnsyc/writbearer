@@ -1,7 +1,6 @@
-// Small safe fields: the Waystation, the Guild House, a Camp and an Event.
+// Small safe fields: the Guild House, a Camp and an Event.
 import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
-import { layerIndexOf } from '../layers';
 import { coverOf, phaseLook } from './looks';
 import { type Ahead, type ExitSide, beyond, onRoads, placeExits } from './exits';
 import type { EncounterLook } from '../encounters/types';
@@ -63,35 +62,16 @@ export function edgeTrees(
 }
 
 /**
- * The Guild's Waystation at the top of a layer, before its first area: a
- * small safe field with the paymaster's post and the vault's strongbox
- * between the roads on. No monsters come here. `index` is the index of the
- * layer's first area.
+ * The Guild House, the run's hub: where a run begins and where the party
+ * returns after a phase's boss. A small safe field with the quartermaster's
+ * stall, the vault's post and strongbox, and three roads east, one per phase.
+ * `open` says which roads can be taken; the others are shut.
+ *
+ * Spots left in it: the item merchant's goes at (mid.x - 4.5, mid.z + 2.4),
+ * west of the stall (recipes-shop). The stall is `stage.town`.
  */
-export function generateWaystation(
-  rng: RNG,
-  index: number,
-  ahead: Ahead[] = ['combat'],
-  biome = layerIndexOf(index),
-  sides?: readonly ExitSide[],
-): Stage {
-  const { stage, add } = smallField(rng, index, 'waystation', ahead, biome, sides);
-  const post = { x: stage.width / 2, z: stage.depth / 2 };
-  stage.station = { x: post.x - 1.8, z: post.z };
-  add('post', post.x, post.z);
-  add('strongbox', post.x + 1.6, post.z + 1.4);
-  add('torch', post.x - 1.6, post.z - 1.4);
-  edgeTrees(stage, add, rng, post);
-  return stage;
-}
-
-/**
- * The Guild House at the rim, where a run begins: a small safe field where
- * the party picked on the pick screen stands, and the bearer buys potions at
- * the quartermaster's stall, before the road east to the first phase.
- */
-export function generateGuild(rng: RNG, ahead: Ahead[], sides?: readonly ExitSide[]): Stage {
-  const { stage, add } = smallField(rng, 0, 'guild', ahead, 0, sides);
+export function generateGuild(rng: RNG, ahead: Ahead[], open: readonly boolean[] = []): Stage {
+  const { stage, add } = smallField(rng, 0, 'guild', ahead, 0);
   const mid = { x: stage.width / 2, z: stage.depth / 2 };
   add('banner', mid.x - 8.2, mid.z - 5.5);
   add('banner', mid.x + 8.2, mid.z - 5.5);
@@ -99,8 +79,27 @@ export function generateGuild(rng: RNG, ahead: Ahead[], sides?: readonly ExitSid
   add('torch', mid.x + 7.8, mid.z - 3);
   add('stall', mid.x, mid.z + 4);
   stage.town = { x: mid.x, z: mid.z + 2.4 };
-  add('strongbox', mid.x + 2, mid.z + 4.4);
+  // The vault: the paymaster's post and the strongbox, east of the stall
+  add('post', mid.x + 5, mid.z + 3.6);
+  add('strongbox', mid.x + 6.6, mid.z + 5);
+  stage.station = { x: mid.x + 3.4, z: mid.z + 3.6 };
   edgeTrees(stage, add, rng, mid);
+  // A road not open is shut: rubble across it, and no way out
+  stage.exits.forEach((e, k) => {
+    if (open.at(k) === false) {
+      e.closed = true;
+      const across = { x: -e.out.z, z: e.out.x };
+      for (const t of [-1.2, 0, 1.2]) {
+        stage.props.push({
+          kind: 'rubble',
+          x: e.x + across.x * t,
+          z: e.z + across.z * t,
+          r: 0.6,
+          seed: 0.3 + t * 0.1,
+        });
+      }
+    }
+  });
   return stage;
 }
 

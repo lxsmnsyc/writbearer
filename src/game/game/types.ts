@@ -31,7 +31,7 @@ export interface GameHooks {
   onTitle?: (open: boolean, seed: string) => void;
   // Called when the bearer meets a Guild House recruit, then null.
   onPick?: (open: boolean) => void;
-  // Called when the bearer reaches a Waystation's post, and when it closes.
+  // Called when the bearer reaches a Guild House's post, and when it closes.
   onStation?: (open: boolean) => void;
   // Called when the layer's map opens or closes.
   onMap?: (open: boolean) => void;
@@ -63,7 +63,7 @@ export interface GameOptions {
   area?: number;
   // The level the party starts at, for browser tests: `?level=5`
   level?: number;
-  // Starts at the Waystation before that area instead
+  // Starts at the Guild House before that area instead
   station?: boolean;
   // Starts in the Creditor's tomb, at the end of the run
   tomb?: boolean;

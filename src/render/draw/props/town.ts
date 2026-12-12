@@ -3,7 +3,7 @@ import { C } from '../../palette';
 import { block } from './shapes';
 import type { PropLooks } from './types';
 
-/** The Guild House and Waystations: buildings and the places to trade. */
+/** The Guild House and Guild Houses: buildings and the places to trade. */
 const TOWN_PROPS: PropLooks = {
   signpost: {
     draw: (ctx, _p, base) => {

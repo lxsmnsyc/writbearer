@@ -104,7 +104,7 @@ function addFightAfter(
 ): number | null {
   const nodes = map.columns[column];
   // Three rooms is the most a column holds, and the first column's roads
-  // come from one Waystation
+  // come from one Guild House
   if (nodes.length >= 3 || column === 0) {
     return null;
   }
@@ -154,7 +154,7 @@ function pairWithAddedFight(rng: RNG, map: LayerMap, column: number, phase: numb
 // Gives every area before the column an exit to both rooms of the pair, in row order
 function joinRoads(map: LayerMap, pair: Pair): void {
   if (pair.column === 0) {
-    // The Waystation or Guild House leads to every area of the first column
+    // The Guild House leads to every area of the first column
     return;
   }
   for (const before of map.columns[pair.column - 1]) {

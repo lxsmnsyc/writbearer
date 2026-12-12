@@ -224,7 +224,7 @@ export default function LayerMapPanel(props: Props): JSX.Element {
             />
           )}
         </For>
-        <g aria-label={state.layer === 0 ? 'Start' : 'Waystation'}>
+        <g aria-label={state.layer === 0 ? 'Start' : 'Guild House'}>
           <polygon points={diamond(start)} fill="#1b1d22" stroke="#ffffff40" />
           <Dynamic
             component={ICONS[state.layer === 0 ? 'start' : 'waystation']}

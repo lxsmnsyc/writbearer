@@ -13,7 +13,7 @@ interface Props {
 }
 
 /**
- * The Guild's post at a Waystation: the vault. The
+ * The Guild's post at the Guild House: the vault. The
  * game is paused while it is open.
  */
 export default function Station(props: Props): JSX.Element {
@@ -27,8 +27,8 @@ export default function Station(props: Props): JSX.Element {
 
   return (
     <Panel
-      label="Waystation"
-      title="The Guild’s Waystation"
+      label="Vault"
+      title="The Guild House vault"
       icon="waystation"
       class="w-[760px]"
       aside={
@@ -89,7 +89,7 @@ export default function Station(props: Props): JSX.Element {
             </For>
           </ul>
           <p class="mt-2 text-[11px] text-neutral-600">
-            What you store here is safe, but it opens only at a Waystation.
+            What you store here is safe, but it opens only at the Guild House.
           </p>
         </div>
       </section>

@@ -124,7 +124,7 @@ export function region(g: GameState): string {
   return PHASES[Math.min(phase, PHASES.length - 1)].name;
 }
 
-// The map column an index in the run stands for. A Waystation shares the
+// The map column an index in the run stands for. A Guild House shares the
 // index of its phase's column 1.
 export function columnAt(g: GameState): number {
   const column = g.stageIndex % AREAS_PER_LAYER;
@@ -186,6 +186,13 @@ function buildFork(g: GameState): Stage {
     plan.haven = { scene: def.props };
   }
   return generateStage(g.streams.area(1, Stream.Layout, area), g.stageIndex, plan);
+}
+
+// Builds the first fork room of the phase, past the Guild House: it gives no
+// rewards, and its roads lead to the first column's areas.
+export function buildFirstFork(g: GameState): Stage {
+  g.node = null;
+  return buildFork(g);
 }
 
 // Builds the area the party is in, as the map has it, or as `kind`.

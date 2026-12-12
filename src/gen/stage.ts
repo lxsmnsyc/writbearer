@@ -22,7 +22,7 @@ export {
   withFightsAhead,
 } from './stage/exits';
 export type { Patch } from './stage/ground';
-export { generateGuild, generateWaystation } from './stage/havens';
+export { generateGuild } from './stage/havens';
 export type { Hazard, HazardKind } from './stage/hazards';
 export { type Gate, openGate } from './stage/maze';
 export { RITE_REACH, RITE_TIME, type Rite } from './stage/objectives';

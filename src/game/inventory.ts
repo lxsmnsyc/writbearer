@@ -106,7 +106,7 @@ const VAULT_SLOTS = 40;
 
 /**
  * The party's storage for the run, as rAthena's Kafra storage. It opens only
- * at a Waystation. What is in it is safe until the run ends.
+ * at the Guild House. What is in it is safe until the run ends.
  */
 export class Vault {
   readonly items: Item[] = [];

@@ -28,7 +28,7 @@ export interface Ledge {
 
 /** What an area is, and where each of its exits leads, north first. */
 export interface AreaPlan {
-  kind: NodeKind | EventKind | 'waystation' | 'tomb' | 'guild' | 'fork';
+  kind: NodeKind | EventKind | 'tomb' | 'guild' | 'fork';
   ahead: Ahead[];
   // An Event's scenery, laid round where it happens
   scene?: readonly PropKind[];
@@ -91,7 +91,7 @@ export interface Stage {
   // Where the boss stands, and which boss it is
   boss?: Spot;
   bossId?: string;
-  // A Waystation's paymaster's post, where wages are paid and the vault opens
+  // The Guild House's paymaster's post, where the vault opens
   station?: Spot;
   // A Camp's fire, where the party rests
   rest?: Spot;

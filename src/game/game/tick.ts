@@ -84,7 +84,12 @@ function step(g: GameState): void {
     (e, i) =>
       i === g.leaving && exitsOpen(g) && g.bearer.distanceTo(e) <= EXIT_REACH && !g.boss?.alive,
   );
-  if (g.bearer.alive && exit >= 0 && g.stage.exits[exit].taken !== true) {
+  if (
+    g.bearer.alive &&
+    exit >= 0 &&
+    g.stage.exits[exit].taken !== true &&
+    g.stage.exits[exit].closed !== true
+  ) {
     leave(g, exit);
     g.acc = 0;
   }
