@@ -37,7 +37,7 @@ added: 2026-12-12
 
 ## Goal
 
-The 8 equipment slots shrink to the slots `contracts/items-v2.md` names (1 weapon, 2 armor, 1 or 2 trinkets). Gear in a removed slot moves to the pack on load.
+The 8 equipment slots shrink to the 5 slots `contracts/items-v2.md` names: Weapon, Body, Head and 2 trinkets. A new merc starts with its job's weapon base only. Gear in a removed slot moves to the pack on load.
 
 ## Context
 

@@ -18,4 +18,4 @@ added: 2026-12-12
 
 ## Goal
 
-Monster cards give percent bonuses instead of flat numbers, so a card is worth its socket for the whole run (`docs/design/06-items-inventory.md` "Cards"). Refine once items-design fixes the card table.
+Each card bonus follows the rule for its kind in `contracts/items-v2.md` "Cards", so a card is worth its socket for the whole run: base stats and resistance stay flat, health, mana, attack, armor, accuracy and evasion become a percent of the wearer's total, chances stay points, and buildup cards use the per-value buildup rules and the new buildup modifiers. Refine once items-design is approved.

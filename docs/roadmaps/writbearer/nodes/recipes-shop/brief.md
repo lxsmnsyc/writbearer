@@ -43,7 +43,7 @@ added: 2026-12-12
 
 ## Goal
 
-The Guild House item merchant sells components and builds recipes, as DotA 2: components plus a gold fee combine into a stronger item; a built item can go into a larger one. Sockets fall with tier (Base 3 or 4, Built 2, Advanced 1, Unique 0). An item with cards in it cannot go into a recipe. Items sell back for part of their price. The merchant opens only at the Guild House.
+The Guild House item merchant sells Base items and builds recipes, as DotA 2: parts plus a gold fee combine into a stronger item, and a held item stands in for its own parts (the composition rule in `contracts/items-v2.md`). Sockets fall with tier (Base 3 or 4, Built 2, Advanced 1, Unique 0). An item with cards in it cannot go into a recipe. Items sell back for 50%, or 100% in the visit of purchase. The merchant opens only at the Guild House. This node also sets `START_GOLD` by the run-sim measurement in the contract's "Gauging start gold".
 
 ## Context
 
@@ -55,7 +55,8 @@ The Guild House item merchant sells components and builds recipes, as DotA 2: co
 - [ ] Building a recipe takes the parts and the fee and yields the item with its tier's socket count (test).
 - [ ] A part holding a card is refused, with the reason shown (test).
 - [ ] Selling returns the documented share (test).
-- [ ] The run sim buys and builds at each Guild House visit by a simple rule, and `run-sim.test.ts` still passes.
+- [ ] The run sim buys and builds at each Guild House visit by the contract's buy rule, and `run-sim.test.ts` still passes.
+- [ ] `START_GOLD` is set by the 48-seed measurement in the contract; the table of candidates and results is in this node's outcome.
 - [ ] Fast check passes: `pnpm typecheck && pnpm lint && pnpm test`
 - [ ] `pnpm test:e2e` passes, with `merchant.spec.ts` covering buy, build and sell.
 

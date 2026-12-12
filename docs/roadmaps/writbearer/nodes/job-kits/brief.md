@@ -21,4 +21,4 @@ added: 2026-12-12
 
 ## Goal
 
-Each job starts with its kit and grows it through the recipe lines in `contracts/items-v2.md`: components, trinkets and Uniques with their effects. Refine into briefs (maybe one per job) once items-design is approved.
+Each job starts with its weapon base only and builds its weapons through the recipe graph in `contracts/items-v2.md`: 2 Advanced weapons and 3 weapon Uniques per job, made from the shared intermediates, plus the armor and trinket Uniques with their effects. Every weapon keeps the job's one signature shape. Refine into briefs (maybe one per job) once items-design is approved.

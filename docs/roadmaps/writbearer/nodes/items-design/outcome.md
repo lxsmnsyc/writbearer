@@ -37,3 +37,14 @@ Drafted. The Design and Interface sections of `contracts/items-v2.md` are writte
 - Question 8 touches loot-gold-cards, which runs now. That node changes no gold amounts, so nothing conflicts yet.
 - job-kits should check each effect against its spell's code; some name statuses loosely.
 - 22 Uniques with code effects is the biggest cost in job-kits. Splitting it per job fits.
+
+## Revision 2 (2026-12-13)
+
+The maintainer answered the 10 questions. `contracts/items-v2.md` is now version 2, still draft.
+
+- Kept: Body + Head with the shield in the weapon, 2 trinkets, sets removed, sell-back 50% (100% in the visit of purchase).
+- Lines replaced by a DotA 2 recipe graph: 8 components, 8 shared intermediates, a composition rule (a held item stands in for its parts). Per job: a weapon base, 2 Advanced weapons, 3 weapon Uniques (21). Armor: 5 bases, 10 Advanced, 5 Uniques. 3 trinket Uniques.
+- Cards: one rule per bonus kind, from Ragnarok Online and Diablo 2. Buildup: one rule per value. The `{ base, percent }` modifier is dropped; 3 buildup modifiers are added.
+- Phase 3 drops no gold and no items (orchestrator's call). The gold curve ends at visit 3.
+- Start kit: the weapon base only. `START_GOLD` is set by a 48-seed run-sim measurement in recipes-shop.
+- 5 new open questions in the contract, each with a recommendation.

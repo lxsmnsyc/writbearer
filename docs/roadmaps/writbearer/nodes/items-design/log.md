@@ -11,3 +11,10 @@
 - 2 lines per job (14 job Uniques) plus 5 armor and 3 trinket Uniques. 7 of the 8 current Uniques keep a home; Mire Treads goes with boots.
 - Cards: today's engine applies `percent` to the wearer's total, so I kept that as the base. Base stats need a new `{ base, percent }` modifier. Status thresholds scale with the target's VIT, DEX or WIL (`threshold('vit')` in `src/sim/statuses.ts`), so flat buildup cards fade; proposed a share of the threshold.
 - Spell names in effects are from the job modules. Effects that name a status (Burning, Dread) were checked against today's game only loosely; job-kits should check each effect against the spell's code.
+
+## 2026-12-13
+
+- Revision 2 from the maintainer's answers. Q3 lines rejected: rebuilt as a recipe graph with 8 intermediates, each fed by 2 of the 8 components. Prices stay path-independent because every intermediate costs 300.
+- Q6/Q7 research: iRO Card Reference (Hydra, Abysmal Knight, Raydric, Savage Babe), kRO renewal card guide (Apocalipse VIT +2, Alchemist set +7% Max HP), StrategyWiki (Pupa +700 HP), Maxroll D2 runes and damage calculation (on- vs off-weapon enhanced damage, chance stacking). Fandom and purediablo pages refused the fetch.
+- Resistance kept flat: `hardDefense` in `src/sim/mechanics/damage.ts` uses the total on a fixed scale, and most wearers have 0.
+- Start gold before phase 1 has no seed variance, so the gauge measures phase 1 survival and gold at visit 2 instead.
