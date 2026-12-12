@@ -1,7 +1,7 @@
 ---
 id: gen-timeouts
 title: Stage-generation tests time out at 5 s
-status: todo
+status: active
 priority: must
 type: fix
 milestone: hub-items
