@@ -8,6 +8,7 @@ import type { Compendium } from './compendium';
 import type { AreaScore, Phase } from './director';
 import type { RunSave } from './save';
 import type { UpgradeOffer } from './offers';
+import type { Offer } from '../content/recruits';
 import GameState from './game/state';
 import type { BonusStatus, ComingGroup, GameHooks, GameOptions } from './game/types';
 import * as run from './game/run';
@@ -79,10 +80,24 @@ export default class Game {
     return this.s.streams.seed;
   }
 
-  /** Closes the title panel: the bearer stands in the Guild House. */
+  /** Closes the title panel and opens the pick screen. */
   setOut(): void {
-    this.s.title = false;
-    this.s.hooks.onTitle?.(false, this.s.streams.seed);
+    recruits.openPick(this.s);
+  }
+
+  /** The six recruits on the pick screen. */
+  get recruits(): readonly Offer[] {
+    return this.s.starting;
+  }
+
+  /** Why these recruits cannot be confirmed yet, or null. */
+  pickProblem(chosen: readonly number[]): string | null {
+    return recruits.pickProblem(this.s.starting, chosen);
+  }
+
+  /** Confirms the party: the chosen recruits join the bearer in the Guild House. */
+  confirmPick(chosen: readonly number[]): string | null {
+    return recruits.confirmPick(this.s, chosen);
   }
 
   /** Resumes a saved run at the entrance of the area it was saved in. */
@@ -100,21 +115,6 @@ export default class Game {
   /** The run as it stands, for the save. Taken on entering an area. */
   snapshot(): RunSave {
     return saving.snapshot(this.s);
-  }
-
-  /** Hires the merc being talked to. Returns why it failed, or null. */
-  hire(): string | null {
-    return recruits.hire(this.s);
-  }
-
-  /** Leaves the wandering merc where it is. Walking back to it asks again. */
-  endTalk(): void {
-    recruits.endTalk(this.s);
-  }
-
-  /** Whether the merc being talked to waits at the Guild House, and not by a fire. */
-  get atGuild(): boolean {
-    return this.s.stage.kind === 'guild';
   }
 
   /**

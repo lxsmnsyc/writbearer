@@ -4,7 +4,6 @@ import Game, { type EventView, type GameOptions } from '../game/game';
 import { type RunSave, describeSave, readSave } from '../game/save';
 import { randomSeed } from '../core/seed';
 import { OBJECTIVES } from '../gen/graph';
-import { HIREABLE } from '../content/recruits';
 import { MORALE_NAME, Morale, moraleOf } from '../sim/morale';
 import type Unit from '../sim/unit';
 import Inventory from './inventory';
@@ -18,7 +17,9 @@ import LayerMapPanel from './map';
 import Town from './town';
 import EventPanel from './event';
 import CompendiumPanel from './compendium';
-import { RecruitDialog, StartPicker } from './offer';
+import StartPicker from './offer';
+import PickScreen from './pick-screen';
+import { HIREABLE } from '../content/recruits';
 import type { Offer } from '../content/recruits';
 import { parseRating } from '../game/rating';
 import { iconOr } from './icons';
@@ -79,7 +80,7 @@ export default function App(): JSX.Element {
   const [director, setDirector] = createSignal<DirectorStatus | null>(null);
   const [inventory, setInventory] = createSignal(false);
   const [title, setTitle] = createSignal(false);
-  const [recruit, setRecruit] = createSignal<Offer | null>(null);
+  const [picking, setPicking] = createSignal(false);
   const [station, setStation] = createSignal(false);
   const [map, setMap] = createSignal(false);
   const [town, setTown] = createSignal(false);
@@ -112,8 +113,8 @@ export default function App(): JSX.Element {
           setTitle(open);
           setRunSeed(seed);
         },
-        onRecruit: (o) => {
-          setRecruit(o);
+        onPick: (open) => {
+          setPicking(open);
         },
         onStation: (open) => {
           setStation(open);
@@ -471,15 +472,13 @@ export default function App(): JSX.Element {
         )}
       </Show>
 
-      <Show when={recruit() && game()} keyed>
+      <Show when={picking() && game()} keyed>
         {(g) => (
-          <RecruitDialog
-            offer={recruit()!}
-            gold={items() >= 0 ? g.pack.gold : 0}
-            guild={g.atGuild}
-            onHire={() => g.hire()}
-            onLeave={() => {
-              g.endTalk();
+          <PickScreen
+            offers={g.recruits}
+            problem={(chosen) => g.pickProblem(chosen)}
+            onConfirm={(chosen) => {
+              g.confirmPick(chosen);
             }}
           />
         )}

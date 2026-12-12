@@ -1,7 +1,7 @@
 import { type Page, expect } from '@playwright/test';
 
-// The Guild House, where a run begins: the title panel, the recruits
-// waiting there, and hiring them by walking the bearer up to each.
+// The start of a run: the title panel, then the pick screen with its six
+// recruits, then the party in the Guild House.
 
 export interface Recruit {
   name: string;
@@ -14,7 +14,7 @@ export interface Recruit {
 export const titlePanel = (page: Page): ReturnType<Page['getByRole']> =>
   page.getByRole('complementary', { name: 'A new run' });
 
-/** The recruits waiting, as the canvas publishes them. */
+/** The recruits on offer, as the canvas publishes them (names and jobs; the spot is unused). */
 export async function recruits(page: Page): Promise<Recruit[]> {
   const value = (await page.locator('canvas').getAttribute('data-recruits')) ?? '';
   return value
@@ -28,60 +28,56 @@ export async function recruits(page: Page): Promise<Recruit[]> {
     });
 }
 
-/** Opens a run at a seed and walks into the Guild House. */
+/** The pick screen, before the run. */
+export const pickScreen = (page: Page): ReturnType<Page['getByRole']> =>
+  page.getByRole('complementary', { name: 'Pick the party' });
+
+/** A recruit's card on the pick screen. */
+export const card = (page: Page, recruit: Recruit): ReturnType<Page['getByRole']> =>
+  pickScreen(page).getByRole('button', { name: new RegExp(`^${recruit.name},`) });
+
+/** Opens a run at a seed and goes on to the pick screen. */
 export async function enterGuild(page: Page, url = '/?seed=ASHEN'): Promise<void> {
   await page.goto(url);
-  await titlePanel(page).getByRole('button', { name: 'Enter the Guild House' }).click();
+  await titlePanel(page).getByRole('button', { name: 'Pick the party' }).click();
   await expect(titlePanel(page)).toBeHidden();
+  await expect(pickScreen(page)).toBeVisible();
   await expect.poll(async () => (await recruits(page)).length).toBeGreaterThan(0);
 }
 
-/** Walks the bearer to a recruit until it talks. Returns its dialog. */
-export async function talkTo(page: Page, recruit: Recruit): Promise<ReturnType<Page['getByRole']>> {
-  const box = await page.locator('canvas').boundingBox();
-  if (!box) {
-    throw new Error('No canvas');
-  }
-  // Fresh, since the camera moves as the bearer walks. One off the screen
-  // is walked toward first.
-  const find = async (): Promise<Recruit> =>
-    (await recruits(page)).find((r) => r.name === recruit.name) ?? recruit;
-  // Where it stands once the camera has settled, which eases on after a walk
-  const settled = async (): Promise<Recruit> => {
-    let at = await find();
-    for (let i = 0; i < 20; i++) {
-      await page.waitForTimeout(150);
-      const now = await find();
-      if (Math.abs(now.x - at.x) < 0.002 && Math.abs(now.y - at.y) < 0.002) {
-        return now;
-      }
-      at = now;
-    }
-    return at;
-  };
-  let at = await find();
-  for (let i = 0; i < 10 && (at.x > 0.95 || at.x < 0.05); i++) {
-    await page.keyboard.down('d');
-    await page.waitForTimeout(400);
-    await page.keyboard.up('d');
-    at = await settled();
-  }
-  const dialog = page.getByRole('complementary', { name: 'A merc for hire' });
-  await expect(async () => {
-    if (!(await dialog.isVisible())) {
-      const spot = await settled();
-      await page.mouse.click(box.x + spot.x * box.width, box.y + spot.y * box.height);
-    }
-    await expect(dialog).toBeVisible({ timeout: 6000 });
-  }).toPass({ timeout: 30000 });
-  return dialog;
+/** Picks a recruit on the pick screen. */
+export async function pick(page: Page, recruit: Recruit): Promise<void> {
+  const c = card(page, recruit);
+  await c.click();
+  await expect(c).toHaveAttribute('aria-pressed', 'true');
 }
 
-/** Walks the bearer to a recruit and hires it. */
+/** Confirms the party and waits for the pick screen to close. */
+export async function confirmParty(page: Page): Promise<void> {
+  await pickScreen(page).getByRole('button', { name: 'Confirm the party' }).click();
+  await expect(pickScreen(page)).toBeHidden();
+}
+
+/**
+ * Takes a recruit in a party of four and confirms it: the recruit first, then
+ * fighters, then any, so the road out is open.
+ */
 export async function hire(page: Page, recruit: Recruit): Promise<void> {
-  const dialog = await talkTo(page, recruit);
-  await dialog.getByRole('button', { name: /Take|Hire/ }).click();
-  await expect(dialog).toBeHidden();
+  const FIGHTERS = await kinds(page, 'FIGHTERS');
+  const all = await recruits(page);
+  const rest = all.filter((r) => r.name !== recruit.name);
+  const order = [
+    ...rest.filter((r) => FIGHTERS.includes(r.kind)),
+    ...rest.filter((r) => !FIGHTERS.includes(r.kind)),
+  ];
+  const party = [recruit, ...order].slice(0, 4);
+  if (!party.some((r) => FIGHTERS.includes(r.kind))) {
+    party[3] = order.find((r) => FIGHTERS.includes(r.kind))!;
+  }
+  for (const r of party) {
+    await pick(page, r);
+  }
+  await confirmParty(page);
 }
 
 // A list of job kinds from the recruits module the dev server runs, such as

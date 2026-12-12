@@ -8,7 +8,6 @@ import type GameState from './state';
 import { SHOUT_KEY } from './shouts';
 import { FINALE_KEYS } from './tomb';
 import { chestAt, pickItem } from './pickups';
-import { recruitAt } from './recruits';
 
 export function keyDown(game: Game, g: GameState, e: KeyboardEvent): void {
   const key = e.key.toLowerCase();
@@ -82,7 +81,6 @@ export function mouseMove(g: GameState, e: MouseEvent): void {
   const clickable =
     free &&
     (g.hoverExit !== null ||
-      recruitAt(g, e.clientX, e.clientY) !== null ||
       chestAt(g, e.clientX, e.clientY) !== null ||
       g.renderer.labelAt(e.clientX, e.clientY) !== null);
   g.canvas.style.cursor = clickable ? 'pointer' : '';
@@ -129,13 +127,6 @@ export function mouseDown(g: GameState, e: MouseEvent): void {
   if (item) {
     g.goFor({ fetching: item });
     g.bearer.order = { x: item.x, z: item.z };
-    return;
-  }
-  // Clicking a recruit walks the bearer over to talk to it.
-  const recruit = recruitAt(g, e.clientX, e.clientY);
-  if (recruit) {
-    g.goFor({ seeking: recruit });
-    g.bearer.order = { x: recruit.x - 0.8, z: recruit.z + 0.4 };
     return;
   }
   // Clicking an exit's plate walks the bearer to it, to leave by it.

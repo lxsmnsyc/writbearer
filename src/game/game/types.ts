@@ -30,7 +30,7 @@ export interface GameHooks {
   // seed, and when the bearer sets out into the Guild House.
   onTitle?: (open: boolean, seed: string) => void;
   // Called when the bearer meets a Guild House recruit, then null.
-  onRecruit?: (offer: Offer | null) => void;
+  onPick?: (open: boolean) => void;
   // Called when the bearer reaches a Waystation's post, and when it closes.
   onStation?: (open: boolean) => void;
   // Called when the layer's map opens or closes.

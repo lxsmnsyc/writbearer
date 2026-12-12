@@ -119,8 +119,6 @@ export function enter(g: GameState, joined = false): void {
   g.labyrinthGold = g.stage.kind === 'labyrinth' ? new LabyrinthGold() : null;
   g.bonusMet = null;
   g.mutators.set(node?.mutators ?? []);
-  const guild = g.stage.recruits ?? [];
-  g.wanderers = guild.map((at, i) => ({ offer: g.starting[i], ...at, met: false }));
   for (const s of g.stage.stains) {
     g.effects.stain(s.x, s.z, s.r, '#560b0b');
   }

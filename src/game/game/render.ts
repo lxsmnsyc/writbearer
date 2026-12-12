@@ -46,13 +46,9 @@ export default function render(g: GameState, alpha: number): void {
   canvas.dataset.camera = `${cam.x},${cam.y}`;
   // How the final fight stands: not begun, under way, or how it ended.
   canvas.dataset.finale = g.finale ? (g.finale.ending ?? 'fighting') : 'none';
-  // Each recruit waiting to be hired, as shares of the canvas.
-  canvas.dataset.recruits = g.wanderers
-    .map((w) => {
-      const p = g.renderer.shareOnScreen(w.x, w.z);
-      return `${w.offer.name}/${w.offer.kind}:${p.x.toFixed(4)},${p.y.toFixed(4)}`;
-    })
-    .join(';');
+  // The recruits on offer while the title or the pick screen is up, for browser tests.
+  canvas.dataset.recruits =
+    g.title || g.picking ? g.starting.map((o) => `${o.name}/${o.kind}:0,0`).join(';') : '';
   // Each exit's plate, north first, as shares of the canvas, so tests can click them.
   canvas.dataset.exits = g.stage.exits
     .map((e) => {

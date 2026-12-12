@@ -42,14 +42,6 @@ export const LEAVE_REACH = 4;
 // Seconds a notice stays on screen
 const NOTICE_TIME = 6;
 
-/** A merc waiting to be hired at the Guild House. */
-export interface Wanderer {
-  offer: Offer;
-  x: number;
-  z: number;
-  met: boolean;
-}
-
 /**
  * Everything a run holds between frames. `Game` keeps one and hands it to
  * the feature modules in this folder, which read and change it.
@@ -83,7 +75,6 @@ export default class GameState {
   fetching: GroundItem | null = null;
   opening: Prop | null = null;
   leaving: number | null = null;
-  seeking: Wanderer | null = null;
   // The exit under the mouse, drawn brighter
   hoverExit: number | null = null;
   // What this area asks before its exits open, and whether it is done
@@ -123,10 +114,10 @@ export default class GameState {
   flow: Flow | null = null;
   // Whether the title panel is up, before the run begins
   title = false;
-  // The recruits rolled for the Guild House at the start of the run
+  // The recruits rolled for the pick screen at the start of the run
   starting: Offer[] = [];
-  // A merc waiting by its fire on this stage, and the one being talked to
-  wanderers: Wanderer[] = [];
+  // Whether the pick screen is up, after the title and before the party stands in the Guild House
+  picking = false;
   // The boss of a layer's last area, while the party is in it
   boss: Unit | null = null;
   // The party's storage for the run
@@ -186,7 +177,6 @@ export default class GameState {
   // The end of the run: the Creditor, once the seal breaks, and how it ended
   finale: { creditor: Unit; ending: 'sealed' | 'risen' | null } | null = null;
   callout: { text: string; until: number } | null = null;
-  recruiting: Wanderer | null = null;
   // Impact: a short freeze on heavy hits, and screen shake in pixels.
   hitStop = 0;
   shake = 0;
@@ -206,7 +196,7 @@ export default class GameState {
       this.selected !== null ||
       this.inventory ||
       this.title ||
-      this.recruiting !== null ||
+      this.picking ||
       this.stationOpen ||
       this.offers.length > 0 ||
       this.livesOpen ||
@@ -305,12 +295,10 @@ export default class GameState {
       fetching?: GroundItem;
       opening?: Prop;
       leaving?: number;
-      seeking?: Wanderer | null;
     } = {},
   ): void {
     this.fetching = aim.fetching ?? null;
     this.opening = aim.opening ?? null;
     this.leaving = aim.leaving ?? null;
-    this.seeking = aim.seeking ?? null;
   }
 }

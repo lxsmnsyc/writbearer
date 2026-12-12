@@ -5,7 +5,6 @@ import { wakeBoss } from '../stage';
 import type GameState from './state';
 import { steer } from './input';
 import { loot } from './pickups';
-import { meet } from './recruits';
 import { rest, visitStation, visitTown } from './station';
 import { visitEvent } from './encounter';
 import { workWalkUps } from './walkups';
@@ -52,7 +51,6 @@ function step(g: GameState): void {
   g.sim.tick(TICK);
   g.views.afterTick(g.sim);
   loot(g);
-  meet(g);
   visitStation(g);
   visitTown(g);
   visitEvent(g);

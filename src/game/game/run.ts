@@ -10,7 +10,7 @@ import { AREAS_PER_LAYER, PHASES } from '../../gen/layers';
 import { EVENT_BY_ID } from '../../content/events';
 import { BASE_BY_ID, STARTER_PACK } from '../../content/items';
 import { potionStack } from '../../gen/loot';
-import { rollStartingOffers } from '../../content/recruits';
+import { FIGHTERS, rollStartingOffers } from '../../content/recruits';
 import { Pack } from '../inventory';
 import { type RunSave, loadMerc, loadPack } from '../save';
 import { START_LEVEL, carryParty, spawnParty } from '../stage';
@@ -19,7 +19,7 @@ import Director from '../director';
 import { loadOffers } from '../offers';
 import { DEFAULT_RATING, savedRating, setRating } from '../rating';
 import type GameState from './state';
-import { START_GOLD } from './state';
+import { PARTY_SIZE, START_GOLD } from './state';
 import { aheadOf, buildStage, columnAt, fightsAhead, goTo, rollMap, sidesAhead } from './route';
 import { GUILD_STREAM, buildTomb, buildWaystation, enter } from './areas';
 import watchSim from './listeners';
@@ -137,11 +137,18 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   }
   g.views = new Views();
   g.effects = new Effects(g.sim, g.views);
+  // A Guild House save whose party is not a full one with a fighter (made
+  // before the pick screen, or before the pick was confirmed) picks again: no
+  // area was entered, so the partial party is dropped.
+  const repick =
+    !!save &&
+    g.stage.kind === 'guild' &&
+    (save.mercs.length < PARTY_SIZE || !save.mercs.some((m) => FIGHTERS.includes(m.kind)));
   g.bearer = spawnParty(g.sim, g.stage, g.options.party ?? [], g.options.level);
   if (save) {
     g.bearer.hp = save.bearer.hp;
     g.bearer.mana = save.bearer.mana;
-    for (const m of save.mercs) {
+    for (const m of repick ? [] : save.mercs) {
       loadMerc(g.sim, m, g.stage.entrance.x, g.stage.entrance.z, startLives(g.sim));
     }
     carryParty(g.sim, g.stage);
@@ -152,9 +159,10 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
       ? rollStartingOffers(g.streams.get(1, Stream.Recruits), START_LEVEL)
       : [];
   g.title = !save && g.stage.kind === 'guild';
-  g.recruiting = null;
+  // Any other save skips the pick screen.
+  g.picking = repick;
   g.hooks.onTitle?.(g.title, g.streams.seed);
-  g.hooks.onRecruit?.(null);
+  g.hooks.onPick?.(g.picking);
   enter(g);
   watchSim(g);
   g.slain = save?.slain ?? 0;

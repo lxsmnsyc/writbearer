@@ -2,7 +2,6 @@
 // walks up, and making its choices.
 import { itemLevel } from '../../gen/layers';
 import type { Frame } from '../../render/renderer';
-import { JOBS } from '../../content/jobs';
 import type GameState from './state';
 import { LEAVE_REACH, MEET_REACH } from './state';
 import type { EventView } from './types';
@@ -36,16 +35,10 @@ export function beginEvent(g: GameState): void {
   };
 }
 
-// Who stands in the area out of the fight: the Guild House's recruits, and
-// whoever waits at the Event until a choice is made, or lies dead there.
+// Who stands in the area out of the fight: whoever waits at the Event until
+// a choice is made, or lies dead there.
 export function figures(g: GameState): Frame['figures'] {
-  const out: Frame['figures'] = g.wanderers.map((w) => ({
-    kind: w.offer.kind,
-    x: w.x,
-    z: w.z,
-    label: `${w.offer.name}, ${JOBS[w.offer.kind].template.job.name}`,
-    fallen: false,
-  }));
+  const out: Frame['figures'] = [];
   const e = g.encounter;
   const kind = e?.play.figure;
   if (e && kind && (e.outcome === null || e.play.fallen)) {

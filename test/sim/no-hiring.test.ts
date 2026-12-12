@@ -58,13 +58,13 @@ describe('no hiring after the Guild House', () => {
     for (let seed = 1; seed <= 6; seed++) {
       for (const kind of ['camp', 'combat'] as const) {
         const stage = generateStage(new RNG(seed), 6, { kind, ahead: ['combat'] });
-        expect(stage.recruits, `${kind} ${seed}`).toBeUndefined();
+        expect(Object.hasOwn(stage, 'recruits'), `${kind} ${seed}`).toBe(false);
       }
     }
   });
 
-  it('the Guild House still offers recruits', () => {
+  it('the Guild House holds no recruit: the pick screen offers them', () => {
     const stage = generateGuild(new RNG(1), ['combat']);
-    expect(stage.recruits?.length).toBeGreaterThan(0);
+    expect(Object.hasOwn(stage, 'recruits')).toBe(false);
   });
 });

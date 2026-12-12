@@ -1,78 +1,10 @@
-import { For, type JSX, Show, createSignal } from 'solid-js';
-import type { Offer } from '../content/recruits';
-import { JOBS } from '../content/jobs';
-import { TRAIT_BY_ID } from '../content/traits';
-import { Button, Icon, Notice, Tip } from './kit';
-
-// Its 4 spells, in the order it casts them
-function spellNames(kind: Offer['kind']): string {
-  const names: string[] = [];
-  for (const spell of JOBS[kind].spells) {
-    names.push(spell.name);
-  }
-  return names.join(', ');
-}
-
-interface CardProps {
-  offer: Offer;
-  // The button's label, such as "Take" or "Hire for 90 gold"
-  action: string;
-  onPick: () => void;
-}
-
-/** One merc offered for hire: its job, name and traits. */
-export function OfferCard(props: CardProps): JSX.Element {
-  const job = (): string => JOBS[props.offer.kind].template.job.name;
-  return (
-    <article
-      class="flex w-72 flex-col rounded-xl bg-white/3 p-4 ring-1 ring-white/8"
-      aria-label={`${props.offer.name}, ${job()}`}
-    >
-      <div class="flex items-center gap-3">
-        <span class="grid size-14 place-items-center rounded-xl bg-accent-soft text-accent">
-          <Icon name={props.offer.kind} class="size-9" />
-        </span>
-        <div>
-          <h3 class="font-display text-lg leading-tight font-semibold text-neutral-50">
-            {props.offer.name}
-          </h3>
-          <p class="text-xs text-neutral-400">
-            {job()} · level {props.offer.level}
-          </p>
-        </div>
-      </div>
-      <p class="mt-3 text-sm text-neutral-300">{JOBS[props.offer.kind].blurb}</p>
-      <p class="mt-2 text-xs text-neutral-500">Spells: {spellNames(props.offer.kind)}</p>
-      <Show when={props.offer.traits.length > 0}>
-        <ul class="mt-3 space-y-1.5 text-xs">
-          <For each={props.offer.traits}>
-            {(id) => (
-              <li class="rounded-lg bg-black/20 px-2.5 py-1.5">
-                <span class="font-semibold text-accent">{TRAIT_BY_ID.get(id)?.name}</span>
-                <span class="block text-neutral-400">{TRAIT_BY_ID.get(id)?.description}</span>
-              </li>
-            )}
-          </For>
-        </ul>
-      </Show>
-      <Button
-        tone="primary"
-        class="mt-4"
-        onClick={() => {
-          props.onPick();
-        }}
-      >
-        <Icon name={props.offer.kind} class="size-4" />
-        {props.action}
-      </Button>
-    </article>
-  );
-}
+import { type JSX, Show, createSignal } from 'solid-js';
+import { Button, Icon } from './kit';
 
 interface StartProps {
   seed: string;
   gold: number;
-  // Into the Guild House, to hire the party
+  // To the pick screen
   onSetOut: () => void;
   // A suspended run, where it stands, and how to take it up again
   saved: { seed: string; place: string } | null;
@@ -86,9 +18,9 @@ interface StartProps {
 
 /**
  * The start of a run: its seed, a suspended run to continue, and
- * the way into the Guild House, where the party is hired.
+ * the way to the pick screen.
  */
-export function StartPicker(props: StartProps): JSX.Element {
+export default function StartPicker(props: StartProps): JSX.Element {
   return (
     <aside
       class="panel absolute top-1/2 left-1/2 w-[520px] -translate-x-1/2 -translate-y-1/2 p-7"
@@ -102,9 +34,9 @@ export function StartPicker(props: StartProps): JSX.Element {
         <p class="mt-1 text-xs tracking-[0.2em] text-neutral-500 uppercase">A new run</p>
       </div>
       <p class="mt-3 mb-5 text-sm leading-relaxed text-neutral-400">
-        The Guild sends the Writ down into the Hollow. Six recruits wait at the Guild House, and
-        four may go: the Guild pays the first, and its purse holds{' '}
-        <span class="font-semibold text-accent">{props.gold} gold</span> for the others. No one is
+        The Guild sends the Writ down into the Hollow. Six recruits wait, and four may go, one of
+        them a fighter. The Guild's purse holds{' '}
+        <span class="font-semibold text-accent">{props.gold} gold</span> for the stalls. No one is
         left to hire below.
       </p>
       <SeedBar seed={props.seed} onSeed={props.onSeed} shareLink={props.shareLink} />
@@ -132,7 +64,7 @@ export function StartPicker(props: StartProps): JSX.Element {
             props.onSetOut();
           }}
         >
-          Enter the Guild House
+          Pick the party
         </Button>
         <Button
           tone="ghost"
@@ -233,59 +165,5 @@ function SeedBar(props: SeedProps): JSX.Element {
         </p>
       </Show>
     </form>
-  );
-}
-
-interface RecruitProps {
-  offer: Offer;
-  gold: number;
-  // Whether it waits at the Guild House, and not by a fire
-  guild: boolean;
-  onHire: () => string | null;
-  onLeave: () => void;
-}
-
-/** A merc for hire at the Guild House. */
-export function RecruitDialog(props: RecruitProps): JSX.Element {
-  const [message, setMessage] = createSignal<string | null>(null);
-  return (
-    <aside
-      class="panel absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-5"
-      aria-label="A merc for hire"
-    >
-      <p class="mb-3 flex items-center justify-between gap-6 text-xs text-neutral-400">
-        <span>
-          {props.guild
-            ? 'A recruit of the Guild looks the bearer over.'
-            : 'A merc sits by the fire, and looks the bearer over.'}
-        </span>
-        <Tip text="The purse">
-          {(anchor) => (
-            <span {...anchor} class="flex items-center gap-1 font-semibold text-accent">
-              <Icon name="gold" class="size-4" />
-              {props.gold}
-            </span>
-          )}
-        </Tip>
-      </p>
-      <OfferCard
-        offer={props.offer}
-        action={`Hire ${props.offer.name}`}
-        onPick={() => {
-          setMessage(props.onHire());
-        }}
-      />
-      <Notice text={message()} />
-      <Button
-        tone="ghost"
-        size="sm"
-        class="mt-3 w-full"
-        onClick={() => {
-          props.onLeave();
-        }}
-      >
-        {props.guild ? 'Not now' : 'Leave it by the fire'}
-      </Button>
-    </aside>
   );
 }
