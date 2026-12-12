@@ -1,7 +1,7 @@
 ---
 id: run-sim-replay
 title: Run-sim replay test fails on the batch base
-status: active
+status: done
 priority: must
 type: fix
 milestone: hub-items
@@ -10,6 +10,7 @@ risk: low
 verify: pnpm vitest run test/sim/run-sim.test.ts
 exclusive: []
 added: 2026-12-12
+spent: 90000
 owns:
   - test/sim/run-sim.test.ts
   - docs/roadmaps/writbearer/nodes/run-sim-replay/
