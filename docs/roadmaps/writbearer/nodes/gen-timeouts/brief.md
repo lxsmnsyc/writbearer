@@ -1,7 +1,7 @@
 ---
 id: gen-timeouts
 title: Stage-generation tests time out at 5 s
-status: active
+status: done
 priority: must
 type: fix
 milestone: hub-items
@@ -10,6 +10,7 @@ risk: low
 verify: pnpm vitest run test/gen/encounter-looks.test.ts test/gen/pair-packs.test.ts
 exclusive: []
 added: 2026-12-12
+spent: 64000
 owns:
   - test/gen/encounter-looks.test.ts
   - test/gen/pair-packs.test.ts
