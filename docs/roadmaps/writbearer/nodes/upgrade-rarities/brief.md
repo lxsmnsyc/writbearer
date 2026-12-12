@@ -1,7 +1,7 @@
 ---
 id: upgrade-rarities
 title: Eight upgrade rarities in place of common and elite
-status: todo
+status: active
 priority: must
 type: feature
 milestone: hub-items
