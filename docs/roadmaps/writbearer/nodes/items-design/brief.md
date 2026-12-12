@@ -1,7 +1,7 @@
 ---
 id: items-design
 title: Design the item recipes, slots and job kits
-status: active
+status: done
 priority: must
 type: spike
 milestone: hub-items
@@ -19,6 +19,7 @@ reserves: []
 provides: [items-v2]
 depends_on: []
 added: 2026-12-12
+spent: 142947
 ---
 
 # Design the item recipes, slots and job kits
