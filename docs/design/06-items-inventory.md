@@ -19,40 +19,40 @@ This section replaces the rest of this doc where they disagree. The sections aft
 
 Items are built as in DotA 2: a recipe is a list of exact parts plus a gold fee, and the same part feeds many recipes (maintainer, 2026-12-13).
 
-| Tier | What it is | Sockets |
-|---|---|---|
-| Base | A component, the body or head base, or a job weapon base, bought plain. | Weapon base 4, others 3 |
-| Built | An intermediate: 2 components and a fee. Worn as a trinket. | 2 |
-| Advanced | A finished role item (an intermediate, a component, the slot's base for armor, and a fee), or an Advanced weapon. | 1 |
-| Unique | A top weapon. No effect. | 0 |
+| Tier | What it is | Sockets | Gold |
+|---|---|---|---|
+| 1 Component | One stat aspect, bought plain. 12, one per stat, no duplicates. | 3 | 100 |
+| 2 Pair | 2 exact components and a fee. Both stats plus one light hidden stat (Vital Charm: health, health regen, heals received +10%). | 2 | 300 |
+| 3 Finished | 1 exact pair, 1 exact component and a fee. All stats plus one effect: a strong hidden stat, an aura or an item ability. | 1 | 600 |
 
 - **Exact parts:** every item has exactly one recipe. No item stands in for another.
-- **Roles come from builds.** A merc's role comes from its upgrade path; items amplify it. A Cleric can go Support or Caster and build items for either.
-- **Job weapons:** job-only, one signature shape, 3 steps (Base, Advanced, top), one per shop visit. Each step is stronger and has no effect.
-- **Shared pool:** Body, Head and trinkets are open to every job. 9 components and 10 intermediates build into 20 finished items in 5 roles: Tank, Support, Damage, Caster, Control. Each amplifies categories the upgrades and Covenants already use: heals, Wards, physical or magical hits, statuses.
+- **Roles come from builds.** A merc's role comes from its upgrade path; items amplify it. A Cleric can go Support or Caster and build items for either. Each role (Support, Damage, Tank, Caster, Control) has 3 pairs and 3 finished items.
+- **Hidden stats:** existing hooks (amplify, reduce, heal amp, status buildup and duration) plus 6 new ones: lifesteal, cooldown reduction, mana cost reduction, crit damage, health regen amp, thorns.
+- **Item abilities:** an instant effect with a cooldown on some finished items. The player sets Auto, Elites or Off per ability, as for spells; the AI fires it by a simple rule.
 - **Sockets trade against tier,** as in Ragnarok Online: the lower the tier, the more sockets.
 - **No quality tiers, affixes or refining.** Every copy of an item is the same.
-- **No named Uniques with effects.** The shop shows the whole pool from the run's start.
-- **Prices (draft):** component or base 100, intermediate 300, finished item 600, Advanced weapon 200 over the base, top weapon 400 more. Sell-back 50%, or 100% during the Guild House visit of purchase.
-- **Start kit:** each merc starts with its job's weapon base only. Start gold is set by a run-sim measurement.
-- **Phase 3** drops no gold and no items, only cards and levels, since no shop follows it.
+- **No named Uniques, no sets.** The shop shows the whole pool from the run's start.
+- **Sell-back** 50%, or 100% during the Guild House visit of purchase.
+- **Start kit:** each merc starts with its job weapon and 4 empty slots. Start gold is set by a run-sim measurement.
+- **Phase 3** drops no gold and no items, only cards and levels, since no shop follows it. Its area rewards offer Cards or Lives only.
+- **Old saves:** old gear becomes 50 gold an item; its cards go to the pack.
 
-The full content (weapon tiers, the pool's tables, a worked Cleric example, prices, the gold curve and the start gold measurement) is in [the items-v2 contract](../roadmaps/writbearer/contracts/items-v2.md#design).
+The full content (components, pairs, finished items, weapon tiers, prices, the gold curve, a worked Cleric example and the start gold measurement) is in [the items-v2 contract](../roadmaps/writbearer/contracts/items-v2.md#design).
 
 ### Slots
 
-- 5 slots (maintainer, 2026-12-13): Weapon, Body, Head and 2 trinkets. A shield is part of the shield jobs' weapon item, so there is no offhand slot. Cloak and boots go.
-- **Armor:** no weight classes and no job limits. Any job wears any Body or Head item, so armor restricts no role.
-- **Trinkets:** every component and intermediate is a trinket, so the player wears parts while saving for a recipe, as in DotA 2.
-- **Two-handed weapons** take nothing from the player. They deal about 25% more damage than a one-handed weapon and have no block.
-- **The pack** holds components and cards until they are used. It has slots only, no weight.
+- 4 item slots per merc, all alike (maintainer, 2026-12-13). Any item goes in any slot. Body, Head and Trinket kinds, armor bases and weight classes go.
+- **The job weapon is not an item** and takes no slot. It is part of the merc: its one signature shape and its basic attack. It is upgraded at the Guild House for gold only, in 3 tiers, with no role effect and no parts. Block stays on the Vanguard's weapon.
+- **Parts are worn while saving** for a recipe, as in DotA 2.
+- **Two-handed weapons** deal about 25% more damage than a one-handed weapon and have no block.
+- **The pack** holds items and cards until they are used. It has slots only, no weight.
 
 ### Cards
 
 - Monster cards and sockets stay. See [cards](#cards) for why they exist.
 - **Each bonus kind has its own rule** (maintainer, 2026-12-13, after Ragnarok Online and Diablo 2): base stats and resistance are flat; max health, max mana, attack, armor, accuracy and evasion are a percent of the wearer's total; chances stay points; damage against a race, element or rank is a percent of the hit, added within a category and multiplied across categories.
 - **Buildup cards:** buildup a hit adds is a share of the target's threshold and adds; a rate on buildup taken multiplies.
-- **Card fits shrink to 3:** Weapon, Armor and Trinket.
+- **Cards fit any item.** The job weapon has no sockets.
 - **An item with cards in it cannot go into a recipe.** No card is lost by surprise, and none is taken out.
 - **Sets** are removed.
 

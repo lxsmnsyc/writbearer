@@ -63,3 +63,20 @@ The maintainer rejected the v2 per-job weapon trees: they fix what each merc can
 - 4 open questions: slot kinds per role, old Uniques, weapon step parts, phase 3 road rewards.
 
 For the orchestrator: job-kits now builds the weapon tiers and the shared pool, including the 9 new modifiers. The run-sim buy rule in "Gauging start gold" aims at one finished item per job.
+
+## Revision 4 (2026-12-13)
+
+The maintainer set the item structure. `contracts/items-v2.md` is now version 4, still draft.
+
+- 4 generic item slots per merc; any item goes anywhere. Slot kinds, armor bases and weight classes go.
+- Job weapon: not an item, no slot. Part of the merc, upgraded at the Guild House for gold only: tier 2 for 200, tier 3 for 400 more. No parts, no effect. Block stays on the Vanguard only; the Sellsword loses its buckler and goes two-handed.
+- Tier 1: 12 components, one per stat aspect, 100 each. New stats: attack speed (divides `Kit.interval`) and health regeneration.
+- Tier 2: 13 pairs, 300 each, both aspects plus one light hidden stat; 3 per role.
+- Tier 3: 15 finished items, 600 each, 3 per role: 9 passives, 3 auras, 3 abilities.
+- 6 new hidden stats as `Derived` numbers: lifesteal, cooldown reduction, mana cost reduction, crit damage, health regen amp, thorns. 5 new `Modifier` members for existing hooks (heal dealt and taken, buildup on hit, dealt and taken, status time); `amplify` accepts `Category.Kind`.
+- Item abilities: instant, cooldown only, checked beside `drinkFromBelt`. The player sets Auto, Elites or Off per ability; the AI uses one of 3 rules (allies hurt, foes near, target pack).
+- Cards fit any item; the weapon has no sockets. Old gear in a save becomes 50 gold an item, its cards go to the pack.
+- Worked example: Support Cleric ends with Hymnal (heals +25%), offensive Cleric with Sorcerer's Crown (magical damage +15%), both on weapon tier 2.
+- 4 open questions: manual ability fire, aura stacking, duplicate items, health regen base.
+
+For the orchestrator: two new outline nodes, `hidden-stats` (the 6 stats, attack speed, the 5 modifiers) and `item-abilities` (abilities and auras). job-kits now depends on both. item-slots, recipes-shop and card-percent goals follow the 4 generic slots.

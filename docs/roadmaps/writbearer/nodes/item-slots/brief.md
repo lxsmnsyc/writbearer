@@ -1,6 +1,6 @@
 ---
 id: item-slots
-title: Four or five equipment slots
+title: Four generic item slots
 status: todo
 priority: must
 type: feature
@@ -33,11 +33,11 @@ depends_on:
 added: 2026-12-12
 ---
 
-# Four or five equipment slots
+# Four generic item slots
 
 ## Goal
 
-The 8 equipment slots shrink to the 5 slots `contracts/items-v2.md` names: Weapon, Body, Head and 2 trinkets. A new merc starts with its job's weapon base only. Gear in a removed slot moves to the pack on load.
+The 8 equipment slots become the 4 generic item slots of `contracts/items-v2.md`: any item goes in any slot, no slot kinds. The job weapon leaves the slots and becomes a tier (1 to 3) on the merc, saved as `MercSave.weapon`. A new merc starts with its tier-1 weapon and 4 empty slots. Old gear in a save becomes `OLD_ITEM_GOLD` each, and its cards go to the pack.
 
 ## Context
 
@@ -45,14 +45,15 @@ The 8 equipment slots shrink to the 5 slots `contracts/items-v2.md` names: Weapo
 
 ## Acceptance
 
-- [ ] `EquipSlot` matches the contract; the panel shows only those slots.
-- [ ] An old save with gear in a removed slot loads with that item in the pack, or the vault when the pack is full (test).
+- [ ] 4 slots that take any item; `EquipSlot`, `slotFor` and slot kinds are gone; the panel shows 4 slots and the weapon tier.
+- [ ] An old save loads its gear as gold and its cards in the pack, or the vault when the pack is full (test).
+- [ ] `SAVE_VERSION` bumped by one.
 - [ ] Fast check passes: `pnpm typecheck && pnpm lint && pnpm test`
 - [ ] `pnpm test:e2e` passes for `inventory.spec.ts`.
 
 ## Sizing
 
-One enum and its readers. M.
+The slot model, the weapon tier and the save loader. M.
 
 ## Notes for the worker
 

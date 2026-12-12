@@ -20,3 +20,7 @@
 - Start gold before phase 1 has no seed variance, so the gauge measures phase 1 survival and gold at visit 2 instead.
 - Revision 3 from the second round of answers. Grepped `Category` (`src/sim/stats.ts`: Race, TargetElement, AttackElement, AttackRange, Rank, Kind; Kind is reduce only in `damage.ts`), `HealPriority.Amplify`, `unit.ward`, `Skill.mends` and the status ids. No shared summon code exists, so Summon is not a role.
 - Pool sized at 20 finished items: 5 roles x 2 slot kinds x 2. All finished items cost 600 so the budget (about 825 + S/4 a merc) buys an Advanced weapon and one finished item each.
+- Revision 4 from the fourth round. Attack speed: `Kit.interval` per job, fixed; `startAttack` sets `unit.cooldown = kit.interval`; AGI only feeds evasion. Defined `Derived.attackSpeed` as a divisor of the interval. No health regen exists; mana regen ticks in `Sim.tick`, so hp regen goes beside it.
+- Cooldowns are set in `setupSkillMechanics` from `skill.cooldown` with no hook; mana cost goes through `CheckSkillCost`. Crit is `CRITICAL_MULTIPLIER` 1.4 in `damage.ts`. Ward absorbs magical damage only.
+- No merc casts by hand: the player sets `SkillMode` per spell. Potions fire in `think` before the busy check, so item abilities follow that path.
+- Sellsword spells never read block, so its buckler can go.
