@@ -1,7 +1,7 @@
 ---
 id: upgrade-rarities
 title: Eight upgrade rarities in place of common and elite
-status: active
+status: done
 priority: must
 type: feature
 milestone: hub-items
@@ -30,6 +30,7 @@ depends_on:
     kind: hard
     why: the rarity named legendary collides with the old tier name until the rename lands, and both edit builds.ts and offers.ts
 added: 2026-12-12
+spent: 420000
 ---
 
 # Eight upgrade rarities in place of common and elite
