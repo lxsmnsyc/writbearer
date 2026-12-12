@@ -1,7 +1,7 @@
 ---
 id: pick-screen
 title: Mercenary pick screen before the run
-status: todo
+status: active
 priority: must
 type: feature
 milestone: hub-items
