@@ -1,7 +1,7 @@
 ---
 id: strip-crafting
 title: Remove the Town, smith, Bench, materials and salvage
-status: todo
+status: active
 priority: must
 type: refactor
 milestone: hub-items
