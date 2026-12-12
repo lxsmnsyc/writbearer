@@ -1,7 +1,7 @@
 ---
 id: guild-hub
 title: The Guild House is the hub: three roads, returns, no Waystation
-status: active
+status: done
 priority: must
 type: feature
 milestone: hub-items
@@ -37,6 +37,7 @@ depends_on:
     kind: hard
     why: both rewrite the Guild House stage in havens.ts and the start in run.ts
 added: 2026-12-12
+spent: 215000
 ---
 
 # The Guild House is the hub: three roads, returns, no Waystation
