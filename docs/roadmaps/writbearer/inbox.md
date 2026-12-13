@@ -24,3 +24,4 @@ Design items with no node yet, from `COVERAGE.md`. Decide at a checkpoint whethe
 - Doc pass after hub-items: docs/design/11-stages.md:25 still lists the Waystation as a place kind; docs 06 and 17 still say "Gold, Items or Lives" and "legendary" in places. Internal names left: the `waystation` icon (src/ui/station.tsx, src/ui/map.tsx) and test/sim/waystation.test.ts, which now tests the Guild House.
 - guild-hub: the rest between phases sets only health and mana (as the contract says); statuses and cooldowns carry over. Maintainer to confirm.
 - card-percent: the Hollow Shieldbearer card gives +8% block chance, but block only exists on the Vanguard weapon now, so it does nothing on other mercs. Maintainer to choose: keep, rework into a general defense bonus, or drop.
+- Tuning: Maim's slow lasts the existing 1.2 s SLOWED duration (item-ability-scripts); likely too short.

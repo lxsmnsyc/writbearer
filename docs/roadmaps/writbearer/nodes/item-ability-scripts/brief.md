@@ -1,7 +1,7 @@
 ---
 id: item-ability-scripts
 title: The 12 item ability scripts
-status: active
+status: done
 priority: must
 type: feature
 milestone: hub-items
@@ -27,6 +27,7 @@ depends_on:
     kind: hard
     why: Lantern Light, War Cadence and Wellspring write its hpRegen, attackSpeed and manaCostCut stats, and Bash, Maim and Snare fill buildup through its CheckBuildup rules
 added: 2026-12-13
+spent: 200000
 ---
 
 # The 12 item ability scripts
