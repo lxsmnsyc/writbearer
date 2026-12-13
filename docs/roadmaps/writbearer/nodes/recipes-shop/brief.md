@@ -1,7 +1,7 @@
 ---
 id: recipes-shop
 title: Recipes and the Guild House item merchant
-status: todo
+status: active
 priority: must
 type: feature
 milestone: hub-items
