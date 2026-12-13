@@ -1,5 +1,8 @@
+import type { BaseEvent } from '../core/event-emitter';
 import type { Lifecycle } from '../core/lifecycle';
+import type Sim from './sim';
 import type { Modifier } from './stats';
+import { workingItems } from './strip';
 import type Unit from './unit';
 
 /** Item slots per merc. All alike: any item goes in any slot. */
@@ -76,6 +79,8 @@ export interface ItemBase {
   stackMax?: number;
   // Cards and gems: what they do in a socket
   socket?: Socketable;
+  // A finished item's one named ability: an active, a passive proc or an aura
+  ability?: ItemAbility;
 }
 
 /** One copy of an item: its base, sockets and cards. */
@@ -170,6 +175,76 @@ export function itemModifiers(item: Item): Modifier[] {
   out.push(...item.bonuses);
   for (const card of item.cards) {
     out.push(...(card.socket?.modifiers ?? []));
+  }
+  return out;
+}
+
+/** When the AI fires an active. */
+export type AbilityRule = 'alliesHurt' | 'foesNear' | 'targetPack';
+
+/** What sets off a passive proc or trigger. */
+export type ProcTrigger =
+  | 'attackHit' // the wearer's basic attack deals damage
+  | 'attacked' // a hostile hit (not a damage over time tick) damages the wearer
+  | 'spellHit' // the wearer's spell deals damage
+  | 'healCast' // a heal the wearer casts lands
+  | 'lowHealth' // the wearer's health falls below `below`
+  | 'windup' // the wearer starts a spell's windup
+  | 'controlApplied'; // a control status from the wearer starts on a foe
+
+/** The one named ability of a finished item. Counts once per merc per `id`. */
+export type ItemAbility =
+  // Instant, cooldown only, fired by the AI rule under the player's mode
+  | {
+      kind: 'active';
+      id: string;
+      name: string;
+      describe: string;
+      // Seconds; the same id shares one cooldown per merc
+      cooldown: number;
+      // Tiles, read by the rule and the effect
+      radius: number;
+      rule: AbilityRule;
+      use: (unit: Unit, sim: Sim) => void;
+    }
+  // A proc or trigger with its own rules
+  | {
+      kind: 'passive';
+      id: string;
+      name: string;
+      describe: string;
+      trigger: ProcTrigger;
+      // 0 to 1; 1 is always
+      chance: number;
+      // Internal cooldown in seconds; 0 for none
+      cooldown: number;
+      // attackHit only: melee basic attacks only
+      melee?: boolean;
+      // lowHealth only: share of max health
+      below?: number;
+      // The event is the one that set it off
+      fire: (unit: Unit, event: BaseEvent, sim: Sim) => void;
+    }
+  // Modifiers held by allies within `radius` tiles, the wearer included; data only
+  | {
+      kind: 'aura';
+      id: string;
+      name: string;
+      describe: string;
+      radius: number;
+      modifiers: readonly Modifier[];
+    };
+
+/** The abilities a unit's working items give, each id once. */
+export function abilitiesOf(unit: Unit): ItemAbility[] {
+  const out: ItemAbility[] = [];
+  const seen = new Set<string>();
+  for (const item of workingItems(unit)) {
+    const ability = item.base.ability;
+    if (ability && !seen.has(ability.id)) {
+      seen.add(ability.id);
+      out.push(ability);
+    }
   }
   return out;
 }

@@ -1,5 +1,7 @@
 import type { Lifecycle } from '../../core/lifecycle';
+import { syncAuras } from '../auras';
 import { type Item, type ItemSlot, itemModifiers } from '../item';
+import { syncItemProcs } from '../item-procs';
 import { syncItemDefense } from '../defense-element';
 import { MENDING, REFRESHING } from '../statuses';
 import { restore, workingItems } from '../strip';
@@ -124,6 +126,9 @@ export function equip(unit: Unit, slot: ItemSlot, item: Item): Item | null {
   restore(unit, slot);
   unit.recalc();
   unit.refreshCards();
+  // Passive listeners and auras follow the slots at once
+  syncItemProcs(unit);
+  syncAuras(unit.sim);
   return before;
 }
 
@@ -134,6 +139,8 @@ export function unequip(unit: Unit, slot: ItemSlot): Item | null {
   restore(unit, slot);
   unit.recalc();
   unit.refreshCards();
+  syncItemProcs(unit);
+  syncAuras(unit.sim);
   return item;
 }
 

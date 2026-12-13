@@ -176,6 +176,8 @@ export default class Unit {
   statPoints = 0;
   // Seconds until each skill may be used again, by skill id
   readonly skillCooldowns = new Map<string, number>();
+  // Seconds until each item ability may fire again, by ability id: actives and internal cooldowns
+  readonly itemCooldowns = new Map<string, number>();
   // The skill being used, or null
   cast: Cast | null = null;
   // Timed effects, by status id

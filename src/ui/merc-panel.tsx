@@ -10,6 +10,7 @@ import {
   copyToggles,
   skillMode,
 } from '../sim/ai';
+import { activeRows } from '../sim/ai/item-abilities';
 import { SimEvents } from '../sim/events';
 import { SkillMode } from '../sim/skill';
 import { effectiveRank } from '../sim/unit/casting';
@@ -459,6 +460,36 @@ export default function MercPanel(props: Props): JSX.Element {
                           }}
                         />
                       </div>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </section>
+          </Show>
+
+          <Show when={activeRows(props.unit, toggles()).length > 0}>
+            <section class="mb-5">
+              <h3 class="eyebrow mb-2">Item abilities</h3>
+              <ul class="space-y-2">
+                <For each={activeRows(props.unit, toggles())}>
+                  {(row) => (
+                    <li class="well p-2">
+                      <div class="mb-1 flex items-baseline justify-between">
+                        <span class="text-sm text-neutral-100">{row.name}</span>
+                        <span class="text-[11px] text-neutral-500">
+                          {row.left > 0 ? `${Math.ceil(row.left)} s` : `${row.cooldown} s cooldown`}
+                        </span>
+                      </div>
+                      <Segmented
+                        label={`Use ${row.name}`}
+                        size="sm"
+                        options={SKILL_MODES}
+                        value={row.mode}
+                        onChange={(mode) => {
+                          setSkill(row.id, mode);
+                        }}
+                      />
+                      <p class="mt-1 text-xs text-neutral-500">{row.describe}</p>
                     </li>
                   )}
                 </For>

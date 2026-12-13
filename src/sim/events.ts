@@ -46,6 +46,7 @@ export const enum SimEvents {
   CheckKnockback = 'CheckKnockback',
   LinkRisen = 'LinkRisen',
   LinkSwapped = 'LinkSwapped',
+  UnitItemAbility = 'UnitItemAbility',
 }
 
 /** Which event carries which shape, on which priority scale. Entries live in the group modules. */

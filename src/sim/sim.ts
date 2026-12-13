@@ -19,6 +19,7 @@ import { DamageFlags, Range, Side } from './types';
 import type { HitOptions } from './unit';
 import type Unit from './unit';
 import { reveal } from './concealment';
+import { syncItemAbilities } from './auras';
 import Ground from './ground';
 
 // The fixed simulation step: 20 ticks per second.
@@ -469,12 +470,16 @@ export default class Sim extends EventEngine<SimEventMap> {
   /** Advances the stage by one fixed step. */
   tick(dt = TICK): void {
     this.time += dt;
+    syncItemAbilities(this, dt);
     const living = this.living();
     for (const u of living) {
       u.cooldown = Math.max(0, u.cooldown - dt);
       u.potionCooldown = Math.max(0, u.potionCooldown - dt);
       for (const [id, left] of u.skillCooldowns) {
         u.skillCooldowns.set(id, Math.max(0, left - dt));
+      }
+      for (const [id, left] of u.itemCooldowns) {
+        u.itemCooldowns.set(id, Math.max(0, left - dt));
       }
       u.tickStatuses(dt);
       // Mana comes back slowly, and twice as fast out of a fight.
