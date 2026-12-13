@@ -1,7 +1,7 @@
 ---
 id: card-percent
 title: Cards scale by percent
-status: active
+status: done
 priority: must
 type: feature
 milestone: hub-items
@@ -28,6 +28,7 @@ depends_on:
     kind: hard
     why: Crawler and Hollowed Saint become buildupOnHit modifiers and the Hollowed card a buildupTaken modifier, which hidden-stats adds and runs
 added: 2026-12-12
+spent: 240000
 ---
 
 # Cards scale by percent
