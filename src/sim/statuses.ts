@@ -64,6 +64,7 @@ export const ROOTED: StatusDef = {
   name: 'Rooted',
   duration: 2.5,
   immunity: 4,
+  threshold: threshold('vit'),
   slow: 0,
 };
 
@@ -328,6 +329,7 @@ export const SLOWED: StatusDef = {
   name: 'Slowed',
   duration: 1.2,
   immunity: 0,
+  threshold: threshold('vit'),
   slow: 0.5,
 };
 
@@ -367,4 +369,58 @@ export const ELEMENT_STATUS: Partial<Record<Element, StatusDef>> = {
   [Element.Occult]: DREAD,
   [Element.Radiant]: SEAR,
   [Element.Spectral]: UNMOORED,
+};
+
+// Share of damage a Hexed unit takes on top, and a Stand Fast wearer sheds.
+const HEXED_PERCENT = 115;
+const STAND_FAST_PERCENT = 75;
+
+/**
+ * Marked by a Hexing Lens. Takes 15% more damage from every source,
+ * true damage included.
+ */
+export const HEXED: StatusDef = {
+  id: 'hexed',
+  name: 'Hexed',
+  duration: 4,
+  immunity: 0,
+  setup: (s) => {
+    const listener = (event: UnitDamageEvent): void => {
+      if (event.target === s.unit) {
+        event.value = (event.value * HEXED_PERCENT) / 100;
+      }
+    };
+    return {
+      start: () => {
+        s.unit.sim.on(SimEvents.UnitDamage, DamagePriority.Reduce, listener);
+      },
+      stop: () => {
+        s.unit.sim.off(SimEvents.UnitDamage, DamagePriority.Reduce, listener);
+      },
+    };
+  },
+};
+
+/** Braced by a Bastion Shield's Stand Fast. Takes 25% less damage from every source. */
+export const STAND_FAST: StatusDef = {
+  id: 'standFast',
+  name: 'Stand Fast',
+  duration: 5,
+  immunity: 0,
+  buff: true,
+  setup: (s) => {
+    const listener = (event: UnitDamageEvent): void => {
+      if (event.target === s.unit) {
+        event.value = (event.value * STAND_FAST_PERCENT) / 100;
+      }
+    };
+    return {
+      start: () => {
+        s.unit.sim.on(SimEvents.UnitDamage, DamagePriority.Reduce, listener);
+      },
+      stop: () => {
+        s.unit.sim.off(SimEvents.UnitDamage, DamagePriority.Reduce, listener);
+      },
+    };
+  },
 };
