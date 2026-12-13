@@ -7,6 +7,7 @@ import { job, stats } from '../stats';
 import type { JobDef } from '../types';
 import {
   ELEMENTAL_SENSE,
+  ELEMENTAL_SENSE_ROWS,
   FIREBALL,
   FIREBOLT,
   FROST_NOVA,
@@ -34,7 +35,12 @@ const ARCANIST: JobDef = {
   hireable: true,
   blurb: 'Mage. Burns and freezes whole packs, at some risk to its friends.',
   spells: [FROST_NOVA, FIREBALL, FROST_SHARD, FIREBOLT],
-  innate: { name: 'Elemental Sense', effect: ELEMENTAL_SENSE, describe: elementalSenseText },
+  innate: {
+    name: 'Elemental Sense',
+    effect: ELEMENTAL_SENSE,
+    describe: elementalSenseText,
+    rows: ELEMENTAL_SENSE_ROWS,
+  },
   upgrades: ARCANIST_UPGRADES,
   weapon: ARCANIST_WEAPON,
   starterBelt: [

@@ -317,13 +317,13 @@ describe('Pursue', () => {
 });
 
 describe('the Warden at higher ranks', () => {
-  it('describes its spells by rank', () => {
+  it("lists its spells' numbers by rank", () => {
     const sim = new Sim(1);
     const warden = spawnMerc(sim, 'warden', 20, 0, 0);
     warden.shards = 30;
     spendAll(warden);
     expect(warden.skillRank('execute')).toBeGreaterThan(1);
-    expect(EXECUTE.describe(10)).toContain('240%');
-    expect(TRIPWIRE.describe(10)).toContain('50%');
+    expect(EXECUTE.rows?.[0].value(10)).toBe(240);
+    expect(TRIPWIRE.rows?.[0].value(10)).toBe(50);
   });
 });

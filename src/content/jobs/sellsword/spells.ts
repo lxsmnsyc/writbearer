@@ -1,6 +1,6 @@
 import { SimEvents } from '../../../sim/events';
 import { strike } from '../../../sim/sim';
-import { type Passive, type Skill, Targeting, areaVictims } from '../../../sim/skill';
+import { type Passive, type Skill, type StatRow, Targeting, areaVictims } from '../../../sim/skill';
 import type { StatusDef } from '../../../sim/status';
 import { BLIND, STUN } from '../../../sim/statuses';
 import { allowed } from '../../../sim/targeting';
@@ -15,6 +15,8 @@ import { inReach, isElite, rankOf } from '../../skills';
 
 // How far Rush reaches from the Sellsword, in tiles
 export const RUSH_RANGE = 6;
+// Rush's damage, in percent of attack
+export const RUSH_RATIO = 100;
 // How far from the bearer an enemy counts as a threat to it
 const THREAT_RANGE = 4;
 // Pocket Sand's reach in tiles, and the half-angle of its cone
@@ -91,8 +93,12 @@ function inCone(u: Unit, toward: { x: number; z: number }, e: Unit, half: number
 export const RUSH: Skill = {
   id: 'rush',
   name: 'Rush',
-  describe: (rank) =>
-    `Charges an enemy that is attacking the bearer and hits it for 100% damage with ${rushStun(rank)} stun buildup.`,
+  describe: () => 'Charges an enemy that is attacking the bearer and hits it toward a stun.',
+  rows: [
+    { label: 'Damage', value: () => RUSH_RATIO, unit: '%', note: 'physical' },
+    { label: 'Stun buildup', value: rushStun },
+    { label: 'Range', value: () => RUSH_RANGE, unit: ' tiles' },
+  ],
   cost: 8,
   cooldown: 8,
   windup: 0.15,
@@ -123,6 +129,7 @@ export const RUSH: Skill = {
     }
     u.face(target);
     strike(u, target, {
+      ratio: RUSH_RATIO,
       flags: DamageFlags.Skill,
       buildup: [{ status: STUN, amount: rushStun(rankOf(u, 'rush')) }],
     });
@@ -136,8 +143,11 @@ export const RUSH: Skill = {
 export const POCKET_SAND: Skill = {
   id: 'pocketSand',
   name: 'Pocket Sand',
-  describe: (rank) =>
-    `Throws sand in a cone ${SAND_RANGE} tiles long. Adds ${sandBlind(rank)} blind buildup to each enemy in it.`,
+  describe: () => 'Throws sand in a cone, building Blind on each enemy in it.',
+  rows: [
+    { label: 'Blind buildup', value: sandBlind },
+    { label: 'Cone length', value: () => SAND_RANGE, unit: ' tiles' },
+  ],
   cost: 8,
   cooldown: 10,
   windup: 0.2,
@@ -167,8 +177,12 @@ export const POCKET_SAND: Skill = {
 export const HAMSTRING: Skill = {
   id: 'hamstring',
   name: 'Hamstring',
-  describe: (rank) =>
-    `A cut for ${hamstringRatio(rank)}% damage that slows the target by ${hamstringSlow(rank)}% for ${HAMSTRING_TIME} seconds.`,
+  describe: () => 'A cut at the tendons that slows the target.',
+  rows: [
+    { label: 'Damage', value: hamstringRatio, unit: '%', note: 'physical' },
+    { label: 'Slow', value: hamstringSlow, unit: '%', note: 'move speed' },
+    { label: 'Slow duration', value: () => HAMSTRING_TIME, unit: ' s' },
+  ],
   cost: 8,
   cooldown: 6,
   windup: 0.3,
@@ -197,8 +211,11 @@ export const HAMSTRING: Skill = {
 export const CLEAVE: Skill = {
   id: 'cleave',
   name: 'Cleave',
-  describe: (rank) =>
-    `A swing for ${cleaveRatio(rank)}% damage at up to ${CLEAVE_TARGETS} enemies in the front arc.`,
+  describe: () => 'A wide swing at the enemies in the front arc.',
+  rows: [
+    { label: 'Damage', value: cleaveRatio, unit: '%', note: 'physical' },
+    { label: 'Targets', value: () => CLEAVE_TARGETS },
+  ],
   cost: 6,
   cooldown: 2,
   windup: 0.3,
@@ -254,4 +271,9 @@ export const SECOND_WIND: Passive = {
 };
 
 export const secondWindText = (): string =>
-  `Once per stage, at ${SECOND_WIND_AT}% health, it heals ${SECOND_WIND_HEAL}% of max health.`;
+  'Once per stage, a blow that leaves it at low health makes it heal.';
+
+export const SECOND_WIND_ROWS: readonly StatRow[] = [
+  { label: 'Below', value: () => SECOND_WIND_AT, unit: '%', note: 'health' },
+  { label: 'Heal', value: () => SECOND_WIND_HEAL, unit: '%', note: 'max health' },
+];

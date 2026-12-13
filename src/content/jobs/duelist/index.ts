@@ -5,7 +5,7 @@ import GiShadowFollower from '~icons/game-icons/shadow-follower';
 import { Range } from '../../../sim/types';
 import { job, stats } from '../stats';
 import type { JobDef } from '../types';
-import { DUEL, FLURRY, LUNGE, RIPOSTE, SHADOWSTEP, riposteText } from './spells';
+import { DUEL, FLURRY, LUNGE, RIPOSTE, RIPOSTE_ROWS, SHADOWSTEP, riposteText } from './spells';
 import DUELIST_UPGRADES from './upgrades';
 import DUELIST_WEAPON from '../../weapons/duelist';
 
@@ -25,7 +25,7 @@ const DUELIST: JobDef = {
   hireable: true,
   blurb: 'Skirmisher. Strikes from behind and duels the elite.',
   spells: [DUEL, SHADOWSTEP, LUNGE, FLURRY],
-  innate: { name: 'Riposte', effect: RIPOSTE, describe: riposteText },
+  innate: { name: 'Riposte', effect: RIPOSTE, describe: riposteText, rows: RIPOSTE_ROWS },
   upgrades: DUELIST_UPGRADES,
   weapon: DUELIST_WEAPON,
   starterBelt: [['healingDraught', 2]],

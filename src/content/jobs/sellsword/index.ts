@@ -5,7 +5,15 @@ import GiSand from '~icons/game-icons/sands-of-time';
 import { Range } from '../../../sim/types';
 import { job, stats } from '../stats';
 import type { JobDef } from '../types';
-import { CLEAVE, HAMSTRING, POCKET_SAND, RUSH, SECOND_WIND, secondWindText } from './spells';
+import {
+  CLEAVE,
+  HAMSTRING,
+  POCKET_SAND,
+  RUSH,
+  SECOND_WIND,
+  SECOND_WIND_ROWS,
+  secondWindText,
+} from './spells';
 import SELLSWORD_UPGRADES from './upgrades';
 import SELLSWORD_WEAPON from '../../weapons/sellsword';
 
@@ -27,7 +35,12 @@ const SELLSWORD: JobDef = {
   hireable: true,
   blurb: 'Generalist. Wears enemies down with dirty tricks and refuses to die.',
   spells: [RUSH, POCKET_SAND, HAMSTRING, CLEAVE],
-  innate: { name: 'Second Wind', effect: SECOND_WIND, describe: secondWindText },
+  innate: {
+    name: 'Second Wind',
+    effect: SECOND_WIND,
+    describe: secondWindText,
+    rows: SECOND_WIND_ROWS,
+  },
   upgrades: SELLSWORD_UPGRADES,
   weapon: SELLSWORD_WEAPON,
   starterBelt: [['healingDraught', 2]],

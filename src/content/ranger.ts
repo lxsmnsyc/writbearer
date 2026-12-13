@@ -1,7 +1,7 @@
 import { SimEvents } from '../sim/events';
 import type Sim from '../sim/sim';
 import { ARROW_SPEED, strike } from '../sim/sim';
-import { type Passive, type Skill, Targeting } from '../sim/skill';
+import { type Passive, type Skill, type StatRow, Targeting } from '../sim/skill';
 import { ROOTED, SHOCK } from '../sim/statuses';
 import { allowed, canTarget } from '../sim/targeting';
 import { DamageFlags, Element, Range, Side, ValuePriority } from '../sim/types';
@@ -22,7 +22,7 @@ export const around = (sim: Sim, at: { x: number; z: number }, r: number, u: Uni
 // The enemies a piercing arrow from `u` through `target` would reach and may hit
 export const inLineOf = (u: Unit, target: Unit): Unit[] => allowed(u, inLine(u, target));
 
-const aimedRatio = (rank: number): number => 200 + rank * 15;
+export const aimedRatio = (rank: number): number => 200 + rank * 15;
 
 /** The Aimed Shot arrow. An upgrade may change its damage or add to what it does on a hit. */
 export function aimedArrow(
@@ -51,7 +51,8 @@ export function aimedArrow(
 export const AIMED_SHOT: Skill = {
   id: 'aimedShot',
   name: 'Aimed Shot',
-  describe: (rank) => `A long draw for one arrow at ${aimedRatio(rank)}% damage.`,
+  describe: () => 'A long, still draw for one heavy arrow.',
+  rows: [{ label: 'Damage', value: aimedRatio, unit: '%', note: 'physical' }],
   cost: 10,
   cooldown: 5,
   windup: 1.4,
@@ -68,7 +69,7 @@ export const AIMED_SHOT: Skill = {
   },
 };
 
-const SNARE_REACH = 7;
+export const SNARE_REACH = 7;
 export const snareTime = (rank: number): number => 1.5 + rank * 0.25;
 
 // The awake enemy nearest the bearer that is coming for it, if any.
@@ -96,8 +97,12 @@ export function comingForBearer(u: Unit): Unit | null {
 export const SNARE: Skill = {
   id: 'snare',
   name: 'Snare',
-  describe: (rank) =>
-    `Sets a snare in the path of an enemy coming for the bearer. It holds the first enemy in for ${snareTime(rank)} seconds.`,
+  describe: () =>
+    'Sets a snare in the path of an enemy coming for the bearer. The first enemy in it cannot move.',
+  rows: [
+    { label: 'Root', value: snareTime, unit: ' s', note: 'no movement, can still attack' },
+    { label: 'Range', value: () => SNARE_REACH, unit: ' tiles', note: 'from the bearer' },
+  ],
   cost: 8,
   cooldown: 7,
   windup: 0.4,
@@ -139,7 +144,7 @@ export const SNARE: Skill = {
 };
 
 export const chargedRatio = (rank: number): number => 90 + rank * 8;
-const CHAIN_REACH = 3;
+export const CHAIN_REACH = 3;
 // The leap hits harder than the arrow: the chain is the pack-clearing part.
 export const CHAIN_SHARE = 1.5;
 
@@ -191,8 +196,17 @@ export function stormArrow(
 export const CHARGED_ARROW: Skill = {
   id: 'chargedArrow',
   name: 'Charged Arrow',
-  describe: (rank) =>
-    `A Storm arrow for ${chargedRatio(rank)}% damage that chains to one more enemy within ${CHAIN_REACH} tiles, for ${chargedRatio(rank) * CHAIN_SHARE}%.`,
+  describe: () => 'A Storm arrow that leaps on to one more enemy near the first.',
+  rows: [
+    { label: 'Damage', value: chargedRatio, unit: '%', note: 'physical, Storm' },
+    {
+      label: 'Leap damage',
+      value: (rank) => chargedRatio(rank) * CHAIN_SHARE,
+      unit: '%',
+      note: 'physical, Storm',
+    },
+    { label: 'Leap range', value: () => CHAIN_REACH, unit: ' tiles' },
+  ],
   cost: 9,
   cooldown: 3.5,
   windup: 0.6,
@@ -292,17 +306,24 @@ export const EAGLE_EYE: Passive = {
 export const eagleEyeText = (rank: number): string =>
   `+${0.5 * rank} tiles of reach and +${3 * rank} accuracy.`;
 
+// Static's extra Shock buildup at a rank, in percent
+export const staticBonus = (rank: number): number => 25 * rank;
+
 /** Ranger, Stormcaller tier 2. Storm hits build up Shock faster. */
 export const STATIC: Passive = {
   id: 'static',
   setup: (unit, rank) =>
     listen(unit.sim, SimEvents.CheckBuildup, ValuePriority.Multiplicative, (event) => {
       if (event.source === unit && event.status === SHOCK) {
-        event.value *= 1 + 0.25 * rank;
+        event.value *= 1 + staticBonus(rank) / 100;
       }
     }),
 };
-export const staticText = (rank: number): string => `+${25 * rank}% Shock buildup.`;
+export const staticText = (): string => 'Storm hits build up Shock faster.';
+
+export const STATIC_ROWS: readonly StatRow[] = [
+  { label: 'Shock buildup', value: staticBonus, unit: '%', note: 'more' },
+];
 
 // A root trap of a skill's, set at a spot
 export function trap(u: Unit, at: { x: number; z: number }, skill: string, duration: number): void {
@@ -361,8 +382,13 @@ export function plantRod(
 export const LIGHTNING_ROD: Skill = {
   id: 'lightningRod',
   name: 'Lightning Rod',
-  describe: (rank) =>
-    `Shoots a rod into the ground by an enemy. For ${rodTime(rank)} seconds, lightning strikes every enemy within ${ROD_RADIUS} tiles of it each second for ${rodRatio(rank)}% Storm damage.`,
+  describe: () =>
+    'Shoots a rod into the ground by an enemy. Lightning strikes every enemy around it each second.',
+  rows: [
+    { label: 'Damage', value: rodRatio, unit: '%', note: 'physical, Storm, per second' },
+    { label: 'Duration', value: rodTime, unit: ' s' },
+    { label: 'Radius', value: () => ROD_RADIUS, unit: ' tiles' },
+  ],
   cost: 18,
   cooldown: 15,
   windup: 0.6,

@@ -3,8 +3,10 @@ import type { Offer } from '../content/recruits';
 import { JOBS } from '../content/jobs';
 import { TRAIT_BY_ID } from '../content/traits';
 import { PARTY_SIZE } from '../game/game';
+import { MAX_RANK } from '../sim/builds';
 import { Button, Icon, Tip, Tooltip } from './kit';
 import { SkillIcon } from './spell-panel';
+import SpellTip from './spell-tip';
 
 /** A recruit's name on the pick screen: its job, such as "The Duelist". */
 export function getRecruitTitle(offer: Offer): string {
@@ -20,8 +22,8 @@ interface CardProps {
 }
 
 // One recruit of the six: its job's art and name, which pick or unpick it,
-// and its spells as icons. The job's blurb and the recruit's traits are in
-// the art's tooltip, each spell's text in its icon's.
+// and its spells and innate as icons. The job's blurb and the recruit's
+// traits are in the art's tooltip, each spell's text and numbers in its icon's.
 function RecruitCard(props: CardProps): JSX.Element {
   const job = (): (typeof JOBS)[Offer['kind']] => JOBS[props.offer.kind];
   return (
@@ -80,10 +82,14 @@ function RecruitCard(props: CardProps): JSX.Element {
             <li>
               <Tooltip
                 content={() => (
-                  <>
-                    <p class="text-sm font-semibold text-neutral-50">{spell.name}</p>
-                    <p class="mt-1">{spell.describe(1)}</p>
-                  </>
+                  <SpellTip
+                    name={spell.name}
+                    text={spell.describe(1)}
+                    rows={spell.rows}
+                    cooldown={spell.cooldown}
+                    cost={spell.cost}
+                    ranks={MAX_RANK}
+                  />
                 )}
               >
                 {(anchor) => (
@@ -101,6 +107,30 @@ function RecruitCard(props: CardProps): JSX.Element {
             </li>
           )}
         </For>
+        <li>
+          <Tooltip
+            content={() => (
+              <SpellTip
+                name={job().innate.name}
+                text={job().innate.describe()}
+                rows={job().innate.rows}
+                ranks={1}
+              />
+            )}
+          >
+            {(anchor) => (
+              <span
+                {...anchor}
+                tabIndex={0}
+                role="img"
+                aria-label={job().innate.name}
+                class="grid size-8 place-items-center rounded-full text-neutral-400 ring-1 ring-white/15 transition outline-none hover:text-accent hover:ring-accent/60 focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <SkillIcon kind={props.offer.kind} skill={job().innate.effect.id} class="size-4" />
+              </span>
+            )}
+          </Tooltip>
+        </li>
       </ul>
     </div>
   );

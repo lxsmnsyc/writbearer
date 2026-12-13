@@ -52,4 +52,5 @@ export const designedInnate = (id: string, name: string, summary: string): Innat
     }),
   },
   describe: () => summary,
+  rows: [],
 });

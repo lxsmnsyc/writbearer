@@ -1,6 +1,6 @@
 import { SimEvents } from '../../../sim/events';
 import { strike } from '../../../sim/sim';
-import { type Passive, type Skill, Targeting } from '../../../sim/skill';
+import { type Passive, type Skill, type StatRow, Targeting } from '../../../sim/skill';
 import type { StatusDef } from '../../../sim/status';
 import { STUN } from '../../../sim/statuses';
 import {
@@ -108,7 +108,24 @@ export const INTERPOSE: Passive = {
   },
 };
 export const interposeText = (): string =>
-  `Within ${INTERPOSE_REACH} tiles of the bearer, takes ${INTERPOSE_SHARE * 100}% of every hit aimed at the bearer, and chases nothing farther than ${INTERPOSE_CHASE} tiles from it. An enemy that damages the bearer is marked for ${MARK_TIME} seconds.`;
+  'Takes most of every hit on the bearer while near it, and marks the enemy that dealt it.';
+
+export const INTERPOSE_ROWS: readonly StatRow[] = [
+  {
+    label: 'Hit taken',
+    value: () => INTERPOSE_SHARE * 100,
+    unit: '%',
+    note: 'of each hit on the bearer',
+  },
+  { label: 'Reach', value: () => INTERPOSE_REACH, unit: ' tiles' },
+  {
+    label: 'Chase',
+    value: () => INTERPOSE_CHASE,
+    unit: ' tiles',
+    note: 'from the bearer, at most',
+  },
+  { label: 'Mark', value: () => MARK_TIME, unit: ' s' },
+];
 
 // ---------- Cover ----------
 
@@ -169,8 +186,9 @@ function shooter(u: Unit): Unit | null {
 export const COVER: Skill = {
   id: 'cover',
   name: 'Cover',
-  describe: (rank) =>
-    `Pulls the bearer behind the Warden. For ${coverTime(rank)} seconds, projectiles from the front cannot reach the bearer.`,
+  describe: () =>
+    'Pulls the bearer behind the Warden. Projectiles from the front cannot reach the bearer.',
+  rows: [{ label: 'Duration', value: coverTime, unit: ' s' }],
   cost: 12,
   cooldown: 12,
   windup: 0.25,
@@ -199,7 +217,7 @@ export const COVER: Skill = {
 
 // ---------- Execute ----------
 
-const executeRatio = (rank: number): number => 120 + rank * 12;
+export const executeRatio = (rank: number): number => 120 + rank * 12;
 
 /**
  * Warden, spell 2. A heavy blow that finishes a marked enemy below 20%
@@ -208,8 +226,11 @@ const executeRatio = (rank: number): number => 120 + rank * 12;
 export const EXECUTE: Skill = {
   id: 'execute',
   name: 'Execute',
-  describe: (rank) =>
-    `A blow for ${executeRatio(rank)}% damage. It kills a marked non-boss enemy below ${EXECUTE_BELOW * 100}% health.`,
+  describe: () => 'A heavy blow that kills a marked enemy at low health. Bosses are immune.',
+  rows: [
+    { label: 'Damage', value: executeRatio, unit: '%', note: 'physical' },
+    { label: 'Kills below', value: () => EXECUTE_BELOW * 100, unit: '%', note: 'health' },
+  ],
   cost: 12,
   cooldown: 8,
   windup: 0.45,
@@ -245,7 +266,7 @@ export const EXECUTE: Skill = {
 
 // ---------- Tripwire ----------
 
-const tripSlow = (rank: number): number => 30 + rank * 2;
+export const tripSlow = (rank: number): number => 30 + rank * 2;
 const TRIP_TIME = 4;
 
 // One slow status per rank, as a status def has a fixed slow.
@@ -296,8 +317,11 @@ function approaching(u: Unit): Unit | null {
 export const TRIPWIRE: Skill = {
   id: 'tripwire',
   name: 'Tripwire',
-  describe: (rank) =>
-    `An alarm trap. The enemy that triggers it is marked and slowed by ${tripSlow(rank)}% for ${TRIP_TIME} seconds.`,
+  describe: () => 'An alarm trap. The enemy that springs it is marked and slowed.',
+  rows: [
+    { label: 'Slow', value: tripSlow, unit: '%', note: 'move speed' },
+    { label: 'Slow duration', value: () => TRIP_TIME, unit: ' s' },
+  ],
   cost: 10,
   cooldown: 12,
   windup: 0.4,
@@ -360,8 +384,12 @@ function quarry(u: Unit, target: Unit | null): Unit | null {
 export const PURSUE: Skill = {
   id: 'pursue',
   name: 'Pursue',
-  describe: (rank) =>
-    `Leaps to a marked enemy for ${pursueRatio(rank)}% damage and ${pursueStun(rank)} stun buildup.`,
+  describe: () => 'Leaps to a marked enemy and strikes it toward a stun.',
+  rows: [
+    { label: 'Damage', value: pursueRatio, unit: '%', note: 'physical' },
+    { label: 'Stun buildup', value: pursueStun },
+    { label: 'Range', value: () => PURSUE_REACH, unit: ' tiles' },
+  ],
   cost: 6,
   cooldown: 4,
   windup: 0.25,

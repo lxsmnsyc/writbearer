@@ -6,7 +6,15 @@ import { Range } from '../../../sim/types';
 import { job, stats } from '../stats';
 import type { JobDef } from '../types';
 import VANGUARD_UPGRADES from './upgrades';
-import { CHALLENGE, CRUSH, INTERCEPT, SHIELD_WALL_SKILL, SUNDER, sunderText } from '../../vanguard';
+import {
+  CHALLENGE,
+  CRUSH,
+  INTERCEPT,
+  SHIELD_WALL_SKILL,
+  SUNDER,
+  SUNDER_ROWS,
+  sunderText,
+} from '../../vanguard';
 import VANGUARD_WEAPON from '../../weapons/vanguard';
 
 // The guard: holds the line with a tower shield and taunts. Soldiers drill,
@@ -26,7 +34,7 @@ const VANGUARD: JobDef = {
   hireable: true,
   blurb: 'Tank. Holds the line with a tower shield and taunts.',
   spells: [INTERCEPT, CHALLENGE, SHIELD_WALL_SKILL, CRUSH],
-  innate: { name: 'Sunder', effect: SUNDER, describe: () => sunderText(1) },
+  innate: { name: 'Sunder', effect: SUNDER, describe: sunderText, rows: SUNDER_ROWS },
   upgrades: VANGUARD_UPGRADES,
   weapon: VANGUARD_WEAPON,
   starterBelt: [['healingDraught', 2]],

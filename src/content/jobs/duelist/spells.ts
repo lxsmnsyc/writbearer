@@ -3,7 +3,7 @@ import { Hunt } from '../../../sim/ai';
 import { SimEvents } from '../../../sim/events';
 import { countOf } from '../../../sim/links';
 import { strike } from '../../../sim/sim';
-import { type Passive, type Skill, Targeting } from '../../../sim/skill';
+import { type Passive, type Skill, type StatRow, Targeting } from '../../../sim/skill';
 import type { StatusDef } from '../../../sim/status';
 import { allowed } from '../../../sim/targeting';
 import { DamageFlags, Range, Rank, Side, ValuePriority } from '../../../sim/types';
@@ -149,8 +149,12 @@ const dueling = (u: Unit): boolean => partnerOf(u) !== null;
 export const DUEL: Skill = {
   id: 'duel',
   name: 'Duel',
-  describe: (rank) =>
-    `Binds the Duelist and one elite for ${duelTime(rank)} seconds. Neither can target or be targeted by anyone else.`,
+  describe: () =>
+    'Binds the Duelist and one elite: neither can target or be targeted by anyone else.',
+  rows: [
+    { label: 'Duration', value: duelTime, unit: ' s' },
+    { label: 'Range', value: () => DUEL_RANGE, unit: ' tiles' },
+  ],
   cost: 14,
   cooldown: 16,
   windup: 0.4,
@@ -227,8 +231,11 @@ export function stepTo(u: Unit, target: Unit, angle: number, gap: number): boole
 export const SHADOWSTEP: Skill = {
   id: 'shadowstep',
   name: 'Shadowstep',
-  describe: (rank) =>
-    `Teleports behind a caster or healer, then hits it for ${shadowstepRatio(rank)}% damage with the back bonus.`,
+  describe: () => 'Teleports behind a caster or healer and hits it from behind, past its shield.',
+  rows: [
+    { label: 'Damage', value: shadowstepRatio, unit: '%', note: 'physical' },
+    { label: 'Range', value: () => SHADOWSTEP_RANGE, unit: ' tiles' },
+  ],
   cost: 10,
   cooldown: 10,
   windup: 0.25,
@@ -264,7 +271,11 @@ export const SHADOWSTEP: Skill = {
 export const LUNGE: Skill = {
   id: 'lunge',
   name: 'Lunge',
-  describe: (rank) => `A thrust that closes the gap, for ${lungeRatio(rank)}% damage.`,
+  describe: () => 'A thrust that closes the gap to its target.',
+  rows: [
+    { label: 'Damage', value: lungeRatio, unit: '%', note: 'physical' },
+    { label: 'Range', value: () => LUNGE_RANGE, unit: ' tiles' },
+  ],
   cost: 8,
   cooldown: 6,
   windup: 0.3,
@@ -297,7 +308,11 @@ export const LUNGE: Skill = {
 export const FLURRY: Skill = {
   id: 'flurry',
   name: 'Flurry',
-  describe: (rank) => `${FLURRY_HITS} quick hits for ${flurryRatio(rank)}% damage each.`,
+  describe: () => 'Quick hits on one target.',
+  rows: [
+    { label: 'Damage', value: flurryRatio, unit: '%', note: 'physical, per hit' },
+    { label: 'Hits', value: () => FLURRY_HITS },
+  ],
   cost: 8,
   cooldown: 3,
   windup: 0.3,
@@ -353,4 +368,8 @@ export const RIPOSTE: Passive = {
 };
 
 export const riposteText = (): string =>
-  `A ${RIPOSTE_CHANCE}% chance to parry a melee hit. A parry triggers a free counter.`;
+  'May parry a melee hit and answer it with a free counter that never misses.';
+
+export const RIPOSTE_ROWS: readonly StatRow[] = [
+  { label: 'Parry chance', value: () => RIPOSTE_CHANCE, unit: '%', note: 'melee hits' },
+];

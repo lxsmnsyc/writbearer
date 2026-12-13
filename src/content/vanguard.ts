@@ -1,8 +1,16 @@
 import { EventPriority } from '../core/event-emitter';
 import { SimEvents } from '../sim/events';
 import { strike } from '../sim/sim';
-import { type Passive, type Skill, Targeting } from '../sim/skill';
-import { PETRIFY, SHIELD_WALL, STUN, SUNDERED, TAUNTED } from '../sim/statuses';
+import { type Passive, type Skill, type StatRow, Targeting } from '../sim/skill';
+import {
+  PETRIFY,
+  SHIELD_WALL,
+  STUN,
+  SUNDERED,
+  SUNDER_ARMOR,
+  TAUNTED,
+  WALL_MAGIC_TAKEN,
+} from '../sim/statuses';
 import { hostiles } from '../sim/targeting';
 import { DamageFlags, DamageKind, DamagePriority, Range, Side } from '../sim/types';
 import type Unit from '../sim/unit';
@@ -32,8 +40,11 @@ export function taunt(u: Unit, e: Unit, time: number): void {
 export const CHALLENGE: Skill = {
   id: 'challenge',
   name: 'Challenge',
-  describe: (rank) =>
-    `Taunts every enemy within ${CHALLENGE_RADIUS} tiles for ${challengeTime(rank)} seconds.`,
+  describe: () => 'Taunts every enemy around the Vanguard: they must fight it.',
+  rows: [
+    { label: 'Taunt', value: challengeTime, unit: ' s' },
+    { label: 'Radius', value: () => CHALLENGE_RADIUS, unit: ' tiles' },
+  ],
   cost: 12,
   cooldown: 9,
   windup: 0.35,
@@ -70,8 +81,11 @@ export const crushEarth = (rank: number): number => 30 + rank * 5;
 export const CRUSH: Skill = {
   id: 'crush',
   name: 'Crush',
-  describe: (rank) =>
-    `A heavy blow for ${crushRatio(rank)}% damage that adds ${crushEarth(rank)} Earth buildup.`,
+  describe: () => 'A heavy overhead blow that builds Earth toward Petrify.',
+  rows: [
+    { label: 'Damage', value: crushRatio, unit: '%', note: 'physical' },
+    { label: 'Earth buildup', value: crushEarth },
+  ],
   cost: 10,
   cooldown: 6,
   windup: 0.5,
@@ -148,7 +162,7 @@ export const SHIELD_BASH: Skill = {
   },
 };
 
-const interceptReach = (rank: number): number => 4 + rank * 0.5;
+export const interceptReach = (rank: number): number => 4 + rank * 0.5;
 
 // The enemy nearest the bearer that is going for it.
 function threatToBearer(u: Unit): Unit | null {
@@ -170,8 +184,8 @@ function threatToBearer(u: Unit): Unit | null {
 export const INTERCEPT: Skill = {
   id: 'intercept',
   name: 'Intercept',
-  describe: (rank) =>
-    `Dashes up to ${interceptReach(rank)} tiles to stand between the bearer and the nearest enemy going for it.`,
+  describe: () => 'Dashes between the bearer and the nearest enemy going for it.',
+  rows: [{ label: 'Range', value: interceptReach, unit: ' tiles', note: 'from the bearer' }],
   cost: 8,
   cooldown: 8,
   windup: 0.15,
@@ -226,8 +240,13 @@ export const SUNDER: Passive = {
       }
     }),
 };
-export const sunderText = (rank: number): string =>
-  `Melee hits take ${4 * rank} armor from the target for 4 seconds, stacking 5 times.`;
+export const sunderText = (): string => "Melee hits break the target's armor, in stacks.";
+
+export const SUNDER_ROWS: readonly StatRow[] = [
+  { label: 'Armor', value: (rank) => -SUNDER_ARMOR * rank, note: 'per stack' },
+  { label: 'Stacks', value: () => SUNDERED.maxStacks ?? 1 },
+  { label: 'Duration', value: () => SUNDERED.duration, unit: ' s' },
+];
 
 const VOW_RADIUS = 4;
 
@@ -296,7 +315,7 @@ const pressing = (u: Unit, r: number): Unit[] =>
 
 // ---------- Bulwark ----------
 
-const wallTime = (rank: number): number => 2 + rank * 0.25;
+export const wallTime = (rank: number): number => 2 + rank * 0.25;
 
 /**
  * Bulwark tier 2. Plants its feet behind its shield: every physical blow
@@ -305,8 +324,17 @@ const wallTime = (rank: number): number => 2 + rank * 0.25;
 export const SHIELD_WALL_SKILL: Skill = {
   id: 'shieldWall',
   name: 'Shield Wall',
-  describe: (rank) =>
-    `For ${wallTime(rank)} seconds, stops every physical blow from the front and halves magic from it. It cannot move meanwhile.`,
+  describe: () =>
+    'Plants the shield: stops every physical blow from the front and cuts magic from it. It cannot move meanwhile.',
+  rows: [
+    { label: 'Duration', value: wallTime, unit: ' s' },
+    {
+      label: 'Magic taken',
+      value: () => WALL_MAGIC_TAKEN * 100,
+      unit: '%',
+      note: 'from the front',
+    },
+  ],
   cost: 12,
   cooldown: 12,
   windup: 0.2,

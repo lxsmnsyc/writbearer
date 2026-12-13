@@ -128,7 +128,7 @@ describe('the Ranger spells', () => {
     expect(pinTime(10)).toBe(3.5);
     expect(chargedRatio(10)).toBe(170);
     expect(pierceRatio(10)).toBe(230);
-    expect(AIMED_SHOT.describe(10)).toContain('350%');
+    expect(AIMED_SHOT.rows?.[0].value(10)).toBe(350);
     expect(CHARGED_ARROW.cooldown).toBe(3.5);
   });
 

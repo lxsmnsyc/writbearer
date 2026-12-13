@@ -1,7 +1,7 @@
 import { EventPriority } from '../core/event-emitter';
 import { SimEvents } from '../sim/events';
 import { strike } from '../sim/sim';
-import { type Passive, type Skill, Targeting } from '../sim/skill';
+import { type Passive, type Skill, type StatRow, Targeting } from '../sim/skill';
 import { hostiles } from '../sim/targeting';
 import { DamageFlags, DamageKind, Element, Race, Range, Side } from '../sim/types';
 import type Unit from '../sim/unit';
@@ -14,7 +14,8 @@ export const PRAYER_REACH = 6;
 // 20 a rank, not doc 16's 10: the other spells' gains are halved, but at 10
 // three mercs beat the layer-1 boss in only 4 of 6 seeds, and
 // test/sim/bosses.test.ts needs 5.
-export const healAmount = (u: Unit, rank: number): number => 40 + rank * 20 + u.derived.matkMax;
+export const healBase = (rank: number): number => 40 + rank * 20;
+export const healAmount = (u: Unit, rank: number): number => healBase(rank) + u.derived.matkMax;
 // Allies below this share of health are worth a Heal.
 export const HEAL_BELOW = 0.7;
 
@@ -42,8 +43,11 @@ export function neediest(
 export const HEAL: Skill = {
   id: 'heal',
   name: 'Heal',
-  describe: (rank) =>
-    `Heals an ally or the bearer for ${40 + rank * 20}, plus the Cleric's magic attack.`,
+  describe: () => 'Mends one ally, or the bearer.',
+  rows: [
+    { label: 'Heal', value: healBase, note: '+ magic attack' },
+    { label: 'Range', value: () => PRAYER_REACH, unit: ' tiles' },
+  ],
   cost: 10,
   cooldown: 2.5,
   windup: 0.6,
@@ -61,16 +65,25 @@ export const HEAL: Skill = {
 };
 
 export const SMITE_REACH = 5;
-const smiteRatio = (rank: number): number => 110 + rank * 10;
+export const smiteRatio = (rank: number): number => 110 + rank * 10;
 // Smite burns the Undead and the Occult harder.
-const SMITE_BANE = 1.5;
+export const SMITE_BANE = 1.5;
 
 /** Cleric, Inquisition tier 1. Holy fire called down on an enemy. */
 export const SMITE: Skill = {
   id: 'smite',
   name: 'Smite',
-  describe: (rank) =>
-    `Radiant fire for ${smiteRatio(rank)}% magic damage, half again against the Undead and the Occult.`,
+  describe: () => 'Holy fire called down on an enemy, harder on the Undead and the Occult.',
+  rows: [
+    { label: 'Damage', value: smiteRatio, unit: '%', note: 'magical, Radiant' },
+    {
+      label: 'Vs Undead, Occult',
+      value: (rank) => smiteRatio(rank) * SMITE_BANE,
+      unit: '%',
+      note: 'magical, Radiant',
+    },
+    { label: 'Range', value: () => SMITE_REACH, unit: ' tiles' },
+  ],
   cost: 8,
   cooldown: 3,
   windup: 0.5,
@@ -113,7 +126,8 @@ export const bearerFirst = (u: Unit, pick: (p: Unit) => boolean): Unit | null =>
 
 // ---------- Sanctuary ----------
 
-export const wardAmount = (u: Unit, rank: number): number => 30 + rank * 8 + u.derived.matkMax;
+export const wardBase = (rank: number): number => 30 + rank * 8;
+export const wardAmount = (u: Unit, rank: number): number => wardBase(rank) + u.derived.matkMax;
 
 /**
  * Sanctuary tier 1. A Ward on an ally or the bearer: a pool that takes
@@ -122,8 +136,11 @@ export const wardAmount = (u: Unit, rank: number): number => 30 + rank * 8 + u.d
 export const WARD: Skill = {
   id: 'ward',
   name: 'Ward',
-  describe: (rank) =>
-    `Gives an ally or the bearer a Ward of ${30 + rank * 8}, plus the Cleric's magic attack, that absorbs magical damage.`,
+  describe: () => 'Gives an ally or the bearer a Ward that absorbs magical damage.',
+  rows: [
+    { label: 'Ward', value: wardBase, note: '+ magic attack' },
+    { label: 'Range', value: () => PRAYER_REACH, unit: ' tiles' },
+  ],
   cost: 10,
   cooldown: 4,
   windup: 0.4,
@@ -143,7 +160,7 @@ export const WARD: Skill = {
 export const SACRED_RADIUS = 2.2;
 export const SACRED_TIME = 8;
 // Health a second at a rank, before magic attack: 2.5 a rank, rounded down
-const sacredBase = (rank: number): number => 6 + Math.floor(rank * 2.5);
+export const sacredBase = (rank: number): number => 6 + Math.floor(rank * 2.5);
 export const sacredHeal = (u: Unit, rank: number): number =>
   sacredBase(rank) + Math.round(u.derived.matkMax * 0.25);
 
@@ -159,8 +176,12 @@ export const hurtCluster = (u: Unit): Unit | null => {
 export const SACRED_GROUND: Skill = {
   id: 'sacredGround',
   name: 'Sacred Ground',
-  describe: (rank) =>
-    `Hallows the ground ${SACRED_RADIUS} tiles around an ally for ${SACRED_TIME} seconds. Allies on it heal ${sacredBase(rank)}, plus a quarter of the Cleric's magic attack, each second.`,
+  describe: () => 'Hallows the ground around an ally. Allies on it heal each second.',
+  rows: [
+    { label: 'Heal', value: sacredBase, note: '+ ¼ magic attack, per second' },
+    { label: 'Duration', value: () => SACRED_TIME, unit: ' s' },
+    { label: 'Radius', value: () => SACRED_RADIUS, unit: ' tiles' },
+  ],
   cost: 18,
   cooldown: 14,
   windup: 0.7,
@@ -194,7 +215,9 @@ export const SACRED_GROUND: Skill = {
 
 const AEGIS_CALM = 3;
 const AEGIS_REACH = 8;
-const aegisWard = (u: Unit): number => 80 + u.level * 4;
+const AEGIS_WARD = 80;
+const AEGIS_WARD_LEVEL = 4;
+const aegisWard = (u: Unit): number => AEGIS_WARD + u.level * AEGIS_WARD_LEVEL;
 
 /** Sanctuary capstone. Out of a fight, the bearer's Ward fills again. */
 export const AEGIS: Passive = {
@@ -218,5 +241,9 @@ export const AEGIS: Passive = {
     });
   },
 };
-export const aegisText = (): string =>
-  `${AEGIS_CALM} seconds out of a fight, the bearer's Ward fills to 80, plus 4 for each of the Cleric's levels.`;
+export const aegisText = (): string => "Out of a fight, the bearer's Ward fills again.";
+
+export const AEGIS_ROWS: readonly StatRow[] = [
+  { label: 'Ward', value: () => AEGIS_WARD, note: `+ ${AEGIS_WARD_LEVEL} per Cleric level` },
+  { label: 'After', value: () => AEGIS_CALM, unit: ' s', note: 'out of a fight' },
+];

@@ -48,6 +48,9 @@ export const TAUNTED: StatusDef = {
   endsWithSource: true,
 };
 
+// The armor one stack of Sundered takes, per rank
+export const SUNDER_ARMOR = 4;
+
 /** Armor broken by a Vanguard's Sunder. Stacks up to 5; each stack takes 4 armor per rank. */
 export const SUNDERED: StatusDef = {
   id: 'sundered',
@@ -55,7 +58,7 @@ export const SUNDERED: StatusDef = {
   duration: 4,
   immunity: 0,
   maxStacks: 5,
-  modifiers: (s) => [{ stat: 'armor', add: -4 * s.power * s.stacks }],
+  modifiers: (s) => [{ stat: 'armor', add: -SUNDER_ARMOR * s.power * s.stacks }],
 };
 
 /** Held fast by a snare. Can still fight what comes into reach. */
@@ -253,6 +256,9 @@ export const SEAR: StatusDef = {
   },
 };
 
+// The share of magic from the front that gets through a Shield Wall
+export const WALL_MAGIC_TAKEN = 0.5;
+
 /**
  * Behind a raised shield, as the Vanguard's Shield Wall: every physical
  * blow from the front is stopped, and magic from the front halved. It
@@ -278,7 +284,7 @@ export const SHIELD_WALL: StatusDef = {
         event.value = 0;
         event.flags |= DamageFlags.Blocked;
       } else {
-        event.value *= 0.5;
+        event.value *= WALL_MAGIC_TAKEN;
       }
     };
     return {

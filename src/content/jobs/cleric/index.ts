@@ -6,7 +6,7 @@ import { Range } from '../../../sim/types';
 import { job, stats } from '../stats';
 import type { JobDef } from '../types';
 import CLERIC_UPGRADES from './upgrades';
-import { AEGIS, HEAL, SACRED_GROUND, SMITE, WARD, aegisText } from '../../cleric';
+import { AEGIS, AEGIS_ROWS, HEAL, SACRED_GROUND, SMITE, WARD, aegisText } from '../../cleric';
 import CLERIC_WEAPON from '../../weapons/cleric';
 
 // A priest of the old faith, before the Church went under. It mends the
@@ -28,7 +28,7 @@ const CLERIC: JobDef = {
   hireable: true,
   blurb: 'Healer. Mends the party, smites the Undead.',
   spells: [WARD, HEAL, SACRED_GROUND, SMITE],
-  innate: { name: 'Aegis', effect: AEGIS, describe: aegisText },
+  innate: { name: 'Aegis', effect: AEGIS, describe: aegisText, rows: AEGIS_ROWS },
   upgrades: CLERIC_UPGRADES,
   weapon: CLERIC_WEAPON,
   starterBelt: [

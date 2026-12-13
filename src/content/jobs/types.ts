@@ -2,7 +2,7 @@ import type { ComponentProps, JSX } from 'solid-js';
 import type { FlightStyle } from '../../sim/flight';
 import type { Hunt } from '../../sim/ai';
 import type { Upgrade } from '../../sim/builds';
-import type { Passive, Skill } from '../../sim/skill';
+import type { Passive, Skill, StatRow } from '../../sim/skill';
 import type { BaseStats, Job, Modifier, Weapon } from '../../sim/stats';
 import type { Element, Race, Rank } from '../../sim/types';
 import type { Kit } from '../../sim/unit';
@@ -45,6 +45,8 @@ export interface Innate {
   name: string;
   effect: Passive;
   describe: () => string;
+  // Its numbers, at rank 1, for the tooltip
+  rows: readonly StatRow[];
 }
 
 /**

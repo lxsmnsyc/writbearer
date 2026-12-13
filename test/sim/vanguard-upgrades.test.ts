@@ -130,7 +130,7 @@ describe('the Vanguard spells', () => {
     expect(JOBS.vanguard.spells.map((s) => s.id)).toEqual(SPELLS);
     // Half of the old per-rank gain: rank 10 is about the old rank 5
     expect(challengeTime(10)).toBe(5.5);
-    expect(CRUSH.describe(10)).toContain('240%');
+    expect(CRUSH.rows?.[0].value(10)).toBe(240);
   });
 
   it('Shield Wall stops blows from the front, not from behind, and holds it still', () => {

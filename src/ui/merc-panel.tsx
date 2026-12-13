@@ -12,6 +12,7 @@ import {
 } from '../sim/ai';
 import { activeRows } from '../sim/ai/item-abilities';
 import { SimEvents } from '../sim/events';
+import { MAX_RANK } from '../sim/builds';
 import { SkillMode } from '../sim/skill';
 import { effectiveRank } from '../sim/unit/casting';
 import { TRAIT_BY_ID } from '../content/traits';
@@ -20,8 +21,9 @@ import { MORALE_NAME, effectiveDiscipline, moraleOf, prioritiesFollowed } from '
 import { resourcesOf } from '../sim/resource';
 import type Unit from '../sim/unit';
 import { isIconName } from './icons';
-import { Button, CloseMark, Icon, Meter, Segmented, Tabs, Tip } from './kit';
+import { Button, CloseMark, Icon, Meter, Segmented, Tabs, Tip, Tooltip } from './kit';
 import SpellPanel, { SkillIcon } from './spell-panel';
+import SpellTip from './spell-tip';
 import StatSheet from './stat-sheet';
 
 // How many target priorities a merc follows. Discipline will set this later.
@@ -199,10 +201,7 @@ export default function MercPanel(props: Props): JSX.Element {
           <h2 class="font-display text-xl leading-tight font-semibold text-neutral-50">
             The {props.unit.name}
           </h2>
-          <p class="text-xs text-neutral-400">
-            Level{' '}
-            {level()}
-          </p>
+          <p class="text-xs text-neutral-400">Level {level()}</p>
         </div>
         <div class="flex shrink-0 gap-1">
           <Show when={props.spareLives > 0}>
@@ -435,16 +434,31 @@ export default function MercPanel(props: Props): JSX.Element {
                 <For each={props.unit.skills}>
                   {(skill) => (
                     <li class="well flex items-center gap-3 p-2">
-                      <Tip text={skill.describe(effectiveRank(props.unit, skill.id))}>
+                      <Tooltip
+                        content={() => (
+                          <SpellTip
+                            name={skill.name}
+                            text={skill.describe(effectiveRank(props.unit, skill.id))}
+                            rows={skill.rows}
+                            cooldown={skill.cooldown}
+                            cost={skill.cost}
+                            ranks={MAX_RANK}
+                            rank={effectiveRank(props.unit, skill.id)}
+                          />
+                        )}
+                      >
                         {(anchor) => (
                           <span
                             {...anchor}
-                            class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent"
+                            tabIndex={0}
+                            role="img"
+                            aria-label={skill.name}
+                            class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent outline-none focus-visible:ring-2 focus-visible:ring-accent"
                           >
                             <SkillIcon kind={props.unit.kind} skill={skill.id} class="size-6" />
                           </span>
                         )}
-                      </Tip>
+                      </Tooltip>
                       <div class="min-w-0 flex-1">
                         <div class="mb-1 flex items-baseline justify-between">
                           <span class="text-sm text-neutral-100">{skill.name}</span>

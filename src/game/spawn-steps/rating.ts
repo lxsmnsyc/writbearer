@@ -16,7 +16,14 @@ export function applyRating(unit: Unit, sim: Sim): void {
   }
   // Step 1: a monster with written stats multiplies them
   if (unit.phase !== null) {
-    scaleWritten(unit, { hp: scale, atkMin: scale, atkMax: scale, armor: 1, accuracy: 1, evasion: 1 });
+    scaleWritten(unit, {
+      hp: scale,
+      atkMin: scale,
+      atkMax: scale,
+      armor: 1,
+      accuracy: 1,
+      evasion: 1,
+    });
     return;
   }
   // Step 2: a boss or the Creditor takes a percent bonus on the same stats

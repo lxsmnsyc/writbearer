@@ -24,6 +24,35 @@ export const enum Targeting {
 }
 
 /**
+ * One line of a spell's numbers in its tooltip, such as "Damage 140 / 150 %".
+ * `value` calls the function or constant the spell's own code uses, so the
+ * tooltip cannot drift from the sim.
+ */
+export interface StatRow {
+  label: string;
+  // The number at a spell rank. A number that does not grow ignores the rank.
+  value: (rank: number) => number;
+  // Printed after the number, such as '%' or ' s'
+  unit?: string;
+  // What the number acts on, such as 'physical' or 'move speed'
+  note?: string;
+}
+
+/** A row's numbers, one per rank up to `ranks`, or one alone when it does not grow. */
+export function listValues(row: StatRow, ranks: number): number[] {
+  const values: number[] = [];
+  for (let rank = 1; rank <= ranks; rank++) {
+    values.push(row.value(rank));
+  }
+  for (const value of values) {
+    if (value !== values[0]) {
+      return values;
+    }
+  }
+  return values.slice(0, 1);
+}
+
+/**
  * An active skill. Times are in seconds and distances in tiles. The skill
  * costs mana when the windup starts, and takes effect on release.
  */
@@ -32,6 +61,8 @@ export interface Skill {
   name: string;
   // What it does at a rank
   describe: (rank: number) => string;
+  // Its numbers by rank, for the tooltip. Every merc spell has them.
+  rows?: readonly StatRow[];
   cost: number;
   // A cost in a job resource (src/sim/resource.ts), paid beside the mana
   spends?: { resource: string; cost: number };

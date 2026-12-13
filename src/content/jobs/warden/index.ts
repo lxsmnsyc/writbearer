@@ -5,7 +5,15 @@ import GiTripwire from '~icons/game-icons/tripwire';
 import { Range } from '../../../sim/types';
 import { job, stats } from '../stats';
 import type { JobDef } from '../types';
-import { COVER, EXECUTE, INTERPOSE, PURSUE, TRIPWIRE, interposeText } from './spells';
+import {
+  COVER,
+  EXECUTE,
+  INTERPOSE,
+  INTERPOSE_ROWS,
+  PURSUE,
+  TRIPWIRE,
+  interposeText,
+} from './spells';
 import WARDEN_UPGRADES from './upgrades';
 import WARDEN_WEAPON from '../../weapons/warden';
 
@@ -30,7 +38,7 @@ const WARDEN: JobDef = {
   hireable: true,
   blurb: 'Bodyguard. Takes the blows meant for the bearer and hunts whoever struck.',
   spells: [COVER, EXECUTE, TRIPWIRE, PURSUE],
-  innate: { name: 'Interpose', effect: INTERPOSE, describe: interposeText },
+  innate: { name: 'Interpose', effect: INTERPOSE, describe: interposeText, rows: INTERPOSE_ROWS },
   upgrades: WARDEN_UPGRADES,
   weapon: WARDEN_WEAPON,
   starterBelt: [['healingDraught', 2]],

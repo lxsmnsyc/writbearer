@@ -1,7 +1,14 @@
 import { affinity } from '../../../sim/elements';
 import { SimEvents } from '../../../sim/events';
 import { ARROW_SPEED, strike } from '../../../sim/sim';
-import { type Passive, type Skill, Targeting, type Victim, areaVictims } from '../../../sim/skill';
+import {
+  type Passive,
+  type Skill,
+  type StatRow,
+  Targeting,
+  type Victim,
+  areaVictims,
+} from '../../../sim/skill';
 import { BURN, CHILL } from '../../../sim/statuses';
 import { DamageFlags, DamageKind, Element, Range, ValuePriority } from '../../../sim/types';
 import type Unit from '../../../sim/unit';
@@ -43,8 +50,18 @@ export const blast = (
 export const FROST_NOVA: Skill = {
   id: 'frostNova',
   name: 'Frost Nova',
-  describe: (rank) =>
-    `A ring of Frost ${NOVA_RADIUS} tiles around the Arcanist for ${novaRatio(rank)}% magic damage, with ${novaChill(rank)} Chill buildup toward Freeze.`,
+  describe: () => 'A ring of Frost around the Arcanist that builds Chill toward Freeze.',
+  rows: [
+    { label: 'Damage', value: novaRatio, unit: '%', note: 'magical, Frost' },
+    { label: 'Chill buildup', value: novaChill },
+    {
+      label: 'Chill slow',
+      value: () => (1 - (CHILL.slow ?? 1)) * 100,
+      unit: '%',
+      note: 'move speed',
+    },
+    { label: 'Radius', value: () => NOVA_RADIUS, unit: ' tiles' },
+  ],
   cost: 14,
   cooldown: 7,
   windup: 0.5,
@@ -78,8 +95,11 @@ export const FROST_NOVA: Skill = {
 export const FIREBALL: Skill = {
   id: 'fireball',
   name: 'Fireball',
-  describe: (rank) =>
-    `A ${FIREBALL_RADIUS}-tile Fire area at the target for ${fireballRatio(rank)}% magic damage. It does not hurt allies.`,
+  describe: () => 'A Fire blast on a crowd. It does not hurt allies.',
+  rows: [
+    { label: 'Damage', value: fireballRatio, unit: '%', note: 'magical, Fire' },
+    { label: 'Radius', value: () => FIREBALL_RADIUS, unit: ' tiles' },
+  ],
   cost: 16,
   cooldown: 6,
   windup: 0.8,
@@ -127,7 +147,8 @@ const sensed = (target: Unit, element: Element): boolean => senseElement(target)
 export const FROST_SHARD: Skill = {
   id: 'frostShard',
   name: 'Frost Shard',
-  describe: (rank) => `A Frost bolt for ${shardRatio(rank)}% magic damage.`,
+  describe: () => 'A Frost bolt, cast at what takes more from Frost than Fire.',
+  rows: [{ label: 'Damage', value: shardRatio, unit: '%', note: 'magical, Frost' }],
   cost: 7,
   cooldown: 2.5,
   windup: 0.5,
@@ -161,8 +182,11 @@ export const FROST_SHARD: Skill = {
 export const FIREBOLT: Skill = {
   id: 'firebolt',
   name: 'Firebolt',
-  describe: (rank) =>
-    `A Fire bolt for ${fireboltRatio(rank)}% magic damage and ${fireboltBurn(rank)} Burn buildup.`,
+  describe: () => 'A Fire bolt that builds Burn.',
+  rows: [
+    { label: 'Damage', value: fireboltRatio, unit: '%', note: 'magical, Fire' },
+    { label: 'Burn buildup', value: fireboltBurn },
+  ],
   cost: 7,
   cooldown: 2.5,
   windup: 0.5,
@@ -211,6 +235,9 @@ export const ELEMENTAL_SENSE: Passive = {
       }
     }),
 };
+
+// Elemental Sense has no number to show.
+export const ELEMENTAL_SENSE_ROWS: readonly StatRow[] = [];
 
 export const elementalSenseText = (): string =>
   'For each target, casts the bolt of the element the target is weaker to. If neither is better, Firebolt. Counts Fire and Frost for the weak-to-my-element priority.';

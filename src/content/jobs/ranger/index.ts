@@ -6,7 +6,15 @@ import { Range } from '../../../sim/types';
 import { job, stats } from '../stats';
 import type { JobDef } from '../types';
 import RANGER_UPGRADES from './upgrades';
-import { AIMED_SHOT, CHARGED_ARROW, LIGHTNING_ROD, SNARE, STATIC, staticText } from '../../ranger';
+import {
+  AIMED_SHOT,
+  CHARGED_ARROW,
+  LIGHTNING_ROD,
+  SNARE,
+  STATIC,
+  STATIC_ROWS,
+  staticText,
+} from '../../ranger';
 import RANGER_WEAPON from '../../weapons/ranger';
 
 // A striker with a bow: kills from behind the guard and punishes groups with
@@ -26,7 +34,7 @@ const RANGER: JobDef = {
   hireable: true,
   blurb: 'Ranged damage. Picks off threats with a bow and sets snares.',
   spells: [SNARE, LIGHTNING_ROD, AIMED_SHOT, CHARGED_ARROW],
-  innate: { name: 'Static', effect: STATIC, describe: () => staticText(1) },
+  innate: { name: 'Static', effect: STATIC, describe: staticText, rows: STATIC_ROWS },
   upgrades: RANGER_UPGRADES,
   weapon: RANGER_WEAPON,
   starterBelt: [

@@ -16,7 +16,8 @@ import { SkillMode } from '../sim/skill';
 import { bonusRank, effectiveRank } from '../sim/unit/casting';
 import type Unit from '../sim/unit';
 import { isIconName } from './icons';
-import { Icon, Notice, Segmented, Tip } from './kit';
+import { Icon, Notice, Segmented, Tip, Tooltip } from './kit';
+import SpellTip from './spell-tip';
 
 // A job's own icon for one of its spells, if it has one
 function ownIcon(kind: string, spell: string): SpellIcon | undefined {
@@ -95,16 +96,31 @@ export default function SpellPanel(props: Props): JSX.Element {
             return (
               <li class="well flex items-center gap-3 p-2">
                 <span class="w-3 text-center text-[11px] text-neutral-500">{i() + 1}</span>
-                <Tip text={spell().describe(rank(base.id))}>
+                <Tooltip
+                  content={() => (
+                    <SpellTip
+                      name={base.name}
+                      text={spell().describe(rank(base.id))}
+                      rows={spell().rows}
+                      cooldown={spell().cooldown}
+                      cost={spell().cost}
+                      ranks={MAX_RANK}
+                      rank={rank(base.id)}
+                    />
+                  )}
+                >
                   {(anchor) => (
                     <span
                       {...anchor}
-                      class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent"
+                      tabIndex={0}
+                      role="img"
+                      aria-label={base.name}
+                      class="grid size-10 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <SkillIcon kind={props.unit.kind} skill={base.id} class="size-6" />
                     </span>
                   )}
-                </Tip>
+                </Tooltip>
                 <div class="min-w-0 flex-1">
                   <div class="mb-1 flex items-baseline justify-between gap-2">
                     <span class="truncate text-sm text-neutral-100">{base.name}</span>
