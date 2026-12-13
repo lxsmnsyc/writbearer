@@ -27,7 +27,7 @@ import {
   shopGroups,
 } from '../../src/game/recipes';
 import { sellValue } from '../../src/game/town';
-import { buy, visitMerchant, visitOf } from '../../src/game/game/merchant';
+import { buy, visitOf } from '../../src/game/game/merchant';
 import { reset } from '../../src/game/game/run';
 import GameState from '../../src/game/game/state';
 import { ItemTier, SOCKETS, canBuildFrom } from '../../src/sim/item';
@@ -220,7 +220,7 @@ describe('weapon tiers', () => {
 });
 
 describe('the merchant at the Guild House', () => {
-  it('stands in the Guild House, opens on a walk up and trades only there', () => {
+  it('stands in the Guild House, trades only there', () => {
     const g = new GameState(
       CANVAS,
       {},
@@ -229,12 +229,6 @@ describe('the merchant at the Guild House', () => {
     reset(g, null, 'recipes');
     expect(g.stage.kind).toBe('guild');
     expect(visitOf(g)).toBe(1);
-    const at = g.stage.merchant!;
-    g.bearer.x = at.x;
-    g.bearer.z = at.z;
-    visitMerchant(g);
-    expect(g.merchantOpen).toBe(true);
-    expect(g.paused).toBe(true);
     // A component goes on the merc's free slot
     g.pack.gold = 300;
     const [merc] = g.mercs();

@@ -1,4 +1,4 @@
-// The Guild House's item merchant: its panel opens when the bearer walks up,
+// The Guild House's item merchant: its panel opens when it is clicked,
 // and it trades only there (items-v2 "Prices", hub-run "Guild House").
 import { phaseOf } from '../../gen/layers';
 import type { ItemSlot } from '../../sim/item';
@@ -12,7 +12,6 @@ import {
   sellItem,
 } from '../recipes';
 import type GameState from './state';
-import { LEAVE_REACH, MEET_REACH } from './state';
 
 const AWAY = 'The merchant trades only at the Guild House.';
 
@@ -21,25 +20,7 @@ export function visitOf(g: GameState): number {
   return g.stage.kind === 'guild' ? phaseOf(g.stageIndex) + 1 : 0;
 }
 
-// Opens the merchant's panel when the bearer walks up to its stall.
-export function visitMerchant(g: GameState): void {
-  const at = g.stage.merchant;
-  if (!at || g.merchantOpen) {
-    return;
-  }
-  const d = Math.hypot(g.bearer.x - at.x, g.bearer.z - at.z);
-  if (d > LEAVE_REACH) {
-    g.merchantMet = false;
-  } else if (d <= MEET_REACH && !g.merchantMet && g.bearer.alive) {
-    g.merchantMet = true;
-    g.merchantOpen = true;
-    g.keys.clear();
-    g.bearer.order = null;
-    g.hooks.onMerchant?.(true);
-  }
-}
-
-/** Closes the merchant's panel. Walking back to it opens it again. */
+/** Closes the merchant's panel. Clicking it opens it again. */
 export function closeMerchant(g: GameState): void {
   g.merchantOpen = false;
   g.hooks.onMerchant?.(false);

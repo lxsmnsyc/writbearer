@@ -143,3 +143,31 @@ export async function walkTo(
     }
   }
 }
+
+/** A Guild House post the canvas publishes: the merchant, the market stall or the vault. */
+export type Post = 'merchant' | 'town' | 'station';
+
+/** A post's spot on the screen, in pixels of the page. */
+export async function postSpot(page: Page, post: Post): Promise<{ x: number; y: number }> {
+  const canvas = page.locator('canvas');
+  const box = (await canvas.boundingBox())!;
+  const value = ((await canvas.getAttribute('data-posts')) ?? '')
+    .split(';')
+    .find((p) => p.startsWith(`${post}:`));
+  expect(value, `${post} is published`).toBeDefined();
+  const [sx, sy] = value!.split(':')[1].split(',').map(Number);
+  return { x: box.x + sx * box.width, y: box.y + sy * box.height };
+}
+
+/** Hovers a post: the cursor shows it can be clicked. */
+export async function hoverPost(page: Page, post: Post): Promise<void> {
+  const at = await postSpot(page, post);
+  await page.mouse.move(at.x, at.y);
+  await expect(page.locator('canvas')).toHaveCSS('cursor', 'pointer');
+}
+
+/** Clicks a post, from wherever the bearer stands. */
+export async function clickPost(page: Page, post: Post): Promise<void> {
+  const at = await postSpot(page, post);
+  await page.mouse.click(at.x, at.y);
+}

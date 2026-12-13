@@ -267,7 +267,7 @@ export default class Game {
     return route.layerMap(this.s);
   }
 
-  /** Closes the stall's panel. Walking back to it opens it again. */
+  /** Closes the stall's panel. Clicking it opens it again. */
   closeTown(): void {
     station.closeTown(this.s);
   }
@@ -282,7 +282,7 @@ export default class Game {
     return station.sell(this.s, uid);
   }
 
-  /** Closes the item merchant's panel. Walking back to it opens it again. */
+  /** Closes the item merchant's panel. Clicking it opens it again. */
   closeMerchant(): void {
     merchant.closeMerchant(this.s);
   }
@@ -362,7 +362,7 @@ export default class Game {
     rewards.setLivesOpen(this.s, open);
   }
 
-  /** Closes the vault's post. Walking back to it opens it again. */
+  /** Closes the vault's post. Clicking it opens it again. */
   closeStation(): void {
     station.closeStation(this.s);
   }

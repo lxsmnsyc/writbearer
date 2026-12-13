@@ -261,6 +261,7 @@ function cross(g: GameState): void {
   restoreAll(g.sim);
   g.rested = false;
   g.hoverExit = null;
+  g.hoverPost = null;
   enter(g, true);
   persist(g);
 }
@@ -358,6 +359,7 @@ function arriveAt(g: GameState, stage: Stage): void {
   g.ground = [];
   g.goFor();
   g.hoverExit = null;
+  g.hoverPost = null;
   g.views.snap(g.sim);
   g.renderer.snapCamera();
   if (stage.kind === 'guild') {
@@ -377,8 +379,6 @@ function returnToGuild(g: GameState): void {
   g.stageIndex = (phaseOf(g.stageIndex) + 1) * AREAS_PER_LAYER;
   rollMap(g);
   g.node = null;
-  g.stationMet = false;
-  g.townMet = false;
   arriveAt(g, buildGuild(g));
 }
 

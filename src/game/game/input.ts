@@ -8,6 +8,7 @@ import type GameState from './state';
 import { SHOUT_KEY } from './shouts';
 import { FINALE_KEYS } from './tomb';
 import { chestAt, pickItem } from './pickups';
+import { clickPost, postAt } from './posts';
 
 export function keyDown(game: Game, g: GameState, e: KeyboardEvent): void {
   const key = e.key.toLowerCase();
@@ -81,9 +82,11 @@ export function mouseMove(g: GameState, e: MouseEvent): void {
   // What a click would do shows in the cursor and the exit's plate.
   const free = !g.paused && !g.over && !g.finale;
   g.hoverExit = free ? exitAt(g, e.clientX, e.clientY) : null;
+  g.hoverPost = free ? (postAt(g, e.clientX, e.clientY)?.at ?? null) : null;
   const clickable =
     free &&
     (g.hoverExit !== null ||
+      g.hoverPost !== null ||
       chestAt(g, e.clientX, e.clientY) !== null ||
       g.renderer.labelAt(e.clientX, e.clientY) !== null);
   g.canvas.style.cursor = clickable ? 'pointer' : '';
@@ -123,6 +126,10 @@ export function mouseDown(g: GameState, e: MouseEvent): void {
   }
   if (g.paused) {
     g.select(null);
+    return;
+  }
+  // Clicking a Guild House post opens its panel, from anywhere in the house.
+  if (clickPost(g, e.clientX, e.clientY)) {
     return;
   }
   // Clicking an item walks the bearer over to pick it up.

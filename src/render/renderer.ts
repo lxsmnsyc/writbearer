@@ -1,5 +1,6 @@
 import type { Stage } from '../gen/stage';
 import type { GroundItem } from '../game/inventory';
+import type { Spot } from '../sim/nav';
 import type Sim from '../sim/sim';
 import type Unit from '../sim/unit';
 import { type Pt, pt } from './draw';
@@ -14,6 +15,7 @@ import type { Views } from './view';
 import drawHealth from './draw/bars';
 import drawEmbers from './draw/embers';
 import { drawExits, drawSigns } from './draw/exits';
+import drawPostHover from './draw/posts';
 import drawGlow from './draw/glow';
 import { drawHazards } from './draw/hazards';
 import drawHud, { drawStandUps } from './draw/hud';
@@ -67,6 +69,8 @@ export interface Frame {
   region: string;
   // The exit under the mouse, and the one the bearer was sent to, if any
   hoverExit: number | null;
+  // The Guild House post under the mouse, if any
+  hoverPost: Spot | null;
   leaving: number | null;
   // Whether the area's objective still holds every exit shut
   exitsShut: boolean;
@@ -226,6 +230,7 @@ export default class Renderer {
     fog.draw(ctx, iso, C.void, this.floorOnScreen());
     drawItems(scene, f, fog);
     drawExits(scene, f, fog);
+    drawPostHover(scene, f);
     drawHazards(scene, f, fog);
     f.effects.drawRings(ctx, iso);
     drawZones(scene, f);

@@ -3,6 +3,7 @@ import type { Item } from '../../sim/item';
 import type Sim from '../../sim/sim';
 import { Side } from '../../sim/types';
 import type Unit from '../../sim/unit';
+import type { Spot } from '../../sim/nav';
 import { DEFAULT_RATING, type Rating } from '../rating';
 import type { Effects } from '../../render/effects';
 import Renderer from '../../render/renderer';
@@ -79,6 +80,8 @@ export default class GameState {
   leaving: number | null = null;
   // The exit under the mouse, drawn brighter
   hoverExit: number | null = null;
+  // The Guild House post under the mouse, which a click would open
+  hoverPost: Spot | null = null;
   // What this area asks before its exits open, and whether it is done
   objective: ObjectiveRun | null = null;
   // The area joined beyond the exit the party took, with its boss, before
@@ -138,13 +141,9 @@ export default class GameState {
   regionKeys = 0;
   // Whether the short screen after the Guild's portal is open
   resolutionOpen = false;
-  stationMet = false;
   townOpen = false;
-  townMet = false;
-  // The Guild House's item merchant: whether its panel is open, and whether
-  // the bearer has met it since walking away
+  // The Guild House's item merchant: whether its panel is open
   merchantOpen = false;
-  merchantMet = false;
   // The Event of this area, as it plays out, and the ones met on this run
   encounter: {
     def: EventDef;

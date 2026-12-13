@@ -4,6 +4,7 @@ import type GameState from './state';
 import { COLLAPSE_FADE } from './areas';
 import { figures } from './encounter';
 import { exitsOpen } from './fight';
+import { postsOf } from './posts';
 import { region } from './route';
 
 export default function render(g: GameState, alpha: number): void {
@@ -27,6 +28,7 @@ export default function render(g: GameState, alpha: number): void {
     ending: g.finale?.ending ?? null,
     region: region(g),
     hoverExit: g.hoverExit,
+    hoverPost: g.hoverPost,
     exitsShut: !exitsOpen(g),
     spots: g.options.director === true,
     dark: g.mutators.has('darkness'),
@@ -54,6 +56,13 @@ export default function render(g: GameState, alpha: number): void {
     .map((e) => {
       const p = g.renderer.shareOnScreen(e.x, e.z);
       return `${p.x.toFixed(4)},${p.y.toFixed(4)}`;
+    })
+    .join(';');
+  // Each Guild House post, as shares of the canvas, so tests can click them.
+  canvas.dataset.posts = postsOf(g)
+    .map(({ kind, at }) => {
+      const p = g.renderer.shareOnScreen(at.x, at.z);
+      return `${kind}:${p.x.toFixed(4)},${p.y.toFixed(4)}`;
     })
     .join(';');
   // Each merc's feet, as shares of the canvas, so tests can click them.

@@ -5,29 +5,10 @@ import { storeInVault, takeFromVault } from '../inventory';
 import { takeCard } from '../offers';
 import { buy as buyPotion, sell as sellItem } from '../town';
 import type GameState from './state';
-import { LEAVE_REACH, MEET_REACH } from './state';
 import { rulesFor } from '../rating';
 
 // How near the fire the bearer must come for the party to rest at a Camp
 const REST_REACH = 2.2;
-
-// Opens the Guild House's post when the bearer walks up to it.
-export function visitStation(g: GameState): void {
-  const post = g.stage.station;
-  if (!post || g.stationOpen) {
-    return;
-  }
-  const d = Math.hypot(g.bearer.x - post.x, g.bearer.z - post.z);
-  if (d > LEAVE_REACH) {
-    g.stationMet = false;
-  } else if (d <= MEET_REACH && !g.stationMet && g.bearer.alive) {
-    g.stationMet = true;
-    g.stationOpen = true;
-    g.keys.clear();
-    g.bearer.order = null;
-    g.hooks.onStation?.(true);
-  }
-}
 
 /** Takes card `i` of the open offer, which closes it. Returns why it failed, or null. */
 export function pickCard(g: GameState, i: number): string | null {
@@ -43,31 +24,13 @@ export function pickCard(g: GameState, i: number): string | null {
   return why;
 }
 
-// Opens the market panel when the bearer walks up to the Guild stall.
-export function visitTown(g: GameState): void {
-  const stall = g.stage.town;
-  if (!stall || g.townOpen) {
-    return;
-  }
-  const d = Math.hypot(g.bearer.x - stall.x, g.bearer.z - stall.z);
-  if (d > LEAVE_REACH) {
-    g.townMet = false;
-  } else if (d <= MEET_REACH && !g.townMet && g.bearer.alive) {
-    g.townMet = true;
-    g.townOpen = true;
-    g.keys.clear();
-    g.bearer.order = null;
-    g.hooks.onTown?.(true);
-  }
-}
-
-/** Closes the market panel. Walking back to the stall opens it again. */
+/** Closes the market panel. Clicking the stall opens it again. */
 export function closeTown(g: GameState): void {
   g.townOpen = false;
   g.hooks.onTown?.(false);
 }
 
-/** Closes the vault's post. Walking back to it opens it again. */
+/** Closes the vault's post. Clicking it opens it again. */
 export function closeStation(g: GameState): void {
   g.stationOpen = false;
   g.hooks.onStation?.(false);

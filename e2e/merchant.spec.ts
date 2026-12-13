@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { walkTo } from './support/guild';
+import { clickPost, hoverPost } from './support/guild';
 
 test('the Guild House merchant buys, builds and sells back', async ({ page }) => {
   // `station` starts at the Guild House before area 1's phase
@@ -7,11 +7,13 @@ test('the Guild House merchant buys, builds and sells back', async ({ page }) =>
   const canvas = page.locator('canvas');
   await expect(canvas).toHaveAttribute('data-bearer', /\d/);
 
-  // The merchant stands west of the market stall: (mid.x - 4.5, mid.z + 2.4)
-  // of the 28 by 24 field
+  // The merchant stands west of the market stall
   const panel = page.getByRole('complementary', { name: 'Merchant' });
-  await walkTo(page, { x: 9.5, z: 14.4 }, panel);
-  await expect(panel).toBeVisible({ timeout: 10000 });
+  // Clicking it opens the panel, from wherever the bearer stands
+  await expect(panel).toHaveCount(0);
+  await hoverPost(page, 'merchant');
+  await clickPost(page, 'merchant');
+  await expect(panel).toBeVisible();
 
   // The pool is grouped: components first, then roles
   await expect(panel.getByRole('region', { name: 'Components' })).toBeVisible();

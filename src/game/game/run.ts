@@ -77,9 +77,6 @@ function resumeArea(g: GameState, save: RunSave): void {
   g.pendingEvent =
     save.event && def ? { def, rng: new RNG(save.event.state), state: save.event.state } : null;
   g.rested = false;
-  if (g.stage.station) {
-    g.stationMet = false;
-  }
 }
 
 /** Starts a new run, or resumes a saved one at its area's entrance. */
