@@ -1,7 +1,7 @@
 ---
 id: item-abilities
 title: Item abilities: actives, passive procs and auras
-status: active
+status: done
 priority: must
 type: feature
 milestone: hub-items
@@ -32,6 +32,7 @@ depends_on:
     kind: hard
     why: abilities and auras are read from the items in the 4 slots, and both edit src/sim/item.ts and src/sim/unit.ts
 added: 2026-12-13
+spent: 330000
 ---
 
 # Item abilities: actives, passive procs and auras
