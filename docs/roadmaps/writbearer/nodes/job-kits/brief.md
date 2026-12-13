@@ -1,7 +1,7 @@
 ---
 id: job-kits
 title: Weapon tiers and the item pool as content
-status: active
+status: done
 priority: must
 type: feature
 outline: false
@@ -40,6 +40,7 @@ depends_on:
     kind: hard
     why: each finished item holds one of its 15 abilities by id from `ITEM_ABILITIES`
 added: 2026-12-12
+spent: 400000
 ---
 
 # Weapon tiers and the item pool as content
