@@ -1,7 +1,7 @@
 ---
 id: old-item-cleanup
 title: Remove the old gear, Uniques, sets and their code
-status: todo
+status: active
 priority: must
 type: refactor
 milestone: hub-items
