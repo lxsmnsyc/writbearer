@@ -1,35 +1,5 @@
-import { type Locator, type Page, expect, test } from '@playwright/test';
-
-async function bearerAt(canvas: Locator): Promise<{ x: number; z: number }> {
-  const value = (await canvas.getAttribute('data-bearer')) ?? '';
-  const [x, z] = value.split(',').map(Number);
-  return { x, z };
-}
-
-// Steers the bearer toward a floor spot with WASD until `done` shows.
-// D walks (+x, -z) and S walks (+x, +z); A and W the other ways.
-async function walkTo(page: Page, to: { x: number; z: number }, done: Locator): Promise<void> {
-  const canvas = page.locator('canvas');
-  for (let i = 0; i < 60 && !(await done.isVisible()); i++) {
-    const at = await bearerAt(canvas);
-    const right = to.x - at.x - (to.z - at.z);
-    const down = to.x - at.x + (to.z - at.z);
-    const keys: string[] = [];
-    if (Math.abs(right) > 0.3) {
-      keys.push(right > 0 ? 'd' : 'a');
-    }
-    if (Math.abs(down) > 0.3) {
-      keys.push(down > 0 ? 's' : 'w');
-    }
-    for (const k of keys) {
-      await page.keyboard.down(k);
-    }
-    await page.waitForTimeout(150);
-    for (const k of keys) {
-      await page.keyboard.up(k);
-    }
-  }
-}
+import { expect, test } from '@playwright/test';
+import { walkTo } from './support/guild';
 
 test('the Guild House merchant buys, builds and sells back', async ({ page }) => {
   // `station` starts at the Guild House before area 1's phase
@@ -48,7 +18,7 @@ test('the Guild House merchant buys, builds and sells back', async ({ page }) =>
   await expect(panel.getByRole('region', { name: 'Damage' })).toBeVisible();
 
   const gold = async (): Promise<number> =>
-    Number((await panel.locator('header, [class*="text-accent"]').first().innerText()).trim());
+    Number((await panel.locator('[aria-label="Gold"]').innerText()).trim());
 
   // Buy: two components for the first merc
   await panel.getByRole('button', { name: 'Buy Iron Plate' }).click();

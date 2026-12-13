@@ -1,4 +1,4 @@
-import { type Page, expect } from '@playwright/test';
+import { type Locator, type Page, expect } from '@playwright/test';
 
 // The start of a run: the title panel, then the pick screen with its six
 // recruits, then the party in the Guild House.
@@ -100,4 +100,42 @@ export async function kinds(page: Page, name: 'HIREABLE' | 'FIGHTERS'): Promise<
     },
     [path, name] as const,
   );
+}
+
+async function bearerAt(canvas: Locator): Promise<{ x: number; z: number }> {
+  const value = (await canvas.getAttribute('data-bearer')) ?? '';
+  const [x, z] = value.split(',').map(Number);
+  return { x, z };
+}
+
+// Steers the bearer toward a floor spot with WASD until `done` shows.
+// Stops on arrival too. D walks (+x, -z) and S walks (+x, +z); A and W the other ways.
+export async function walkTo(
+  page: Page,
+  to: { x: number; z: number },
+  done: Locator,
+): Promise<void> {
+  const canvas = page.locator('canvas');
+  for (let i = 0; i < 100 && !(await done.isVisible()); i++) {
+    const at = await bearerAt(canvas);
+    const right = to.x - at.x - (to.z - at.z);
+    const down = to.x - at.x + (to.z - at.z);
+    const keys: string[] = [];
+    if (Math.abs(right) <= 0.3 && Math.abs(down) <= 0.3) {
+      return;
+    }
+    if (Math.abs(right) > 0.3) {
+      keys.push(right > 0 ? 'd' : 'a');
+    }
+    if (Math.abs(down) > 0.3) {
+      keys.push(down > 0 ? 's' : 'w');
+    }
+    for (const k of keys) {
+      await page.keyboard.down(k);
+    }
+    await page.waitForTimeout(250);
+    for (const k of keys) {
+      await page.keyboard.up(k);
+    }
+  }
 }
