@@ -2,10 +2,9 @@
 id: regions
 title: Regions: contracts for phases 1 and 2, and their keys
 status: todo
-priority: should
+priority: later
 type: feature
 outline: true
-milestone: hub-items
 size: L
 depends_on:
   - on: guild-hub
@@ -18,4 +17,4 @@ added: 2026-12-12
 
 ## Goal
 
-Phases 1 and 2 are Guild contracts to regions; the first fork room offers 2 regions; each region sets its encounter pool, boss pool, ground and look; each boss gives a key. The regions themselves, the keys, and whether a region serves either phase are open (`docs/design/17-phases.md#regions`). Needs a design round with the maintainer before it is refined.
+Phases 1 and 2 are Guild contracts to regions; the first fork room offers 2 regions; each region sets its encounter pool, boss pool, ground and look; each boss gives a key. The regions themselves, the keys, and whether a region serves either phase are open (`docs/design/17-phases.md#regions`). Parked by the maintainer on 2026-12-13: phases 1 and 2 are not tied to the capital by place, so no region pick is needed now. Keys stay a plain count (built). When regions come, a region can serve either phase and the signposts show its rolled boss (`docs/design/17-phases.md#regions`).

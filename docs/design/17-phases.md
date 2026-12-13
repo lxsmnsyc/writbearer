@@ -144,13 +144,14 @@ Phases 1 and 2 are Guild contracts. Each sends the party to a region outside the
 - **First regions:** the outskirts (phase 1 below) and the chasm walls (phase 2 below) are the first region of each phase, with their encounters and boss pools as written.
 - **Phase 3:** it has no region pick. It is always the capital's interior, the palace and the tomb.
 
-Open questions:
+Decided by the maintainer on 2026-12-13:
 
-- Which new regions exist, and their encounters and bosses.
-- What the keys are.
-- Whether a region can serve either phase, with its monsters' stats written per phase, or belongs to one.
-- Whether the fork room's signposts show each region's rolled boss, as the layer map shows the boss today.
-- The pick's draws must come after the `map` stream's existing draws, so old seeds keep their maps.
+- **Not now.** Phases 1 and 2 are not tied to phase 3's capital by place in the lore, so the run needs no region pick yet. Each phase keeps its one pool of encounters and bosses.
+- **Keys** are a plain count: each contract's boss gives one, and two open the third road. This is built.
+- **When regions come,** a region can serve either phase, with its monsters' stats written per phase.
+- **When regions come,** the fork room's signposts show each region's rolled boss.
+
+Still open, for when regions come: which regions exist, with their encounters and bosses. The pick's draws must come after the `map` stream's existing draws, so old seeds keep their maps.
 
 ## Phases
 
