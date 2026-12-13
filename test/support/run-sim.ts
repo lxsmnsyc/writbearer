@@ -79,7 +79,7 @@ import {
   rollGoldDrop,
   rollPotion,
 } from '../../src/gen/loot';
-import { JOBS, type JobKind, isJobKind } from '../../src/content/jobs';
+import { type JobKind, isJobKind } from '../../src/content/jobs';
 import { type MiniBossId, miniBossesOf } from '../../src/content/minibosses';
 import { spawnBearer, spawnMerc } from '../../src/content/roster';
 import ObjectiveRun from '../../src/game/objective';
@@ -1040,17 +1040,26 @@ export function visitShop(pack: Pack, mercs: readonly Unit[], visit: number): nu
   return before - pack.gold;
 }
 
+// The v1 start's body armor per job, as its old starter gear listed it
+const V1_BODY: Record<JobKind, string> = {
+  vanguard: 'hauberk',
+  warden: 'hauberk',
+  sellsword: 'jerkin',
+  ranger: 'jerkin',
+  duelist: 'jerkin',
+  arcanist: 'jerkin',
+  cleric: 'vestments',
+};
+
 // The v1 start: each merc wears its job's old starter body armor
 function wearV1Kit(mercs: readonly Unit[]): void {
   for (const merc of mercs) {
     if (!isJobKind(merc.kind)) {
       continue;
     }
-    for (const id of JOBS[merc.kind].starterGear) {
-      const base = BASE_BY_ID.get(id);
-      if (base?.type === ItemType.Body) {
-        merc.equip(0, plainItem(base));
-      }
+    const base = BASE_BY_ID.get(V1_BODY[merc.kind]);
+    if (base?.type === ItemType.Body) {
+      merc.equip(0, plainItem(base));
     }
   }
 }

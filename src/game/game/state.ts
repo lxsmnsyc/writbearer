@@ -35,9 +35,10 @@ import type { GameHooks, GameOptions } from './types';
 export const PARTY_SIZE = 4;
 
 /** The Guild's purse at the start of a run. Hiring is free, so it goes to the stalls. */
-// TODO(recipes-shop): not gauged yet. Set by the 48-seed run-sim measurement
-// of items-v2 "Gauging start gold" (nodes/recipes-shop/gauge/gauge.mjs).
-export const START_GOLD = 180;
+// Gauged by items-v2 "Gauging start gold" (nodes/recipes-shop/gauge/gauge.mjs,
+// table in nodes/job-kits/outcome.md): the smallest candidate whose phase 1
+// beat share is within 5 points of the v1 start.
+export const START_GOLD = 100;
 // The bearer meets a recruit or an Event from this close, and leaves it from this far.
 export const MEET_REACH = 1.8;
 export const LEAVE_REACH = 4;

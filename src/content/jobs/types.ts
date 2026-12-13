@@ -6,6 +6,7 @@ import type { Passive, Skill } from '../../sim/skill';
 import type { BaseStats, Job, Modifier, Weapon } from '../../sim/stats';
 import type { Element, Race, Rank } from '../../sim/types';
 import type { Kit } from '../../sim/unit';
+import type { JobWeapon } from '../../sim/weapon';
 
 /** What a unit is made from: its job, stats, bare weapon and kit. */
 export interface Template {
@@ -70,8 +71,9 @@ export interface JobDef {
   innate: Innate;
   // 12 elite upgrades, 3 per spell
   upgrades: Upgrade[];
-  // Ids of item bases it arrives wearing, and the potions on its belt
-  starterGear: readonly string[];
+  // Its weapon line: the signature shape and 3 tiers, never an item
+  weapon: JobWeapon;
+  // The potions on its belt
   starterBelt: readonly (readonly [string, number])[];
   // Its own spell icons, by spell id. The spell panel falls back to the
   // shared icons of src/ui/icons.ts, then to a plain one.

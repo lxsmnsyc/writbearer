@@ -48,6 +48,17 @@ export const SELL_SHARE = 0.5;
 /** A role an item serves. For the shop's grouping only. */
 export type ItemRole = 'tank' | 'support' | 'damage' | 'caster' | 'control';
 
+/** Status ids that count as control for items. */
+export const CONTROL_STATUSES: readonly string[] = [
+  'stun',
+  'rooted',
+  'freeze',
+  'chill',
+  'petrify',
+  'blind',
+  'slowed',
+];
+
 /** A recipe: exact part ids and the fee. Nothing stands in for a part. */
 export interface Recipe {
   parts: readonly string[];

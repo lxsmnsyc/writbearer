@@ -87,17 +87,11 @@ describe('the job registry', () => {
     }
   });
 
-  it('gives every job a look, and starter gear that resolves to bases it may wear', () => {
+  it('gives every job a look, a weapon line and belt potions that resolve', () => {
     for (const kind of JOB_KINDS) {
       const def = JOBS[kind];
       expect(LOOKS[kind], kind).toBeDefined();
-      for (const id of def.starterGear) {
-        const base = BASE_BY_ID.get(id);
-        expect(base, `${kind} ${id}`).toBeDefined();
-        expect(base!.jobs ?? [def.template.job.name], `${kind} ${id}`).toContain(
-          def.template.job.name,
-        );
-      }
+      expect(def.weapon.tiers, kind).toHaveLength(3);
       for (const [id] of def.starterBelt) {
         expect(BASE_BY_ID.get(id), `${kind} ${id}`).toBeDefined();
       }

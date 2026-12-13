@@ -80,7 +80,13 @@ describe('the item pool', () => {
     const groups = shopGroups();
     expect(groups[0].title).toBe('Components');
     expect(groups[0].items).toHaveLength(12);
-    expect(groups.slice(1).map((g) => g.title)).toEqual(['Tank', 'Support', 'Damage', 'Caster']);
+    expect(groups.slice(1).map((g) => g.title)).toEqual([
+      'Tank',
+      'Support',
+      'Damage',
+      'Caster',
+      'Control',
+    ]);
   });
 });
 
