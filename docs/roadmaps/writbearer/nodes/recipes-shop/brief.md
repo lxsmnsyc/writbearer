@@ -1,7 +1,7 @@
 ---
 id: recipes-shop
 title: Recipes and the Guild House item merchant
-status: active
+status: done
 priority: must
 type: feature
 milestone: hub-items
@@ -37,6 +37,7 @@ depends_on:
     kind: behavior
     via: hub-run
 added: 2026-12-12
+spent: 450000
 ---
 
 # Recipes and the Guild House item merchant
