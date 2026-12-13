@@ -1,9 +1,9 @@
 ---
 name: items-v2
 version: 6
-status: draft
+status: frozen
 audience: public
-approved:
+approved: 2026-12-13
 defined_by: items-design
 ---
 
