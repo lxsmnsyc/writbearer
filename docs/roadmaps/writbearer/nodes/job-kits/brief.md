@@ -1,7 +1,7 @@
 ---
 id: job-kits
 title: Weapon tiers and the item pool as content
-status: todo
+status: active
 priority: must
 type: feature
 outline: false
