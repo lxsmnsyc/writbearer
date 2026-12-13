@@ -1,6 +1,6 @@
 ---
 name: items-v2
-version: 6
+version: 7
 status: frozen
 audience: public
 approved: 2026-12-13
@@ -105,7 +105,7 @@ Scale check: a level 5 Cleric has about 300 health, 110 mana, 0.6 mana per secon
 | Vital Charm | Bloodstone + Mending Moss + 100 | +80 health, +2 health/s | Heals received +10% | Support, Tank | Pilgrim's Lantern, Oath Ring |
 | Chapel Bell | Mending Moss + Sage's Pearl + 100 | +2 health/s, +0.4 mana/s | Heals the wearer casts +10% | Support | Hymnal |
 | Prayer Locket | Mana Crystal + Sage's Pearl + 100 | +40 mana, +0.4 mana/s | Spells cost 5% less mana | Support, Caster | Sanctuary Bell, Mana Font |
-| Spiked Plate | Iron Plate + Bloodstone + 100 | +15 armor, +80 health | Thorns 5% | Tank | Briar Plate |
+| Spiked Plate | Iron Plate + Bloodstone + 100 | +15 armor, +80 health | Takes 5% less physical damage | Tank | Briar Plate |
 | Ward Mantle | Iron Plate + Warding Cloth + 100 | +15 armor, +15 resistance | Control statuses build up on the wearer at 0.9 times the rate | Tank | Bastion Shield |
 | Shadow Veil | Feather Band + Warding Cloth + 100 | +10 evasion, +15 resistance | Takes 5% less magical damage | Tank, Control | Binding Bolas |
 | Blade Ring | Whetstone + Quick Gloves + 100 | +10 attack, +15% attack speed | Lifesteal 5% | Damage | Reaver's Fang |
@@ -146,7 +146,7 @@ A hidden stat is a number and stacks by the [stacking rules](#stacking). An abil
 | Damage | Reaver's Fang | Blade Ring + Whetstone + 200 | +20 attack, +15% attack speed | Lifesteal 15% |
 | Damage | Executioner's Edge | Killer's Edge + Lucky Coin + 200 | +10 attack, +10 crit | Crit damage +40% (x1.8 in place of x1.4) |
 | Damage | War Horn | Marksman's Lens + Quick Gloves + 200 | +10 accuracy, +5 crit, +15% attack speed | Ranged damage +8% |
-| Tank | Briar Plate | Spiked Plate + Iron Plate + 200 | +30 armor, +80 health | Thorns 25% |
+| Tank | Briar Plate | Spiked Plate + Iron Plate + 200 | +30 armor, +80 health | Takes 10% less physical damage |
 | Tank | Oath Ring | Vital Charm + Bloodstone + 200 | +160 health, +2 health/s | Health regeneration +200% |
 | Tank | Bastion Shield | Ward Mantle + Iron Plate + 200 | +30 armor, +15 resistance | Control statuses build up on the wearer at 0.8 times the rate |
 | Caster | Sorcerer's Crown | Scholar's Locket + Ink Stone + 200 | +20 matk, +0.4 mana/s | Magical damage +15% (spell amp) |
@@ -168,7 +168,7 @@ A hidden stat is a number and stacks by the [stacking rules](#stacking). An abil
 | Reaver's Fang | Cleave | Passive proc | The wearer's melee basic attack hits | Always | none | Foes within 1.5 tiles of the target take 30% of the hit as physical damage. No effect on ranged attacks. |
 | Executioner's Edge | Bash | Passive proc | The wearer's basic attack hits | 15% | ICD 2 s | Fills 100% of the target's `stun` bar. |
 | War Horn | War Cadence | Aura | Allies within 5 tiles | Always | none | +15% attack speed. |
-| Briar Plate | Counter Spikes | Passive trigger | A basic attack hits the wearer | 20% | ICD 1 s | Foes within 2 tiles take 40 + 50% of the wearer's armor as physical damage. |
+| Briar Plate | Briar Return | Passive trigger | A foe's hit damages the wearer | 100% | none | The attacker takes 25% of the damage taken, as the same damage type it dealt (physical returns physical, magical returns magical). Reflected hits never reflect. |
 | Oath Ring | Last Oath | Passive trigger | The wearer's health falls below 30% | Always | 60 s | Heals the wearer for 25% of its max health. |
 | Bastion Shield | Stand Fast | Active | Rule: foes near (radius 3) | n/a | 30 s | Taunts foes within 3 tiles onto the wearer for 3 s; the wearer takes 25% less damage for 5 s. |
 | Sorcerer's Crown | Arc | Passive proc | The wearer's spell deals damage | 25% | ICD 2 s | Lightning jumps to 2 other foes within 4 tiles of the target for 30% of the hit as magical damage. |
@@ -182,7 +182,7 @@ A hidden stat is a number and stacks by the [stacking rules](#stacking). An abil
 |---|---|---|---|
 | Support | Toll | Echo | Lantern Light |
 | Damage | | Cleave, Bash | War Cadence |
-| Tank | Stand Fast | Counter Spikes, Last Oath | |
+| Tank | Stand Fast | Briar Return, Last Oath | |
 | Caster | | Arc, Rewind | Wellspring |
 | Control | Snare | Maim, Hex Mark | |
 
@@ -203,12 +203,12 @@ Counts, and why:
 | Active runner | 1 runner | Mode toggle, the 3 rules, cooldowns. |
 | Proc runner | 1 runner | Trigger listener, chance roll on the sim's stream, ICD, once per name per merc. |
 | Active scripts | 3 | Toll (heal in radius), Stand Fast (taunt + damage cut status), Snare (rooted fill in radius). |
-| Passive scripts | 9 | Echo, Cleave, Bash, Counter Spikes, Last Oath, Arc, Rewind, Maim, Hex Mark. |
+| Passive scripts | 9 | Echo, Cleave, Bash, Briar Return, Last Oath, Arc, Rewind, Maim, Hex Mark. |
 
 | Trigger | Hook today |
 |---|---|
 | Basic attack hits (Cleave, Bash, Maim) | `UnitDamage` at `DamagePriority.Post`, basic attack, not `Reflected` |
-| Basic attack hits the wearer (Counter Spikes) | same, target is the wearer |
+| A foe's hit damages the wearer (Briar Return) | the hit's damage and type, target is the wearer |
 | Spell deals damage (Arc) | `UnitDamage` Post from a spell release |
 | Heal lands (Echo) | `UnitHeal` at `HealPriority.Post` |
 | Health falls below 30% (Last Oath) | `UnitDamage` Post, health before and after |
@@ -236,12 +236,12 @@ Full survey. "Now" means built in this milestone.
 | Sustain | Mana regen amp, spell lifesteal, lifesteal amp | Later | |
 | Defense | % damage reduction | Exists | `reduce` by `Category.Kind` (Shadow Veil) or any category. |
 | Defense | Status resistance | Exists | `CheckBuildup` at `ValuePriority.Multiplicative`, as the Hollowed card. `{ buildupTaken }` modifier. |
-| Defense | Thorns | **New now** | `Derived.thorns` (percent). When a melee basic attack damages the wearer, the attacker takes that share of the damage taken as physical damage with `DamageFlags.Reflected`. Reflected hits never reflect. |
+| Defense | Damage reflection | **Not a stat** | An item ability (Briar Plate's Briar Return). Each reflecting item sets its damage type: physical, magical, or the type of the damage received, as DotA 2. Reflected hits never reflect. |
 | Defense | Flat damage block, slow resistance, debuff duration on the wearer, perfect dodge | Later | Block chance stays on the Vanguard weapon only. |
 | Control | Buildup dealt, status duration dealt | Exists, extend | `CheckBuildup` and `CheckStatusDuration`. `{ buildupDealt }` and `{ statusTime }` modifiers. |
 | Utility | Move speed, loot gain | Later | |
 
-The 6 new hidden stats: lifesteal, cooldown reduction, mana cost reduction, crit damage, health regen amp (with the new tier-1 stat health regen), thorns. Each is one number on `Derived`, written with the existing `{ stat, add }` modifier, so the 6 need no new `Modifier` member.
+The 5 new hidden stats: lifesteal, cooldown reduction, mana cost reduction, crit damage, health regen amp (with the new tier-1 stat health regen). Damage reflection is an item ability, not a stat (v7). Each is one number on `Derived`, written with the existing `{ stat, add }` modifier, so the 6 need no new `Modifier` member.
 
 ### Item abilities: actives
 
@@ -307,7 +307,6 @@ How two sources of the same stat combine, on one merc or across allies. Items, c
 | Spell amp (magical damage) | Additive within `Category.Kind`; categories multiply | Spell amplification adds. |
 | Other damage amps (race, element, range, rank) | Additive within a category; categories multiply | rAthena cardfix, already in `damage.ts`. |
 | Heals cast, heals received | Additive each; the two multiply | Heal amplification adds. |
-| Thorns | Additive | Damage return adds. |
 | Status buildup dealt | Additive | |
 | Status buildup taken | Multiplicative (factors multiply) | Status resistance multiplies. |
 | Status duration dealt | Additive seconds | |
@@ -468,7 +467,7 @@ Maintainer, 2026-12-13, four rounds. This list replaces the earlier rounds where
 | D3 | Tier 2: two components, both aspects, plus one light hidden stat. Each role has 2-3 pairs; about 12-16 items, not all pairs. | Tier 2 (13) |
 | D4 | Tier 3: finished items with one effect: a strong hidden stat, an aura, or an item ability with a cooldown. | Tier 3 (15) |
 | D5 | Item abilities: a new mechanic, with a player trigger and a simple AI rule. | Item abilities |
-| D6 | Hidden stats: use what exists (amplify, reduce, `HealPriority.Amplify`, Ward, buildup and duration). Add about 6 now: lifesteal, cooldown reduction, mana cost reduction, crit damage, health regen and its amp, thorns. The rest goes under Later. | Hidden stats |
+| D6 | Hidden stats: use what exists (amplify, reduce, `HealPriority.Amplify`, Ward, buildup and duration). Add about 6 now: lifesteal, cooldown reduction, mana cost reduction, crit damage, health regen and its amp. The rest goes under Later. | Hidden stats |
 | D7 | No slot kinds. 4 generic item slots per merc. Any item goes anywhere. Components and pairs are worn while saving. Body, Head, Trinket kinds, armor bases and weight classes go. | Slots |
 | D8 | The job weapon is not an item and takes no slot. Part of the merc (its one signature shape and basic attack). Upgraded at the Guild House for gold only, 3 tiers, no role effect, no parts. | Job weapons |
 | D9 | Exact parts as DotA 2: one recipe of exact listed items plus a fee. | Item tiers and recipes |
@@ -672,7 +671,6 @@ export interface Derived {
   critDamage: number; // percent added to CRITICAL_MULTIPLIER
   cooldownCut: number; // percent, no cap (sources multiply)
   manaCostCut: number; // percent, cap 50
-  thorns: number; // percent of melee basic attack damage taken, dealt back
 }
 ```
 
@@ -709,5 +707,6 @@ export type Modifier =
 - v2: maintainer answers of 2026-12-13. Recipe graph with shared intermediates and a composition rule replaces fixed lines; start kit is the weapon base only; phase 3 drops no gold; per-kind card and buildup rules; start gold gauged by the run sim.
 - v3: shared role-grouped item pool, job weapons grow in tier, exact parts (2026-12-13)
 - v4: one component per stat, tier-2 pairs with a light hidden stat, tier-3 effects, 4 generic slots, job weapon outside slots (2026-12-13)
+- v7: damage reflection is an item ability with a damage type per item (physical, magical, or as received), not the thorns hidden stat; Briar Plate's ability is Briar Return (maintainer, 2026-12-13).
 - v6: old saves no longer valid (one SAVE_VERSION bump); Sellsword two-handed; evasion adds; cooldown reduction uncapped (2026-12-13).
 - v5: every finished item has an active or passive ability; stacking rules per stat (2026-12-13)

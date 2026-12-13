@@ -37,6 +37,8 @@ Write the 12 abilities of `contracts/items-v2.md` "Abilities" as `ItemAbility` v
 
 ## Context
 
+- Contract v7: Briar Plate's ability is Briar Return, damage reflection with the damage type of the hit received (physical or magical). Reflection is not a stat; hidden-stats removed `Derived.thorns`. A `fixed` hit still passes armor, resistance and block, so pick the returned hit's type on purpose.
+
 - From hidden-stats: `SLOWED` in `src/sim/statuses.ts` has no `threshold`, so Maim (Binder's Chain) cannot fill a slow bar. Add one here.
 
 - Source: `contracts/items-v2.md` "Abilities" table (trigger, chance, cooldown, effect) and "Effect code". Numbers are first guesses.
