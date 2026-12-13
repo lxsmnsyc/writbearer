@@ -2,8 +2,7 @@ import type { Placement } from 'solid-floating-ui';
 import { For, type JSX, Show, splitProps } from 'solid-js';
 import { itemLines, itemName } from '../gen/loot';
 import { labelColor } from '../render/renderer';
-import { type Item, type ItemBase, ItemType, meetsRequirements, specialOf } from '../sim/item';
-import type Unit from '../sim/unit';
+import { type Item, type ItemBase, ItemType } from '../sim/item';
 import { type IconName, isIconName } from './icons';
 import { Icon, Tooltip } from './kit';
 
@@ -11,13 +10,6 @@ import { Icon, Tooltip } from './kit';
 // kind's color, with its full card in a tooltip.
 
 const TYPE_ICON: Record<ItemType, IconName> = {
-  [ItemType.Weapon]: 'armingSword',
-  [ItemType.Shield]: 'buckler',
-  [ItemType.Head]: 'kettleHelm',
-  [ItemType.Body]: 'jerkin',
-  [ItemType.Cloak]: 'shroud',
-  [ItemType.Boots]: 'boots',
-  [ItemType.Accessory]: 'ring',
   [ItemType.Gold]: 'gold',
   [ItemType.Potion]: 'healingDraught',
   [ItemType.Card]: 'card',
@@ -25,13 +17,6 @@ const TYPE_ICON: Record<ItemType, IconName> = {
 };
 
 const TYPE_NAME: Record<ItemType, string> = {
-  [ItemType.Weapon]: 'Weapon',
-  [ItemType.Shield]: 'Offhand',
-  [ItemType.Head]: 'Head',
-  [ItemType.Body]: 'Body armor',
-  [ItemType.Cloak]: 'Cloak',
-  [ItemType.Boots]: 'Boots',
-  [ItemType.Accessory]: 'Accessory',
   [ItemType.Gold]: 'Gold',
   [ItemType.Potion]: 'Potion',
   [ItemType.Card]: 'Card',
@@ -50,26 +35,13 @@ export function baseIcon(base: ItemBase): IconName {
 }
 
 /** An item's full card: name, kind, what it does. */
-export function ItemCard(props: {
-  item: Item;
-  // The merc looking at it, for the requirements it misses
-  unit?: Unit;
-  extra?: JSX.Element;
-}): JSX.Element {
-  const kind = (): string => {
-    const special = specialOf(props.item);
-    const q = special === null ? '' : special[0].toUpperCase() + special.slice(1);
-    const type = props.item.base.weapon
-      ? props.item.base.weapon[0].toUpperCase() + props.item.base.weapon.slice(1)
-      : TYPE_NAME[props.item.base.type];
-    return [q, type].filter(Boolean).join(' ');
-  };
+export function ItemCard(props: { item: Item; extra?: JSX.Element }): JSX.Element {
   return (
     <div class="w-60">
       <p class="text-sm font-semibold" style={{ color: labelColor(props.item) }}>
         {itemName(props.item)}
       </p>
-      <p class="mb-2 text-[11px] text-neutral-500">{kind()}</p>
+      <p class="mb-2 text-[11px] text-neutral-500">{TYPE_NAME[props.item.base.type]}</p>
       <ul class="space-y-0.5">
         <For each={itemLines(props.item)}>
           {(line) => (
@@ -77,10 +49,6 @@ export function ItemCard(props: {
               classList={{
                 'pl-3 text-neutral-400': line.startsWith('  '),
                 'text-neutral-500 italic': line.startsWith('“'),
-                'text-red-400':
-                  line.startsWith('Requires ') &&
-                  props.unit !== undefined &&
-                  !meetsRequirements(props.item, props.unit),
               }}
             >
               {line.trim()}
@@ -133,8 +101,6 @@ type SlotProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> &
   dim?: boolean;
   // Below the card, such as what a click does
   extra?: JSX.Element;
-  // The merc looking at it, so unmet requirements show red
-  unit?: Unit;
   placement?: Placement;
   size?: 'md' | 'lg';
   // Bumped when items change in place, such as a stack drunk from
@@ -147,7 +113,6 @@ export function ItemSlot(props: SlotProps): JSX.Element {
     'item',
     'dim',
     'extra',
-    'unit',
     'placement',
     'size',
     'class',
@@ -157,7 +122,7 @@ export function ItemSlot(props: SlotProps): JSX.Element {
   return (
     <Tooltip
       placement={own.placement ?? 'right-start'}
-      content={() => <ItemCard item={own.item} unit={own.unit} extra={own.extra} />}
+      content={() => <ItemCard item={own.item} extra={own.extra} />}
     >
       {(anchor) => (
         <button

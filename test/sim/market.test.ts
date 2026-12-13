@@ -21,7 +21,7 @@ describe('the market', () => {
 
   it('buys an item from the pack for its value', () => {
     const pack = new Pack();
-    const item = plainItem(BASE_BY_ID.get('armingSword')!);
+    const item = plainItem(BASE_BY_ID.get('whetstone')!);
     pack.add(item);
     const value = sellValue(item);
     expect(sell(pack, item.uid)).toBeNull();

@@ -1,9 +1,7 @@
 import { CARD_OF } from '../content/cards';
-import { PIECE_BY_ID, type SetPiece } from '../content/sets';
-import { UNIQUE_BY_ID, type UniqueDef } from '../content/uniques';
-import { BASE_BY_ID, GOLD, POTIONS } from '../content/items';
+import { GOLD, POTIONS } from '../content/items';
 import type RNG from '../core/rng';
-import { type Item, type ItemBase, ItemType, type Span, requirementText } from '../sim/item';
+import { type Item, type ItemBase, ItemType } from '../sim/item';
 import type { Modifier } from '../sim/stats';
 import { Category } from '../sim/stats';
 import { DamageKind, Range, Rank } from '../sim/types';
@@ -26,20 +24,11 @@ let nextUid = 1;
 // Chance of a pile of gold, apart from equipment.
 export const GOLD_CHANCE = 0.2;
 
-const middle = (span: Span): number => Math.round((span.min + span.max) / 2);
-
-/** A plain copy of a base with middle rolls, such as starter gear. */
+/** A plain copy of a base: no cards, no sockets. */
 export function plainItem(base: ItemBase): Item {
   return {
     uid: nextUid++,
     base,
-    rolls: {
-      min: base.damage && middle(base.damage.min),
-      max: base.damage && middle(base.damage.max),
-      armor: base.armor && middle(base.armor),
-      matk: base.matk && middle(base.matk),
-    },
-    bonuses: [],
     sockets: 0,
     cards: [],
     quantity: 1,
@@ -86,41 +75,7 @@ export function rollCardDrop(rng: RNG, kind: string, rank: Rank): Item[] {
   return card && rng.chance(CARD_CHANCE[rank]) ? [plainItem(card)] : [];
 }
 
-/** A unique, its values rolled in their ranges. */
-export function makeUnique(rng: RNG, def: UniqueDef): Item {
-  const base = BASE_BY_ID.get(def.base);
-  if (!base) {
-    throw new Error(`No base "${def.base}" for the unique "${def.id}"`);
-  }
-  const values = def.rolls.map((span) => rng.int(span.min, span.max));
-  const effect = def.effect?.(values);
-  return {
-    ...plainItem(base),
-    name: def.name,
-    unique: def.id,
-    uniqueValues: values,
-    bonuses: def.modifiers(values),
-    sockets: def.sockets,
-    effect,
-  };
-}
-
-/** A squad set's piece, with its fixed bonuses. */
-export function makeSetPiece(piece: SetPiece): Item {
-  const base = BASE_BY_ID.get(piece.base);
-  if (!base) {
-    throw new Error(`No base "${piece.base}" for the set piece "${piece.id}"`);
-  }
-  return {
-    ...plainItem(base),
-    name: piece.name,
-    piece: piece.id,
-    bonuses: [...piece.modifiers],
-    sockets: 0,
-  };
-}
-
-/** An item's full name: its base's, or a unique's or set piece's own. */
+/** An item's full name: its base's, with the count for gold and potions. */
 export function itemName(item: Item): string {
   if (item.base.type === ItemType.Gold) {
     return `${item.quantity} Gold`;
@@ -128,7 +83,7 @@ export function itemName(item: Item): string {
   if (item.base.type === ItemType.Potion) {
     return item.quantity > 1 ? `${item.base.name} ×${item.quantity}` : item.base.name;
   }
-  return item.name ?? item.base.name;
+  return item.base.name;
 }
 
 const STAT_NAMES: Partial<Record<string, string>> = {
@@ -225,7 +180,7 @@ function describe(m: Modifier): string | null {
   return null;
 }
 
-/** The lines an item's tooltip shows: base values, then a unique's or set piece's bonuses. */
+/** The lines an item's tooltip shows: base stats, then sockets and cards. */
 export function itemLines(item: Item): string[] {
   const lines: string[] = [];
   const potion = item.base.potion;
@@ -235,42 +190,10 @@ export function itemLines(item: Item): string[] {
   if (potion?.mana) {
     lines.push(`Restores ${potion.mana * 100}% of mana over 3 seconds`);
   }
-  if (item.rolls.min !== undefined) {
-    lines.push(`Damage ${item.rolls.min} to ${item.rolls.max}`);
-  }
-  if (item.rolls.matk) {
-    lines.push(`Magic attack ${item.rolls.matk}`);
-  }
-  if (item.rolls.armor) {
-    lines.push(`Armor ${item.rolls.armor}`);
-  }
   for (const m of item.base.modifiers ?? []) {
     const line = describe(m);
     if (line) {
       lines.push(line);
-    }
-  }
-  if (item.base.block) {
-    lines.push(
-      `Blocks ${item.base.block.chance}% of blows from the front, for ${item.base.block.amount}%`,
-    );
-  }
-  const requires = requirementText(item);
-  if (requires) {
-    lines.push(requires);
-  }
-  const unique = item.unique === undefined ? undefined : UNIQUE_BY_ID.get(item.unique);
-  const set = item.piece === undefined ? undefined : PIECE_BY_ID.get(item.piece);
-  if (unique) {
-    lines.push(...unique.lines(item.uniqueValues ?? []));
-  } else if (set) {
-    lines.push(...set.piece.lines);
-  } else {
-    for (const m of item.bonuses) {
-      const line = describe(m);
-      if (line) {
-        lines.push(line);
-      }
     }
   }
   const socket = item.base.socket;
@@ -284,21 +207,6 @@ export function itemLines(item: Item): string[] {
     for (const c of item.cards) {
       lines.push(`  ${c.name}: ${c.socket?.describe ?? ''}`);
     }
-  }
-  if (item.base.jobs) {
-    lines.push(`For: ${item.base.jobs.join(', ')}`);
-  }
-
-  if (set) {
-    // The set's bonuses, for pieces worn across the party
-    lines.push(`${set.set.name}, ${set.set.pieces.length} pieces across the party:`);
-    for (const b of set.set.bonuses) {
-      lines.push(`  ${b.count}: ${b.line}`);
-    }
-    lines.push(`“${set.set.lore}”`);
-  }
-  if (unique) {
-    lines.push(`“${unique.lore}”`);
   }
   return lines;
 }

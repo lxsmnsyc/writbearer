@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { BASES } from '../../src/content/items';
+import { BASE_BY_ID } from '../../src/content/items';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
-import { PIECE_BY_ID, SET_BY_ID, applySets, setCount } from '../../src/content/sets';
 import { Pack, Vault, equipFromPack, storeInVault, unequipToPack } from '../../src/game/inventory';
 import { sell, sellValue } from '../../src/game/town';
 import { loadMerc, saveMerc } from '../../src/game/save';
-import { makeSetPiece, plainItem } from '../../src/gen/loot';
+import { plainItem } from '../../src/gen/loot';
 import { markStripper } from '../../src/sim/ai/stripper';
 import type { Item } from '../../src/sim/item';
 import Sim from '../../src/sim/sim';
@@ -14,7 +13,7 @@ import { DamageFlags, DamageKind } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 
 function make(id: string): Item {
-  const base = BASES.find((b) => b.id === id);
+  const base = BASE_BY_ID.get(id);
   if (!base) {
     throw new Error(id);
   }
@@ -37,9 +36,9 @@ function rig(): Rig {
   const other = spawnMerc(sim, 'vanguard', 5, 12, 12);
   const stripper = spawnMonster(sim, 'mite', 13, 10);
   markStripper(stripper);
-  merc.equip(0, make('towerShield'));
-  merc.equip(3, make('hauberk'));
-  other.equip(0, make('towerShield'));
+  merc.equip(0, make('ironPlate'));
+  merc.equip(3, make('wardingCloth'));
+  other.equip(0, make('ironPlate'));
   return { sim, bearer, merc, other, stripper };
 }
 
@@ -105,18 +104,6 @@ describe('strippers', () => {
     expect(loaded.equipment.size).toBe(merc.equipment.size);
     expect(stripped(loaded)).toEqual([]);
     expect(loaded.derived.armor).toBe(armor);
-  });
-
-  it('do not count a stripped piece toward a set', () => {
-    const { sim, merc, stripper } = rig();
-    const set = SET_BY_ID.get('ironCompany')!;
-    const piece = [...PIECE_BY_ID.values()].find((p) => p.set === set)!;
-    merc.equipment.clear();
-    merc.equip(2, makeSetPiece(piece.piece));
-    expect(setCount(sim, set)).toBe(1);
-    strike(stripper, merc);
-    applySets(sim);
-    expect(setCount(sim, set)).toBe(0);
   });
 
   it('leave a merc its job weapon, and still attacking, when an item is stripped', () => {

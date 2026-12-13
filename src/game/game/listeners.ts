@@ -9,7 +9,6 @@ import { gainShare } from '../../sim/progress';
 import { rollCardDrop, rollGoldDrop } from '../../gen/loot';
 import { countWeaponUse, survivePhase } from '../../content/jobs/sellsword/upgrades';
 import { AREAS_PER_LAYER, itemLevel } from '../../gen/layers';
-import { applySets } from '../../content/sets';
 import { takeKillShare } from '../spawn-steps/xp';
 import type GameState from './state';
 import { endRun } from './saving';
@@ -53,10 +52,6 @@ export default function watchSim(g: GameState): void {
     g.hitStop = Math.max(g.hitStop, HIT_STOP);
     g.shake = Math.max(g.shake, Math.min(MAX_SHAKE, event.value / 12));
   });
-  // A merc that rises puts its set pieces back into the count.
-  g.sim.on(SimEvents.UnitRevived, EventPriority.Post, () => {
-    applySets(g.sim);
-  });
   g.sim.on(SimEvents.UnitDies, EventPriority.Post, (event) => {
     // The key to a Labyrinth's hall falls where its bearer dies.
     if (event.source.bearsKey) {
@@ -82,10 +77,6 @@ export default function watchSim(g: GameState): void {
         ],
         event.source,
       );
-    }
-    // A merc's death takes its set pieces out of the count.
-    if (event.source.side === Side.Party) {
-      applySets(g.sim);
     }
     if (event.source === g.bearer) {
       g.over = true;

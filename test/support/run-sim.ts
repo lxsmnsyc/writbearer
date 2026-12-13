@@ -70,15 +70,8 @@ import {
   poolItem,
   priceOf,
 } from '../../src/game/recipes';
-import { type ItemBase, ItemType } from '../../src/sim/item';
-import {
-  plainItem,
-  potionStack,
-  rollCardDrop,
-  rollGold,
-  rollGoldDrop,
-  rollPotion,
-} from '../../src/gen/loot';
+import type { ItemBase } from '../../src/sim/item';
+import { potionStack, rollCardDrop, rollGold, rollGoldDrop, rollPotion } from '../../src/gen/loot';
 import { type JobKind, isJobKind } from '../../src/content/jobs';
 import { type MiniBossId, miniBossesOf } from '../../src/content/minibosses';
 import { spawnBearer, spawnMerc } from '../../src/content/roster';
@@ -149,9 +142,6 @@ export interface RunOptions {
   levers?: Levers;
   // Gold at the run's start in place of START_GOLD, to gauge it
   startGold?: number;
-  // `v1`: the start before the item rework, to gauge START_GOLD against:
-  // each merc wears its job's old starter body armor, and no item is bought
-  startKit?: 'v1';
 }
 
 /**
@@ -1040,30 +1030,6 @@ export function visitShop(pack: Pack, mercs: readonly Unit[], visit: number): nu
   return before - pack.gold;
 }
 
-// The v1 start's body armor per job, as its old starter gear listed it
-const V1_BODY: Record<JobKind, string> = {
-  vanguard: 'hauberk',
-  warden: 'hauberk',
-  sellsword: 'jerkin',
-  ranger: 'jerkin',
-  duelist: 'jerkin',
-  arcanist: 'jerkin',
-  cleric: 'vestments',
-};
-
-// The v1 start: each merc wears its job's old starter body armor
-function wearV1Kit(mercs: readonly Unit[]): void {
-  for (const merc of mercs) {
-    if (!isJobKind(merc.kind)) {
-      continue;
-    }
-    const base = BASE_BY_ID.get(V1_BODY[merc.kind]);
-    if (base?.type === ItemType.Body) {
-      merc.equip(0, plainItem(base));
-    }
-  }
-}
-
 // A phase start at the Guild House: the stall's market sells potions. The
 // sim buys healing draughts for all its gold, until the pack refuses.
 export function visitMarket(pack: Pack): void {
@@ -1270,9 +1236,6 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
   // the rest go on the mercs' belts
   const pack = new Pack();
   pack.gold = options.startGold ?? START_GOLD;
-  if (options.startKit === 'v1') {
-    wearV1Kit(mercs);
-  }
   for (const [id, n] of STARTER_PACK) {
     pack.add(potionStack(BASE_BY_ID.get(id)!, n));
   }
@@ -1666,9 +1629,7 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
     if (phase === 0) {
       offer('covenant');
     }
-    if (options.startKit !== 'v1') {
-      visitShop(pack, mercs, phase + 1);
-    }
+    visitShop(pack, mercs, phase + 1);
     visitMarket(pack);
     stockBelts(sim, bearer, pack, mercs);
     // The Event the party owes on leaving an area

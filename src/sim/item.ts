@@ -14,15 +14,8 @@ export type ItemSlot = number;
 /** The slots in order. */
 export const SLOT_INDEXES: readonly ItemSlot[] = [0, 1, 2, 3];
 
-/** Where an item goes. Accessories fit either accessory slot. */
+/** What an item is. Gear is the shop's pool; potions, cards and gems are not worn. */
 export const enum ItemType {
-  Weapon = 0,
-  Shield = 1,
-  Head = 2,
-  Body = 3,
-  Cloak = 4,
-  Boots = 5,
-  Accessory = 6,
   Gold = 7,
   // Drunk from the belt or by the bearer. Stacks.
   Potion = 8,
@@ -74,27 +67,14 @@ export interface Socketable {
   setup?: (unit: Unit) => Lifecycle;
 }
 
-/** What a weapon is, which decides who can wield it and how it is drawn. */
+/** What a weapon is, which decides how it is drawn. */
 export type WeaponKind = 'sword' | 'mace' | 'bow' | 'dagger' | 'staff';
-
-/** The least base STR and DEX a merc needs to wield or wear an item. */
-export interface Requirements {
-  str?: number;
-  dex?: number;
-}
-
-/** A range a base value is rolled in. */
-export interface Span {
-  min: number;
-  max: number;
-}
 
 /** Static data for one kind of item. */
 export interface ItemBase {
   id: string;
   name: string;
   type: ItemType;
-  weapon?: WeaponKind;
   // The level a potion kind comes at. Not a drop level: nothing rolls gear.
   level: number;
   // The shop's pool only: the tier, the plain price (tier 1), the recipe
@@ -105,16 +85,6 @@ export interface ItemBase {
   roles?: readonly ItemRole[];
   modifiers?: readonly Modifier[];
   maxSockets: number;
-  // Absent means none
-  requirements?: Requirements;
-  // Jobs that can use it, by job name. Absent means anyone.
-  jobs?: readonly string[];
-  // Spans of weapon damage and armor: an item takes the middle
-  damage?: { min: Span; max: Span };
-  // Magic attack, for staves and holy symbols
-  matk?: Span;
-  armor?: Span;
-  block?: { chance: number; amount: number };
   // What a potion restores over a few seconds, as shares of max health and mana
   potion?: { health?: number; mana?: number };
   // How many fit in one pack slot or belt slot. Absent means one.
@@ -129,67 +99,14 @@ export interface ItemBase {
 export interface Item {
   uid: number;
   base: ItemBase;
-  // The base's middle values
-  rolls: { min?: number; max?: number; armor?: number; matk?: number };
-  // What a unique or a set piece gives beyond its base
-  bonuses: Modifier[];
   sockets: number;
   // Cards and gems set into the sockets, at most `sockets` of them
   cards: ItemBase[];
-  // A unique's id, its rolled values, and what it does beyond stats while worn
-  unique?: string;
-  uniqueValues?: number[];
-  effect?: (unit: Unit) => Lifecycle;
-  // A squad set's piece, by its id
-  piece?: string;
-  // A unique's or a set piece's own name
-  name?: string;
   // Gold only
   quantity: number;
   // The Guild House visit it was bought or built in, for the full refund
   visit?: number;
 }
-
-/** A unique, a set piece or neither: what an item is beyond its base. */
-export function specialOf(item: Item): 'unique' | 'set' | null {
-  if (item.unique !== undefined) {
-    return 'unique';
-  }
-  return item.piece === undefined ? null : 'set';
-}
-
-/** Whether a job can use an item at all. */
-export function usableBy(item: Item, job: string): boolean {
-  return item.base.type !== ItemType.Gold && (!item.base.jobs || item.base.jobs.includes(job));
-}
-
-/** Whether a unit's base STR and DEX, before gear, reach what an item asks. */
-export function meetsRequirements(item: Item, unit: Unit): boolean {
-  const need = item.base.requirements;
-  if (!need) {
-    return true;
-  }
-  return unit.base.str >= (need.str ?? 0) && unit.base.dex >= (need.dex ?? 0);
-}
-
-/** "Requires STR 12, DEX 8", or an empty string when the item asks nothing. */
-export function requirementText(item: Item): string {
-  const need = item.base.requirements;
-  const parts: string[] = [];
-  if (need?.str) {
-    parts.push(`STR ${need.str}`);
-  }
-  if (need?.dex) {
-    parts.push(`DEX ${need.dex}`);
-  }
-  return parts.length > 0 ? `Requires ${parts.join(', ')}` : '';
-}
-
-/** Whether equipping the item checks requirements: weapons, shields and accessories. */
-export const checksRequirements = (item: Item): boolean =>
-  item.base.type === ItemType.Weapon ||
-  item.base.type === ItemType.Shield ||
-  item.base.type === ItemType.Accessory;
 
 /** Whether an item is a potion, for the belt. */
 export const isPotion = (item: Item): boolean => item.base.type === ItemType.Potion;
@@ -209,17 +126,9 @@ export function canSocket(card: Item, into: Item): boolean {
 /** Whether an item can go into a recipe: false once it holds a card. */
 export const canBuildFrom = (item: Item): boolean => item.cards.length === 0;
 
-/** Every stat bonus an item gives its wearer, base values and a unique's or set piece's bonuses. */
+/** Every stat bonus an item gives its wearer: its base stats and its cards'. */
 export function itemModifiers(item: Item): Modifier[] {
   const out: Modifier[] = [...(item.base.modifiers ?? [])];
-  if (item.rolls.armor) {
-    out.push({ stat: 'armor', add: item.rolls.armor });
-  }
-  if (item.base.block) {
-    out.push({ stat: 'blockChance', add: item.base.block.chance });
-    out.push({ stat: 'blockAmount', add: item.base.block.amount });
-  }
-  out.push(...item.bonuses);
   for (const card of item.cards) {
     out.push(...(card.socket?.modifiers ?? []));
   }

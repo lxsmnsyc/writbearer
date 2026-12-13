@@ -35,9 +35,9 @@ describe('equipment', () => {
     const sim = new Sim(1);
     const ranger = spawnMerc(sim, 'ranger', 5, 0, 0);
     const before = ranger.derived.armor;
-    const hood = plainItem(BASE_BY_ID.get('hood')!);
+    const hood = plainItem(BASE_BY_ID.get('ironPlate')!);
     ranger.equip(2, hood);
-    expect(ranger.derived.armor).toBe(before + hood.rolls.armor!);
+    expect(ranger.derived.armor).toBe(before + 15);
     ranger.unequip(2);
     expect(ranger.derived.armor).toBe(before);
   });
@@ -46,7 +46,7 @@ describe('equipment', () => {
 describe('the pack', () => {
   it('holds 30 stacks and then refuses, with no weight limit', () => {
     const pack = new Pack();
-    const hauberk = BASE_BY_ID.get('hauberk')!;
+    const hauberk = BASE_BY_ID.get('ironPlate')!;
     for (let i = 0; i < pack.slots; i++) {
       expect(pack.add(plainItem(hauberk))).toBe(true);
     }
@@ -58,8 +58,8 @@ describe('the pack', () => {
     const bearer = spawnBearer(sim, 0, 0);
     const vanguard = spawnMerc(sim, 'vanguard', 5, 10, 0);
     const pack = new Pack();
-    const bow = plainItem(BASE_BY_ID.get('huntingBow')!);
-    const mace = plainItem(BASE_BY_ID.get('flangedMace')!);
+    const bow = plainItem(BASE_BY_ID.get('hawkLens')!);
+    const mace = plainItem(BASE_BY_ID.get('quickGloves')!);
     pack.add(bow);
     pack.add(mace);
     expect(equipFromPack(sim, bearer, pack, vanguard, bow.uid, 0)).toBeNull();

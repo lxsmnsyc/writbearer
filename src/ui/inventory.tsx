@@ -278,7 +278,6 @@ export default function Inventory(props: Props): JSX.Element {
                 <ItemSlot
                   version={props.version}
                   item={item}
-                  unit={merc()}
                   dim={!fits(item)}
                   draggable="true"
                   onDragStart={() => {

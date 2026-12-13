@@ -46,7 +46,7 @@ describe('the vault', () => {
   it('takes items from the pack and gives them back', () => {
     const pack = new Pack();
     const vault = new Vault();
-    const sword = plainItem(BASE_BY_ID.get('armingSword')!);
+    const sword = plainItem(BASE_BY_ID.get('whetstone')!);
     pack.add(sword);
     expect(storeInVault(pack, vault, sword.uid)).toBeNull();
     expect(pack.items).toHaveLength(0);
@@ -59,9 +59,9 @@ describe('the vault', () => {
   it('keeps an item that does not fit in the pack', () => {
     const pack = new Pack();
     const vault = new Vault();
-    const mail = plainItem(BASE_BY_ID.get('hauberk')!);
+    const mail = plainItem(BASE_BY_ID.get('ironPlate')!);
     vault.items.push(mail);
-    while (pack.add(plainItem(BASE_BY_ID.get('hauberk')!))) {
+    while (pack.add(plainItem(BASE_BY_ID.get('ironPlate')!))) {
       // Fill the pack to its weight limit.
     }
     expect(takeFromVault(pack, vault, mail.uid)).toMatch(/heavy|full/);

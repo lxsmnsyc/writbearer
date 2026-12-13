@@ -14,7 +14,6 @@ import { Floods } from '../../content/minibosses';
 import type { EventDef, EventPlay } from '../../content/events';
 import type RNG from '../../core/rng';
 import { FIGHTERS, type Offer } from '../../content/recruits';
-import { applySets } from '../../content/sets';
 import { type GroundItem, Pack, Vault } from '../inventory';
 import { Compendium } from '../compendium';
 import type ObjectiveRun from '../objective';
@@ -35,10 +34,10 @@ import type { GameHooks, GameOptions } from './types';
 export const PARTY_SIZE = 4;
 
 /** The Guild's purse at the start of a run. Hiring is free, so it goes to the stalls. */
-// Gauged by items-v2 "Gauging start gold" (nodes/recipes-shop/gauge/gauge.mjs,
-// table in nodes/job-kits/outcome.md): the smallest candidate whose phase 1
-// beat share is within 5 points of the v1 start.
-export const START_GOLD = 100;
+// The maintainer chose 400 on 2026-12-13 (one component per merc at the first
+// visit), over the gauge's 100 (nodes/recipes-shop/gauge/gauge.mjs, table in
+// nodes/job-kits/outcome.md).
+export const START_GOLD = 400;
 // The bearer meets a recruit or an Event from this close, and leaves it from this far.
 export const MEET_REACH = 1.8;
 export const LEAVE_REACH = 4;
@@ -245,7 +244,6 @@ export default class GameState {
   }
 
   itemsChanged(): void {
-    applySets(this.sim);
     // Whatever the party holds counts as acquired.
     for (const item of this.pack.items) {
       this.compendium.acquire(item);

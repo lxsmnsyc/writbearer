@@ -6,15 +6,12 @@ import {
   type UnitHealEvent,
   type UnitSkillWindupEvent,
 } from './events';
-import { type ItemAbility, type ProcTrigger, abilitiesOf } from './item';
+import { CONTROL_STATUSES, type ItemAbility, type ProcTrigger, abilitiesOf } from './item';
 import { DamageFlags, DamagePriority, HealPriority, Range } from './types';
 import { EventPriority } from '../core/event-emitter';
 import type Unit from './unit';
 
 type Passive = Extract<ItemAbility, { kind: 'passive' }>;
-
-// The statuses that count as control for items
-const CONTROL = ['stun', 'rooted', 'freeze', 'chill', 'petrify', 'blind', 'slowed'];
 
 // One entry per passive id per unit: how to take its listener off
 const LISTENERS = new WeakMap<Unit, Map<string, () => void>>();
@@ -176,7 +173,7 @@ function listen(unit: Unit, a: Passive): () => void {
         if (
           status.source === unit &&
           status.unit.side !== unit.side &&
-          CONTROL.includes(status.def.id)
+          CONTROL_STATUSES.includes(status.def.id)
         ) {
           attempt(unit, id, e, status.unit);
         }

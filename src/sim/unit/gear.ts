@@ -145,16 +145,13 @@ export function unequip(unit: Unit, slot: ItemSlot): Item | null {
 }
 
 /**
- * Starts the effects of what the unit wears, a unique's or a socketed
+ * Starts the effects of what the unit wears, a socketed
  * card's, and stops those of what it no longer wears. Call it after gear
  * or sockets change.
  */
 export function refreshCards(unit: Unit): void {
   const worn = new Map<string, (unit: Unit) => Lifecycle>();
   for (const item of workingItems(unit)) {
-    if (item.effect) {
-      worn.set(`${item.uid}:unique`, item.effect);
-    }
     for (const [i, card] of item.cards.entries()) {
       if (card.socket?.setup) {
         worn.set(`${item.uid}:${i}`, card.socket.setup);

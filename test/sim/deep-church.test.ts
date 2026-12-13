@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BESTIARY } from '../../src/content/bestiary';
 import { CARD_BY_MONSTER } from '../../src/content/cards';
-import { BASES } from '../../src/content/items';
+import { BASE_BY_ID } from '../../src/content/items';
 import { MONSTERS, spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { MONSTER_ORDER } from '../../src/game/compendium';
 import { FACTIONS } from '../../src/gen/stage/packs';
@@ -121,9 +121,9 @@ describe('the Confessor', () => {
     const sim = world();
     spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
-    const base = BASES.find((b) => b.id === 'armingSword');
+    const base = BASE_BY_ID.get('whetstone');
     if (!base) {
-      throw new Error('armingSword');
+      throw new Error('whetstone');
     }
     merc.equip(0, plainItem(base));
     const confessor = spawnMonster(sim, 'confessor', 13, 10);

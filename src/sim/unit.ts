@@ -96,7 +96,7 @@ export default class Unit {
   disciplineBonus = 0;
   // The bearer's last shout as this merc heard it
   heard: Heard | null = null;
-  // Effects of what it wears, uniques' and socketed cards', by item and socket
+  // Effects of socketed cards, by item and socket
   // internal: written only by src/sim/unit/*
   readonly cardEffects = new Map<string, Lifecycle>();
 
@@ -372,7 +372,7 @@ export default class Unit {
   }
 
   /**
-   * Starts the effects of what the unit wears, a unique's or a socketed
+   * Starts the effects of what the unit wears, a socketed
    * card's, and stops those of what it no longer wears. Call it after gear
    * or sockets change.
    */

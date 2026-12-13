@@ -47,7 +47,7 @@ describe('item slots', () => {
   it('takes any item in any slot, first free slot first', () => {
     const { sim, bearer, merc, pack } = rig();
     // A weapon base, a shield and a helm: kinds no longer decide the slot
-    const ids = ['armingSword', 'towerShield', 'hauberk', 'huntingBow'];
+    const ids = ['whetstone', 'bloodstone', 'ironPlate', 'hawkLens'];
     for (const id of ids) {
       pack.add(make(id));
     }
@@ -55,15 +55,15 @@ describe('item slots', () => {
       expect(equipFromPack(sim, bearer, pack, merc, item.uid)).toBeNull();
     }
     expect([...merc.equipment.keys()].toSorted((a, b) => a - b)).toEqual([0, 1, 2, 3]);
-    expect(merc.equipment.get(0)?.base.id).toBe('armingSword');
-    expect(merc.equipment.get(3)?.base.id).toBe('huntingBow');
+    expect(merc.equipment.get(0)?.base.id).toBe('whetstone');
+    expect(merc.equipment.get(3)?.base.id).toBe('hawkLens');
     expect(pack.items).toHaveLength(0);
   });
 
   it('puts an item in the slot asked for and returns what it replaces', () => {
     const { sim, bearer, merc, pack } = rig();
-    const a = make('hauberk');
-    const b = make('hauberk');
+    const a = make('ironPlate');
+    const b = make('ironPlate');
     pack.add(a);
     pack.add(b);
     expect(equipFromPack(sim, bearer, pack, merc, a.uid, 2)).toBeNull();
@@ -79,7 +79,7 @@ describe('item slots', () => {
   it('does not let a slot item change the job weapon', () => {
     const { merc } = rig();
     const before = { min: merc.derived.atkMin, max: merc.derived.atkMax };
-    merc.equip(0, make('flangedMace'));
+    merc.equip(0, make('quickGloves'));
     expect({ min: merc.derived.atkMin, max: merc.derived.atkMax }).toEqual(before);
   });
 });
@@ -109,8 +109,8 @@ describe('the save', () => {
   it('keeps the weapon tier and the 4 slots, empty ones as null', () => {
     const { merc } = rig();
     merc.weaponLevel = 2;
-    merc.equip(1, make('hauberk'));
-    merc.equip(3, make('towerShield'));
+    merc.equip(1, make('ironPlate'));
+    merc.equip(3, make('bloodstone'));
     const saved = structuredClone(saveMerc(merc));
     expect(saved.weapon).toBe(2);
     expect(saved.items).toHaveLength(ITEM_SLOTS);
@@ -118,8 +118,8 @@ describe('the save', () => {
     expect('equipment' in saved).toBe(false);
     const back = loadMerc(new Sim(1), saved, 0, 0);
     expect(back.weaponLevel).toBe(2);
-    expect(back.equipment.get(1)?.base.id).toBe('hauberk');
-    expect(back.equipment.get(3)?.base.id).toBe('towerShield');
+    expect(back.equipment.get(1)?.base.id).toBe('ironPlate');
+    expect(back.equipment.get(3)?.base.id).toBe('bloodstone');
     expect(back.equipment.has(0)).toBe(false);
     expect(back.derived).toEqual(merc.derived);
   });

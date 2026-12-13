@@ -36,7 +36,7 @@ function wearWith(
 
 describe('card fits', () => {
   it('every card goes into every item with a free socket, none into a full one', () => {
-    for (const id of ['hood', 'hauberk', 'armingSword']) {
+    for (const id of ['ironPlate', 'wardingCloth', 'whetstone']) {
       const open = socketed(id);
       const full = socketed(id);
       full.cards.push(GEMS[0]);
@@ -49,7 +49,7 @@ describe('card fits', () => {
         expect(canSocket(card, closed), `${base.id} into ${id} without sockets`).toBe(false);
       }
     }
-    const sockets = socketed('hood');
+    const sockets = socketed('ironPlate');
     for (const base of CARDS) {
       expect('fits' in (base.socket ?? {})).toBe(false);
       expect(canSocket(plainItem(base), sockets)).toBe(true);
@@ -81,7 +81,7 @@ describe('percent cards', () => {
     for (const [card, stat, percent] of cases) {
       const sim = new Sim(1);
       const merc = spawnMerc(sim, 'vanguard', 10, 0, 0);
-      const { before, after } = wearWith(merc, 0, 'hood', card);
+      const { before, after } = wearWith(merc, 0, 'ironPlate', card);
       // Derived stats are whole numbers, so the rounding is at most 1.
       expect(
         Math.abs(after[stat] - before[stat] * (1 + percent / 100)),
@@ -92,7 +92,7 @@ describe('percent cards', () => {
 
   it('change the wearer the same way in any item', () => {
     const gains: number[] = [];
-    for (const id of ['hood', 'armingSword', 'hauberk']) {
+    for (const id of ['ironPlate', 'whetstone', 'wardingCloth']) {
       const sim = new Sim(1);
       const merc = spawnMerc(sim, 'vanguard', 10, 0, 0);
       const { before, after } = wearWith(merc, 0, id, 'gatekeeper');
@@ -117,7 +117,7 @@ describe('buildup cards as modifiers', () => {
       sim.on(SimEvents.CheckHit, ValuePriority.Post, (event) => {
         event.hit = true;
       });
-      const item = socketed('armingSword');
+      const item = socketed('whetstone');
       item.cards.push(CARD_BY_MONSTER[card]);
       merc.equip(0, item);
       expect(CARD_BY_MONSTER[card].socket?.setup).toBeUndefined();
@@ -130,7 +130,7 @@ describe('buildup cards as modifiers', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'vanguard', 30, 0, 0);
     const hollowed = spawnMonster(sim, 'hollowed', 9, 0);
-    const helm = socketed('hood');
+    const helm = socketed('ironPlate');
     helm.cards.push(CARD_BY_MONSTER.hollowed);
     merc.equip(2, helm);
     expect(CARD_BY_MONSTER.hollowed.socket?.setup).toBeUndefined();

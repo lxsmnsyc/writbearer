@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
-import { CHOIR_STAND_UP, PIECE_BY_ID, applySets } from '../../src/content/sets';
 import { RunStreams } from '../../src/core/seed';
 import watchSim from '../../src/game/game/listeners';
 import type GameState from '../../src/game/game/state';
 import { Pack } from '../../src/game/inventory';
 import { standAtClear } from '../../src/game/lives';
-import { makeSetPiece } from '../../src/gen/loot';
 import { reveal } from '../../src/content/creditor';
 import { setZone } from '../../src/sim/zone';
 import { STAND_UP_TIME } from '../../src/sim/lives';
@@ -116,29 +114,6 @@ describe('merc lives', () => {
     expect(g.over).toBe(true);
     sim.tick(STAND_UP_TIME + 1);
     expect(bearer.alive).toBe(false);
-  });
-
-  it('a merc wearing the Pale Choir set stands up sooner', () => {
-    const { sim, mercs } = party();
-    const third = spawnMerc(sim, 'cleric', 6, 3, 0);
-    const worn = [mercs[0], mercs[1], third];
-    const ids = ['choirCenser', 'choirHood', 'choirVestments'];
-    const slots = [0, 2, 3];
-    for (const [i, m] of worn.entries()) {
-      const def = PIECE_BY_ID.get(ids[i]);
-      if (def) {
-        m.equip(slots[i], makeSetPiece(def.piece));
-      }
-    }
-    for (const m of worn) {
-      m.lives = 1;
-    }
-    applySets(sim);
-    expect(mercs[0].standSooner).toBe(CHOIR_STAND_UP);
-    fell(sim, mercs[0]);
-    expect(mercs[0].standIn).toBe(STAND_UP_TIME - CHOIR_STAND_UP);
-    sim.tick(STAND_UP_TIME - CHOIR_STAND_UP + 0.5);
-    expect(mercs[0].alive).toBe(true);
   });
 
   it('a monster body is still torn by a heavy blow', () => {

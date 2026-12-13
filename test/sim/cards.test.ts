@@ -12,7 +12,7 @@ import { DREAD, POISON } from '../../src/sim/statuses';
 import { DamageFlags, Race, Rank, ValuePriority } from '../../src/sim/types';
 
 const sword = (sockets: number): ReturnType<typeof plainItem> => {
-  const item = plainItem(BASE_BY_ID.get('armingSword')!);
+  const item = plainItem(BASE_BY_ID.get('whetstone')!);
   item.sockets = sockets;
   return item;
 };
@@ -101,7 +101,7 @@ describe('card effects', () => {
   it('Hollowed: Dread builds up at half the rate', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'vanguard', 30, 0, 0);
-    const helm = plainItem(BASE_BY_ID.get('hood')!);
+    const helm = plainItem(BASE_BY_ID.get('wardingCloth')!);
     helm.sockets = 1;
     helm.cards.push(CARD_BY_MONSTER.hollowed);
     merc.equip(2, helm);
@@ -114,7 +114,7 @@ describe('card effects', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'vanguard', 5, 0, 0);
     const before = { hp: merc.derived.maxHp, atk: merc.derived.atkMax };
-    const body = plainItem(BASE_BY_ID.get('hauberk')!);
+    const body = plainItem(BASE_BY_ID.get('ironPlate')!);
     merc.equip(3, body);
     body.sockets = 1;
     body.cards.push(CARD_BY_MONSTER.broodMother);

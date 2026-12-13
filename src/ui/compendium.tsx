@@ -15,8 +15,6 @@ interface Props {
 const SECTION_ICON: Record<string, IconName> = {
   Monsters: 'hollowSoldier',
   Mercs: 'vanguard',
-  Uniques: 'amulet',
-  Sets: 'hauberk',
   Cards: 'card',
   Gear: 'armingSword',
   Runs: 'bearer',

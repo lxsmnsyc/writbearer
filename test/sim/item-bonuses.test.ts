@@ -14,18 +14,18 @@ import type { Modifier } from '../../src/sim/stats';
 import { Element } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 
-const ring = (id: string): ItemBase => ({
-  id,
-  name: id,
-  type: ItemType.Accessory,
+const ring = (modifiers: Modifier[]): ItemBase => ({
+  id: 'ring',
+  name: 'ring',
+  type: ItemType.Gear,
   level: 1,
   maxSockets: 1,
+  modifiers,
 });
 
 // A ring that carries the given bonuses
 function wear(unit: Unit, bonuses: Modifier[]): ReturnType<typeof plainItem> {
-  const item = plainItem(ring('ring'));
-  item.bonuses = bonuses;
+  const item = plainItem(ring(bonuses));
   unit.equip(0, item);
   return item;
 }
@@ -100,12 +100,7 @@ describe('saving and tooltips', () => {
     { spell: 'heal', rank: 1 },
   ];
 
-  it('round trips an item and a card carrying both forms', () => {
-    const item = plainItem(ring('ring'));
-    item.bonuses = forms;
-    const back = loadItem(structuredClone(saveItem(item)));
-    expect(back?.bonuses).toEqual(forms);
-
+  it('round trips a card carrying both forms', () => {
     for (const base of BONUS_CARDS) {
       const card = plainItem(base);
       const loaded = loadItem(structuredClone(saveItem(card)));
@@ -113,14 +108,8 @@ describe('saving and tooltips', () => {
     }
   });
 
-  it('loads an old item with no such bonuses', () => {
-    const old = saveItem(plainItem(ring('ring')));
-    expect(loadItem(structuredClone(old))?.bonuses).toEqual([]);
-  });
-
   it('shows both forms in the tooltip', () => {
-    const item = plainItem(ring('ring'));
-    item.bonuses = forms;
+    const item = plainItem(ring(forms));
     const lines = itemLines(item);
     expect(lines).toContain('Defense: Fire 2');
     expect(lines).toContain('+1 to Heal');

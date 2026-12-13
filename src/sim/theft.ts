@@ -71,7 +71,7 @@ export function carried(u: Unit): Loot | null {
 }
 
 function describe(loot: Loot): string {
-  return 'item' in loot ? (loot.item.name ?? loot.item.base.name) : `${loot.gold} gold`;
+  return 'item' in loot ? loot.item.base.name : `${loot.gold} gold`;
 }
 
 /** The thief takes loot from the pack. Returns whether it took anything. */

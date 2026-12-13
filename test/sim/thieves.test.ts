@@ -34,7 +34,7 @@ function rig(items: number, gold = 0): Rig {
   sim.setFloor(40, 20);
   const pack = new Pack();
   for (let i = 0; i < items; i++) {
-    pack.add(plainItem(BASE_BY_ID.get('armingSword')!));
+    pack.add(plainItem(BASE_BY_ID.get('whetstone')!));
   }
   pack.gold = gold;
   const ground: GroundItem[] = [];

@@ -167,11 +167,11 @@ describe('the run sim', () => {
 
   it('plays the three phases and the tomb, with lives, at the standard party', () => {
     // A seed that clears every area it plays and meets the Creditor. With the
-    // item merchant's buy rule, 7 of S1 to S48 meet it at rating 1 (S4 skips an
-    // area), so any change to the random draws or the shop can move the
+    // item merchant's buy rule and a start purse of 400, 6 of S1 to S48 meet it
+    // at rating 1 (S1, S11, S17, S23, S34, S37), so any change to the random draws or the shop can move the
     // winners: when this fails, find the winning seeds again and replace the list.
     let found: ReturnType<typeof simulateRun> | null = null;
-    for (const seed of ['S6', 'S7']) {
+    for (const seed of ['S1', 'S11']) {
       const run = simulateRun({ seed, party: [...STANDARD], phases: 3, replay: false });
       if (run.phases.length === 3 && run.phases[2].reachedBoss) {
         found = run;

@@ -3,8 +3,6 @@ import { CARDS } from '../content/cards';
 import { BASE_BY_ID } from '../content/items';
 import { isJobKind } from '../content/jobs';
 import { type MercKind, spawnMerc } from '../content/roster';
-import { PIECE_BY_ID } from '../content/sets';
-import { UNIQUE_BY_ID } from '../content/uniques';
 import { areaOf, layerOf } from '../gen/layers';
 import { plainItem } from '../gen/loot';
 import type { Stage } from '../gen/stage';
@@ -14,7 +12,7 @@ import { isRested } from '../sim/corpse';
 import { ITEM_SLOTS, type Item, type ItemBase } from '../sim/item';
 import type { WeaponLevel } from '../sim/weapon';
 import type Sim from '../sim/sim';
-import type { BaseStats, Modifier } from '../sim/stats';
+import type { BaseStats } from '../sim/stats';
 import type Unit from '../sim/unit';
 import type { Pack, Vault } from './inventory';
 import type { UpgradeOffer } from './offers';
@@ -31,24 +29,8 @@ export const SAVE_VERSION = 9;
 
 export interface ItemSave {
   base: string;
-  // Rolled values are not kept: an item loads as its base, so these are ignored.
-  // Old saves hold them (itemLevel, quality, rolls, affixes, refine, element,
-  // elementLevel); bonuses of a unique or a set piece are worked out on load,
-  // and others are kept only when the save has no quality or affixes (an old one).
-  itemLevel?: number;
-  quality?: number;
-  rolls?: Item['rolls'];
-  affixes?: unknown[];
-  bonuses?: Modifier[];
-  refine?: number;
-  element?: number;
-  elementLevel?: number;
   sockets: number;
   cards: string[];
-  unique?: string;
-  uniqueValues?: number[];
-  piece?: string;
-  name?: string;
   quantity: number;
   // The Guild House visit a merchant's item was bought or built in
   visit?: number;
@@ -138,50 +120,25 @@ export function saveItem(item: Item): ItemSave {
     base: item.base.id,
     sockets: item.sockets,
     cards: item.cards.map((c) => c.id),
-    bonuses: item.bonuses.map((b) => ({ ...b })),
-    unique: item.unique,
-    uniqueValues: item.uniqueValues && [...item.uniqueValues],
-    piece: item.piece,
-    name: item.name,
     quantity: item.quantity,
     visit: item.visit,
   };
 }
 
-// An old save may name a tiered base (its id ends in Exceptional or Elite): load its Normal one.
-const TIER_SUFFIX = /(Exceptional|Elite)$/;
-
 /** An item from a save, with a new id. Null if its base no longer exists. */
 export function loadItem(s: ItemSave): Item | null {
-  const base = ALL_BASES.get(s.base) ?? ALL_BASES.get(s.base.replace(TIER_SUFFIX, ''));
+  const base = ALL_BASES.get(s.base);
   if (!base) {
     return null;
   }
-  const def = s.unique === undefined ? undefined : UNIQUE_BY_ID.get(s.unique);
-  const piece = s.piece === undefined ? undefined : PIECE_BY_ID.get(s.piece);
-  // The base's values and a unique's or set piece's own bonuses; nothing else
   const item = plainItem(base);
-  item.sockets = def ? s.sockets : Math.min(s.sockets, base.maxSockets);
+  item.sockets = Math.min(s.sockets, base.maxSockets);
   item.cards = s.cards
     .map((id) => ALL_BASES.get(id))
     .filter((c) => c !== undefined)
     .slice(0, item.sockets);
   item.quantity = s.quantity;
   item.visit = s.visit;
-  if (def && s.uniqueValues) {
-    item.unique = s.unique;
-    item.uniqueValues = s.uniqueValues;
-    item.name = s.name;
-    item.bonuses = def.modifiers(s.uniqueValues);
-    item.effect = def.effect?.(s.uniqueValues);
-  } else if (piece) {
-    item.piece = s.piece;
-    item.name = s.name;
-    item.bonuses = [...piece.piece.modifiers];
-  } else if (s.quality === undefined && s.affixes === undefined && s.bonuses) {
-    // A save from after the rolls went keeps fixed bonuses; an old one held affixes' bonuses
-    item.bonuses = s.bonuses;
-  }
   return item;
 }
 

@@ -1,31 +1,14 @@
 import { itemName } from '../../gen/loot';
 import type { GroundItem } from '../../game/inventory';
-import { type Item, ItemType, specialOf } from '../../sim/item';
+import { type Item, ItemType } from '../../sim/item';
 import type { Fogs } from '../fog';
 import { C } from '../palette';
 import type { Frame } from '../renderer';
 import { SCALE, type Scene } from './scene';
 
-/** The glint over an item on the floor: a unique or a set piece has one. Plain items have none. */
-const glintOf = (item: Item): string | undefined => {
-  const special = specialOf(item);
-  if (special === null) {
-    return undefined;
-  }
-  return special === 'unique' ? C.gold : C.teal;
-};
-
-/** The color of an item's label: gold for a unique, green for a set piece, plain otherwise. */
+/** The color of an item's label: gold for gold, plain otherwise. */
 export function labelColor(item: Item): string {
-  if (item.base.type === ItemType.Gold) {
-    return C.gold;
-  }
-  // As Diablo 2's uniques: a darker gold, and its sets: green
-  const special = specialOf(item);
-  if (special === null) {
-    return '#cfcac0';
-  }
-  return special === 'unique' ? '#b08a52' : '#6fc25a';
+  return item.base.type === ItemType.Gold ? C.gold : '#cfcac0';
 }
 
 /** The height of an item's floor label, in screen pixels. */
@@ -39,7 +22,7 @@ export interface ItemLabel {
   w: number;
 }
 
-// Items on the floor: a small shape for what it is, and a glint on uniques and set pieces.
+// Items on the floor: a small shape for what it is.
 export function drawItems(s: Scene, f: Frame, fog: Fogs): void {
   const { ctx } = s;
   for (const g of f.ground) {
@@ -66,20 +49,8 @@ export function drawItems(s: Scene, f: Frame, fog: Fogs): void {
     }
     ctx.fillStyle = 'rgba(0,0,0,0.5)';
     ctx.fillRect(b.x - 3, b.y, 7, 2);
-    ctx.fillStyle = type === ItemType.Weapon || type === ItemType.Accessory ? C.bone : C.cloth;
-    if (type === ItemType.Weapon) {
-      ctx.fillRect(b.x - 3, b.y - 1, 6, 1);
-      ctx.fillRect(b.x - 4, b.y - 2, 1, 3);
-    } else if (type === ItemType.Accessory) {
-      ctx.fillRect(b.x, b.y - 1, 1, 1);
-    } else {
-      ctx.fillRect(b.x - 2, b.y - 2, 5, 3);
-    }
-    const glint = glintOf(g.item);
-    if (glint && Math.sin(f.time * 4 + g.item.uid) > 0) {
-      ctx.fillStyle = glint;
-      ctx.fillRect(b.x + 2, b.y - 3, 1, 1);
-    }
+    ctx.fillStyle = C.cloth;
+    ctx.fillRect(b.x - 2, b.y - 2, 5, 3);
   }
 }
 

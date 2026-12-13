@@ -23,7 +23,7 @@ const PARTIES = [
 const SEEDS = Number(process.argv[3] ?? 48);
 const only = process.argv[4];
 const CANDIDATES = [
-  { name: 'baseline v1 (180)', startGold: 180, startKit: 'v1' },
+  { name: 'current (180)', startGold: 180 },
   ...[100, 200, 300, 400, 500, 600, 800, 1000].map((g) => ({ name: String(g), startGold: g })),
 ].filter((c) => !only || only.split(',').includes(c.name.split(' ')[0]));
 
@@ -45,7 +45,6 @@ for (const c of CANDIDATES) {
         rating: 1,
         replay: false,
         startGold: c.startGold,
-        startKit: c.startKit,
       });
       runs++;
       const p = r.phases[0];

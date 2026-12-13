@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CARDS } from '../../src/content/cards';
-import { BASE_BY_ID } from '../../src/content/items';
+import { BASE_BY_ID, ITEM_POOL, POTIONS } from '../../src/content/items';
 import { spawnMerc } from '../../src/content/roster';
-import { UNIQUE_BY_ID } from '../../src/content/uniques';
-import RNG from '../../src/core/rng';
 import { RunStreams, Stream } from '../../src/core/seed';
 import { Pack, Vault } from '../../src/game/inventory';
 import {
@@ -15,7 +13,7 @@ import {
   saveItem,
   saveMerc,
 } from '../../src/game/save';
-import { makeUnique, plainItem } from '../../src/gen/loot';
+import { plainItem } from '../../src/gen/loot';
 import { raise } from '../../src/sim/builds';
 import Sim from '../../src/sim/sim';
 
@@ -24,23 +22,19 @@ const roundTrip = <T>(value: T): T => structuredClone(value);
 
 describe('the save', () => {
   it('keeps an item’s base, sockets and cards, under a new id', () => {
-    const item = plainItem(BASE_BY_ID.get('armingSword')!);
+    const item = plainItem(BASE_BY_ID.get('whetstone')!);
     item.sockets = 1;
     item.cards = [CARDS[0]];
     const loaded = loadItem(roundTrip(saveItem(item)))!;
     expect(loaded.uid).not.toBe(item.uid);
-    expect({ ...loaded, uid: 0, effect: undefined }).toEqual({
-      ...item,
-      uid: 0,
-      effect: undefined,
-    });
+    expect({ ...loaded, uid: 0 }).toEqual({ ...item, uid: 0 });
     expect(loaded.cards[0]).toBe(CARDS[0]);
   });
 
-  it('loads an old item with quality, affixes, refine, tier and item level as its base, cards kept', () => {
-    const sword = BASE_BY_ID.get('armingSword')!;
-    const old: ItemSave = {
-      base: 'armingSwordElite',
+  it('loads an item that carries fields of an older shape as its base, cards kept', () => {
+    const sword = BASE_BY_ID.get('whetstone')!;
+    const old = {
+      base: 'whetstone',
       itemLevel: 30,
       quality: 4,
       rolls: { min: 99, max: 150 },
@@ -48,29 +42,35 @@ describe('the save', () => {
       bonuses: [{ stat: 'armor', add: 50 }],
       sockets: 9,
       cards: [CARDS[0].id, CARDS[1].id, CARDS[2].id, CARDS[3].id, CARDS[4].id],
-      refine: 7,
-      element: 1,
-      elementLevel: 2,
+      unique: 'thornhide',
+      uniqueValues: [3],
+      piece: 'choirHood',
       name: 'Grave Fang',
       quantity: 1,
-    };
+    } as ItemSave;
     const loaded = loadItem(roundTrip(old))!;
-    const plain = plainItem(sword);
     expect(loaded.base).toBe(sword);
-    expect(loaded.rolls).toEqual(plain.rolls);
-    expect(loaded.bonuses).toEqual([]);
-    expect(loaded.name).toBeUndefined();
     expect(loaded.sockets).toBe(sword.maxSockets);
     // More cards than the capped sockets: the extra ones are dropped
     expect(loaded.cards).toEqual(CARDS.slice(0, sword.maxSockets));
-    expect('refine' in loaded || 'quality' in loaded || 'affixes' in loaded).toBe(false);
+    for (const key of ['rolls', 'bonuses', 'name', 'unique', 'piece', 'effect', 'quality']) {
+      expect(key in loaded, key).toBe(false);
+    }
   });
 
-  it('gives a unique back its effect', () => {
-    const item = makeUnique(new RNG(2), UNIQUE_BY_ID.get('thornhide')!);
-    const loaded = loadItem(roundTrip(saveItem(item)))!;
-    expect(loaded.uniqueValues).toEqual(item.uniqueValues);
-    expect(loaded.effect).toBeTypeOf('function');
+  it('resolves every pool item and potion by id, and loads every card and gem', () => {
+    for (const base of [...ITEM_POOL, ...POTIONS]) {
+      expect(BASE_BY_ID.get(base.id), base.id).toBe(base);
+    }
+    for (const base of CARDS) {
+      expect(loadItem({ base: base.id, sockets: 0, cards: [], quantity: 1 })?.base, base.id).toBe(
+        base,
+      );
+    }
+  });
+
+  it('drops an item whose base is gone', () => {
+    expect(loadItem({ base: 'armingSword', sockets: 0, cards: [], quantity: 1 })).toBeNull();
   });
 
   it('brings a merc back as it was: level, stats, skills, gear, belt and heart', () => {
@@ -85,7 +85,7 @@ describe('the save', () => {
     merc.discipline = 61;
     merc.xp = 120;
     merc.hp = 50;
-    const armor = plainItem(BASE_BY_ID.get('hauberk')!);
+    const armor = plainItem(BASE_BY_ID.get('ironPlate')!);
     merc.equip(3, armor);
     merc.belt[2] = null;
 
