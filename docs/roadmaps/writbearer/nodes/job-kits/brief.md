@@ -51,7 +51,7 @@ Build the item content of `contracts/items-v2.md` v7: each job's weapon line of 
 ## Context
 
 - Source: `../../contracts/items-v2.md` tables "Job weapons", "Tier 1: components", "Tier 2: pairs", "Tier 3: finished items", "Abilities". Copy numbers from there, not from memory.
-- Read the outcomes of item-slots (the weapon stub), hidden-stats (stat names and stacking as coded), item-abilities (`ItemBase.ability`) and item-ability-scripts (ability ids table), and recipes-shop (the item shape it lands: tier, recipe, roles, price, the 12 components). If recipes-shop's outcome leaves `START_GOLD` unset, set it by the contract's "Gauging start gold" here; otherwise leave it.
+- Read the outcomes of item-slots (the weapon stub), hidden-stats (stat names and stacking as coded), item-abilities (`ItemBase.ability`) and item-ability-scripts (ability ids table), and recipes-shop (the item shape it lands: tier, recipe, roles, price, the 12 components). recipes-shop left `START_GOLD` at 180 with a TODO: set it here by the contract's "Gauging start gold", once the full pool and abilities exist, with `docs/roadmaps/writbearer/nodes/recipes-shop/gauge/gauge.mjs` (baseline row in recipes-shop's outcome). Run it in the foreground, one candidate at a time if a long run gets killed.
 - Today: `src/sim/weapon.ts` holds `JOB_WEAPONS`, a stub with the contract's numbers (marked STUB, Vanguard tier names invented). `sim/builds.ts` already imports `content/jobs`, so the sim may read a job's weapon from its def. Each job def still lists `starterGear`.
 - Control-status modifiers use the 7 ids of the contract's `CONTROL_STATUSES`. `slowed` and `rooted` gained thresholds in item-ability-scripts.
 
