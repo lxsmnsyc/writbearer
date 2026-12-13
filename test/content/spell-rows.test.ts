@@ -54,7 +54,7 @@ const SAMPLES: Record<JobKind, () => void> = {
     expect(findRow(SUNDER_ROWS, 'Armor').value(1)).toBe(-SUNDER_ARMOR);
   },
   ranger: () => {
-    expectRow(SNARE, 'Root', snareTime);
+    expectRow(SNARE, 'Rooted', snareTime);
     expectRow(CHARGED_ARROW, 'Leap damage', (r) => chargedRatio(r) * CHAIN_SHARE);
   },
   cleric: () => {

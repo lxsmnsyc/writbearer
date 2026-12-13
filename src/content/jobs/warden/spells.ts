@@ -108,7 +108,7 @@ export const INTERPOSE: Passive = {
   },
 };
 export const interposeText = (): string =>
-  'Takes most of every hit on the bearer while near it, and marks the enemy that dealt it.';
+  'Near the bearer, takes most of each hit meant for it. The enemy that struck is Marked, and the Warden goes after it.';
 
 export const INTERPOSE_ROWS: readonly StatRow[] = [
   {
@@ -117,14 +117,14 @@ export const INTERPOSE_ROWS: readonly StatRow[] = [
     unit: '%',
     note: 'of each hit on the bearer',
   },
-  { label: 'Reach', value: () => INTERPOSE_REACH, unit: ' tiles' },
+  { label: 'Reach', value: () => INTERPOSE_REACH, unit: ' tiles', note: 'from the bearer' },
   {
     label: 'Chase',
     value: () => INTERPOSE_CHASE,
     unit: ' tiles',
     note: 'from the bearer, at most',
   },
-  { label: 'Mark', value: () => MARK_TIME, unit: ' s' },
+  { label: 'Marked', value: () => MARK_TIME, unit: ' s' },
 ];
 
 // ---------- Cover ----------
@@ -226,7 +226,7 @@ export const executeRatio = (rank: number): number => 120 + rank * 12;
 export const EXECUTE: Skill = {
   id: 'execute',
   name: 'Execute',
-  describe: () => 'A heavy blow that kills a marked enemy at low health. Bosses are immune.',
+  describe: () => 'A heavy blow that kills a Marked enemy at low health. Bosses are immune.',
   rows: [
     { label: 'Damage', value: executeRatio, unit: '%', note: 'physical' },
     { label: 'Kills below', value: () => EXECUTE_BELOW * 100, unit: '%', note: 'health' },
@@ -317,7 +317,7 @@ function approaching(u: Unit): Unit | null {
 export const TRIPWIRE: Skill = {
   id: 'tripwire',
   name: 'Tripwire',
-  describe: () => 'An alarm trap. The enemy that springs it is marked and slowed.',
+  describe: () => 'An alarm trap. The enemy that springs it is Marked and slowed.',
   rows: [
     { label: 'Slow', value: tripSlow, unit: '%', note: 'move speed' },
     { label: 'Slow duration', value: () => TRIP_TIME, unit: ' s' },
@@ -384,7 +384,7 @@ function quarry(u: Unit, target: Unit | null): Unit | null {
 export const PURSUE: Skill = {
   id: 'pursue',
   name: 'Pursue',
-  describe: () => 'Leaps to a marked enemy and strikes it toward a stun.',
+  describe: () => 'Leaps to a Marked enemy and strikes it. The hit builds Stun.',
   rows: [
     { label: 'Damage', value: pursueRatio, unit: '%', note: 'physical' },
     { label: 'Stun buildup', value: pursueStun },

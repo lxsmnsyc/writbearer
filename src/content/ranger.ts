@@ -100,7 +100,7 @@ export const SNARE: Skill = {
   describe: () =>
     'Sets a snare in the path of an enemy coming for the bearer. The first enemy in it cannot move.',
   rows: [
-    { label: 'Root', value: snareTime, unit: ' s', note: 'no movement, can still attack' },
+    { label: 'Rooted', value: snareTime, unit: ' s' },
     { label: 'Range', value: () => SNARE_REACH, unit: ' tiles', note: 'from the bearer' },
   ],
   cost: 8,
@@ -319,10 +319,10 @@ export const STATIC: Passive = {
       }
     }),
 };
-export const staticText = (): string => 'Storm hits build up Shock faster.';
+export const staticText = (): string => 'Storm hits build Shock faster.';
 
 export const STATIC_ROWS: readonly StatRow[] = [
-  { label: 'Shock buildup', value: staticBonus, unit: '%', note: 'more' },
+  { label: 'Extra Shock buildup', value: staticBonus, unit: '%', note: 'on Storm hits' },
 ];
 
 // A root trap of a skill's, set at a spot

@@ -1,5 +1,6 @@
 import { For, type JSX, Show } from 'solid-js';
 import { type StatRow, listValues } from '../sim/skill';
+import { type Term, findTerms } from './spell-terms';
 
 interface Props {
   name: string;
@@ -31,7 +32,8 @@ function describeRanks(ranks: number, rank: number | undefined): string {
 /**
  * A spell's tooltip, in the manner of DotA 2: its name and rank count, one
  * line of what it does, then a row per number with every rank's value, then
- * cooldown and mana. In play the merc's own rank is highlighted.
+ * cooldown and mana, then a line on each status word it uses. In play the
+ * merc's own rank is highlighted.
  */
 export default function SpellTip(props: Props): JSX.Element {
   const rows = (): StatRow[] => {
@@ -44,6 +46,14 @@ export default function SpellTip(props: Props): JSX.Element {
       all.push({ label: 'Mana', value: () => cost });
     }
     return all;
+  };
+  // The status words the text or a row uses, each explained under the rows
+  const terms = (): Term[] => {
+    const words = [props.text];
+    for (const row of props.rows ?? []) {
+      words.push(row.label);
+    }
+    return findTerms(words);
   };
   const current = (): number => Math.min(props.rank ?? 0, props.ranks);
   return (
@@ -85,7 +95,7 @@ export default function SpellTip(props: Props): JSX.Element {
                     </For>
                     <span class="text-neutral-200">{row.unit ?? ''}</span>
                     <Show when={row.note}>
-                      <span class="block text-neutral-500">{row.note}</span>
+                      <span class="text-neutral-500"> {row.note}</span>
                     </Show>
                   </dd>
                 </>
@@ -93,6 +103,17 @@ export default function SpellTip(props: Props): JSX.Element {
             }}
           </For>
         </dl>
+      </Show>
+      <Show when={terms().length > 0}>
+        <ul class="mt-2 space-y-0.5 border-t border-white/10 pt-2 text-[11px] leading-snug text-neutral-400">
+          <For each={terms()}>
+            {(term) => (
+              <li>
+                <span class="font-semibold text-neutral-200">{term.name}:</span> {term.text}
+              </li>
+            )}
+          </For>
+        </ul>
       </Show>
     </>
   );

@@ -81,6 +81,9 @@ export const STUN: StatusDef = {
   disables: true,
 };
 
+// Burn's loss a second, as a share of max health
+export const BURN_SHARE = 0.03;
+
 /** Fire. Damage over time. */
 export const BURN: StatusDef = {
   id: 'burn',
@@ -88,7 +91,7 @@ export const BURN: StatusDef = {
   duration: 4,
   immunity: 2,
   threshold: threshold('vit'),
-  tick: damageOverTime(0.03),
+  tick: damageOverTime(BURN_SHARE),
 };
 
 /** Frost, the second time while chilled. Cannot act, and counts as Frost 1. */
@@ -299,7 +302,7 @@ export const SHIELD_WALL: StatusDef = {
 };
 
 // Points of hit chance a blinded attacker loses.
-const BLIND_MISS = 30;
+export const BLIND_MISS = 30;
 
 /**
  * Sand or light in the eyes. Built up by the Sellsword's Pocket Sand and

@@ -81,10 +81,10 @@ export const crushEarth = (rank: number): number => 30 + rank * 5;
 export const CRUSH: Skill = {
   id: 'crush',
   name: 'Crush',
-  describe: () => 'A heavy overhead blow that builds Earth toward Petrify.',
+  describe: () => 'A heavy overhead blow that builds Petrify.',
   rows: [
     { label: 'Damage', value: crushRatio, unit: '%', note: 'physical' },
-    { label: 'Earth buildup', value: crushEarth },
+    { label: 'Petrify buildup', value: crushEarth },
   ],
   cost: 10,
   cooldown: 6,
@@ -184,7 +184,7 @@ function threatToBearer(u: Unit): Unit | null {
 export const INTERCEPT: Skill = {
   id: 'intercept',
   name: 'Intercept',
-  describe: () => 'Dashes between the bearer and the nearest enemy going for it.',
+  describe: () => 'Dashes between the bearer and the nearest enemy heading for the bearer.',
   rows: [{ label: 'Range', value: interceptReach, unit: ' tiles', note: 'from the bearer' }],
   cost: 8,
   cooldown: 8,

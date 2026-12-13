@@ -50,7 +50,7 @@ export const blast = (
 export const FROST_NOVA: Skill = {
   id: 'frostNova',
   name: 'Frost Nova',
-  describe: () => 'A ring of Frost around the Arcanist that builds Chill toward Freeze.',
+  describe: () => 'A ring of Frost around the Arcanist that builds Chill.',
   rows: [
     { label: 'Damage', value: novaRatio, unit: '%', note: 'magical, Frost' },
     { label: 'Chill buildup', value: novaChill },
@@ -240,4 +240,4 @@ export const ELEMENTAL_SENSE: Passive = {
 export const ELEMENTAL_SENSE_ROWS: readonly StatRow[] = [];
 
 export const elementalSenseText = (): string =>
-  'For each target, casts the bolt of the element the target is weaker to. If neither is better, Firebolt. Counts Fire and Frost for the weak-to-my-element priority.';
+  'Goes first for enemies weak to Fire or Frost. Casts Frost Shard at an enemy that takes more from Frost, and Firebolt at the rest.';

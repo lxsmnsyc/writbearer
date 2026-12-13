@@ -93,7 +93,7 @@ function inCone(u: Unit, toward: { x: number; z: number }, e: Unit, half: number
 export const RUSH: Skill = {
   id: 'rush',
   name: 'Rush',
-  describe: () => 'Charges an enemy that is attacking the bearer and hits it toward a stun.',
+  describe: () => 'Charges an enemy that is attacking the bearer. The hit builds Stun.',
   rows: [
     { label: 'Damage', value: () => RUSH_RATIO, unit: '%', note: 'physical' },
     { label: 'Stun buildup', value: rushStun },
@@ -214,7 +214,7 @@ export const CLEAVE: Skill = {
   describe: () => 'A wide swing at the enemies in the front arc.',
   rows: [
     { label: 'Damage', value: cleaveRatio, unit: '%', note: 'physical' },
-    { label: 'Targets', value: () => CLEAVE_TARGETS },
+    { label: 'Max targets', value: () => CLEAVE_TARGETS },
   ],
   cost: 6,
   cooldown: 2,
@@ -271,7 +271,7 @@ export const SECOND_WIND: Passive = {
 };
 
 export const secondWindText = (): string =>
-  'Once per stage, a blow that leaves it at low health makes it heal.';
+  'Once per stage, a hit that drops it to low health heals it.';
 
 export const SECOND_WIND_ROWS: readonly StatRow[] = [
   { label: 'Below', value: () => SECOND_WIND_AT, unit: '%', note: 'health' },

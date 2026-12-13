@@ -241,7 +241,7 @@ export const AEGIS: Passive = {
     });
   },
 };
-export const aegisText = (): string => "Out of a fight, the bearer's Ward fills again.";
+export const aegisText = (): string => "Out of a fight, the Cleric refills the bearer's Ward.";
 
 export const AEGIS_ROWS: readonly StatRow[] = [
   { label: 'Ward', value: () => AEGIS_WARD, note: `+ ${AEGIS_WARD_LEVEL} per Cleric level` },
