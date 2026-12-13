@@ -10,7 +10,7 @@ export default function setupSkillMechanics(sim: Sim): void {
   sim.on(SimEvents.UnitSkillWindup, EventPriority.Exact, (event) => {
     const u = event.source;
     u.mana -= u.skillCost(event.skill);
-    u.skillCooldowns.set(event.skill.id, event.skill.cooldown);
+    u.skillCooldowns.set(event.skill.id, event.skill.cooldown * (1 - u.derived.cooldownCut / 100));
     u.cast = { skill: event.skill, target: event.target, t: 0 };
     if (event.target) {
       u.face(event.target);

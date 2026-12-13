@@ -11,7 +11,7 @@ export function startAttack(unit: Unit, target: Unit): boolean {
   }
   unit.swing = 0;
   unit.swingTarget = target;
-  unit.cooldown = unit.kit.interval;
+  unit.cooldown = unit.kit.interval / (1 + unit.derived.attackSpeed / 100);
   unit.face(target);
   return true;
 }
@@ -26,7 +26,8 @@ export function skillCost(unit: Unit, skill: Skill): number {
     value: skill.cost,
   };
   unit.sim.emit(SimEvents.CheckSkillCost, event);
-  return Math.max(0, Math.round(event.value));
+  // Mana cost reduction applies after every other change to the cost
+  return Math.max(0, Math.round(event.value * (1 - unit.derived.manaCostCut / 100)));
 }
 
 /** Whether the unit is free, the skill is off cooldown and the mana is there. */

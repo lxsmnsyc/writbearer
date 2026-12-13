@@ -4,6 +4,7 @@ import setupDamageMechanics from './damage';
 import setupDeathMechanics from './death';
 import setupHealMechanics from './heal';
 import setupHitMechanics from './hit';
+import setupItemStatMechanics from './item-stats';
 import setupSkillMechanics from './skill';
 import setupZoneMechanics from './zones';
 import setupMorale from '../morale';
@@ -19,6 +20,7 @@ export default function setupMechanics(sim: Sim): void {
   setupDamageMechanics(sim);
   setupBuildupMechanics(sim);
   setupHealMechanics(sim);
+  setupItemStatMechanics(sim);
   setupDeathMechanics(sim);
   setupSkillMechanics(sim);
   setupZoneMechanics(sim);

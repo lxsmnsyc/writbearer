@@ -68,6 +68,7 @@ export default function setupDamageMechanics(sim: Sim): void {
         [Category.AttackElement, event.element],
         [Category.AttackRange, event.range],
         [Category.Rank, target.rank],
+        [Category.Kind, event.kind],
       ],
       1,
     );
@@ -102,7 +103,7 @@ export default function setupDamageMechanics(sim: Sim): void {
 
   sim.on(SimEvents.UnitDamage, DamagePriority.Critical, (event) => {
     if (event.flags & DamageFlags.Critical) {
-      event.value *= CRITICAL_MULTIPLIER;
+      event.value *= CRITICAL_MULTIPLIER + event.source.derived.critDamage / 100;
     }
   });
 
