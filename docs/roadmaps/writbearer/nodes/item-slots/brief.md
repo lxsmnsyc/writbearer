@@ -1,7 +1,7 @@
 ---
 id: item-slots
 title: Four generic item slots
-status: todo
+status: active
 priority: must
 type: feature
 milestone: hub-items
