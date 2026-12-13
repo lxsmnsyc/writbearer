@@ -9,6 +9,7 @@ interface StartProps {
   saved: { seed: string; place: string } | null;
   onResume: () => void;
   onCompendium: () => void;
+  onSettings: () => void;
   // Setting out on a seed typed in, and a link to this run's seed
   onSeed: (seed: string) => void;
   shareLink: () => string;
@@ -67,6 +68,15 @@ export default function StartPicker(props: StartProps): JSX.Element {
           <Icon name="compendium" class="size-4" />
           The Compendium <span class="kbd">K</span>
         </Button>
+        <Button
+          tone="ghost"
+          onClick={() => {
+            props.onSettings();
+          }}
+        >
+          <Icon name="settings" class="size-4" />
+          Settings
+        </Button>
       </div>
       <Show
         when={seeding()}
@@ -84,9 +94,6 @@ export default function StartPicker(props: StartProps): JSX.Element {
       >
         <SeedForm seed={props.seed} onSeed={props.onSeed} shareLink={props.shareLink} />
       </Show>
-      <p class="mt-6 text-center text-[10px] text-neutral-600">
-        Icons by Lorc, Delapouite and others at game-icons.net, under CC BY 3.0.
-      </p>
     </aside>
   );
 }

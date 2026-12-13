@@ -19,6 +19,7 @@ import EventPanel from './event';
 import CompendiumPanel from './compendium';
 import StartPicker from './offer';
 import PickScreen from './pick-screen';
+import SettingsPanel from './settings';
 import { HIREABLE } from '../content/recruits';
 import type { Offer } from '../content/recruits';
 import { parseRating } from '../game/rating';
@@ -89,6 +90,7 @@ export default function App(): JSX.Element {
   // The suspended run, offered at the start of a new one
   const [saved, setSaved] = createSignal<RunSave | null>(null);
   const [compendium, setCompendium] = createSignal(false);
+  const [settings, setSettings] = createSignal(false);
   // The seed of the run about to begin
   const [runSeed, setRunSeed] = createSignal('');
   // Bumped whenever the pack or gear changes, so panels read it again.
@@ -134,6 +136,10 @@ export default function App(): JSX.Element {
         },
         onCompendium: (open) => {
           setCompendium(open);
+          // The two screens exclude each other
+          if (open) {
+            setSettings(false);
+          }
         },
       },
       runOptions(),
@@ -313,9 +319,7 @@ export default function App(): JSX.Element {
                       <Icon name="life" class="size-3" />
                       {entry().lives}
                     </span>
-                    <span class="shrink-0 text-[10px] text-neutral-500">
-                      Lv {entry().level}
-                    </span>
+                    <span class="shrink-0 text-[10px] text-neutral-500">Lv {entry().level}</span>
                   </span>
                   <Meter
                     class="mt-1 h-1.5"
@@ -449,8 +453,8 @@ export default function App(): JSX.Element {
       <Show when={game()} keyed>
         {(g) => <Resolution game={g} version={items()} />}
       </Show>
-      {/* The Compendium replaces the title and the pick while it is open */}
-      <Show when={title() && !compendium() && game()} keyed>
+      {/* The Compendium and Settings replace the title and the pick while open */}
+      <Show when={title() && !compendium() && !settings() && game()} keyed>
         {(g) => (
           <StartPicker
             seed={runSeed()}
@@ -461,6 +465,9 @@ export default function App(): JSX.Element {
             saved={saved() && { seed: saved()!.seed, place: describeSave(saved()!) }}
             onCompendium={() => {
               g.openCompendium(true);
+            }}
+            onSettings={() => {
+              setSettings(true);
             }}
             onSeed={(seed) => {
               g.setSeed(seed);
@@ -491,7 +498,15 @@ export default function App(): JSX.Element {
         )}
       </Show>
 
-      <Show when={picking() && !compendium() && game()} keyed>
+      <Show when={settings() && !compendium()}>
+        <SettingsPanel
+          onClose={() => {
+            setSettings(false);
+          }}
+        />
+      </Show>
+
+      <Show when={picking() && !compendium() && !settings() && game()} keyed>
         {(g) => (
           <PickScreen
             offers={g.recruits}

@@ -15,6 +15,7 @@ import GiBullseye from '~icons/game-icons/bullseye';
 import GiBurstBlob from '~icons/game-icons/burst-blob';
 import GiCampfire from '~icons/game-icons/campfire';
 import GiCardPickup from '~icons/game-icons/card-pickup';
+import GiCog from '~icons/game-icons/cog';
 import GiCrossMark from '~icons/game-icons/cross-mark';
 import GiCrossedSwords from '~icons/game-icons/crossed-swords';
 import GiCrownedSkull from '~icons/game-icons/crowned-skull';
@@ -204,6 +205,7 @@ export const ICONS = {
   ritual: GiPentagramRose,
   collapse: GiFallingRocks,
   compendium: GiOpenBook,
+  settings: GiCog,
   points: GiUpgrade,
   drop: GiTrashCan,
   map: GiTreasureMap,
