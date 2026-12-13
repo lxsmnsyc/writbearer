@@ -58,12 +58,10 @@ export function confirmPick(g: GameState, chosen: readonly number[]): string | n
 
 function join(g: GameState, offer: Offer, x: number, z: number): void {
   const merc = spawnMerc(g.sim, offer.kind, offer.level, x, z, undefined, {
-    name: offer.name,
     traits: offer.traits,
   });
   merc.lives = startLives(g.sim);
   g.compendium.meet({
-    name: merc.name,
     job: merc.job.name,
     traits: offer.traits,
     level: offer.level,

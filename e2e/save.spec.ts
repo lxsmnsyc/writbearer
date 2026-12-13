@@ -13,7 +13,7 @@ test('a run is saved as it enters the first area, and can be continued after a r
   // Only a fighter lets the Guild send the party out.
   const FIGHTERS = await kinds(page, 'FIGHTERS');
   const fighter = (await recruits(page)).find((r) => FIGHTERS.includes(r.kind))!;
-  const name = fighter.name;
+  const name = new RegExp(fighter.kind, 'i');
   await hire(page, fighter);
 
   // The road out of the Guild House: north first, clear of the recruits, then

@@ -48,7 +48,7 @@ export default function render(g: GameState, alpha: number): void {
   canvas.dataset.finale = g.finale ? (g.finale.ending ?? 'fighting') : 'none';
   // The recruits on offer while the title or the pick screen is up, for browser tests.
   canvas.dataset.recruits =
-    g.title || g.picking ? g.starting.map((o) => `${o.name}/${o.kind}:0,0`).join(';') : '';
+    g.title || g.picking ? g.starting.map((o) => `${o.kind}:0,0`).join(';') : '';
   // Each exit's plate, north first, as shares of the canvas, so tests can click them.
   canvas.dataset.exits = g.stage.exits
     .map((e) => {

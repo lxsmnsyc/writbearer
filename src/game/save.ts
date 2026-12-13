@@ -38,7 +38,7 @@ export interface ItemSave {
 
 export interface MercSave {
   kind: Exclude<MercKind, 'bearer'>;
-  name: string;
+  // Older saves hold a personal name here. It is read by no one.
   level: number;
   xp: number;
   skillPoints: number;
@@ -148,7 +148,6 @@ const loadItems = (saves: readonly ItemSave[]): Item[] =>
 export function saveMerc(unit: Unit): MercSave {
   return {
     kind: isJobKind(unit.kind) ? unit.kind : 'vanguard',
-    name: unit.name,
     level: unit.level,
     xp: unit.xp,
     skillPoints: unit.skillPoints,
@@ -191,7 +190,6 @@ export function loadMerc(
   startLives = 0,
 ): Unit {
   const unit = spawnMerc(sim, s.kind, s.level, x, z, s.toggles ?? undefined, {
-    name: s.name,
     traits: s.traits,
   });
   // What it arrived with gives way to what it had.

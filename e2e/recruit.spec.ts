@@ -25,7 +25,6 @@ test('a run begins at the pick screen: six recruits of six jobs', async ({ page 
   const HIREABLE = await kinds(page, 'HIREABLE');
   const waiting = await recruits(page);
   expect(waiting).toHaveLength(OFFERS);
-  expect(new Set(waiting.map((r) => r.name)).size).toBe(OFFERS);
   expect(new Set(waiting.map((r) => r.kind)).size).toBe(OFFERS);
   for (const r of waiting) {
     expect(HIREABLE).toContain(r.kind);
@@ -37,7 +36,7 @@ test('the same seed offers the same recruits', async ({ page }) => {
   const names = async (): Promise<string[]> => {
     await page.goto('/?seed=WRIT');
     await expect.poll(async () => (await recruits(page)).length).toBe(OFFERS);
-    return (await recruits(page)).map((r) => `${r.name}/${r.kind}`);
+    return (await recruits(page)).map((r) => r.kind);
   };
   expect(await names()).toEqual(await names());
 });
@@ -97,7 +96,7 @@ test('after confirm the party stands in the Guild House, with no recruit and an 
   await confirmParty(page);
   const nav = page.getByRole('navigation', { name: 'Party' });
   await expect(nav.getByRole('button')).toHaveCount(PARTY);
-  await expect(nav.getByRole('button').first()).toContainText(party[0].name);
+  await expect(nav.getByRole('button').first()).toContainText(new RegExp(party[0].kind, 'i'));
   const canvas = page.locator('canvas');
   expect(await canvas.getAttribute('data-recruits')).toBe('');
 

@@ -69,6 +69,15 @@ describe('the save', () => {
     }
   });
 
+  it('calls a merc by its job, numbering a second of the same job, and ignores an old name', () => {
+    const sim = new Sim(1);
+    const first = spawnMerc(sim, 'vanguard', 1, 0, 0);
+    const second = spawnMerc(sim, 'vanguard', 1, 0, 0);
+    expect([first.name, second.name]).toEqual(['Vanguard', 'Vanguard II']);
+    const old = { ...roundTrip(saveMerc(first)), name: 'Odo' };
+    expect(loadMerc(new Sim(1), old, 0, 0).name).toBe('Vanguard');
+  });
+
   it('drops an item whose base is gone', () => {
     expect(loadItem({ base: 'armingSword', sockets: 0, cards: [], quantity: 1 })).toBeNull();
   });
@@ -76,7 +85,6 @@ describe('the save', () => {
   it('brings a merc back as it was: level, stats, skills, gear, belt and heart', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'vanguard', 8, 0, 0, undefined, {
-      name: 'Odo',
       traits: ['loyal'],
     });
     expect(raise(merc, 'challenge')).toBeNull();
@@ -91,7 +99,7 @@ describe('the save', () => {
 
     const saved = roundTrip(saveMerc(merc));
     const back = loadMerc(new Sim(1), saved, 3, 4);
-    expect(back.name).toBe('Odo');
+    expect(back.name).toBe('Vanguard');
     expect(back.level).toBe(8);
     expect(back.traits).toEqual(['loyal']);
     expect(back.base).toEqual(merc.base);

@@ -197,10 +197,10 @@ export default function MercPanel(props: Props): JSX.Element {
         </span>
         <div class="min-w-0 flex-1">
           <h2 class="font-display text-xl leading-tight font-semibold text-neutral-50">
-            {props.unit.name}
+            The {props.unit.name}
           </h2>
           <p class="text-xs text-neutral-400">
-            {props.unit.job.name === props.unit.name ? '' : `${props.unit.job.name} · `}Level{' '}
+            Level{' '}
             {level()}
           </p>
         </div>

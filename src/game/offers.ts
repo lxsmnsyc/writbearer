@@ -52,7 +52,7 @@ export function offersFor(
         ? offerTier(merc, tier, rng, n).map((u) => ({ spell: u.spell, lines: [u.id] }))
         : offerCards(merc, rng, rating, tier === 'elite' ? 1 : 0, n);
     if (cards.length > 0) {
-      offers.push({ title: `${merc.name}, ${merc.job.name}`, tier, merc: i, cards });
+      offers.push({ title: merc.name, tier, merc: i, cards });
     }
   }
   return offers;

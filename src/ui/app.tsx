@@ -314,9 +314,6 @@ export default function App(): JSX.Element {
                       {entry().lives}
                     </span>
                     <span class="shrink-0 text-[10px] text-neutral-500">
-                      {entry().unit.name === entry().unit.job.name
-                        ? ''
-                        : `${entry().unit.job.name} `}
                       Lv {entry().level}
                     </span>
                   </span>

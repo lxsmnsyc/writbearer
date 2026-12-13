@@ -19,7 +19,7 @@ describe('morale', () => {
   it('never costs the party a merc: a broken one goes on with it into the next area', () => {
     const sim = new Sim(1);
     spawnParty(sim, station(), []);
-    const maren = spawnMerc(sim, 'ranger', 10, 3, 11, undefined, { name: 'Maren' });
+    const maren = spawnMerc(sim, 'ranger', 10, 3, 11, undefined);
     maren.morale = 0;
     expect(moraleOf(maren)).toBe(Morale.Broken);
     // Only what leaving reads before the road: reading the stage stops the

@@ -121,6 +121,23 @@ export function spawnBearer(sim: Sim, x: number, z: number): Unit {
   return unit;
 }
 
+const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+/**
+ * A merc's name is its job. The second of a job in the party is "II", the
+ * third "III", in hire order. The number stays for the run.
+ */
+function mercName(sim: Sim, unit: Unit): string {
+  const title = unit.job.name;
+  let same = 0;
+  for (const u of sim.units) {
+    if (u !== unit && u.side === Side.Party && u.kind === unit.kind) {
+      same++;
+    }
+  }
+  return same === 0 ? title : `${title} ${NUMERALS[same] ?? same + 1}`;
+}
+
 export function spawnMerc(
   sim: Sim,
   kind: JobKind,
@@ -128,10 +145,11 @@ export function spawnMerc(
   x: number,
   z: number,
   toggles?: Toggles,
-  profile: { name?: string; traits?: readonly string[] } = {},
+  profile: { traits?: readonly string[] } = {},
 ): Unit {
   const def = JOBS[kind];
-  const unit = spawn(sim, kind, def.template, Side.Party, level, x, z, toggles, profile.name);
+  const unit = spawn(sim, kind, def.template, Side.Party, level, x, z, toggles);
+  unit.name = mercName(sim, unit);
   // Discipline starts from the job, one more per level, then the traits.
   unit.discipline = def.discipline + level;
   applyTraits(unit, profile.traits ?? []);

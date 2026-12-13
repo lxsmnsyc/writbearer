@@ -23,7 +23,7 @@ test('the compendium records a merc taken, and keeps it after a reload', async (
 
   await picker.getByRole('button', { name: 'Pick the party' }).click();
   const first = (await recruits(page))[0];
-  const name = first.name;
+  const name = new RegExp(first.kind, 'i');
   await hire(page, first);
   await page.keyboard.press('k');
   await book.getByRole('tab', { name: /Mercs/ }).click();
@@ -43,5 +43,5 @@ test('the compendium records a merc taken, and keeps it after a reload', async (
       },
       { timeout: 15000 },
     )
-    .toContain(name);
+    .toMatch(name);
 });

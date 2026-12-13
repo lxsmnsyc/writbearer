@@ -5,7 +5,6 @@ import { rollTraits } from './traits';
 /** A merc offered for hire, before it joins. */
 export interface Offer {
   kind: JobKind;
-  name: string;
   level: number;
   traits: string[];
 }
@@ -30,6 +29,8 @@ export const HIREABLE: readonly JobKind[] = hireable(() => true);
  */
 export const FIGHTERS: readonly JobKind[] = hireable((def) => def.fighter);
 
+// Mercs have no personal names: they go by their job. The list stays only so
+// the draws of old seeds are the same (see drawOffer).
 const NAMES = [
   'Odo',
   'Maren',
@@ -53,19 +54,28 @@ const NAMES = [
   'Petra',
 ];
 
-/** Rolls a recruit: a job, a name and its traits. */
+/**
+ * Rolls a recruit and the name it would once have borne. The name draw is kept
+ * so a seed's later rolls do not move; the name is never shown or stored. The
+ * starting offers still re-roll on a repeated name, for the same reason.
+ */
+function drawOffer(
+  rng: RNG,
+  level: number,
+  jobs: readonly Offer['kind'][],
+): { offer: Offer; name: string } {
+  const kind = rng.pick(jobs);
+  const name = rng.pick(NAMES);
+  return { offer: { kind, level, traits: rollTraits(rng) }, name };
+}
+
+/** Rolls a recruit: a job and its traits. */
 export function rollOffer(
   rng: RNG,
   level: number,
   jobs: readonly Offer['kind'][] = HIREABLE,
 ): Offer {
-  const kind = rng.pick(jobs);
-  return {
-    kind,
-    name: rng.pick(NAMES),
-    level,
-    traits: rollTraits(rng),
-  };
+  return drawOffer(rng, level, jobs).offer;
 }
 
 /** How many recruits wait at the Guild House at the start of a run. */
@@ -107,17 +117,20 @@ export function rollStartingJobs(rng: RNG): JobKind[] {
 
 /**
  * The recruits at the Guild House at the start of a run, drawn by slot
- * (rollStartingJobs), each under a different name.
+ * (rollStartingJobs).
  */
 export function rollStartingOffers(rng: RNG, level: number): Offer[] {
   const jobs = rollStartingJobs(rng);
   const offers: Offer[] = [];
+  const names: string[] = [];
   for (const kind of jobs) {
-    let offer = rollOffer(rng, level, [kind]);
-    for (let i = 0; i < 20 && offers.some((o) => o.name === offer.name); i++) {
-      offer = rollOffer(rng, level, [kind]);
+    let drawn = drawOffer(rng, level, [kind]);
+    // Kept for the seed: a repeated old name re-rolled, so the stream moves the same.
+    for (let i = 0; i < 20 && names.includes(drawn.name); i++) {
+      drawn = drawOffer(rng, level, [kind]);
     }
-    offers.push(offer);
+    names.push(drawn.name);
+    offers.push(drawn.offer);
   }
   return offers;
 }

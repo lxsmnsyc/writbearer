@@ -4,7 +4,6 @@ import { type Locator, type Page, expect } from '@playwright/test';
 // recruits, then the party in the Guild House.
 
 export interface Recruit {
-  name: string;
   kind: string;
   x: number;
   y: number;
@@ -14,17 +13,16 @@ export interface Recruit {
 export const titlePanel = (page: Page): ReturnType<Page['getByRole']> =>
   page.getByRole('complementary', { name: 'A new run' });
 
-/** The recruits on offer, as the canvas publishes them (names and jobs; the spot is unused). */
+/** The recruits on offer, as the canvas publishes them (jobs; the spot is unused). */
 export async function recruits(page: Page): Promise<Recruit[]> {
   const value = (await page.locator('canvas').getAttribute('data-recruits')) ?? '';
   return value
     .split(';')
     .filter(Boolean)
     .map((r) => {
-      const [who, at] = r.split(':');
-      const [name, kind] = who.split('/');
+      const [kind, at] = r.split(':');
       const [x, y] = at.split(',').map(Number);
-      return { name, kind, x, y };
+      return { kind, x, y };
     });
 }
 
@@ -71,7 +69,7 @@ export async function confirmParty(page: Page): Promise<void> {
 export async function hire(page: Page, recruit: Recruit): Promise<void> {
   const FIGHTERS = await kinds(page, 'FIGHTERS');
   const all = await recruits(page);
-  const rest = all.filter((r) => r.name !== recruit.name);
+  const rest = all.filter((r) => r.kind !== recruit.kind);
   const order = [
     ...rest.filter((r) => FIGHTERS.includes(r.kind)),
     ...rest.filter((r) => !FIGHTERS.includes(r.kind)),

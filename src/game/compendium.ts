@@ -21,7 +21,7 @@ export type Ending = 'fallen' | 'sealed' | 'risen';
 
 /** A merc met on some run, as it was then. */
 export interface MetMerc {
-  name: string;
+  // Older data holds a personal name too; it is ignored
   job: string;
   traits: string[];
   level: number;
@@ -63,7 +63,7 @@ const isData = (value: unknown): value is CompendiumData =>
   typeof value === 'object' && value !== null && 'version' in value && value.version === VERSION;
 
 const sameMerc = (a: MetMerc, b: MetMerc): boolean =>
-  a.name === b.name && a.job === b.job && a.traits.join() === b.traits.join();
+  a.job === b.job && a.traits.join() === b.traits.join();
 
 /** The kinds a monster entry is listed for, in the order they are met. */
 const KNOWN_ORDER: readonly MonsterKind[] = [
@@ -360,7 +360,7 @@ export function compendiumView(d: CompendiumData): Section[] {
       title: 'Mercs',
       found: `${d.mercs.length} met`,
       entries: d.mercs.map((m) => ({
-        name: m.name,
+        name: m.job,
         known: true,
         icon: m.job.toLowerCase(),
         lines: [

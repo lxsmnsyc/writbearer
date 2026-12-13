@@ -42,14 +42,14 @@ describe('offers', () => {
         kinds.every((k) => (HIREABLE as readonly string[]).includes(k)),
         seed,
       ).toBe(true);
-      expect(new Set(offers.map((o) => o.name)).size, seed).toBe(STARTING_OFFERS);
+      expect(new Set(kinds).size, seed).toBe(STARTING_OFFERS);
     }
   });
 
   it('draw the same recruits for the same seed, and every job over many seeds', () => {
     const roll = (seed: string): string[] =>
       rollStartingOffers(new RunStreams(seed).get(1, Stream.Recruits), START_LEVEL).map(
-        (o) => `${o.kind}:${o.name}:${o.traits.join('+')}`,
+        (o) => `${o.kind}:${o.traits.join('+')}`,
       );
     const seen = new Set<string>();
     for (const seed of ['ASHEN', 'BRINE', 'COAL', 'DUSK', 'EMBER', 'WRIT']) {

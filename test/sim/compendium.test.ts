@@ -98,9 +98,9 @@ describe('the compendium', () => {
 
   it('records each merc met once, and gear and cards set in it', () => {
     const c = book();
-    const odo = { name: 'Odo', job: 'Vanguard', traits: ['loyal'], level: 5 };
-    expect(c.meet(odo)).toBe(true);
-    expect(c.meet({ ...odo })).toBe(false);
+    const vanguard = { job: 'Vanguard', traits: ['loyal'], level: 5 };
+    expect(c.meet(vanguard)).toBe(true);
+    expect(c.meet({ ...vanguard })).toBe(false);
     const sword = plainItem(BASE_BY_ID.get('whetstone')!);
     sword.cards = [CARD_BY_MONSTER.crawler];
     c.acquire(sword);
