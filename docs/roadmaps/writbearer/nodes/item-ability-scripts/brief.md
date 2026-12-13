@@ -1,7 +1,7 @@
 ---
 id: item-ability-scripts
 title: The 12 item ability scripts
-status: todo
+status: active
 priority: must
 type: feature
 milestone: hub-items
