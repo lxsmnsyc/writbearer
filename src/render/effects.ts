@@ -1,6 +1,6 @@
 import RNG from '../core/rng';
 import { SimEvents } from '../sim/events';
-import { EquipSlot, ItemType } from '../sim/item';
+import { hasShield } from '../sim/weapon';
 import type Sim from '../sim/sim';
 import { DamagePriority, HealPriority, Side } from '../sim/types';
 import type Unit from '../sim/unit';
@@ -289,7 +289,7 @@ export class Effects {
       }
       fling('chunk');
       // A merc's shield flies off with it.
-      if (u.equipment.get(EquipSlot.Offhand)?.base.type === ItemType.Shield) {
+      if (hasShield(u)) {
         fling('shield', C.merc);
       }
     }

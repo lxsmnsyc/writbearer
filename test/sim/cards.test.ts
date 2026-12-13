@@ -5,7 +5,6 @@ import { MONSTERS, spawnBearer, spawnMerc, spawnMonster } from '../../src/conten
 import RNG from '../../src/core/rng';
 import { Pack, socketCard, unequipToPack } from '../../src/game/inventory';
 import { itemLines, plainItem, rollCardDrop } from '../../src/gen/loot';
-import { EquipSlot } from '../../src/sim/item';
 import { SimEvents } from '../../src/sim/events';
 import Sim from '../../src/sim/sim';
 import { Category, bonusKey } from '../../src/sim/stats';
@@ -45,7 +44,7 @@ describe('sockets', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 0, 0);
     const merc = spawnMerc(sim, 'vanguard', 5, 1, 0);
-    merc.equip(EquipSlot.Weapon, sword(1));
+    merc.equip(0, sword(1));
     const pack = new Pack();
     const card = plainItem(CARD_BY_MONSTER.penitent);
     pack.add(card);
@@ -54,12 +53,12 @@ describe('sockets', () => {
     expect(socketCard(sim, bearer, pack, merc, card.uid)).toBeNull();
     expect(pack.items).toHaveLength(0);
     expect(merc.stats.amplify.get(key)).toBe(20);
-    const worn = merc.equipment.get(EquipSlot.Weapon)!;
+    const worn = merc.equipment.get(0)!;
     expect(itemLines(worn).join(' ')).toContain('Penitent Card');
     // Off the merc, the card goes with the sword, and comes back with it.
-    unequipToPack(sim, bearer, pack, merc, EquipSlot.Weapon);
+    unequipToPack(sim, bearer, pack, merc, 0);
     expect(merc.stats.amplify.get(key) ?? 0).toBe(0);
-    merc.equip(EquipSlot.Weapon, worn);
+    merc.equip(0, worn);
     expect(merc.stats.amplify.get(key)).toBe(20);
   });
 
@@ -67,7 +66,7 @@ describe('sockets', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 0, 0);
     const merc = spawnMerc(sim, 'vanguard', 5, 1, 0);
-    merc.equip(EquipSlot.Weapon, sword(1));
+    merc.equip(0, sword(1));
     const pack = new Pack();
     const husk = plainItem(CARD_BY_MONSTER.husk);
     const gem = plainItem(GEMS[0]);
@@ -92,11 +91,11 @@ describe('card effects', () => {
     });
     const weapon = sword(1);
     weapon.cards.push(CARD_BY_MONSTER.crawler);
-    merc.equip(EquipSlot.Weapon, weapon);
+    merc.equip(0, weapon);
     merc.hit(target, { flags: DamageFlags.BasicAttack });
     expect(target.buildup.get(POISON.id) ?? 0).toBeGreaterThan(0);
     target.buildup.clear();
-    merc.unequip(EquipSlot.Weapon);
+    merc.unequip(0);
     merc.hit(target, { flags: DamageFlags.BasicAttack });
     expect(target.buildup.get(POISON.id) ?? 0).toBe(0);
   });
@@ -107,7 +106,7 @@ describe('card effects', () => {
     const helm = plainItem(BASE_BY_ID.get('hood')!);
     helm.sockets = 1;
     helm.cards.push(CARD_BY_MONSTER.hollowed);
-    merc.equip(EquipSlot.Head, helm);
+    merc.equip(2, helm);
     const hollowed = spawnMonster(sim, 'hollowed', 9, 0);
     merc.buildUp(DREAD, hollowed, 20);
     expect(merc.buildup.get(DREAD.id)).toBe(10);
@@ -117,7 +116,8 @@ describe('card effects', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'vanguard', 5, 0, 0);
     const before = { hp: merc.derived.maxHp, atk: merc.derived.atkMax };
-    const body = merc.equipment.get(EquipSlot.Body)!;
+    const body = plainItem(BASE_BY_ID.get('hauberk')!);
+    merc.equip(3, body);
     body.sockets = 1;
     body.cards.push(CARD_BY_MONSTER.broodMother);
     merc.recalc();

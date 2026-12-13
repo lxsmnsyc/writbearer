@@ -11,7 +11,8 @@ import type { Stage } from '../gen/stage';
 import { type Toggles, copyToggles } from '../sim/ai';
 import { restoreUpgrades, upgradeById } from '../sim/builds';
 import { isRested } from '../sim/corpse';
-import type { EquipSlot, Item, ItemBase } from '../sim/item';
+import { ITEM_SLOTS, type Item, type ItemBase } from '../sim/item';
+import type { WeaponLevel } from '../sim/weapon';
 import type Sim from '../sim/sim';
 import type { BaseStats, Modifier } from '../sim/stats';
 import type Unit from '../sim/unit';
@@ -25,8 +26,8 @@ import { Store, deleteRecord, readRecord, writeRecord } from './store';
 // and the position of each random stream. Loading it resumes at the area's
 // entrance. It is deleted when the run ends.
 
-/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas; v5: Labyrinth areas and their added roads change every map; v6: road rewards are Gold, Items (Cards since loot-gold-cards, the same draw) or Lives, so a resumed save's roads and rewards would differ; v7: Events stand between columns, so every map and the party's place (`inEvent`) change; v8: the Silence is gone, so the Rift Road's maps change). Older saves are not loaded. Items lost their rolls (strip-item-rolls) with no bump: a v8 save with the old item fields loads, as bases. */
-export const SAVE_VERSION = 8;
+/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas; v5: Labyrinth areas and their added roads change every map; v6: road rewards are Gold, Items (Cards since loot-gold-cards, the same draw) or Lives, so a resumed save's roads and rewards would differ; v7: Events stand between columns, so every map and the party's place (`inEvent`) change; v8: the Silence is gone, so the Rift Road's maps change; v9: 4 generic item slots and the job weapon as a tier (`MercSave.items`, `MercSave.weapon`) replace `equipment`). Older saves are refused and the title screen offers a new run. */
+export const SAVE_VERSION = 9;
 
 export interface ItemSave {
   base: string;
@@ -81,7 +82,10 @@ export interface MercSave {
   upgrades?: [string, string[] | string][];
   // Run-long counts kept by upgrades, such as the phases a Sellsword survived
   tally?: [string, number][];
-  equipment: [EquipSlot, ItemSave][];
+  // The job weapon's tier
+  weapon: WeaponLevel;
+  // The item slots, ITEM_SLOTS long, null where empty
+  items: (ItemSave | null)[];
   belt: (ItemSave | null)[];
 }
 
@@ -207,7 +211,11 @@ export function saveMerc(unit: Unit): MercSave {
         }
       : {}),
     ...(unit.tally.size > 0 ? { tally: [...unit.tally] } : {}),
-    equipment: [...unit.equipment].map(([slot, item]) => [slot, saveItem(item)]),
+    weapon: unit.weaponLevel ?? 1,
+    items: Array.from({ length: ITEM_SLOTS }, (_, slot) => {
+      const item = unit.equipment.get(slot);
+      return item ? saveItem(item) : null;
+    }),
     belt: unit.belt.map((stack) => stack && saveItem(stack)),
   };
 }
@@ -229,8 +237,10 @@ export function loadMerc(
   for (const slot of unit.equipment.keys()) {
     unit.unequip(slot);
   }
-  for (const [slot, saved] of s.equipment) {
-    const item = loadItem(saved);
+  unit.weaponLevel = s.weapon;
+  unit.recalc();
+  for (const [slot, saved] of s.items.entries()) {
+    const item = saved && slot < ITEM_SLOTS ? loadItem(saved) : null;
     if (item) {
       unit.equip(slot, item);
     }

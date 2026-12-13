@@ -7,7 +7,7 @@ import { sell, sellValue } from '../../src/game/town';
 import { loadMerc, saveMerc } from '../../src/game/save';
 import { makeSetPiece, plainItem } from '../../src/gen/loot';
 import { markStripper } from '../../src/sim/ai/stripper';
-import { EquipSlot, type Item } from '../../src/sim/item';
+import type { Item } from '../../src/sim/item';
 import Sim from '../../src/sim/sim';
 import { restoreAll, stripped } from '../../src/sim/strip';
 import { DamageFlags, DamageKind } from '../../src/sim/types';
@@ -37,9 +37,9 @@ function rig(): Rig {
   const other = spawnMerc(sim, 'vanguard', 5, 12, 12);
   const stripper = spawnMonster(sim, 'mite', 13, 10);
   markStripper(stripper);
-  merc.equip(EquipSlot.Weapon, make('armingSword'));
-  merc.equip(EquipSlot.Body, make('hauberk'));
-  other.equip(EquipSlot.Weapon, make('armingSword'));
+  merc.equip(0, make('towerShield'));
+  merc.equip(3, make('hauberk'));
+  other.equip(0, make('towerShield'));
   return { sim, bearer, merc, other, stripper };
 }
 
@@ -49,32 +49,32 @@ function strike(from: Unit, to: Unit): void {
 }
 
 describe('strippers', () => {
-  it('strip the weapon first and leave the armor', () => {
+  it('strip the first worn item and leave the rest, and the job weapon', () => {
     const { merc, stripper } = rig();
     const atk = merc.derived.atkMax;
     const armor = merc.derived.armor;
     strike(stripper, merc);
-    expect(stripped(merc)).toEqual([EquipSlot.Weapon]);
-    expect(merc.derived.atkMax).toBeLessThan(atk);
-    expect(merc.derived.armor).toBe(armor);
+    expect(stripped(merc)).toEqual([0]);
+    expect(merc.derived.armor).toBeLessThan(armor);
+    expect(merc.derived.atkMax).toBe(atk);
     // The item stays in its slot
-    expect(merc.equipment.has(EquipSlot.Weapon)).toBe(true);
+    expect(merc.equipment.has(0)).toBe(true);
   });
 
   it('strip once a merc an area, and another merc may be stripped', () => {
     const { sim, merc, other, stripper } = rig();
     strike(stripper, merc);
     strike(stripper, merc);
-    expect(stripped(merc)).toEqual([EquipSlot.Weapon]);
+    expect(stripped(merc)).toEqual([0]);
     strike(stripper, other);
-    expect(stripped(other)).toEqual([EquipSlot.Weapon]);
+    expect(stripped(other)).toEqual([0]);
     // A new area restores everything and allows a new strip
     sim.area++;
     restoreAll(sim);
     expect(stripped(merc)).toEqual([]);
     expect(stripped(other)).toEqual([]);
     strike(stripper, merc);
-    expect(stripped(merc)).toEqual([EquipSlot.Weapon]);
+    expect(stripped(merc)).toEqual([0]);
   });
 
   it('ignore spells', () => {
@@ -86,25 +86,25 @@ describe('strippers', () => {
 
   it('give the bonus back when the item is handed back', () => {
     const { sim, bearer, merc, stripper } = rig();
-    const atk = merc.derived.atkMax;
+    const armor = merc.derived.armor;
     const pack = new Pack();
     strike(stripper, merc);
-    expect(unequipToPack(sim, bearer, pack, merc, EquipSlot.Weapon)).toBeNull();
+    expect(unequipToPack(sim, bearer, pack, merc, 0)).toBeNull();
     expect(stripped(merc)).toEqual([]);
     expect(pack.items).toHaveLength(1);
     expect(equipFromPack(sim, bearer, pack, merc, pack.items[0].uid)).toBeNull();
-    expect(merc.derived.atkMax).toBe(atk);
+    expect(merc.derived.armor).toBe(armor);
     expect(pack.items).toHaveLength(0);
   });
 
   it('keep the item through a save, with nothing lost or doubled', () => {
     const { sim, merc, stripper } = rig();
-    const atk = merc.derived.atkMax;
+    const armor = merc.derived.armor;
     strike(stripper, merc);
     const loaded = loadMerc(sim, structuredClone(saveMerc(merc)), 1, 1);
     expect(loaded.equipment.size).toBe(merc.equipment.size);
     expect(stripped(loaded)).toEqual([]);
-    expect(loaded.derived.atkMax).toBe(atk);
+    expect(loaded.derived.armor).toBe(armor);
   });
 
   it('do not count a stripped piece toward a set', () => {
@@ -112,20 +112,17 @@ describe('strippers', () => {
     const set = SET_BY_ID.get('ironCompany')!;
     const piece = [...PIECE_BY_ID.values()].find((p) => p.set === set)!;
     merc.equipment.clear();
-    merc.equip(EquipSlot.Head, makeSetPiece(piece.piece));
+    merc.equip(2, makeSetPiece(piece.piece));
     expect(setCount(sim, set)).toBe(1);
     strike(stripper, merc);
     applySets(sim);
     expect(setCount(sim, set)).toBe(0);
   });
 
-  it('leave a merc with a stripped weapon bare-handed, and still attacking', () => {
-    const { sim, merc, other, stripper } = rig();
-    // A control that never held the sword
-    other.unequip(EquipSlot.Weapon);
+  it('leave a merc its job weapon, and still attacking, when an item is stripped', () => {
+    const { sim, merc, stripper } = rig();
     strike(stripper, merc);
-    expect(merc.derived.atkMin).toBe(other.derived.atkMin);
-    expect(merc.derived.atkMax).toBe(other.derived.atkMax);
+    expect(merc.weaponLevel).toBe(1);
     // It still lands a basic attack on a foe
     const foe = spawnMonster(sim, 'mite', 12.5, 10);
     let landed = null;
@@ -140,20 +137,20 @@ describe('strippers', () => {
     const { sim, bearer, merc, other, stripper } = rig();
     const pack = new Pack();
     const vault = new Vault();
-    const sword = merc.equipment.get(EquipSlot.Weapon)!;
+    const sword = merc.equipment.get(0)!;
     const value = sellValue(sword);
     strike(stripper, merc);
     // Selling: the stripped sword leaves the merc once and pays its value
-    expect(unequipToPack(sim, bearer, pack, merc, EquipSlot.Weapon)).toBeNull();
-    expect(merc.equipment.has(EquipSlot.Weapon)).toBe(false);
+    expect(unequipToPack(sim, bearer, pack, merc, 0)).toBeNull();
+    expect(merc.equipment.has(0)).toBe(false);
     pack.gold = 0;
     expect(sell(pack, sword.uid)).toBeNull();
     expect(pack.gold).toBe(value);
     expect(pack.items).toHaveLength(0);
     // Vaulting: the other merc's sword is stripped later and stored once
-    const spare = other.equipment.get(EquipSlot.Weapon)!;
+    const spare = other.equipment.get(0)!;
     strike(stripper, other);
-    expect(unequipToPack(sim, bearer, pack, other, EquipSlot.Weapon)).toBeNull();
+    expect(unequipToPack(sim, bearer, pack, other, 0)).toBeNull();
     expect(storeInVault(pack, vault, spare.uid)).toBeNull();
     expect(vault.items).toEqual([spare]);
     expect(pack.items).toHaveLength(0);

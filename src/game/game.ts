@@ -1,5 +1,5 @@
 import type Unit from '../sim/unit';
-import { type EquipSlot, isCard, isPotion } from '../sim/item';
+import { type ItemSlot, isCard, isPotion } from '../sim/item';
 import type { Shout } from '../sim/shout';
 import type { LayerMap, RunKind } from '../gen/graph';
 import { beltToPack, equipFromPack, packToBelt, socketCard, unequipToPack } from './inventory';
@@ -134,8 +134,8 @@ export default class Game {
     return this.s.inventory;
   }
 
-  /** Hands an item from the pack to a merc. Returns why it failed, or null. */
-  equip(merc: Unit, uid: number): string | null {
+  /** Hands an item from the pack to a merc, into a slot or the first free one. Returns why it failed, or null. */
+  equip(merc: Unit, uid: number, slot?: ItemSlot): string | null {
     const s = this.s;
     const item = s.pack.items.find((i) => i.uid === uid);
     // Potions go on the belt, cards and gems into a socket, the rest is worn.
@@ -145,14 +145,14 @@ export default class Game {
     } else if (item && isCard(item)) {
       error = socketCard(s.sim, s.bearer, s.pack, merc, uid);
     } else {
-      error = equipFromPack(s.sim, s.bearer, s.pack, merc, uid);
+      error = equipFromPack(s.sim, s.bearer, s.pack, merc, uid, slot);
     }
     s.itemsChanged();
     return error;
   }
 
   /** Takes an item off a merc into the pack. Returns why it failed, or null. */
-  unequip(merc: Unit, slot: EquipSlot): string | null {
+  unequip(merc: Unit, slot: ItemSlot): string | null {
     const error = unequipToPack(this.s.sim, this.s.bearer, this.s.pack, merc, slot);
     this.s.itemsChanged();
     return error;

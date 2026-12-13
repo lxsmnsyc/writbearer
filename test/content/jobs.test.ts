@@ -117,7 +117,7 @@ describe('the job registry', () => {
 });
 
 describe('every job', () => {
-  it('spawns knowing its 4 spells at rank 1 and its innate, wearing its gear', () => {
+  it('spawns knowing its 4 spells at rank 1 and its innate, with its tier-1 weapon and empty slots', () => {
     for (const kind of JOB_KINDS) {
       const def = JOBS[kind];
       const m = spawnMerc(new Sim(1), kind, 5, 0, 0);
@@ -126,7 +126,8 @@ describe('every job', () => {
       expect(m.spells.map((s) => m.skillRank(s.id))).toEqual([1, 1, 1, 1]);
       expect(m.shards).toBe(4);
       expect(m.passives.has(def.innate.effect.id), kind).toBe(true);
-      expect(m.equipment.size, kind).toBe(def.starterGear.length);
+      expect(m.equipment.size, kind).toBe(0);
+      expect(m.weaponLevel, kind).toBe(1);
       expect(m.discipline).toBe(def.discipline + 5);
     }
   });

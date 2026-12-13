@@ -13,21 +13,22 @@ import { MAP_ROLLS } from '../../src/gen/map-rolls';
 import { type Stage, generateStage } from '../../src/gen/stage';
 import { Pack, cannotHand, equipFromPack, unequipToPack } from '../../src/game/inventory';
 import { plainItem, rollCardDrop, rollGoldDrop } from '../../src/gen/loot';
-import { EquipSlot, type Item, ItemType } from '../../src/sim/item';
+import { type Item, ItemType } from '../../src/sim/item';
 import Sim from '../../src/sim/sim';
 import { DamageKind, Rank, Side } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 
 describe('equipment', () => {
-  it('gives the starting mercs the stats they had before gear existed', () => {
+  it('gives the starting mercs their tier-1 weapon stats and nothing from slots', () => {
     const sim = new Sim(1);
     const vanguard = spawnMerc(sim, 'vanguard', 5, 0, 0);
-    expect(vanguard.derived.armor).toBe(70);
+    const bare = new Sim(1);
+    const ranger = spawnMerc(bare, 'ranger', 5, 0, 0);
+    expect(vanguard.derived.armor).toBe(ranger.derived.armor + 20);
     expect(vanguard.derived.blockChance).toBe(35);
     expect(vanguard.derived.blockAmount).toBe(60);
-    expect(vanguard.derived.atkMax - vanguard.derived.atkMin).toBe(8);
-    const ranger = spawnMerc(sim, 'ranger', 5, 0, 0);
-    expect(ranger.derived.armor).toBe(20);
+    expect(vanguard.derived.atkMax - vanguard.derived.atkMin).toBe(7);
+    expect(ranger.derived.blockChance).toBe(0);
   });
 
   it('changes stats when worn and when taken off', () => {
@@ -35,9 +36,9 @@ describe('equipment', () => {
     const ranger = spawnMerc(sim, 'ranger', 5, 0, 0);
     const before = ranger.derived.armor;
     const hood = plainItem(BASE_BY_ID.get('hood')!);
-    ranger.equip(EquipSlot.Head, hood);
+    ranger.equip(2, hood);
     expect(ranger.derived.armor).toBe(before + hood.rolls.armor!);
-    ranger.unequip(EquipSlot.Head);
+    ranger.unequip(2);
     expect(ranger.derived.armor).toBe(before);
   });
 });
@@ -52,7 +53,7 @@ describe('the pack', () => {
     expect(pack.add(plainItem(hauberk))).toBe(false);
   });
 
-  it('hands gear to a merc who can use it, and puts the old piece in the pack', () => {
+  it('hands any gear to any merc, and puts the replaced piece in the pack', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 0, 0);
     const vanguard = spawnMerc(sim, 'vanguard', 5, 10, 0);
@@ -61,12 +62,12 @@ describe('the pack', () => {
     const mace = plainItem(BASE_BY_ID.get('flangedMace')!);
     pack.add(bow);
     pack.add(mace);
-    expect(equipFromPack(sim, bearer, pack, vanguard, bow.uid)).toMatch(/cannot use/);
-    expect(equipFromPack(sim, bearer, pack, vanguard, mace.uid)).toBeNull();
-    expect(vanguard.equipment.get(EquipSlot.Weapon)).toBe(mace);
-    expect(pack.items.some((i) => i.base.id === 'armingSword')).toBe(true);
-    expect(unequipToPack(sim, bearer, pack, vanguard, EquipSlot.Weapon)).toBeNull();
-    expect(vanguard.equipment.has(EquipSlot.Weapon)).toBe(false);
+    expect(equipFromPack(sim, bearer, pack, vanguard, bow.uid, 0)).toBeNull();
+    expect(equipFromPack(sim, bearer, pack, vanguard, mace.uid, 0)).toBeNull();
+    expect(vanguard.equipment.get(0)).toBe(mace);
+    expect(pack.items).toEqual([bow]);
+    expect(unequipToPack(sim, bearer, pack, vanguard, 0)).toBeNull();
+    expect(vanguard.equipment.has(0)).toBe(false);
   });
 
   it('in a fight, hands gear over only from next to the merc', () => {

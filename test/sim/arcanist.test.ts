@@ -242,7 +242,7 @@ describe('the Arcanist job', () => {
     }
     const cast = released(sim, arcanist);
     expect(arcanist.spells).toHaveLength(4);
-    expect(arcanist.equipment.size).toBeGreaterThan(0);
+    expect(arcanist.weaponLevel).toBe(1);
     sim.run(90, () => !bearer.alive || sim.living(Side.Monster).length === 0);
     expect(sim.living(Side.Monster)).toHaveLength(0);
     expect(arcanist.alive).toBe(true);

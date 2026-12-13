@@ -3,7 +3,7 @@ import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { PIECE_BY_ID, SET_BY_ID, applySets, setCount } from '../../src/content/sets';
 import { loadItem, saveItem } from '../../src/game/save';
 import { itemLines, makeSetPiece } from '../../src/gen/loot';
-import { EquipSlot, type Item, slotFor } from '../../src/sim/item';
+import type { Item } from '../../src/sim/item';
 import { effectiveDiscipline } from '../../src/sim/morale';
 import Sim from '../../src/sim/sim';
 import { Category, bonusKey } from '../../src/sim/stats';
@@ -11,7 +11,7 @@ import { DamageKind } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 
 const piece = (id: string): Item => makeSetPiece(PIECE_BY_ID.get(id)!.piece);
-const wear = (unit: Unit, item: Item, slot = slotFor(item)!): void => {
+const wear = (unit: Unit, item: Item, slot = 0): void => {
   unit.equip(slot, item);
 };
 const IRON = SET_BY_ID.get('ironCompany')!;
@@ -40,7 +40,7 @@ describe('squad sets', () => {
     wear(mercs[0], piece('ironHelm'));
     wear(mercs[0], piece('ironHauberk'));
     expect(setCount(sim, IRON)).toBe(1);
-    wear(mercs[1], piece('ironBanner'), EquipSlot.Offhand);
+    wear(mercs[1], piece('ironBanner'), 1);
     expect(setCount(sim, IRON)).toBe(2);
     kill(sim, mercs[1]);
     expect(setCount(sim, IRON)).toBe(1);
@@ -56,7 +56,7 @@ describe('squad sets', () => {
     expect(mercs[3].derived.armor).toBeCloseTo(armor[3] * 1.1, 0);
     expect(mercs[2].disciplineBonus).toBe(0);
 
-    wear(mercs[2], piece('ironSignet'), EquipSlot.Accessory1);
+    wear(mercs[2], piece('ironSignet'), 0);
     applySets(sim);
     expect(mercs[3].disciplineBonus).toBe(10);
     expect(mercs[2].disciplineBonus).toBe(15);
@@ -64,7 +64,7 @@ describe('squad sets', () => {
     const key = bonusKey(Category.Kind, DamageKind.Physical);
     expect(bearer.stats.reduce.get(key) ?? 0).toBe(0);
 
-    wear(mercs[3], piece('ironBanner'), EquipSlot.Offhand);
+    wear(mercs[3], piece('ironBanner'), 1);
     applySets(sim);
     expect(bearer.stats.reduce.get(key)).toBe(15);
 
@@ -77,7 +77,7 @@ describe('squad sets', () => {
 
   it('the Pale Choir 3-piece bonus raises no one: a merc with no life stays down', () => {
     const { sim, mercs } = party();
-    wear(mercs[0], piece('choirCenser'), EquipSlot.Weapon);
+    wear(mercs[0], piece('choirCenser'), 0);
     wear(mercs[1], piece('choirHood'));
     wear(mercs[2], piece('choirVestments'));
     applySets(sim);
@@ -90,7 +90,7 @@ describe('squad sets', () => {
   it('the Warden’s Watch makes the bearer harder to hit', () => {
     const { sim, bearer, mercs } = party();
     const evasion = bearer.derived.evasion;
-    wear(mercs[0], piece('wardenBow'), EquipSlot.Weapon);
+    wear(mercs[0], piece('wardenBow'), 0);
     wear(mercs[1], piece('wardenCloak'));
     wear(mercs[2], piece('wardenBoots'));
     applySets(sim);

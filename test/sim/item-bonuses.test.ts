@@ -8,7 +8,7 @@ import { loadItem, saveItem } from '../../src/game/save';
 import { itemLines, plainItem } from '../../src/gen/loot';
 import { INTERCEPT } from '../../src/content/vanguard';
 import { MAX_RANK, type Upgrade, pickUpgrade } from '../../src/sim/builds';
-import { EquipSlot, type ItemBase, ItemType } from '../../src/sim/item';
+import { type ItemBase, ItemType } from '../../src/sim/item';
 import Sim from '../../src/sim/sim';
 import type { Modifier } from '../../src/sim/stats';
 import { Element } from '../../src/sim/types';
@@ -26,7 +26,7 @@ const ring = (id: string): ItemBase => ({
 function wear(unit: Unit, bonuses: Modifier[]): ReturnType<typeof plainItem> {
   const item = plainItem(ring('ring'));
   item.bonuses = bonuses;
-  unit.equip(EquipSlot.Accessory1, item);
+  unit.equip(0, item);
   return item;
 }
 
@@ -40,7 +40,7 @@ describe('defense element bonus', () => {
     const before = [unit.element, unit.elementLevel];
     wear(unit, [{ defense: Element.Fire, level: 2 }]);
     expect([unit.element, unit.elementLevel]).toEqual([Element.Fire, 2]);
-    unit.unequip(EquipSlot.Accessory1);
+    unit.unequip(0);
     expect([unit.element, unit.elementLevel]).toEqual(before);
   });
 
@@ -65,7 +65,7 @@ describe('spell rank bonus', () => {
     expect(pickUpgrade(unit, wrath!)).toBeNull();
     expect(rankOf(unit, 'heal')).toBe(base + 2);
     expect(rankOf(unit, 'smite')).toBe(rankOf(cleric(), 'smite'));
-    unit.unequip(EquipSlot.Accessory1);
+    unit.unequip(0);
     expect(rankOf(unit, 'heal')).toBe(base);
   });
 
@@ -160,7 +160,7 @@ describe('rank bonus reaches upgrades and spells', () => {
     expect(unit.kit.reach).toBeCloseTo(reach + 0.5 * base);
     wear(unit, [{ spell: 'heal', rank: 2 }]);
     expect(unit.kit.reach).toBeCloseTo(reach + 0.5 * (base + 2));
-    unit.unequip(EquipSlot.Accessory1);
+    unit.unequip(0);
     expect(unit.kit.reach).toBeCloseTo(reach + 0.5 * base);
   });
 
@@ -191,12 +191,12 @@ describe('rank bonus reaches upgrades and spells', () => {
     expect(starts).toBe(1);
     // Heal gear leaves the Smite upgrade alone
     wear(unit, [{ spell: 'heal', rank: 1 }]);
-    unit.unequip(EquipSlot.Accessory1);
+    unit.unequip(0);
     expect(starts).toBe(1);
     // Smite gear restarts it, on and off
     wear(unit, [{ spell: 'smite', rank: 1 }]);
     expect(starts).toBe(2);
-    unit.unequip(EquipSlot.Accessory1);
+    unit.unequip(0);
     expect(starts).toBe(3);
   });
 

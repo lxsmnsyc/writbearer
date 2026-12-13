@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { snapshot } from '../../src/game/game/saving';
-import { SAVE_VERSION, isSave } from '../../src/game/save';
+import { isSave } from '../../src/game/save';
 import { COLLAPSE_FADE, leave, moveOn } from '../../src/game/game/areas';
 import { checkObjective } from '../../src/game/game/fight';
 import { LEVELS_PER_AREA } from '../../src/sim/progress';
@@ -101,12 +101,11 @@ describe('fork rooms in the run', () => {
     expect(loaded.mercs()[0].level).toBe(before + LEVELS_PER_AREA);
   });
 
-  it('still loads a save of version 8, which has no inFork', () => {
-    expect(SAVE_VERSION).toBe(8);
+  it('loads a save with no inFork', () => {
     const g = started('old');
     const save = snapshot(g);
     expect(save.node && 'inFork' in save.node).toBe(false);
-    expect(isSave({ ...save, version: 8 })).toBe(true);
+    expect(isSave(save)).toBe(true);
   });
 
   it('loads a save taken in a Town or on a road to one, as a Camp, and drops the pouch', () => {

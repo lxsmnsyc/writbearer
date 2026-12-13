@@ -7,7 +7,6 @@ import type GameState from '../../src/game/game/state';
 import { Pack } from '../../src/game/inventory';
 import { standAtClear } from '../../src/game/lives';
 import { makeSetPiece } from '../../src/gen/loot';
-import { EquipSlot } from '../../src/sim/item';
 import { reveal } from '../../src/content/creditor';
 import { setZone } from '../../src/sim/zone';
 import { STAND_UP_TIME } from '../../src/sim/lives';
@@ -124,7 +123,7 @@ describe('merc lives', () => {
     const third = spawnMerc(sim, 'cleric', 6, 3, 0);
     const worn = [mercs[0], mercs[1], third];
     const ids = ['choirCenser', 'choirHood', 'choirVestments'];
-    const slots = [EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body];
+    const slots = [0, 2, 3];
     for (const [i, m] of worn.entries()) {
       const def = PIECE_BY_ID.get(ids[i]);
       if (def) {

@@ -3,7 +3,6 @@ import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { UNIQUES, UNIQUE_BY_ID } from '../../src/content/uniques';
 import RNG from '../../src/core/rng';
 import { itemLines, itemName, makeUnique } from '../../src/gen/loot';
-import { EquipSlot, slotFor } from '../../src/sim/item';
 import { SimEvents } from '../../src/sim/events';
 import Sim from '../../src/sim/sim';
 import { DREAD, ROOTED } from '../../src/sim/statuses';
@@ -12,7 +11,7 @@ import type Unit from '../../src/sim/unit';
 
 const wear = (unit: Unit, id: string): ReturnType<typeof makeUnique> => {
   const item = makeUnique(new RNG(1), UNIQUE_BY_ID.get(id)!);
-  unit.equip(slotFor(item)!, item);
+  unit.equip(0, item);
   return item;
 };
 
@@ -103,7 +102,7 @@ describe('unique effects', () => {
     const hp = merc.hp;
     merc.hit(husk, { kind: DamageKind.True, fixed: 5, flags: DamageFlags.BasicAttack });
     expect(merc.hp).toBeLessThan(hp);
-    merc.unequip(EquipSlot.Weapon);
+    merc.unequip(0);
     const after = merc.hp;
     merc.hit(husk, { kind: DamageKind.True, fixed: 5, flags: DamageFlags.BasicAttack });
     expect(merc.hp).toBe(after);

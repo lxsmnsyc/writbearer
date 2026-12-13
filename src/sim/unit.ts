@@ -1,6 +1,6 @@
 import type { Hunt, Toggles } from './ai';
 import type { UnitDamageEvent, UnitHealEvent } from './events';
-import type { EquipSlot, Item } from './item';
+import type { Item, ItemSlot } from './item';
 import { MORALE_START } from './morale';
 import type { Heard } from './shout';
 import type { Lifecycle } from '../core/lifecycle';
@@ -8,6 +8,7 @@ import type { Spot } from './nav';
 import type Sim from './sim';
 import type { Cast, Skill } from './skill';
 import type { ActiveStatus, StatusDef } from './status';
+import type { WeaponLevel } from './weapon';
 import type { BaseStats, Derived, Job, Modifier, StatResult, Weapon } from './stats';
 import { Element, Race, Rank, type Side } from './types';
 import { canCast, skillCost, skillRank, startAttack, startCast } from './unit/casting';
@@ -45,10 +46,12 @@ export default class Unit {
   readonly job: Job;
   level: number;
   base: BaseStats;
-  // The bare-handed weapon, used when nothing is in the weapon slot
+  // The bare-handed weapon, used when the unit has no job weapon
   weapon: Weapon;
-  // Worn items, by slot
-  readonly equipment = new Map<EquipSlot, Item>();
+  // The job weapon's tier, 1 to 3; null for a unit with no weapon line
+  weaponLevel: WeaponLevel | null = null;
+  // Worn items, by slot (0 to ITEM_SLOTS - 1)
+  readonly equipment = new Map<ItemSlot, Item>();
   // Potions on the belt, one stack per slot, drunk by the merc's own rules
   readonly belt: (Item | null)[] = Array.from({ length: BELT_SLOTS }, () => null);
   // Seconds before another potion can be drunk
@@ -357,12 +360,12 @@ export default class Unit {
   /**
    * Puts an item on, and returns what it replaced. The stats follow at once.
    */
-  equip(slot: EquipSlot, item: Item): Item | null {
+  equip(slot: ItemSlot, item: Item): Item | null {
     return equip(this, slot, item);
   }
 
   /** Takes an item off, and returns it. */
-  unequip(slot: EquipSlot): Item | null {
+  unequip(slot: ItemSlot): Item | null {
     return unequip(this, slot);
   }
 

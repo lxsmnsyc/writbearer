@@ -3,7 +3,8 @@ import type { Upgrade } from '../../../sim/builds';
 import { castLinked, countOf } from '../../../sim/links';
 import { turn } from '../../../sim/control';
 import { SimEvents } from '../../../sim/events';
-import { EquipSlot, type WeaponKind } from '../../../sim/item';
+import type { WeaponKind } from '../../../sim/item';
+import { weaponKindOf } from '../../../sim/weapon';
 import type Sim from '../../../sim/sim';
 import { strike } from '../../../sim/sim';
 import { type Passive, type Skill, areaVictims } from '../../../sim/skill';
@@ -40,7 +41,7 @@ const HABIT = 'habit.';
 
 /** The kind of weapon a unit holds, if any. */
 export function heldKind(u: Unit): WeaponKind | undefined {
-  return u.equipment.get(EquipSlot.Weapon)?.base.weapon;
+  return weaponKindOf(u.kind);
 }
 
 /** Counts the seconds each living Sellsword fights with the weapon it holds. */

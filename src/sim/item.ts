@@ -1,28 +1,15 @@
 import type { Lifecycle } from '../core/lifecycle';
-import type { Modifier, Weapon } from './stats';
+import type { Modifier } from './stats';
 import type Unit from './unit';
 
-export const enum EquipSlot {
-  Weapon = 0,
-  Offhand = 1,
-  Head = 2,
-  Body = 3,
-  Cloak = 4,
-  Boots = 5,
-  Accessory1 = 6,
-  Accessory2 = 7,
-}
+/** Item slots per merc. All alike: any item goes in any slot. */
+export const ITEM_SLOTS = 4;
 
-export const EQUIP_SLOTS: readonly EquipSlot[] = [
-  EquipSlot.Weapon,
-  EquipSlot.Offhand,
-  EquipSlot.Head,
-  EquipSlot.Body,
-  EquipSlot.Cloak,
-  EquipSlot.Boots,
-  EquipSlot.Accessory1,
-  EquipSlot.Accessory2,
-];
+/** A slot of a merc, from 0 to ITEM_SLOTS - 1. */
+export type ItemSlot = number;
+
+/** The slots in order. */
+export const SLOT_INDEXES: readonly ItemSlot[] = [0, 1, 2, 3];
 
 /** Where an item goes. Accessories fit either accessory slot. */
 export const enum ItemType {
@@ -116,28 +103,6 @@ export interface Item {
   quantity: number;
 }
 
-/** The slot an item goes into, given the accessory slot to use. */
-export function slotFor(item: Item, second = false): EquipSlot | null {
-  switch (item.base.type) {
-    case ItemType.Weapon:
-      return EquipSlot.Weapon;
-    case ItemType.Shield:
-      return EquipSlot.Offhand;
-    case ItemType.Head:
-      return EquipSlot.Head;
-    case ItemType.Body:
-      return EquipSlot.Body;
-    case ItemType.Cloak:
-      return EquipSlot.Cloak;
-    case ItemType.Boots:
-      return EquipSlot.Boots;
-    case ItemType.Accessory:
-      return second ? EquipSlot.Accessory2 : EquipSlot.Accessory1;
-    default:
-      return null;
-  }
-}
-
 /** A unique, a set piece or neither: what an item is beyond its base. */
 export function specialOf(item: Item): 'unique' | 'set' | null {
   if (item.unique !== undefined) {
@@ -185,18 +150,6 @@ export const isPotion = (item: Item): boolean => item.base.type === ItemType.Pot
 /** Whether two items stack: same base, and the base stacks at all. */
 export const stacks = (a: Item, b: Item): boolean =>
   a.base === b.base && (a.base.stackMax ?? 1) > 1;
-
-/** The weapon damage a weapon gives, or null for anything else. */
-export function weaponOf(item: Item): Weapon | null {
-  if (item.base.type !== ItemType.Weapon || item.rolls.min === undefined) {
-    return null;
-  }
-  return {
-    min: item.rolls.min,
-    max: item.rolls.max ?? item.rolls.min,
-    matk: item.rolls.matk ?? 0,
-  };
-}
 
 /** Whether an item is a card or a gem, for sockets. */
 export const isCard = (item: Item): boolean => item.base.type === ItemType.Card;

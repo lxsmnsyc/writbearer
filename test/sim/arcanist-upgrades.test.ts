@@ -52,6 +52,10 @@ function arcanistWith(ids: string | string[] | null = null): { sim: Sim; arcanis
   // No basic attacks and no walking, so only the spells act
   arcanist.kit.interval = 0;
   arcanist.kit.moveSpeed = 0;
+  // Bare-handed, as these numbers were set: the tier-1 staff's magic attack would
+  // freeze the foe at once and hide the lines' buildup.
+  arcanist.weaponLevel = null;
+  arcanist.recalc();
   arcanist.mana = arcanist.derived.maxMana;
   const list = typeof ids === 'string' ? [ids] : (ids ?? []);
   for (const id of list) {

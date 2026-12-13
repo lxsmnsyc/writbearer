@@ -2,17 +2,9 @@ import { For, type JSX, Show, createSignal } from 'solid-js';
 import type Game from '../game/game';
 import { socketFor } from '../game/inventory';
 import { itemName } from '../gen/loot';
-import {
-  EquipSlot,
-  type Item,
-  checksRequirements,
-  isCard,
-  isPotion,
-  meetsRequirements,
-  slotFor,
-  usableBy,
-} from '../sim/item';
+import { type Item, SLOT_INDEXES, type ItemSlot as SlotNo, isCard, isPotion } from '../sim/item';
 import type Unit from '../sim/unit';
+import { weaponOf } from '../sim/weapon';
 import { type IconName, isIconName } from './icons';
 import { EmptySlot, ItemSlot } from './items';
 import { CloseMark, Icon, Notice, Tabs, Tip } from './kit';
@@ -25,32 +17,12 @@ const action = (item: Item): string => {
   return isCard(item) ? 'socket it' : 'equip it';
 };
 
-interface Place {
-  slot: EquipSlot;
-  name: string;
-  icon: IconName;
-}
-
-// The gear around the merc, as Diablo 2's: the head above, the hands at the
-// sides, the body in the middle, the boots below.
-const DOLL: (Place | null)[] = [
-  { slot: EquipSlot.Cloak, name: 'Cloak', icon: 'shroud' },
-  { slot: EquipSlot.Head, name: 'Head', icon: 'kettleHelm' },
-  { slot: EquipSlot.Accessory1, name: 'Accessory', icon: 'amulet' },
-  { slot: EquipSlot.Weapon, name: 'Weapon', icon: 'armingSword' },
-  { slot: EquipSlot.Body, name: 'Body', icon: 'jerkin' },
-  { slot: EquipSlot.Offhand, name: 'Offhand', icon: 'buckler' },
-  null,
-  { slot: EquipSlot.Boots, name: 'Boots', icon: 'boots' },
-  { slot: EquipSlot.Accessory2, name: 'Accessory', icon: 'ring' },
-];
-
 // The pack shows at least this many slots, so it reads as a grid.
 const PACK_SLOTS = 40;
 const BELT_SLOTS = [0, 1, 2];
 
 // What is being dragged: an item from the pack, or one worn.
-type Drag = { from: 'pack'; uid: number } | { from: 'worn'; slot: EquipSlot };
+type Drag = { from: 'pack'; uid: number } | { from: 'worn'; slot: SlotNo };
 
 interface Props {
   game: Game;
@@ -81,45 +53,48 @@ export default function Inventory(props: Props): JSX.Element {
   const merc = (): Unit | undefined => mercs()[mercIndex()];
   const pack = (): Item[] => (v() ? [...props.game.pack.items] : []);
   const gold = (): number => (v() ? props.game.pack.gold : 0);
-  const worn = (slot: EquipSlot): Item | undefined =>
-    v() ? merc()?.equipment.get(slot) : undefined;
+  const worn = (slot: SlotNo): Item | undefined => (v() ? merc()?.equipment.get(slot) : undefined);
   const belt = (slot: number): Item | null => (v() ? (merc()?.belt[slot] ?? null) : null);
   const fillers = (): number[] =>
     Array.from({ length: Math.max(0, PACK_SLOTS - pack().length) }, (_, i) => i);
 
+  // Any item goes in any slot: only a card needs a free socket to be handed over
   const fits = (item: Item): boolean => {
     const m = merc();
-    if (!m) {
-      return false;
-    }
-    return isCard(item)
-      ? socketFor(m, item) !== null
-      : usableBy(item, m.job.name) && (!checksRequirements(item) || meetsRequirements(item, m));
+    return !!m && (!isCard(item) || socketFor(m, item) !== null);
   };
-  const nobody = (item: Item): boolean =>
-    !isCard(item) && !mercs().some((m) => usableBy(item, m.job.name));
-  // What the item would replace on the chosen merc
+  // What the item would replace on the chosen merc: nothing while a slot is free
   const replaces = (item: Item): Item | undefined => {
-    const slot = isPotion(item) || isCard(item) ? null : slotFor(item);
-    return slot === null ? undefined : worn(slot);
+    const m = merc();
+    if (!m || isPotion(item) || isCard(item) || SLOT_INDEXES.some((i) => !worn(i))) {
+      return undefined;
+    }
+    return worn(SLOT_INDEXES[0]);
+  };
+  const weapon = (): string => {
+    const m = merc();
+    if (!m || !v() || m.weaponLevel === null) {
+      return '';
+    }
+    return `${weaponOf(m.kind, m.weaponLevel).name}, tier ${m.weaponLevel} of 3`;
   };
 
-  const equip = (uid: number): void => {
+  const equip = (uid: number, slot?: SlotNo): void => {
     const m = merc();
     if (m) {
-      setMessage(props.game.equip(m, uid));
+      setMessage(props.game.equip(m, uid, slot));
     }
   };
-  const unequip = (slot: EquipSlot): void => {
+  const unequip = (slot: SlotNo): void => {
     const m = merc();
     if (m) {
       setMessage(props.game.unequip(m, slot));
     }
   };
-  const dropOnGear = (): void => {
+  const dropOnGear = (slot?: SlotNo): void => {
     const d = drag();
     if (d?.from === 'pack') {
-      equip(d.uid);
+      equip(d.uid, slot);
     }
     setDrag(null);
   };
@@ -178,49 +153,52 @@ export default function Inventory(props: Props): JSX.Element {
             icon: isIconName(m.kind) ? m.kind : undefined,
           }))}
         />
+        <p class="mb-2 text-sm text-neutral-300" aria-label="Weapon">
+          <Icon name="armingSword" class="mr-1 inline size-4" />
+          {weapon()}
+        </p>
         <ul
-          class="grid grid-cols-3 justify-items-center gap-3 rounded-xl bg-black/20 p-4 ring-1 ring-white/5"
-          aria-label="Equipment"
+          class="grid grid-cols-4 justify-items-center gap-3 rounded-xl bg-black/20 p-4 ring-1 ring-white/5"
+          aria-label="Item slots"
           onDragOver={accept}
-          onDrop={dropOnGear}
+          onDrop={() => {
+            dropOnGear();
+          }}
         >
-          <For each={DOLL}>
-            {(place) => (
-              <li class="flex flex-col items-center gap-1">
-                <Show when={place} fallback={<div class="size-16" />}>
-                  {(p) => (
-                    <>
-                      <Show
-                        when={worn(p().slot)}
-                        keyed
-                        fallback={
-                          <EmptySlot icon={p().icon} label={`${p().name}: empty`} size="lg" />
-                        }
-                      >
-                        {(item) => (
-                          <ItemSlot
-                            version={props.version}
-                            item={item}
-                            size="lg"
-                            draggable="true"
-                            onDragStart={() => {
-                              setDrag({ from: 'worn', slot: p().slot });
-                            }}
-                            onClick={() => {
-                              unequip(p().slot);
-                            }}
-                            extra={
-                              <p class="text-neutral-500">Click to put it back in the pack.</p>
-                            }
-                          />
-                        )}
-                      </Show>
-                      <span class="text-[10px] tracking-wider text-neutral-600 uppercase">
-                        {p().name}
-                      </span>
-                    </>
+          <For each={SLOT_INDEXES}>
+            {(slot) => (
+              <li
+                class="flex flex-col items-center gap-1"
+                onDragOver={accept}
+                onDrop={(e) => {
+                  e.stopPropagation();
+                  dropOnGear(slot);
+                }}
+              >
+                <Show
+                  when={worn(slot)}
+                  keyed
+                  fallback={<EmptySlot icon="amulet" label={`Slot ${slot + 1}: empty`} size="lg" />}
+                >
+                  {(item) => (
+                    <ItemSlot
+                      version={props.version}
+                      item={item}
+                      size="lg"
+                      draggable="true"
+                      onDragStart={() => {
+                        setDrag({ from: 'worn', slot });
+                      }}
+                      onClick={() => {
+                        unequip(slot);
+                      }}
+                      extra={<p class="text-neutral-500">Click to put it back in the pack.</p>}
+                    />
                   )}
                 </Show>
+                <span class="text-[10px] tracking-wider text-neutral-600 uppercase">
+                  {slot + 1}
+                </span>
               </li>
             )}
           </For>
@@ -323,11 +301,11 @@ export default function Inventory(props: Props): JSX.Element {
                           </p>
                         )}
                       </Show>
-                      <Show when={nobody(item)}>
-                        <p class="mb-1 text-red-300">No one in the party can use this.</p>
-                      </Show>
                       <p class="text-neutral-500">
-                        <Show when={fits(item)} fallback={<>{merc()?.name} cannot use this.</>}>
+                        <Show
+                          when={fits(item)}
+                          fallback={<>{merc()?.name} has no free socket for this.</>}
+                        >
                           Click to {action(item)} on {merc()?.name}.
                         </Show>{' '}
                         Drag it to the bin to drop it.

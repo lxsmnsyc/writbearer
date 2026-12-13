@@ -1,24 +1,24 @@
-import type { EquipSlot, Item } from './item';
+import type { Item, ItemSlot } from './item';
 import type Sim from './sim';
 import type Unit from './unit';
 
 // What is stripped in each sim, by unit. Never saved: a save keeps the items,
 // and a loaded run starts with everything working.
-const STRIPPED = new WeakMap<Sim, Map<Unit, Set<EquipSlot>>>();
+const STRIPPED = new WeakMap<Sim, Map<Unit, Set<ItemSlot>>>();
 // Units already stripped in each sim, and the area it happened in
 const STRUCK = new WeakMap<Sim, { area: number; units: Set<Unit> }>();
 
-function slotsOf(sim: Sim, u: Unit): Set<EquipSlot> | undefined {
+function slotsOf(sim: Sim, u: Unit): Set<ItemSlot> | undefined {
   return STRIPPED.get(sim)?.get(u);
 }
 
 /** The slots of a unit whose item is stripped. */
-export function stripped(u: Unit): EquipSlot[] {
+export function stripped(u: Unit): ItemSlot[] {
   return [...(slotsOf(u.sim, u) ?? [])];
 }
 
 /** Whether the item in a slot is stripped. */
-export function isStripped(u: Unit, slot: EquipSlot): boolean {
+export function isStripped(u: Unit, slot: ItemSlot): boolean {
   return slotsOf(u.sim, u)?.has(slot) ?? false;
 }
 
@@ -34,7 +34,7 @@ export function workingItems(u: Unit): Item[] {
 }
 
 /** Stops the item in a slot from working. Returns false if nothing was worn there. */
-export function strip(u: Unit, slot: EquipSlot): boolean {
+export function strip(u: Unit, slot: ItemSlot): boolean {
   if (!u.equipment.has(slot) || isStripped(u, slot)) {
     return false;
   }
@@ -43,7 +43,7 @@ export function strip(u: Unit, slot: EquipSlot): boolean {
     units = new Map();
     STRIPPED.set(u.sim, units);
   }
-  const slots = units.get(u) ?? new Set<EquipSlot>();
+  const slots = units.get(u) ?? new Set<ItemSlot>();
   slots.add(slot);
   units.set(u, slots);
   u.recalc();
@@ -52,7 +52,7 @@ export function strip(u: Unit, slot: EquipSlot): boolean {
 }
 
 /** Makes the item in a slot work again. Returns false if it was not stripped. */
-export function restore(u: Unit, slot: EquipSlot): boolean {
+export function restore(u: Unit, slot: ItemSlot): boolean {
   const units = STRIPPED.get(u.sim);
   const slots = units?.get(u);
   if (!slots?.delete(slot)) {

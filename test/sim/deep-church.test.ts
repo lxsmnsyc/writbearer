@@ -11,7 +11,6 @@ import { Hunt } from '../../src/sim/ai';
 import { rage } from '../../src/sim/berserk';
 import { isRaiser } from '../../src/sim/ai/raiser';
 import { SimEvents } from '../../src/sim/events';
-import { EquipSlot } from '../../src/sim/item';
 import { raisedBy } from '../../src/sim/raise';
 import Sim from '../../src/sim/sim';
 import { isStripped } from '../../src/sim/strip';
@@ -126,10 +125,10 @@ describe('the Confessor', () => {
     if (!base) {
       throw new Error('armingSword');
     }
-    merc.equip(EquipSlot.Weapon, plainItem(base));
+    merc.equip(0, plainItem(base));
     const confessor = spawnMonster(sim, 'confessor', 13, 10);
     strike(confessor, merc);
-    expect(isStripped(merc, EquipSlot.Weapon)).toBe(true);
+    expect(isStripped(merc, 0)).toBe(true);
   });
 });
 

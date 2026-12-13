@@ -17,7 +17,6 @@ import {
 } from '../../src/game/save';
 import { makeUnique, plainItem } from '../../src/gen/loot';
 import { raise } from '../../src/sim/builds';
-import { EquipSlot } from '../../src/sim/item';
 import Sim from '../../src/sim/sim';
 
 // Through a structured clone, as IndexedDB keeps it. It refuses functions.
@@ -87,7 +86,7 @@ describe('the save', () => {
     merc.xp = 120;
     merc.hp = 50;
     const armor = plainItem(BASE_BY_ID.get('hauberk')!);
-    merc.equip(EquipSlot.Body, armor);
+    merc.equip(3, armor);
     merc.belt[2] = null;
 
     const saved = roundTrip(saveMerc(merc));
@@ -104,7 +103,7 @@ describe('the save', () => {
     expect([...back.skillRanks]).toEqual([...merc.skillRanks]);
     expect(back.skills.map((s) => s.id)).toEqual(merc.skills.map((s) => s.id));
     expect(new Set(back.equipment.keys())).toEqual(new Set(merc.equipment.keys()));
-    expect(back.equipment.get(EquipSlot.Body)?.base.id).toBe(armor.base.id);
+    expect(back.equipment.get(3)?.base.id).toBe(armor.base.id);
     expect(back.belt.map((b) => b?.quantity ?? 0)).toEqual(merc.belt.map((b) => b?.quantity ?? 0));
     expect(back.derived).toEqual(merc.derived);
     expect(back.hp).toBe(50);

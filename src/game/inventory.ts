@@ -1,17 +1,12 @@
 import { potionStack } from '../gen/loot';
 import {
-  EQUIP_SLOTS,
-  EquipSlot,
   type Item,
+  type ItemSlot,
   ItemType,
+  SLOT_INDEXES,
   canSocket,
-  checksRequirements,
   isPotion,
-  meetsRequirements,
-  requirementText,
-  slotFor,
   stacks,
-  usableBy,
 } from '../sim/item';
 import type Sim from '../sim/sim';
 import { Side } from '../sim/types';
@@ -142,7 +137,7 @@ export function takeFromVault(pack: Pack, vault: Vault, uid: number): string | n
 
 /** The first item a merc wears that a card or gem can go into, if any. */
 export function socketFor(merc: Unit, card: Item): Item | null {
-  for (const slot of EQUIP_SLOTS) {
+  for (const slot of SLOT_INDEXES) {
     const worn = merc.equipment.get(slot);
     if (worn && canSocket(card, worn)) {
       return worn;
@@ -211,29 +206,25 @@ export function equipFromPack(
   pack: Pack,
   merc: Unit,
   uid: number,
+  // The slot to fill; absent means the first empty one, else the first
+  into?: ItemSlot,
 ): string | null {
   const item = pack.items.find((x) => x.uid === uid);
   if (!item) {
     return 'That item is gone.';
   }
-  if (!usableBy(item, merc.job.name)) {
-    return `${merc.name} cannot use that.`;
+  if (item.base.type === ItemType.Gold || isPotion(item) || item.base.type === ItemType.Card) {
+    return 'That cannot be worn.';
   }
-  if (checksRequirements(item) && !meetsRequirements(item, merc)) {
-    return `${merc.name} needs more strength or dexterity for that. ${requirementText(item)}.`;
+  if (into !== undefined && !SLOT_INDEXES.includes(into)) {
+    return 'There is no such slot.';
   }
   const blocked = cannotHand(sim, bearer, merc);
   if (blocked) {
     return blocked;
   }
-  // An accessory goes in the first free accessory slot, or replaces the first.
-  let slot = slotFor(item);
-  if (slot === EquipSlot.Accessory1 && merc.equipment.has(EquipSlot.Accessory1)) {
-    slot = merc.equipment.has(EquipSlot.Accessory2) ? EquipSlot.Accessory1 : EquipSlot.Accessory2;
-  }
-  if (slot === null) {
-    return 'That cannot be worn.';
-  }
+  // Any item goes in any slot: the one asked for, else the first free one
+  const slot = into ?? SLOT_INDEXES.find((i) => !merc.equipment.has(i)) ?? SLOT_INDEXES[0];
   pack.take(uid);
   const before = merc.equip(slot, item);
   if (before) {
@@ -311,7 +302,7 @@ export function unequipToPack(
   bearer: Unit,
   pack: Pack,
   merc: Unit,
-  slot: EquipSlot,
+  slot: ItemSlot,
 ): string | null {
   const item = merc.equipment.get(slot);
   if (!item) {

@@ -1,5 +1,5 @@
 import { SimEvents } from '../events';
-import { EQUIP_SLOTS, type EquipSlot } from '../item';
+import { type ItemSlot, SLOT_INDEXES } from '../item';
 import type Sim from '../sim';
 import { claim, isStripped, strip } from '../strip';
 import { DamageFlags, DamagePriority, Side } from '../types';
@@ -9,9 +9,9 @@ import type Unit from '../unit';
 const STRIPPERS = new WeakMap<Sim, WeakSet<Unit>>();
 const WATCHED = new WeakSet<Sim>();
 
-/** The slot a stripper takes: the weapon, then armor, then the rest. */
-export function pickSlot(target: Unit): EquipSlot | null {
-  for (const slot of EQUIP_SLOTS) {
+/** The slot a stripper takes: the first worn item that still works. */
+export function pickSlot(target: Unit): ItemSlot | null {
+  for (const slot of SLOT_INDEXES) {
     if (target.equipment.has(slot) && !isStripped(target, slot)) {
       return slot;
     }

@@ -4,8 +4,8 @@ import type Sim from '../sim/sim';
 import type { Modifier } from '../sim/stats';
 import { Range, Rank, Side } from '../sim/types';
 import Unit from '../sim/unit';
-import { plainItem, potionStack } from '../gen/loot';
-import { slotFor } from '../sim/item';
+import { potionStack } from '../gen/loot';
+import { hasWeapon } from '../sim/weapon';
 import { BASE_BY_ID } from './items';
 import { JOBS, type JobKind, type Template } from './jobs';
 import { job, stats } from './jobs/stats';
@@ -135,13 +135,10 @@ export function spawnMerc(
   // Discipline starts from the job, one more per level, then the traits.
   unit.discipline = def.discipline + level;
   applyTraits(unit, profile.traits ?? []);
-  for (const id of def.starterGear) {
-    const base = BASE_BY_ID.get(id);
-    const item = base && plainItem(base);
-    const slot = item && slotFor(item);
-    if (item && slot !== null && slot !== undefined) {
-      unit.equip(slot, item);
-    }
+  // It starts with its tier-1 weapon and 4 empty item slots.
+  if (hasWeapon(kind)) {
+    unit.weaponLevel = 1;
+    unit.recalc();
   }
   for (const [i, [id, count]] of def.starterBelt.entries()) {
     const base = BASE_BY_ID.get(id);
