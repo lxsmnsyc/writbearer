@@ -1,7 +1,7 @@
 ---
 id: old-item-cleanup
 title: Remove the old gear, Uniques, sets and their code
-status: active
+status: done
 priority: must
 type: refactor
 milestone: hub-items
@@ -38,6 +38,7 @@ depends_on:
     kind: contract
     via: items-v2
 added: 2026-12-13
+spent: 400000
 ---
 
 # Remove the old gear, Uniques, sets and their code
