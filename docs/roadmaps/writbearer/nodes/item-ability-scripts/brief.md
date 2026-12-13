@@ -37,6 +37,8 @@ Write the 12 abilities of `contracts/items-v2.md` "Abilities" as `ItemAbility` v
 
 ## Context
 
+- From hidden-stats: `SLOWED` in `src/sim/statuses.ts` has no `threshold`, so Maim (Binder's Chain) cannot fill a slow bar. Add one here.
+
 - Source: `contracts/items-v2.md` "Abilities" table (trigger, chance, cooldown, effect) and "Effect code". Numbers are first guesses.
 - The runners, types and the `UnitItemAbility` event come from item-abilities; read its outcome. Auras are data only (radius and modifiers); actives implement `use`; passives implement `fire`.
 - Reuse: `TAUNTED`, `STUN`, `SLOWED`, `ROOTED` in `src/sim/statuses.ts` (Bash, Maim and Snare fill their buildup bars through `unit.buildUp`, so immunity and resistance still apply); `hit` and `heal` in `src/sim/unit/hit.ts`; `DamageFlags.Reflected` for Counter Spikes, and a proc's own extra hit (Cleave, Arc) must not trigger procs again.
