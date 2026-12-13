@@ -23,19 +23,20 @@ function countCutOffWaves(seed: number, index: number, objective: 'horde' | 'rit
 
 // A wave that came from a pocket the party could not walk to left a Horde
 // that could not be finished (S9, area 1:3 of the run sim).
-it('every wave of a Horde and a Ritual comes from a place the party can walk to', () => {
-  const cutOff: string[] = [];
-  for (const objective of ['horde', 'ritual'] as const) {
-    for (let seed = 1; seed <= 120; seed++) {
-      for (const index of [0, 3, 8]) {
+// One test per objective and stage index, so each stays well inside the 5 s limit on a busy machine
+for (const objective of ['horde', 'ritual'] as const) {
+  for (const index of [0, 3, 8]) {
+    it(`every wave of a ${objective} at index ${index} comes from a place the party can walk to`, () => {
+      const cutOff: string[] = [];
+      for (let seed = 1; seed <= 120; seed++) {
         if (countCutOffWaves(seed, index, objective) > 0) {
           cutOff.push(`${objective} ${seed}:${index}`);
         }
       }
-    }
+      expect(cutOff).toEqual([]);
+    });
   }
-  expect(cutOff).toEqual([]);
-});
+}
 
 // Seeds 4 and 9 at index 8 laid props over the east edge, and their Hordes had
 // waves standing in the sealed pocket before such a wave was moved

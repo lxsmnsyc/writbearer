@@ -43,9 +43,9 @@ test('a run is saved as it enters the first area, and can be continued after a r
   const exits = ((await canvas.getAttribute('data-exits')) ?? '').split(';');
   const [sx, sy] = exits[0].split(',').map(Number);
   await page.mouse.click(box.x + sx * box.width, box.y + sy * box.height);
-  // The run start offers each merc a legendary, if its job has any. The game
+  // The run start offers each merc a covenant, if its job has any. The game
   // waits for each offer. Take the first card of each that appears.
-  const offer = page.getByRole('complementary', { name: 'Legendary upgrade' });
+  const offer = page.getByRole('complementary', { name: 'Covenant upgrade' });
   await offer
     .first()
     .waitFor({ timeout: 3000 })
@@ -53,7 +53,7 @@ test('a run is saved as it enters the first area, and can be continued after a r
   while (await offer.isVisible()) {
     await offer.getByRole('button').first().click();
   }
-  // The recruits not hired leave once the party leaves the Guild House.
+  // No recruit figure stands anywhere once the party leaves the Guild House.
   await expect
     .poll(async () => (await canvas.getAttribute('data-recruits')) ?? '', { timeout: 30000 })
     .toBe('');
@@ -97,8 +97,8 @@ test('a run is saved as it enters the first area, and can be continued after a r
   await resume.click();
   await expect(titlePanel(page)).toBeHidden();
   const party = page.getByRole('navigation', { name: 'Party' });
-  await expect(party.getByRole('button')).toHaveCount(1);
-  await expect(party.getByRole('button').first()).toContainText(name);
-  // The recruits not hired stayed at the Guild House: there is no bench.
+  await expect(party.getByRole('button')).toHaveCount(4);
+  await expect(party).toContainText(name);
+  // The 2 recruits not picked are gone, and no recruit stands in the world.
   expect((await canvas.getAttribute('data-recruits')) ?? '').toBe('');
 });

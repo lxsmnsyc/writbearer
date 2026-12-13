@@ -7,6 +7,7 @@ import { job, stats } from '../stats';
 import type { JobDef } from '../types';
 import RANGER_UPGRADES from './upgrades';
 import { AIMED_SHOT, CHARGED_ARROW, LIGHTNING_ROD, SNARE, STATIC, staticText } from '../../ranger';
+import RANGER_WEAPON from '../../weapons/ranger';
 
 // A striker with a bow: kills from behind the guard and punishes groups with
 // Storm. Hunters go their own way.
@@ -15,7 +16,7 @@ const RANGER: JobDef = {
   template: {
     job: job('Ranger', 180, 18, 60, Range.Ranged),
     base: stats(5, 10, 8, 3, 18, 6),
-    // Bare hands. Its bow and jerkin come as starter gear.
+    // Bare hands. Its job weapon (`weapon` below) replaces it.
     weapon: { min: 4, max: 8, matk: 0 },
     kit: { reach: 5.5, interval: 1.1, hitAt: 0.7, moveSpeed: 2.7 },
   },
@@ -27,7 +28,7 @@ const RANGER: JobDef = {
   spells: [SNARE, LIGHTNING_ROD, AIMED_SHOT, CHARGED_ARROW],
   innate: { name: 'Static', effect: STATIC, describe: () => staticText(1) },
   upgrades: RANGER_UPGRADES,
-  starterGear: ['huntingBow', 'jerkin'],
+  weapon: RANGER_WEAPON,
   starterBelt: [
     ['healingDraught', 2],
     ['manaTincture', 1],

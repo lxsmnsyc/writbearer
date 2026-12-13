@@ -1,6 +1,5 @@
 import { Hunt } from '../../../sim/ai';
 import { SimEvents } from '../../../sim/events';
-import { ItemType } from '../../../sim/item';
 import type Sim from '../../../sim/sim';
 import { strike } from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
@@ -128,7 +127,6 @@ const ROTWOOD: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('rotwood', 'Rotwood', 1, {
-    fits: [ItemType.Body],
     describe: '+6% max health.',
     modifiers: [{ stat: 'maxHp', percent: 6 }],
   }),

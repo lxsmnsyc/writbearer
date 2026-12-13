@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { Race, Range } from '../../../sim/types';
 import monsterCard from '../defs/card';
 import type { MonsterDef } from '../defs/types';
@@ -25,7 +24,6 @@ const HOLLOW_SQUIRE: MonsterDef = {
   ),
   threat: 2,
   card: monsterCard('hollowSquire', 'Hollow Squire', 3, {
-    fits: [ItemType.Weapon],
     describe: '+6 STR.',
     modifiers: [{ base: 'str', add: 6 }],
   }),

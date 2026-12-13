@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { Element, Race, Range } from '../../../sim/types';
 import monsterCard from '../defs/card';
 import type { MonsterDef } from '../defs/types';
@@ -28,7 +27,6 @@ const CISTERN_EEL: MonsterDef = {
   ),
   threat: 2,
   card: monsterCard('cisternEel', 'Cistern Eel', 3, {
-    fits: [ItemType.Accessory],
     describe: '+4% max health.',
     modifiers: [{ stat: 'maxHp', percent: 4 }],
   }),

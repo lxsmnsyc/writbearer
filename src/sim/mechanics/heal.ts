@@ -10,6 +10,13 @@ export default function setupHealMechanics(sim: Sim): void {
     }
   });
 
+  // Heals the source casts and the target receives, each added up, then multiplied.
+  sim.on(SimEvents.UnitHeal, HealPriority.Amplify, (event) => {
+    const dealt = event.source.stats.healDealt;
+    const taken = event.target.stats.healTaken;
+    event.value *= Math.max(0, 1 + dealt / 100) * Math.max(0, 1 + taken / 100);
+  });
+
   sim.on(SimEvents.UnitHeal, HealPriority.Exact, (event) => {
     const { target } = event;
     const value = Math.max(0, Math.min(Math.floor(event.value), target.derived.maxHp - target.hp));

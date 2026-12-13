@@ -1,5 +1,5 @@
 import type Sim from '../sim/sim';
-import { EquipSlot, ItemType } from '../sim/item';
+import { hasShield, weaponKindOf } from '../sim/weapon';
 import { Rank, Side } from '../sim/types';
 import type Unit from '../sim/unit';
 import { BOSSES } from '../content/bosses/index';
@@ -200,7 +200,7 @@ function progress(t: number, windup: number, recovery: number, at: number): numb
 // What a merc's figure shows of its gear.
 function held(u: Unit): NonNullable<RigUnit['held']> {
   return {
-    weapon: u.equipment.get(EquipSlot.Weapon)?.base.weapon ?? null,
-    shield: u.equipment.get(EquipSlot.Offhand)?.base.type === ItemType.Shield,
+    weapon: weaponKindOf(u.kind) ?? null,
+    shield: hasShield(u),
   };
 }

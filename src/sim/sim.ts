@@ -19,6 +19,7 @@ import { DamageFlags, Range, Side } from './types';
 import type { HitOptions } from './unit';
 import type Unit from './unit';
 import { reveal } from './concealment';
+import { syncItemAbilities } from './auras';
 import Ground from './ground';
 
 // The fixed simulation step: 20 ticks per second.
@@ -46,7 +47,8 @@ function advanceSwing(u: Unit, dt: number): void {
     return;
   }
   const before = u.swing;
-  u.swing += dt;
+  // Attack speed runs the swing faster, so the blow and the recovery keep step
+  u.swing += dt * (1 + u.derived.attackSpeed / 100);
   const target = u.swingTarget;
   if (before < u.kit.hitAt && u.swing >= u.kit.hitAt && target?.alive) {
     // A target that stepped out of reach since the swing began is missed.
@@ -468,6 +470,7 @@ export default class Sim extends EventEngine<SimEventMap> {
   /** Advances the stage by one fixed step. */
   tick(dt = TICK): void {
     this.time += dt;
+    syncItemAbilities(this, dt);
     const living = this.living();
     for (const u of living) {
       u.cooldown = Math.max(0, u.cooldown - dt);
@@ -475,10 +478,18 @@ export default class Sim extends EventEngine<SimEventMap> {
       for (const [id, left] of u.skillCooldowns) {
         u.skillCooldowns.set(id, Math.max(0, left - dt));
       }
+      for (const [id, left] of u.itemCooldowns) {
+        u.itemCooldowns.set(id, Math.max(0, left - dt));
+      }
       u.tickStatuses(dt);
       // Mana comes back slowly, and twice as fast out of a fight.
       const rate = u.target?.alive ? 1 : REST_REGEN;
       u.mana = Math.min(u.derived.maxMana, u.mana + u.derived.manaRegen * rate * dt);
+      // Health regeneration is not a heal, so heal amps do not touch it
+      const { hpRegen, hpRegenAmp } = u.derived;
+      if (hpRegen !== 0) {
+        u.hp = Math.min(u.derived.maxHp, u.hp + hpRegen * (1 + hpRegenAmp / 100) * rate * dt);
+      }
     }
     // Units that turn slowly turn at most so far this step, before and
     // after their swings face them at their targets.

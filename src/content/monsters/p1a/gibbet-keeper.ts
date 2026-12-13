@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { strike } from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import { DamageFlags, Race, Range, Side } from '../../../sim/types';
@@ -80,7 +79,6 @@ const GIBBET_KEEPER: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('gibbetKeeper', 'Gibbet Keeper', 1, {
-    fits: [ItemType.Weapon],
     describe: '+4 STR.',
     modifiers: [{ base: 'str', add: 4 }],
   }),

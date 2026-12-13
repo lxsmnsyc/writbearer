@@ -7,6 +7,7 @@ import { job, stats } from '../stats';
 import type { JobDef } from '../types';
 import CLERIC_UPGRADES from './upgrades';
 import { AEGIS, HEAL, SACRED_GROUND, SMITE, WARD, aegisText } from '../../cleric';
+import CLERIC_WEAPON from '../../weapons/cleric';
 
 // A priest of the old faith, before the Church went under. It mends the
 // party. Its holy fire burns the Undead and the mad.
@@ -16,7 +17,7 @@ const CLERIC: JobDef = {
   template: {
     job: job('Cleric', 220, 20, 90, Range.Melee),
     base: stats(6, 5, 10, 14, 8, 12),
-    // Bare hands. Its staff and vestments come as starter gear.
+    // Bare hands. Its job weapon (`weapon` below) replaces it.
     weapon: { min: 4, max: 7, matk: 0 },
     kit: { reach: 1.0, interval: 1.2, hitAt: 0.55, moveSpeed: 2.6 },
   },
@@ -29,7 +30,7 @@ const CLERIC: JobDef = {
   spells: [WARD, HEAL, SACRED_GROUND, SMITE],
   innate: { name: 'Aegis', effect: AEGIS, describe: aegisText },
   upgrades: CLERIC_UPGRADES,
-  starterGear: ['pilgrimStaff', 'vestments'],
+  weapon: CLERIC_WEAPON,
   starterBelt: [
     ['healingDraught', 1],
     ['manaTincture', 2],

@@ -1,6 +1,5 @@
 import { Hunt } from '../../../sim/ai';
 import { reveal } from '../../../sim/concealment';
-import { ItemType } from '../../../sim/item';
 import { strike } from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import type { StatusDef } from '../../../sim/status';
@@ -140,7 +139,6 @@ const DROWNED_DIVER: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('drownedDiver', 'Drowned Diver', 3, {
-    fits: [ItemType.Body],
     describe: '+9% max health.',
     modifiers: [{ stat: 'maxHp', percent: 9 }],
   }),

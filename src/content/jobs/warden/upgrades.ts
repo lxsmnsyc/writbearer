@@ -16,15 +16,15 @@ import listen from '../../passives';
 import { rankOf } from '../../skills';
 import { COVER, COVERING, EXECUTE, MARKED, PURSUE, TRIPWIRE, isMarked, trippedFor } from './spells';
 
-// The Warden's 12 legendaries and its common and elite lines, from
+// The Warden's 12 covenants and its common and elite lines, from
 // docs/design/16-builds.md. Numbers are first guesses.
 //
 // The base spells keep their numbers inside ./spells, which this module does
 // not own, so the numbers a line grows are repeated below as named constants.
 // A line patches the spell's `release` (or `wants`) by wrapping the one the
 // lines before it left, or it only changes `cooldown` or `cost`. Where a
-// legendary reads a line's count, it reads it with `countOf`, so the line
-// grows the legendary's own number.
+// covenant reads a line's count, it reads it with `countOf`, so the line
+// grows the covenant's own number.
 
 // Numbers of the base spells, as in ./spells
 const coverTime = (rank: number): number => 3 + rank * 0.25;
@@ -76,7 +76,7 @@ function around(
   };
 }
 
-// Read by a legendary, so the line itself changes nothing in the spell
+// Read by a covenant, so the line itself changes nothing in the spell
 const counted = (): Partial<Skill> => ({});
 
 // Starts and stops several lifecycles as one
@@ -570,7 +570,7 @@ function tripDef(u: Unit): StatusDef {
   };
 }
 
-// Sets every wire of the Warden's again, with its lines and legendaries
+// Sets every wire of the Warden's again, with its lines and covenants
 function retune(u: Unit): void {
   for (const trap of u.sim.traps) {
     if (trap.owner === u && trap.skill === TRIPWIRE.id && !trap.sprung) {
@@ -806,11 +806,11 @@ const deathWarrant = (spell: Skill): Partial<Skill> =>
 // ---------- The upgrades ----------
 
 const WARDEN_UPGRADES: Upgrade[] = [
-  // Cover: legendaries
+  // Cover: covenants
   {
     id: 'sanctuary',
     spell: 'cover',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Sanctuary',
     describe: () =>
       `Cover also covers every ally within ${SANCTUARY_REACH} tiles, for ${SANCTUARY_TIME} times as long.`,
@@ -820,7 +820,7 @@ const WARDEN_UPGRADES: Upgrade[] = [
   {
     id: 'bodyDouble',
     spell: 'cover',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Body Double',
     describe: () =>
       'For the duration, monsters take the Warden for the bearer and cannot target the bearer.',
@@ -830,7 +830,7 @@ const WARDEN_UPGRADES: Upgrade[] = [
   {
     id: 'vendetta',
     spell: 'cover',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Vendetta',
     damage: true,
     describe: () =>
@@ -908,11 +908,11 @@ const WARDEN_UPGRADES: Upgrade[] = [
     patch: counted,
   },
 
-  // Execute: legendaries
+  // Execute: covenants
   {
     id: 'headsman',
     spell: 'execute',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Headsman',
     describe: () => `One swing strikes every marked enemy within ${HEADSMAN_REACH} tiles.`,
     patch: headsman,
@@ -920,7 +920,7 @@ const WARDEN_UPGRADES: Upgrade[] = [
   {
     id: 'regicide',
     spell: 'execute',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Regicide',
     describe: () =>
       `The kill threshold rises to ${pct(REGICIDE_BELOW)}%. On a boss, each hit takes ${pct(REGICIDE_BITE)}% of its missing health.`,
@@ -929,7 +929,7 @@ const WARDEN_UPGRADES: Upgrade[] = [
   {
     id: 'lastRites',
     spell: 'execute',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Last Rites',
     describe: () =>
       `An execution marks every enemy within ${LAST_RITES_REACH} tiles and makes Pursue ready.`,
@@ -1007,11 +1007,11 @@ const WARDEN_UPGRADES: Upgrade[] = [
     patch: counted,
   },
 
-  // Tripwire: legendaries
+  // Tripwire: covenants
   {
     id: 'perimeter',
     spell: 'tripwire',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Perimeter',
     describe: () =>
       `A ${RING_RADIUS}-tile ring around the party that lasts the whole area. Each enemy that crosses it is marked and slowed.`,
@@ -1021,7 +1021,7 @@ const WARDEN_UPGRADES: Upgrade[] = [
   {
     id: 'reversal',
     spell: 'tripwire',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Reversal',
     damage: true,
     describe: (rank) =>
@@ -1031,7 +1031,7 @@ const WARDEN_UPGRADES: Upgrade[] = [
   {
     id: 'snapline',
     spell: 'tripwire',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Snapline',
     describe: () => 'A triggered trap casts Pursue on that enemy, from any distance.',
     patch: tuned,
@@ -1107,11 +1107,11 @@ const WARDEN_UPGRADES: Upgrade[] = [
     patch: counted,
   },
 
-  // Pursue: legendaries
+  // Pursue: covenants
   {
     id: 'hound',
     spell: 'pursue',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Hound',
     describe: () =>
       `Chains through every marked enemy on the field, at ${pct(HOUND_SHARE)}% damage each.`,
@@ -1120,7 +1120,7 @@ const WARDEN_UPGRADES: Upgrade[] = [
   {
     id: 'packHunt',
     spell: 'pursue',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Pack Hunt',
     describe: () => 'Every melee merc leaps in with the Warden.',
     patch: packHunt,
@@ -1128,7 +1128,7 @@ const WARDEN_UPGRADES: Upgrade[] = [
   {
     id: 'deathWarrant',
     spell: 'pursue',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Death Warrant',
     describe: () =>
       `Landing on a marked enemy below ${pct(DEATH_WARRANT_BELOW)}% health casts Execute.`,

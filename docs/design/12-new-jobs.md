@@ -260,7 +260,7 @@ Zones on the ground already exist. See `src/sim/zone.ts`.
 
 ## Starting offers
 
-In the story, the Guild House is the only place to hire. So its six recruits must cover a party and still vary from run to run. The player hires up to four of them.
+In the story, the mercenary pick screen is the only place to hire. So its six recruits must cover a party and still vary from run to run. The player picks four of them.
 
 | Recruit | Drawn from | In the game so far |
 |---|---|---|

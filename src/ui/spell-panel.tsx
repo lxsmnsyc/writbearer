@@ -11,6 +11,7 @@ import {
   spellOf,
   tierOf,
 } from '../sim/builds';
+import { describeHeld } from '../sim/rarity';
 import { SkillMode } from '../sim/skill';
 import { bonusRank, effectiveRank } from '../sim/unit/casting';
 import type Unit from '../sim/unit';
@@ -57,7 +58,7 @@ interface Props {
 
 /**
  * A merc's 4 spells, in the order it casts them: rank and cap, a + to spend
- * a shard, the lines and legendaries each holds with their counts, and the
+ * a shard, the lines and covenants each holds with their counts, and the
  * order for each.
  */
 export default function SpellPanel(props: Props): JSX.Element {
@@ -122,20 +123,20 @@ export default function SpellPanel(props: Props): JSX.Element {
                     <ul class="mb-1 flex flex-wrap gap-x-2 text-[11px]">
                       <For each={held()}>
                         {(line) => (
-                          <Tip text={line.upgrade.describe(rank(base.id), line.count)}>
+                          <Tip text={describeHeld(line.upgrade, rank(base.id), line.count)}>
                             {(anchor) => (
                               <li
                                 {...anchor}
                                 class="truncate"
                                 classList={{
                                   'font-semibold text-amber-300':
-                                    tierOf(line.upgrade) === 'legendary',
+                                    tierOf(line.upgrade) === 'covenant',
                                   'text-accent': tierOf(line.upgrade) === 'elite',
                                   'text-neutral-300': tierOf(line.upgrade) === 'common',
                                 }}
                               >
                                 {line.upgrade.name}
-                                {line.count > 1 ? ` ×${line.count}` : ''}
+                                {line.count > 1 ? ` ×${Number(line.count.toFixed(2))}` : ''}
                               </li>
                             )}
                           </Tip>

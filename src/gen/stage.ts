@@ -3,7 +3,8 @@ import { layerIndexOf, leadsDown } from './layers';
 import generateArena from './stage/arena';
 import { withFightsAhead } from './stage/exits';
 import { generateField } from './stage/field';
-import { generateCamp, generateEvent, generateTown } from './stage/havens';
+import generateFork from './stage/fork-room';
+import { generateCamp, generateEvent } from './stage/havens';
 import { generateMaze } from './stage/maze';
 import type { AreaPlan, Stage } from './stage/types';
 
@@ -21,7 +22,7 @@ export {
   withFightsAhead,
 } from './stage/exits';
 export type { Patch } from './stage/ground';
-export { GUILD_RECRUITS, generateGuild, generateWaystation } from './stage/havens';
+export { generateGuild } from './stage/havens';
 export type { Hazard, HazardKind } from './stage/hazards';
 export { type Gate, openGate } from './stage/maze';
 export { RITE_REACH, RITE_TIME, type Rite } from './stage/objectives';
@@ -55,14 +56,20 @@ export function generateStage(rng: RNG, index: number, plan: AreaPlan = PLAIN): 
 
 function buildArea(rng: RNG, index: number, plan: AreaPlan): Stage {
   const biome = plan.biome ?? layerIndexOf(index);
+  if (plan.kind === 'fork') {
+    return generateFork(rng, index, plan.ahead, biome, plan.sides, plan.haven);
+  }
   if (leadsDown(index) || plan.kind === 'boss') {
-    return generateArena(rng, index, biome, plan.boss);
+    return generateArena(
+      rng,
+      index,
+      biome,
+      plan.boss,
+      plan.kind === 'boss' ? plan.ahead : undefined,
+    );
   }
   if (plan.kind === 'camp') {
     return generateCamp(rng, index, plan.ahead, biome, plan.sides);
-  }
-  if (plan.kind === 'town') {
-    return generateTown(rng, index, plan.ahead, biome, plan.sides);
   }
   if (plan.kind === 'event') {
     return generateEvent(rng, index, plan.ahead, plan.scene ?? [], biome, plan.sides);

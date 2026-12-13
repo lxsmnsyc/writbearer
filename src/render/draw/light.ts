@@ -14,7 +14,7 @@ const LANTERN_LIGHT = 6.5;
 // How much of the party's sight and light the Darkness mutator leaves
 const DARK_SHARE = 0.5;
 // Places lit through, and how far their light reaches from the middle
-const LIT: ReadonlySet<Stage['kind']> = new Set(['guild', 'waystation', 'town', 'camp']);
+const LIT: ReadonlySet<Stage['kind']> = new Set(['guild', 'camp']);
 const LIT_RADIUS = 13;
 
 /** Who sees for the fog this frame: where, and how far, in tiles. */
@@ -31,9 +31,10 @@ export function viewersOf(f: Frame): Viewer[] {
     const radius = lightFrom(u, u === f.sim.bearer ? BEARER_SIGHT : MERC_SIGHT);
     return { x: r.x, z: r.z, radius: f.dark ? radius * DARK_SHARE : radius };
   });
-  // The safe places are lit: the Guild House, Waystations, Towns and Camps.
+  // The safe places are lit: the Guild House and Camps.
   for (const { stage } of f.areas) {
-    if (LIT.has(stage.kind)) {
+    // A Camp standing in a fork room is lit too
+    if (LIT.has(stage.kind) || (stage.kind === 'fork' && stage.rest)) {
       const r = rectOf(stage);
       viewers.push({ x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2, radius: LIT_RADIUS });
     }

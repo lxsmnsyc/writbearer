@@ -1,6 +1,6 @@
 ---
 id: ws-stall
-title: Waystation consumables stall
+title: Guild House consumables stall
 status: todo
 priority: should
 type: feature
@@ -28,11 +28,16 @@ shared:
 reserves: []
 provides: []
 depends_on:
-  - on: ut-offers
+  - on: guild-hub
     kind: hard
-    why: removes the Waystation offers from station.ts and station.tsx, which this node edits next
+    why: removes the Waystation and puts the vault and stall in the Guild House, which this node edits next
+  - on: strip-crafting
+    kind: hard
+    why: leaves the Guild stall as a market only; this node grows it
 ---
-# Waystation consumables stall
+# Guild House consumables stall
+
+Retargeted 2026-12-12: the Waystation is removed (seventh round). The stall stands in the Guild House and its stock rolls per visit. Read "Waystation" below as the Guild House.
 
 ## Goal
 

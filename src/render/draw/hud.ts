@@ -93,9 +93,6 @@ export default function drawHud(out: CanvasRenderingContext2D, f: Frame): void {
 
 // Where the party is, for the end of a run.
 function place(stage: Stage): string {
-  if (stage.kind === 'waystation') {
-    return 'Waystation';
-  }
   if (stage.kind === 'tomb') {
     return 'The Tomb';
   }
@@ -106,11 +103,11 @@ function place(stage: Stage): string {
   if (stage.kind === 'elite') {
     return `${area}, Elite`;
   }
+  if (stage.kind === 'fork') {
+    return `${area}, Fork`;
+  }
   if (stage.kind === 'camp') {
     return `${area}, Camp`;
-  }
-  if (stage.kind === 'town') {
-    return `${area}, Town`;
   }
   if (stage.kind === 'event') {
     return `${area}, Event`;

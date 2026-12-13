@@ -1,12 +1,9 @@
-import { For, type JSX, Show, createSignal } from 'solid-js';
+import { For, type JSX, createSignal } from 'solid-js';
 import type Game from '../game/game';
-import type { Due } from '../game/wages';
 import { itemName } from '../gen/loot';
 import type { Item } from '../sim/item';
-import { MORALE_NAME, moraleOf } from '../sim/morale';
-import { iconOr } from './icons';
 import { ItemSlot } from './items';
-import { Button, Icon, Notice, Panel } from './kit';
+import { Icon, Notice, Panel } from './kit';
 
 interface Props {
   game: Game;
@@ -16,24 +13,22 @@ interface Props {
 }
 
 /**
- * The Guild's post at a Waystation: each merc's wage, and the vault. The
+ * The Guild's post at the Guild House: the vault. The
  * game is paused while it is open.
  */
 export default function Station(props: Props): JSX.Element {
   const [message, setMessage] = createSignal<string | null>(null);
-  const dues = (): Due[] => (props.version >= 0 ? props.game.dues() : []);
   const gold = (): number => (props.version >= 0 ? props.game.pack.gold : 0);
   const pack = (): Item[] => (props.version >= 0 ? [...props.game.pack.items] : []);
   const vault = (): Item[] => (props.version >= 0 ? [...props.game.vault.items] : []);
   const name = (item: Item): string => (props.version >= 0 ? itemName(item) : '');
-  const unpaid = (): Due[] => dues().filter((d) => !d.paid);
   const free = (): number[] =>
     Array.from({ length: Math.max(0, props.game.vault.slots - vault().length) }, (_, i) => i);
 
   return (
     <Panel
-      label="Waystation"
-      title="The Guild’s Waystation"
+      label="Vault"
+      title="The Guild House vault"
       icon="waystation"
       class="w-[760px]"
       aside={
@@ -46,66 +41,7 @@ export default function Station(props: Props): JSX.Element {
         props.onClose();
       }}
     >
-      <section aria-label="Wages">
-        <h3 class="eyebrow mb-1">Wages</h3>
-        <p class="mb-3 text-xs text-neutral-400">
-          The paymaster opens the ledger. Each merc asks its wage for the layer ahead.
-        </p>
-        <ul class="grid grid-cols-2 gap-2">
-          <For each={dues()}>
-            {(due) => (
-              <li class="well flex items-center gap-3 p-2">
-                <span class="grid size-10 place-items-center rounded-lg bg-white/5 text-neutral-200">
-                  <Icon name={iconOr(due.merc.kind, 'vanguard')} class="size-6" />
-                </span>
-                <span class="min-w-0 flex-1">
-                  <span class="block truncate text-sm text-neutral-100">{due.merc.name}</span>
-                  <span class="block text-[11px] text-neutral-500">
-                    {due.merc.job.name} · level {due.merc.level} · morale{' '}
-                    {MORALE_NAME[moraleOf(due.merc)].toLowerCase()}
-                  </span>
-                </span>
-                <Show
-                  when={!due.paid}
-                  fallback={
-                    <span class="rounded-md bg-emerald-500/10 px-2 py-1 text-xs text-emerald-300">
-                      Paid
-                    </span>
-                  }
-                >
-                  <Button
-                    size="sm"
-                    tone="primary"
-                    aria-label={`Pay ${due.merc.name}`}
-                    onClick={() => {
-                      setMessage(props.game.pay(due.merc));
-                    }}
-                  >
-                    <Icon name="gold" class="size-3.5" />
-                    {due.wage}
-                  </Button>
-                </Show>
-              </li>
-            )}
-          </For>
-        </ul>
-        <Show when={dues().length === 0}>
-          <p class="text-xs text-neutral-500">No living merc asks a wage. The dead draw none.</p>
-        </Show>
-        <Show when={unpaid().length > 0}>
-          <p class="mt-3 rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-200 ring-1 ring-red-400/20">
-            Unpaid mercs lose heart and Discipline when you take the road on, and a merc whose
-            morale breaks follows fewer orders:{' '}
-            {unpaid()
-              .map((d) => d.merc.name)
-              .join(', ')}
-            .
-          </p>
-        </Show>
-        <Notice text={message()} />
-      </section>
-
-      <section class="mt-5 grid grid-cols-2 gap-5" aria-label="Vault">
+      <section class="grid grid-cols-2 gap-5" aria-label="Vault">
         <div>
           <h3 class="eyebrow mb-2">Pack</h3>
           <ul class="flex flex-wrap gap-1.5" aria-label="Pack to store">
@@ -153,10 +89,11 @@ export default function Station(props: Props): JSX.Element {
             </For>
           </ul>
           <p class="mt-2 text-[11px] text-neutral-600">
-            What you store here is safe, but it opens only at a Waystation.
+            What you store here is safe, but it opens only at the Guild House.
           </p>
         </div>
       </section>
+      <Notice text={message()} />
     </Panel>
   );
 }

@@ -25,12 +25,12 @@ export function snapshot(g: GameState): RunSave {
     mercs: g.mercs().map((m) => saveMerc(m)),
     gold: g.pack.gold,
     pack: g.pack.items.map((i) => saveItem(i)),
-    materials: [...g.pack.materials],
     vault: g.vault.items.map((i) => saveItem(i)),
     standing: g.director.standing,
     miniBosses: [...g.metMiniBosses],
     ...(g.rating === DEFAULT_RATING ? {} : { rating: g.rating }),
     ...(g.spareLives > 0 ? { spareLives: g.spareLives } : {}),
+    ...(g.regionKeys > 0 ? { keys: g.regionKeys } : {}),
     ...(g.offers.length > 0 ? { offers: structuredClone(g.offers) } : {}),
   };
 }

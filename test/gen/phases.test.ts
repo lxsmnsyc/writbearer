@@ -106,12 +106,10 @@ describe('a story run in phases', () => {
         expect(['combat', 'elite']).toContain(node.kind);
         expect(node.next).toEqual([]);
       }
-      // No town leads on from the last phase's areas
-      expect(columns.flat().some((n) => n.event === 'town')).toBe(false);
     }
   });
 
-  it('walks phase 3 from the Waystation to the tomb at index 14', () => {
+  it('walks phase 3 from the Guild House to the tomb at index 14', () => {
     for (const seed of SEEDS) {
       const g = stand(seed, TOMB_PHASE * AREAS_PER_LAYER);
       rollMap(g);
@@ -125,16 +123,16 @@ describe('a story run in phases', () => {
         row = here(g)!.next[0] ?? 0;
       }
       expect(columns).toEqual([1, 2, 3, 4]);
-      // The last area leads on to the Camp, and the Camp to the stair down
-      expect(aheadOf(g, here(g))).toEqual(['camp']);
-      g.node = { ...g.node!, inEvent: true };
+      // The last area leads on to the fork room, which holds the Camp and the stair down
+      expect(aheadOf(g, here(g))).toEqual(['fork']);
+      g.node = { ...g.node!, inFork: true };
       expect(aheadOf(g, here(g))).toEqual(['down']);
       // Below the last fight is the tomb, the last area of the run
       expect(g.stageIndex + 1).toBe(AREAS_PER_LAYER * PHASES.length - 1);
     }
   });
 
-  it('gives a legendary for the bosses of phases 1 and 2, none for the tomb, 3 a run with the start', () => {
+  it('gives a covenant for the bosses of phases 1 and 2, none for the tomb, 3 a run with the start', () => {
     const boss = [0, 1, 2].map((phase) => bossGives(phase * AREAS_PER_LAYER + AREAS_PER_LAYER - 1));
     expect(boss).toEqual([true, true, false]);
     // The start gives one more

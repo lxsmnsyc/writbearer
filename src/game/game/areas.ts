@@ -8,36 +8,25 @@ import {
   type Prop,
   type Stage,
   floorOf,
+  generateGuild,
   generateTomb,
-  generateWaystation,
   rectOf,
-  withFightsAhead,
 } from '../../gen/stage';
 import { CHALLENGES, type RunKind } from '../../gen/graph';
 import { placeBeyond } from '../../gen/place';
 import Flow from '../../sim/flow';
 import { type Rect, inRect } from '../../sim/nav';
-import { Payroll } from '../wages';
 import ObjectiveRun from '../objective';
 import { BLOSSOM_REACH } from '../footing';
 import Hazards from '../hazards';
 import Bonus, { LabyrinthGold } from '../bonus';
 import { carryParty, dropStage, enterStage, joinStage } from '../stage';
 import type GameState from './state';
-import {
-  aheadOf,
-  biome,
-  buildStage,
-  eventAhead,
-  fightsAhead,
-  goTo,
-  here,
-  inTombPhase,
-  rollMap,
-  sidesAhead,
-} from './route';
+import { buildFirstFork, buildStage, goTo, here, inTombPhase, rollMap } from './route';
 import { beginEvent } from './encounter';
+import { pay } from './rewards';
 import { restoreAll } from '../../sim/strip';
+import { AREAS_PER_LAYER, phaseOf } from '../../gen/layers';
 import { markEntry } from '../../sim/progress';
 import { persist } from './saving';
 import { OFFER_STREAM, queueOffers } from '../offers';
@@ -45,8 +34,6 @@ import { standAtClear } from '../lives';
 import { rulesFor } from '../rating';
 import { EffectDeck } from '../../gen/map-rolls/effects';
 
-// Each Waystation lays out from its own stream, apart from the areas'.
-const WAYSTATION_STREAM = 1000;
 export const TOMB_STREAM = 2000;
 // The tomb's effect deck draws from its own stream, so the layout is unchanged
 const TOMB_EFFECT_STREAM = 2001;
@@ -120,12 +107,16 @@ export function enter(g: GameState, joined = false): void {
   g.labyrinthGold = g.stage.kind === 'labyrinth' ? new LabyrinthGold() : null;
   g.bonusMet = null;
   g.mutators.set(node?.mutators ?? []);
-  const guild = g.stage.recruits ?? [];
-  g.wanderers = guild.map((at, i) => ({ offer: g.starting[i], ...at, met: false }));
   for (const s of g.stage.stains) {
     g.effects.stain(s.x, s.z, s.r, '#560b0b');
   }
   beginEvent(g);
+  // The fork room holds what the area behind owes: each merc's offer and the chest
+  if (g.stage.kind === 'fork' && g.owed) {
+    const owed = g.owed;
+    g.owed = null;
+    pay(g, owed);
+  }
 }
 
 // The party sets out by an exit. A road on joins the next area beyond it,
@@ -144,31 +135,40 @@ export function leave(g: GameState, exit: number): void {
 // and the bearer walks on into it.
 function joinArea(g: GameState, exit: number): void {
   const way = g.stage.exits[exit];
-  if (g.stage.kind === 'guild') {
-    // From the Guild House, the road leads into the first phase. The run
-    // opens with a legendary for each merc, before the first area.
-    goTo(g, 0, exit);
-    queueOffers(g, 'legendary', OFFER_STREAM.start);
-  } else if (g.stage.station) {
-    // The unpaid lose heart as the party takes the road on.
-    const unpaid = g.payroll?.settle(g.sim) ?? [];
-    if (unpaid.length > 0) {
-      g.say(`${names(unpaid)} ${unpaid.length > 1 ? 'go' : 'goes'} on unpaid, and sullen.`);
+  // The fork room that opens a phase: no rewards, the roads to its first areas
+  const opening = g.stage.kind === 'guild';
+  if (opening) {
+    // A road from the Guild House leads to the phase's first fork room. The
+    // run opens with a covenant for each merc, before the first area.
+    g.node = null;
+    if (g.stageIndex === 0) {
+      queueOffers(g, 'covenant', OFFER_STREAM.start);
     }
-    g.payroll = null;
-    goTo(g, 0, exit);
-  } else {
+  } else if (g.node) {
     const node = here(g);
-    if (g.node && eventAhead(g, node)) {
-      // The one road leads to the Event after this area: no column, no level.
+    if (way.ahead === 'fork') {
+      // The one exit leads to the fork room, which holds the rewards, any
+      // Event or Camp, and the roads on. A save from before fork rooms has
+      // roads here, and takes them as it did.
+      g.node = {
+        column: g.node.column,
+        row: g.node.row,
+        inFork: true,
+        ...(g.node.inEvent ? { inEvent: true } : {}),
+      };
+    } else if (way.ahead === 'event' || way.ahead === 'camp') {
+      // A save from before: the one road leads to the Event after this area
       g.node = { ...g.node, inEvent: true };
     } else {
-      goTo(g, (g.node?.column ?? -1) + 1, node?.next[exit] ?? 0);
+      goTo(g, g.node.column + 1, node?.next[exit] ?? 0);
     }
+  } else {
+    // From a phase's first fork room, a road leads to a first area
+    goTo(g, 0, exit);
   }
   // Anything still behind is gone first: only two areas stand at once.
   collapse(g);
-  const next = placeBeyond(buildStage(g), way);
+  const next = placeBeyond(opening ? buildFirstFork(g) : buildStage(g), way);
   way.taken = true;
   g.stage.exits.forEach((e, k) => {
     if (k !== exit) {
@@ -295,20 +295,59 @@ function collapse(g: GameState): void {
   g.fading = { stage: behind.stage, t: 0 };
 }
 
-// The bearer took the way down: down to the next layer's Waystation, or
-// the tomb. Party and all, and nothing else.
+// The bearer took the way down: down to the tomb. A save from before the
+// Guild House hub may take it from a boss field, and returns to the hub.
 function descend(g: GameState, exit: number): void {
   if (g.stage.exits[exit]?.ahead === 'down' && inTombPhase(g)) {
-    // Below the last phase's Camp lies only the tomb.
-    g.stageIndex++;
-    g.node = null;
-    g.stage = buildTomb(g);
+    goDown(g, true);
   } else {
-    g.stageIndex++;
-    rollMap(g);
-    g.node = null;
-    g.stage = buildWaystation(g);
+    returnToGuild(g);
   }
+}
+
+// The party is within reach of the Guild's portal in a boss reward room, with
+// no offer left to pick: the resolution screen opens.
+const PORTAL_REACH = 1.8;
+export function visitPortal(g: GameState): void {
+  const at = g.stage.portal;
+  if (!at || g.resolutionOpen || g.offers.length > 0 || !g.bearer.alive) {
+    return;
+  }
+  if (Math.hypot(g.bearer.x - at.x, g.bearer.z - at.z) <= PORTAL_REACH) {
+    g.resolutionOpen = true;
+    g.keys.clear();
+    g.itemsChanged();
+  }
+}
+
+// Closes the resolution screen: the party goes through the portal and stands
+// in the Guild House.
+export function closeResolution(g: GameState): void {
+  if (!g.resolutionOpen) {
+    return;
+  }
+  g.resolutionOpen = false;
+  g.keys.clear();
+  returnToGuild(g);
+  g.itemsChanged();
+}
+
+// The Guild House for the phase the run stands at: three roads, one per
+// phase. Only the current phase's road is open, and the last phase's only
+// with both keys. A finished phase's road is shut.
+export function buildGuild(g: GameState): Stage {
+  const phase = phaseOf(g.stageIndex);
+  const open = [0, 1, 2].map((k) => k === phase && g.regionKeys >= k);
+  return generateGuild(
+    g.streams.area(1, Stream.Layout, GUILD_STREAM + phase),
+    ['fork', 'fork', 'fork'],
+    open,
+  );
+}
+
+// Moves the party to a new stage, party and all, and nothing else.
+function arriveAt(g: GameState, stage: Stage): void {
+  g.stage = stage;
   g.ahead = null;
   g.behind = null;
   g.fading = null;
@@ -321,22 +360,34 @@ function descend(g: GameState, exit: number): void {
   g.hoverExit = null;
   g.views.snap(g.sim);
   g.renderer.snapCamera();
+  if (stage.kind === 'guild') {
+    // The Guild House rests every merc to full health and mana
+    for (const u of g.sim.living(Side.Party)) {
+      u.hp = u.derived.maxHp;
+      u.mana = u.derived.maxMana;
+    }
+  }
   enter(g);
   persist(g);
 }
 
-// The Waystation before the current area, with this layer's wages owed.
-export function buildWaystation(g: GameState): Stage {
-  g.payroll = new Payroll();
+// The party stands in the Guild House after a phase's boss, rested to full
+// health and mana, with the next phase's road open.
+function returnToGuild(g: GameState): void {
+  g.stageIndex = (phaseOf(g.stageIndex) + 1) * AREAS_PER_LAYER;
+  rollMap(g);
+  g.node = null;
   g.stationMet = false;
-  return withFightsAhead(
-    generateWaystation(
-      g.streams.area(1, Stream.Layout, WAYSTATION_STREAM + g.stageIndex),
-      g.stageIndex,
-      aheadOf(g, null),
-      biome(g),
-      sidesAhead(g),
-    ),
-    fightsAhead(g, null),
-  );
+  g.townMet = false;
+  arriveAt(g, buildGuild(g));
+}
+
+// The way down from the last phase's Camp: the tomb.
+function goDown(g: GameState, toTomb: boolean): void {
+  if (!toTomb) {
+    return;
+  }
+  g.stageIndex++;
+  g.node = null;
+  arriveAt(g, buildTomb(g));
 }

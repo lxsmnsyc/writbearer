@@ -883,3 +883,28 @@ Each entry says what differs and which node should settle it.
 - The other six starting jobs drawn as spells and upgrades (16#What it replaces in doc 09) -> builds-design
 - Doc 09 trees become source lists for spells and upgrades (16#What it replaces in doc 09) -> builds-design
 - Charge pushes enemies aside, needs knockback (16#The Vanguard under option B) -> cc-knockback; also vanguard-upgrades
+
+## Sixth to eighth rounds (2026-12-10 to 2026-12-11)
+
+Mapped 2026-12-12.
+
+- Wages and the paymaster removed (GOAL sixth round) -> built (10b6a0a)
+- A merc that stands up has full health and mana (GOAL sixth round) -> built (af9ef2f)
+- Fall of the kingdom, 300-year timeline (10#lore) -> not code
+- Cards are debt notes (10#lore) -> inbox (names and tooltips)
+- No gear drops; the Items road reward becomes Cards (06#What drops, 17#Road rewards) -> loot-gold-cards
+- Town and Town Event removed; smith, refining, Bench, materials, salvage removed (06#Item rework) -> strip-crafting
+- Quality tiers, affixes, item tiers, pack weight removed (06#Item rework) -> strip-item-rolls
+- Slots shrink to 4 or 5 (06#Slots) -> items-design (choice), item-slots
+- Shop at the Guild House only; DotA recipes; sockets by tier; no card item in a recipe; sell back (06#The shop, #Recipes) -> recipes-shop
+- Job kits grow through recipe lines; trinkets; Uniques built (06#Recipes, #Slots) -> items-design, job-kits
+- Cards scale by percent (06#Cards) -> card-percent
+- Iron Company and Pale Choir set mismatches above -> items-design (sets' fate), ie-loot-fixes dropped
+- Pick screen before the run (05#The pick screen) -> pick-screen
+- Fork rooms: one exit per area, rewards and Events there, Camp in phase 3 (17#Fork rooms) -> fork-room-stage, fork-room-rewards
+- Boss reward room, key, Guild portal, resolution screen (17#The boss reward room) -> boss-reward-room
+- Guild House hub: 3 roads, returns, full rest, vault, stall, merchant; Waystation removed (17#The Guild House) -> guild-hub; stall -> ws-stall; merchant -> recipes-shop
+- Regions and keys (17#Regions) -> regions (outline; design open)
+- Major Arcana, Event redesign (19, draft) -> inbox
+- Covenant rename (16#Covenants) -> covenant-rename
+- 8 upgrade rarities, weights by rating, Elite shift, wide cards (16#Rarity tiers) -> upgrade-rarities

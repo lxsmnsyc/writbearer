@@ -3,17 +3,16 @@ import { CARDS } from '../content/cards';
 import { BASE_BY_ID } from '../content/items';
 import { isJobKind } from '../content/jobs';
 import { type MercKind, spawnMerc } from '../content/roster';
-import { UNIQUE_BY_ID } from '../content/uniques';
 import { areaOf, layerOf } from '../gen/layers';
-import { freshUid } from '../gen/loot';
+import { plainItem } from '../gen/loot';
 import type { Stage } from '../gen/stage';
 import { type Toggles, copyToggles } from '../sim/ai';
 import { restoreUpgrades, upgradeById } from '../sim/builds';
 import { isRested } from '../sim/corpse';
-import type { AffixRoll, EquipSlot, Item, ItemBase, Quality } from '../sim/item';
+import { ITEM_SLOTS, type Item, type ItemBase } from '../sim/item';
+import type { WeaponLevel } from '../sim/weapon';
 import type Sim from '../sim/sim';
-import type { Element } from '../sim/types';
-import type { BaseStats, Modifier } from '../sim/stats';
+import type { BaseStats } from '../sim/stats';
 import type Unit from '../sim/unit';
 import type { Pack, Vault } from './inventory';
 import type { UpgradeOffer } from './offers';
@@ -25,27 +24,16 @@ import { Store, deleteRecord, readRecord, writeRecord } from './store';
 // and the position of each random stream. Loading it resumes at the area's
 // entrance. It is deleted when the run ends.
 
-/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas; v5: Labyrinth areas and their added roads change every map; v6: road rewards are Gold, Items or Lives, so a resumed save's roads and rewards would differ; v7: Events stand between columns, so every map and the party's place (`inEvent`) change; v8: the Silence is gone, so the Rift Road's maps change). Older saves are not loaded. */
-export const SAVE_VERSION = 8;
+/** Bumped when the shape of a save changes, or its stage index moves (v4: three phases of 5 areas; v5: Labyrinth areas and their added roads change every map; v6: road rewards are Gold, Items (Cards since loot-gold-cards, the same draw) or Lives, so a resumed save's roads and rewards would differ; v7: Events stand between columns, so every map and the party's place (`inEvent`) change; v8: the Silence is gone, so the Rift Road's maps change; v9: 4 generic item slots and the job weapon as a tier (`MercSave.items`, `MercSave.weapon`) replace `equipment`). Older saves are refused and the title screen offers a new run. */
+export const SAVE_VERSION = 9;
 
 export interface ItemSave {
   base: string;
-  itemLevel: number;
-  quality: Quality;
-  rolls: Item['rolls'];
-  affixes: AffixRoll[];
-  bonuses: Modifier[];
   sockets: number;
   cards: string[];
-  refine: number;
-  unique?: string;
-  uniqueValues?: number[];
-  piece?: string;
-  name?: string;
-  // Absent in older saves: no element
-  element?: Element;
-  elementLevel?: number;
   quantity: number;
+  // The Guild House visit a merchant's item was bought or built in
+  visit?: number;
 }
 
 export interface MercSave {
@@ -78,7 +66,10 @@ export interface MercSave {
   upgrades?: [string, string[] | string][];
   // Run-long counts kept by upgrades, such as the phases a Sellsword survived
   tally?: [string, number][];
-  equipment: [EquipSlot, ItemSave][];
+  // The job weapon's tier
+  weapon: WeaponLevel;
+  // The item slots, ITEM_SLOTS long, null where empty
+  items: (ItemSave | null)[];
   belt: (ItemSave | null)[];
 }
 
@@ -89,7 +80,7 @@ export interface RunSave {
   streams: Record<string, number>;
   stageIndex: number;
   // Where on the layer's map the party is, and the areas it crossed
-  node: { column: number; row: number; inEvent?: boolean } | null;
+  node: { column: number; row: number; inEvent?: boolean; inFork?: boolean } | null;
   path: { column: number; row: number }[];
   stage: Stage;
   // The area's Event, by id, and its stream as it stood before it began
@@ -101,7 +92,8 @@ export interface RunSave {
   mercs: MercSave[];
   gold: number;
   pack: ItemSave[];
-  materials: [string, number][];
+  // Dropped with crafting: old saves hold it, and loading ignores it
+  materials?: [string, number][];
   vault: ItemSave[];
   // The level director's standing for the run, from -1 to 1
   standing?: number;
@@ -113,6 +105,8 @@ export interface RunSave {
   offers?: UpgradeOffer[];
   // Lives from a Lives chest not yet given to a merc
   spareLives?: number;
+  // Region keys held (0 to 2). Absent in older saves: 0
+  keys?: number;
 }
 
 // Every base an item can be made on, cards and gems included.
@@ -124,21 +118,10 @@ const ALL_BASES: ReadonlyMap<string, ItemBase> = new Map([
 export function saveItem(item: Item): ItemSave {
   return {
     base: item.base.id,
-    itemLevel: item.itemLevel,
-    quality: item.quality,
-    rolls: { ...item.rolls },
-    affixes: item.affixes.map((a) => ({ id: a.id, values: [...a.values] })),
-    bonuses: item.bonuses.map((b) => ({ ...b })),
     sockets: item.sockets,
     cards: item.cards.map((c) => c.id),
-    refine: item.refine,
-    unique: item.unique,
-    uniqueValues: item.uniqueValues && [...item.uniqueValues],
-    piece: item.piece,
-    name: item.name,
-    element: item.element,
-    elementLevel: item.elementLevel,
     quantity: item.quantity,
+    visit: item.visit,
   };
 }
 
@@ -148,27 +131,15 @@ export function loadItem(s: ItemSave): Item | null {
   if (!base) {
     return null;
   }
-  const def = s.unique === undefined ? undefined : UNIQUE_BY_ID.get(s.unique);
-  return {
-    uid: freshUid(),
-    base,
-    itemLevel: s.itemLevel,
-    quality: s.quality,
-    rolls: { ...s.rolls },
-    affixes: s.affixes,
-    bonuses: s.bonuses,
-    sockets: s.sockets,
-    cards: s.cards.map((id) => ALL_BASES.get(id)).filter((c) => c !== undefined),
-    refine: s.refine,
-    unique: s.unique,
-    uniqueValues: s.uniqueValues,
-    effect: def && s.uniqueValues ? def.effect?.(s.uniqueValues) : undefined,
-    piece: s.piece,
-    name: s.name,
-    element: s.element,
-    elementLevel: s.elementLevel,
-    quantity: s.quantity,
-  };
+  const item = plainItem(base);
+  item.sockets = Math.min(s.sockets, base.maxSockets);
+  item.cards = s.cards
+    .map((id) => ALL_BASES.get(id))
+    .filter((c) => c !== undefined)
+    .slice(0, item.sockets);
+  item.quantity = s.quantity;
+  item.visit = s.visit;
+  return item;
 }
 
 const loadItems = (saves: readonly ItemSave[]): Item[] =>
@@ -201,7 +172,11 @@ export function saveMerc(unit: Unit): MercSave {
         }
       : {}),
     ...(unit.tally.size > 0 ? { tally: [...unit.tally] } : {}),
-    equipment: [...unit.equipment].map(([slot, item]) => [slot, saveItem(item)]),
+    weapon: unit.weaponLevel ?? 1,
+    items: Array.from({ length: ITEM_SLOTS }, (_, slot) => {
+      const item = unit.equipment.get(slot);
+      return item ? saveItem(item) : null;
+    }),
     belt: unit.belt.map((stack) => stack && saveItem(stack)),
   };
 }
@@ -223,8 +198,10 @@ export function loadMerc(
   for (const slot of unit.equipment.keys()) {
     unit.unequip(slot);
   }
-  for (const [slot, saved] of s.equipment) {
-    const item = loadItem(saved);
+  unit.weaponLevel = s.weapon;
+  unit.recalc();
+  for (const [slot, saved] of s.items.entries()) {
+    const item = saved && slot < ITEM_SLOTS ? loadItem(saved) : null;
     if (item) {
       unit.equip(slot, item);
     }
@@ -293,9 +270,6 @@ function loadSpells(unit: Unit, s: MercSave): void {
 export function loadPack(s: RunSave, pack: Pack, vault: Vault): void {
   pack.gold = s.gold;
   pack.items.push(...loadItems(s.pack));
-  for (const [id, n] of s.materials) {
-    pack.materials.set(id, n);
-  }
   vault.items.push(...loadItems(s.vault));
 }
 
@@ -332,8 +306,10 @@ export function deleteSave(): void {
 /** Where a saved run stands, for the player to recognise it. */
 export function describeSave(save: RunSave): string {
   const layer = layerOf(save.stageIndex).name;
-  if (save.stage.kind === 'waystation') {
-    return `${layer}, the Waystation`;
+  // A save at an old Waystation loads in the Guild House (kind compared as a string)
+  const kind: string = save.stage.kind;
+  if (kind === 'waystation' || kind === 'guild') {
+    return `${layer}, the Guild House`;
   }
   if (save.stage.kind === 'tomb') {
     return 'The Tomb';

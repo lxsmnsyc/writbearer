@@ -10,7 +10,6 @@ import {
   generateGuild,
   generateStage,
   generateTomb,
-  generateWaystation,
 } from '../../src/gen/stage';
 
 // Seeded stages must not change when the generator's code moves. Each case
@@ -86,7 +85,7 @@ describe('generated stages', () => {
       for (const index of [1, 10, 26]) {
         const sides = ['east', 'south'] as const;
         const ahead = ['combat', 'elite'] as AreaPlan['ahead'];
-        for (const kind of ['camp', 'town'] as const) {
+        for (const kind of ['camp'] as const) {
           const plan: AreaPlan = { kind, ahead, sides };
           out[`${kind}/${seed}/${index}`] = hash(stageAt(seed, index, plan));
         }
@@ -94,9 +93,6 @@ describe('generated stages', () => {
         out[`event/${seed}/${index}`] = hash(stageAt(seed, index, scene));
         const boss: AreaPlan = { kind: 'boss', ahead: ['down'] };
         out[`boss/${seed}/${index}`] = hash(stageAt(seed, index, boss));
-        out[`waystation/${seed}/${index}`] = hash(
-          generateWaystation(new RNG(seed + index), index, ahead, undefined, sides),
-        );
       }
       out[`guild/${seed}`] = hash(generateGuild(new RNG(seed), ['combat', 'elite']));
       out[`tomb/${seed}`] = hash(generateTomb(new RNG(seed), 32));

@@ -6,43 +6,69 @@ How a merc grows during a run. Option B, four spells with upgrades, is chosen (b
 
 These match `docs/roadmaps/writbearer/GOAL.md`. Where a later section disagrees, this section wins.
 
-**Upgrade tiers (2026-11-29).** The maintainer replaced the elite upgrades of this doc with four tiers, as Aghanim's Labyrinth's Scepter Shards: level (shards), common, elite and legendary. The full decision is in `docs/roadmaps/writbearer/GOAL.md` under "Upgrade tiers". Where this doc disagrees with it, GOAL.md wins: the elite upgrade tables in the job sections, the "one upgrade per spell" rule and the Waystation and Mastery sources are out of date. [Legendaries](#legendaries) replaces the upgrade tables.
+**Upgrade tiers (2026-11-29).** The maintainer replaced the elite upgrades of this doc with four tiers, as Aghanim's Labyrinth's Scepter Shards: level (shards), common, elite and Covenant. The full decision is in `docs/roadmaps/writbearer/GOAL.md` under "Upgrade tiers". Where this doc disagrees with it, GOAL.md wins: the elite upgrade tables in the job sections, the "one upgrade per spell" rule and the Waystation and Mastery sources are out of date. [Covenants](#Covenants) replaces the upgrade tables.
 
 - Each job has 4 spells, known from level 1, and 1 innate passive with no rank and no choice.
 - Spells are listed in cast order. The AI casts the first spell whose rule wants to fire. The last spell is the always-ready filler.
-- A spell holds upgrade lines of three tiers, kept for the run: commons and elites stack, and up to 3 legendaries change how the spell works.
+- A spell holds upgrade lines of three tiers, kept for the run: commons and elites stack, and up to 3 Covenants change how the spell works.
 - Shards are the regular upgrades. They stack. A merc gets 1 shard per level past the first, and each shard raises one spell by one rank. Ranks run from 1 to 10, capped at 1 + floor(level / 2).
-- Upgrades come from clearing: a cleared Fight area gives each living merc a common offer, an Elite area and the Labyrinth an elite one, the run's start and the bosses of phases 1 and 2 a legendary one. Waystations and the Mastery road reward give none.
+- Upgrades come from clearing: a cleared Fight area gives each living merc a common offer, an Elite area and the Labyrinth an elite one, the run's start and the bosses of phases 1 and 2 a Covenant one. Waystations and the Mastery road reward give none.
 - There is no Auto spend. The player spends shards by hand.
 - Doc 09's trees are the pool for spells and upgrades. Synergies are dropped.
 - Per-rank gains are half of today's, so rank 10 is about today's rank 5.
 
-## Legendaries
+**Rarity tiers (2026-12-11).** The eighth round in `docs/roadmaps/writbearer/GOAL.md` replaces the common and elite tiers with rarities and renames the spell-changing legendaries to Covenants. Where this doc says common or elite for a line, read the rarities below. Legendary is now only a rarity.
+
+- **Rarities:** an upgrade line rolls one of 8, from least to most grand: common, uncommon, rare, epic, legendary, mythical, ancient, primordial.
+- **What a rarity gives:** past rare, a card grows wider, not bigger. It holds more lines of the same spell instead of one huge number (maintainer, 2026-12-11). Sizes are first guesses for the run sim to tune; the shape is the rule.
+
+  | Rarity | The card gives | On Crush |
+  |---|---|---|
+  | Common | 1 line at ×1 | Heavy Blow: +15% damage |
+  | Uncommon | 1 line at ×1.5 | +22% damage |
+  | Rare | 1 line at ×2, the old elite | +30% damage |
+  | Epic | 2 different lines of the spell, ×2 each | +30% damage, −20% cooldown |
+  | Legendary | 2 lines, ×3 each | +45% damage, +12 Earth buildup |
+  | Mythical | 3 lines, ×3 each | damage, buildup and cooldown |
+  | Ancient | every line of the spell, ×1.5 each | all of Crush's lines |
+  | Primordial | every line of the spell, ×3 each | all of Crush's lines |
+
+  - ×1 is a line's common size today. No single number on one card grows past ×3, so cooldown and mana lines need no curve of their own.
+  - Lines stay number-only. A card combines lines that already exist, so no job needs new lines.
+  - Every card stays on one spell, so building one spell still pays most.
+  - "The spell's lines" are the lines offered for it now: a (damage) line or a Covenant's line counts only once the spell holds that Covenant.
+  - The lines on a multi-line card are picked at random from the spell's lines, with no line twice.
+- **Weights by rating:** all 8 rarities can roll at every rating. Each rarity rolls less often than the one below. A higher rating moves the weights only slightly toward the top, since higher ratings already give more Elite areas. No floor. See [ratings](18-difficulty.md#ratings).
+- **Elite:** an Elite or Labyrinth offer rolls its rarity, then shifts it up. Primordial stays primordial.
+- **Covenants:** the old spell-changing legendaries, renamed, rules unchanged: up to 3 a spell, from the run's start and the bosses of phases 1 and 2.
+- **Each card:** a card in an offer rolls its own rarity, so one offer can show several.
+
+## Covenants
 
 Approved by the maintainer on 2026-11-30. They replace the elite upgrade tables in the job sections below. The base spells, innates, mana costs and cooldowns in those sections stay. The tier rules are in `docs/roadmaps/writbearer/GOAL.md` under "Upgrade tiers".
 
-Rules every legendary follows:
+Rules every Covenant follows:
 
-- **Stacking:** a spell can hold all 3 of its legendaries, so the 3 never cancel each other.
-- **Link:** each spell has a legendary that ties it to another of the merc's spells or to its innate. A linked spell fires free, at its own rank, and does not start its cooldown.
+- **Stacking:** a spell can hold all 3 of its Covenants, so the 3 never cancel each other.
+- **Link:** each spell has a Covenant that ties it to another of the merc's spells or to its innate. A linked spell fires free, at its own rank, and does not start its cooldown.
 - **Own numbers:** effects use the spell's own numbers, so its commons and elites keep growing them. `r` is the spell's rank.
-- **Damage:** each spell that deals no damage has one damage legendary, marked (damage) below. A merc that builds one spell always ends with damage. A no-damage spell is offered no damage lines until it holds that legendary.
-- **No number-only legendary.** A plain number belongs in the common and elite pools.
+- **Damage:** each spell that deals no damage has one damage Covenant, marked (damage) below. A merc that builds one spell always ends with damage. A no-damage spell is offered no damage lines until it holds that Covenant.
+- **No number-only Covenant.** A plain number belongs in the common and elite pools.
 
 Rules every common and elite line follows (first guesses, judged in play, 2026-11-30):
 
-- **Only a number:** a line adds to one number the spell or one of its legendaries already has. It never adds an effect.
+- **Only a number:** a line adds to one number the spell or one of its Covenants already has. It never adds an effect.
 - **Size:** one common adds a share of the number's rank-1 value. The share is 10% for the Vanguard, Warden, Sellsword and Cleric. It is 8% for the Ranger, Duelist and Arcanist, whose damage already leads. An elite adds twice a common. Each job's Lines table repeats its share.
 - **Percent points:** a damage, slow or threshold line adds points. "+15% damage" turns 150% into 165%.
 - **Cooldown and mana:** these lines take their share off what is left, so "-10% cooldown" twice gives 81% of the cooldown. Stacking never reaches 0.
-- **(damage):** the line grows the number of a no-damage spell's damage legendary. It is offered only once the spell holds that legendary.
-- **Legendary name:** a line marked with a legendary's name, such as (Oathbound), grows a number only that legendary has. It is offered only once the spell holds it, as a (damage) line is.
-- **Links:** a spell cast by a link legendary uses its own lines. Hold the Line's Challenge grows with Challenge's lines, not Intercept's.
+- **(damage):** the line grows the number of a no-damage spell's damage Covenant. It is offered only once the spell holds that Covenant.
+- **Covenant name:** a line marked with a Covenant's name, such as (Oathbound), grows a number only that Covenant has. It is offered only once the spell holds it, as a (damage) line is.
+- **Links:** a spell cast by a link Covenant uses its own lines. Hold the Line's Challenge grows with Challenge's lines, not Intercept's.
 - **Rank-1 values** come from the code where it differs from this doc. These are Heal 60 health (40 + 20r), Crush 10 mana and 6 s, and Charged Arrow 3.5 s.
 
 ### Vanguard
 
-| Spell | Legendaries |
+| Spell | Covenants |
 |---|---|
 | Intercept | **Oathbound:** when an enemy within 6 tiles starts an attack on the bearer, the Vanguard Intercepts it by itself, once per enemy every 4 s. **Bulldoze** (damage): the dash hits every enemy in its path for 120 + 10r%, knocks each 3 tiles away from the bearer and stuns it 1 s. **Hold the Line** (link): the landing casts Challenge. |
 | Challenge | **Whole Field:** taunts every enemy within 10 tiles. Taunted enemies deal 25% less damage. **Standard:** also plants a banner 3 tiles from the bearer, toward the largest group of enemies within 10 tiles. It has the Vanguard's health and armor. Enemies within 4 tiles of it stay taunted to it until it breaks. **Broken Ranks** (damage, link): every taunted enemy gets all 5 Sunder stacks and takes 80 + 6r% Earth damage. |
@@ -62,7 +88,7 @@ One common: about 10% of the rank-1 value. An elite: twice that.
 
 ### Warden
 
-| Spell | Legendaries |
+| Spell | Covenants |
 |---|---|
 | Cover | **Sanctuary:** also covers every ally within 4 tiles, for twice as long. **Body Double:** for the duration, monsters take the Warden for the bearer and cannot target the bearer. **Vendetta** (damage, link): every enemy that attacks the bearer or the Warden during Cover is marked. The Warden leaps to each in turn and strikes it for 100 + 8r%. |
 | Execute | **Headsman:** one swing executes every marked enemy within 5 tiles. **Regicide:** the threshold rises to 35%. On a boss, each hit takes 10% of its missing health. **Last Rites** (link): an execution marks every enemy within 4 tiles and resets Pursue. |
@@ -82,7 +108,7 @@ One common: about 10% of the rank-1 value. An elite: twice that.
 
 ### Ranger
 
-| Spell | Legendaries |
+| Spell | Covenants |
 |---|---|
 | Snare | **Minefield** (damage): lays 6 snares in a ring around the bearer, renewed on each cast. Each roots and bites for 80 + 6r%. **Lure:** also drops a decoy that draws every non-boss within 10 tiles, and roots them all when it ends. **Live Wire** (link): a snared enemy acts as a small Lightning Rod while rooted. |
 | Lightning Rod | **Thunderstorm:** the field covers the whole area and strikes a random enemy every 0.5 s. **Conductor:** any ally's Storm hit inside the field arcs to every enemy in it. **Grounding** (link): enemies that die in the field leave a snare. |
@@ -102,7 +128,7 @@ One common: about 8% of the rank-1 value. An elite: twice that.
 
 ### Sellsword
 
-| Spell | Legendaries |
+| Spell | Covenants |
 |---|---|
 | Rush | **Bloodrush:** after landing, Rushes the next enemy attacking any ally, until none is left within 8 tiles. **Collar:** drags the target back to where the Sellsword started. **Dust Up** (link): the landing throws Pocket Sand in a ring. |
 | Pocket Sand | **Blind Brawl:** blinded enemies attack the nearest unit, friend or foe. **Turncoat:** pay gold, and the Human it hit with the most health fights for the party for the rest of the area. **Grit** (damage, link): blinded enemies get Hamstring's slow and bleed 15 + 2r% a second while blinded. |
@@ -122,7 +148,7 @@ One common: about 10% of the rank-1 value. An elite: twice that.
 
 ### Duelist
 
-| Spell | Legendaries |
+| Spell | Covenants |
 |---|---|
 | Duel | **Spectacle:** every non-elite within 8 tiles stops to watch, and they flee when the elite falls. **Kingslayer:** works on bosses. The party can still hit the boss, but it can attack only the Duelist. **En Garde** (damage, link, Riposte): Riposte's parry chance doubles during the Duel, and each parry counters for 120 + 10r%. |
 | Shadowstep | **Murder Chain:** a kill steps to the next caster or healer, with no limit. **Shadow:** leaves a copy that repeats the Duelist's attacks for 5 s. **Cut Through** (link): the arrival Lunges through the line behind the target. |
@@ -142,7 +168,7 @@ One common: about 8% of the rank-1 value. An elite: twice that.
 
 ### Arcanist
 
-| Spell | Legendaries |
+| Spell | Covenants |
 |---|---|
 | Frost Nova | **Glacier:** the whole area's ground freezes for 8 s. Enemies move 50% slower and Freeze lasts twice as long. **Frost Armor:** a Nova fires around any ally hit in melee, once per ally every 8 s. **Shard Ring** (link): fires a Frost Shard at every enemy outside the ring, within 8 tiles. |
 | Fireball | **Meteor:** a 5-tile hit for 300% that sets the ground alight. Friendly fire unless the Arcanist's effective Discipline is 60 or more. **Barrage:** one ball at every pack in sight. **Thermal Shock** (link): a Frozen enemy takes triple damage, and its Freeze ends in a Frost Nova. |
@@ -162,7 +188,7 @@ One common: about 8% of the rank-1 value. An elite: twice that.
 
 ### Cleric
 
-| Spell | Legendaries |
+| Spell | Covenants |
 |---|---|
 | Ward | **Host Ward:** Wards the whole party, at 50% of the pool each. **Reflecting Ward** (damage): a Ward that breaks bursts on enemies within 2 tiles for the damage it absorbed. **Mending Ward** (link): a Ward that breaks casts Heal on its holder. |
 | Heal | **Wrath** (damage, link): each Heal also strikes the nearest enemy of the healed ally for the healed amount as Radiant damage, with Smite's bonus against Undead and Occult. **Chain Mend:** each Heal also mends the 2 hurt allies nearest the target, within 4 tiles of it, for 50% of the healed amount each. **Triage:** a Heal grows by 1% for each 1% of health the target is missing. A Heal on an ally below 30% health starts no cooldown, once per ally every 6 s, if it restored health. Chain Mend and Wrath follow the whole Heal, Triage included, in any pick order. The extra mends do not trigger Wrath. |
@@ -282,7 +308,7 @@ Option B's spells and shards, plus a tree of 6 to 9 passives bought with a secon
 | Part | A. Real trees | B. Four spells with upgrades |
 |---|---|---|
 | Rules | `TreeNode` gains `requires` and `synergies`. `cannotLearn` checks them and the rank cap (`src/content/trees.ts`). | New `Spell` and `Upgrade` types. `Unit` gains `upgrades` and `shards` (`src/sim/unit.ts`). `rankOf` in `src/content/skills.ts` stays. |
-| Effect of an upgrade | Not needed. | An upgrade is a patch over the spell: new `describe`, `wants`, `release`, or a `Passive` it starts. The spell folds over every held line: commons and elites by count, then legendaries (`contracts/builds.md` v3). |
+| Effect of an upgrade | Not needed. | An upgrade is a patch over the spell: new `describe`, `wants`, `release`, or a `Passive` it starts. The spell folds over every held line: commons and elites by count, then Covenants (`contracts/builds.md` v3). |
 | Synergy | A helper that each skill's formula calls, as `faultEarth` does now. | Not needed. Upgrades take this role. |
 | UI | `src/ui/skill-tree.tsx` (267 lines) adds cross-branch lines or tooltips, and shows the cap. | `skill-tree.tsx` is replaced by a 4-row panel: rank, cap, +, the upgrade, the order. A new offer screen for 3 cards. |
 | Rewards | None. | None. Offers come on cleared areas, bosses and the run start (`src/game/offers.ts`). |
@@ -499,7 +525,7 @@ The 4 spells alone: Rush answers a threat to the bearer, Pocket Sand and Hamstri
 | | | Pocket Change | Enemies killed by Cleave drop 50% more gold. | Pocket Change |
 
 - 12 of today's 15 nodes are used: 4 spells, Second Wind and 7 upgrades. Five upgrades are new, because three nodes are dropped.
-- **Dropped:** Hazard Pay and Paid in Full need extra pay at the paymaster, which is neither built nor designed. Haggler is a town discount, which is not a way a spell works. If the user wants overpay, it is a new system and these return as upgrades.
+- **Dropped:** Hazard Pay and Paid in Full need wages, which were removed (2026-12-10). Haggler is a town discount, which is not a way a spell works. If the user wants overpay, it is a new system and these return as upgrades.
 - **Needs:** Knock Aside needs knockback. Cutpurse needs taking enemy buffs (doc 12, Sage). Bribe needs the sim to spend gold. Weapon Habit needs a count of use per weapon type. Pocket Change needs a gold multiplier on a kill.
 
 Two Sellswords at the end of a run:
@@ -695,10 +721,10 @@ If the cost is too high now, option A with the numbers above fixes the "every me
 | Upgrades per spell | 3 |
 | Upgrades a spell holds | 1, for the rest of the run |
 | Offer | 3 cards, pick 1 |
-| Clear offer | On a cleared area, the boss of phases 1 and 2 and the run's start: each living merc picks 1 of 3 from its own spells (common, elite or legendary by source). |
+| Clear offer | On a cleared area, the boss of phases 1 and 2 and the run's start: each living merc picks 1 of 3 from its own spells (common, elite or Covenant by source). |
 | Mastery reward | Dropped. An Elite area does not double its chest (GOAL.md, second draft answers). |
 | Full slots | A merc with 4 upgrades gets a card for +2 shards instead. |
-| Trainer | Resets shards for half the merc's wage (`wageFor` in `src/content/recruits.ts`). Upgrades are not reset. |
+| Trainer | Resets shards for gold. Upgrades are not reset. The price is to tune, since wages are gone (2026-12-10). |
 | Recruits | Shards = level − 1, unspent. Mid-run hiring and endless mode are gone: the party picked at the Guild House is the run's party. |
 
 Every cleared area gives every living merc a pick, so builds grow with the run and not with the choice of road.

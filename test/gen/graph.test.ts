@@ -100,7 +100,7 @@ describe('the world', () => {
     for (const seed of SEEDS.slice(0, 12)) {
       const map = generateLayerMap(new RNG(seed));
       const { columns, start } = map;
-      // From the Waystation's room, facing east, down the first road each time
+      // From the Guild House's room, facing east, down the first road each time
       let from = start;
       let rooms = columns[0].map((n) => n.cell);
       let stage = generateStage(new RNG(seed), 1, {

@@ -30,10 +30,10 @@ import {
   shardRatio,
 } from './spells';
 
-// The Arcanist's 12 legendaries and its common and elite lines, from
+// The Arcanist's 12 covenants and its common and elite lines, from
 // docs/design/16-builds.md. Numbers are first guesses. A line reads its count
 // with `countOf` where it runs, so lines stack with no cap. Every spell with
-// lines or legendaries gets one `release` that reads all the totals, so the
+// lines or covenants gets one `release` that reads all the totals, so the
 // upgrades of a spell never replace each other's numbers.
 
 const n = countOf;
@@ -46,7 +46,7 @@ const num = (value: number): string => `${Math.round(value * 100) / 100}`;
 
 const pct = (value: number): string => `${Math.round(value * 100)}%`;
 
-// A line that only grows a number a legendary or a core release reads
+// A line that only grows a number a covenant or a core release reads
 const NUMBER: Partial<Skill> = {};
 
 // Runs `fn` with the unit standing at a spot, for a spell that works around
@@ -241,7 +241,7 @@ function fireballPower(u: Unit): number {
 }
 
 /**
- * Fireball as the lines and legendaries leave it. A Barrage ball is this
+ * Fireball as the lines and covenants leave it. A Barrage ball is this
  * with no reach limit; Meteor sets the ground alight; Thermal Shock triples
  * the hit on a Frozen enemy and ends its Freeze in a Frost Nova.
  */
@@ -685,7 +685,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
   {
     id: 'arGlacier',
     spell: 'frostNova',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Glacier',
     describe: () =>
       `The whole area's ground freezes for ${GLACIER_TIME} seconds. Enemies move ${pct(GLACIER_SLOW_SHARE)} slower and Freeze lasts twice as long.`,
@@ -695,7 +695,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
   {
     id: 'arFrostArmor',
     spell: 'frostNova',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Frost Armor',
     describe: () =>
       `A Nova fires around any ally hit in melee, once per ally every ${ARMOR_WAIT} seconds.`,
@@ -704,7 +704,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
   {
     id: 'arShardRing',
     spell: 'frostNova',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Shard Ring',
     describe: () =>
       `Fires a Frost Shard at every enemy outside the ring, within ${RING_REACH} tiles.`,
@@ -782,7 +782,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
   {
     id: 'arMeteor',
     spell: 'fireball',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Meteor',
     describe: () =>
       `A ${METEOR_RADIUS}-tile hit for ${METEOR_RATIO}% that sets the ground alight. It hurts the party unless the Arcanist's effective Discipline is ${METEOR_CONTROL} or more.`,
@@ -791,7 +791,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
   {
     id: 'arBarrage',
     spell: 'fireball',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Barrage',
     describe: () => 'One ball at every pack in sight.',
     patch: fireballLine,
@@ -799,7 +799,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
   {
     id: 'arThermalShock',
     spell: 'fireball',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Thermal Shock',
     describe: () =>
       `A Frozen enemy takes ${THERMAL_TIMES} times the damage, and its Freeze ends in a Frost Nova.`,
@@ -867,7 +867,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
   {
     id: 'arShatter',
     spell: 'frostShard',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Shatter',
     describe: () =>
       `A Frozen non-boss it hits dies, and ${SHATTER_SHARDS} shards fly out with Chill buildup.`,
@@ -877,7 +877,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
   {
     id: 'arPermafrost',
     spell: 'frostShard',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Permafrost',
     describe: () => 'Freeze never wears off while the target keeps being hit.',
     effect: PERMAFROST_EFFECT,
@@ -885,7 +885,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
   {
     id: 'arTwinBolts',
     spell: 'frostShard',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Twin Bolts',
     describe: () => 'Each Frost Shard also fires a Firebolt.',
     patch: shardLine,
@@ -945,7 +945,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
   {
     id: 'arContagion',
     spell: 'firebolt',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Contagion',
     describe: () =>
       `Burn spreads to enemies within ${CONTAGION_RADIUS} tiles every second, and burning enemies explode when they die.`,
@@ -954,7 +954,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
   {
     id: 'arFont',
     spell: 'firebolt',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Font',
     describe: () => `Each hit gives ${FONT_MANA} mana to every ally.`,
     effect: FONT_EFFECT,
@@ -962,7 +962,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
   {
     id: 'arEmberAndRime',
     spell: 'firebolt',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Ember and Rime',
     describe: () => 'A Firebolt kill casts Frost Nova around the corpse.',
     effect: EMBER_EFFECT,

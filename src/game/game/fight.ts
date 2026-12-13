@@ -21,8 +21,8 @@ import { type BonusState, SWIFT_TIME } from '../bonus';
 import { type AreaScore, PHASE_NAME, type Phase } from '../director';
 import type GameState from './state';
 import type { BonusStatus, ComingGroup } from './types';
-import { OFFER_STREAM, bossGives, clearTier, queueOffers } from '../offers';
-import { BONUS_PAYS, REWARDS, layChest } from './rewards';
+import { bossGives } from '../offers';
+import { BONUS_PAYS, REWARDS, owe, oweBoss, pay } from './rewards';
 import { here } from './route';
 import { standAtClear } from '../lives';
 
@@ -99,6 +99,10 @@ export function exitsOpen(g: GameState): boolean {
   if (g.stage.kind === 'guild') {
     return g.hasFighter;
   }
+  // A fork room's Event must be finished before the roads on
+  if (g.stage.kind === 'fork' && g.encounter?.outcome === null) {
+    return false;
+  }
   return g.objective?.done ?? true;
 }
 
@@ -135,21 +139,30 @@ export function checkObjective(g: GameState): void {
   }
   g.bonusMet = g.bonus ? better : null;
   reportArea(g, o.kind, g.bonusMet);
+  // The fork room beyond holds the offers and the chest; a save from before it
+  // has no fork room, and they are paid here.
+  const forkAhead = g.stage.exits.some((e) => e.ahead === 'fork');
   const chest = g.prize ? `the ${REWARD_NAME[g.prize]} chest` : 'the spoils';
-  g.say(`${OBJECTIVE_NAME[o.kind]} done. The way on is open, and ${chest} lies before it.`);
+  g.say(
+    `${OBJECTIVE_NAME[o.kind]} done. The way on is open, and ${chest} waits ${forkAhead ? 'in the fork room' : 'before it'}.`,
+  );
   if (g.prize) {
     REWARDS[g.prize].done?.(g, better);
   }
   // Clearing gives each living merc a level, before the offers.
   levelMercs(g);
-  // Each living merc picks an upgrade before the chest drops: a common for
-  // a Fight area, an elite for an Elite area and the Labyrinth.
-  queueOffers(g, clearTier(g.stage.kind), OFFER_STREAM.clear + g.stageIndex);
+  const owed = owe(g, o.kind, better);
   if (g.bonus) {
     const name = CHALLENGE_NAME[g.bonus.kind];
     g.say(better ? `${name}: met. The reward is better for it.` : `${name}: failed.`);
   }
-  layChest(g, o.kind, better);
+  // Each living merc picks an upgrade, and the chest drops, in the fork room:
+  // a common for a Fight area, an elite for an Elite area and the Labyrinth.
+  if (forkAhead) {
+    g.owed = owed;
+  } else {
+    pay(g, owed);
+  }
 }
 
 // A cleared fight area tops every merc up to the area's levels, fallen ones too.
@@ -167,7 +180,7 @@ function levelMercs(g: GameState): void {
   standAtClear(g);
 }
 
-// The boss of phase 1 or 2 falls: each living merc picks a legendary, once.
+// The boss of phase 1 or 2 falls: each living merc picks a covenant, once.
 export function checkBoss(g: GameState): void {
   if (
     !g.boss ||
@@ -181,7 +194,13 @@ export function checkBoss(g: GameState): void {
   g.offeredAt = g.stageIndex;
   levelMercs(g);
   if (bossGives(g.stageIndex)) {
-    queueOffers(g, 'legendary', OFFER_STREAM.boss + g.stageIndex);
+    // The reward room beyond the field holds the covenant offers and the key. A
+    // save from before it leads straight down, and they are paid here.
+    if (g.stage.exits.some((e) => e.ahead === 'fork')) {
+      g.owed = oweBoss(g);
+    } else {
+      pay(g, oweBoss(g));
+    }
   }
 }
 

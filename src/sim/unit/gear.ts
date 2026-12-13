@@ -1,11 +1,13 @@
 import type { Lifecycle } from '../../core/lifecycle';
-import { EquipSlot, type Item, itemModifiers, weaponOf } from '../item';
-import elementEffect from '../item-element';
+import { syncAuras } from '../auras';
+import { type Item, type ItemSlot, itemModifiers } from '../item';
+import { syncItemProcs } from '../item-procs';
 import { syncItemDefense } from '../defense-element';
 import { MENDING, REFRESHING } from '../statuses';
-import { isStripped, restore, workingItems } from '../strip';
+import { restore, workingItems } from '../strip';
 import { type BaseStats, type Modifier, deriveStats } from '../stats';
 import type Unit from '../unit';
+import { tierDamage, tierModifiers, weaponOf } from '../weapon';
 
 /** Belt slots each merc has. */
 export const BELT_SLOTS = 3;
@@ -26,11 +28,17 @@ export interface RecalcSource {
 export const RECALC_SOURCES: RecalcSource[] = [
   // The unit's own, from its spec
   { id: 'own', modifiers: (unit) => unit.modifiers },
+  // The job weapon's tier: armor and block, for the Vanguard
+  { id: 'weapon', modifiers: weaponModifiers },
   { id: 'equipment', modifiers: equipmentModifiers },
   { id: 'statuses', modifiers: statusModifiers },
   // Passives and auras, by the id of what gives them
   { id: 'bonuses', modifiers: bonusModifiers },
 ];
+
+function weaponModifiers(unit: Unit): Modifier[] {
+  return unit.weaponLevel === null ? [] : tierModifiers(weaponOf(unit.kind, unit.weaponLevel));
+}
 
 function equipmentModifiers(unit: Unit): Modifier[] {
   const out: Modifier[] = [];
@@ -111,42 +119,39 @@ export function setBonus(unit: Unit, id: string, modifiers: Modifier[] | null): 
 /**
  * Puts an item on, and returns what it replaced. The stats follow at once.
  */
-export function equip(unit: Unit, slot: EquipSlot, item: Item): Item | null {
+export function equip(unit: Unit, slot: ItemSlot, item: Item): Item | null {
   const before = unit.equipment.get(slot) ?? null;
   unit.equipment.set(slot, item);
   // A new item in the slot works, as does the same one handed back
   restore(unit, slot);
   unit.recalc();
   unit.refreshCards();
+  // Passive listeners and auras follow the slots at once
+  syncItemProcs(unit);
+  syncAuras(unit.sim);
   return before;
 }
 
 /** Takes an item off, and returns it. */
-export function unequip(unit: Unit, slot: EquipSlot): Item | null {
+export function unequip(unit: Unit, slot: ItemSlot): Item | null {
   const item = unit.equipment.get(slot) ?? null;
   unit.equipment.delete(slot);
   restore(unit, slot);
   unit.recalc();
   unit.refreshCards();
+  syncItemProcs(unit);
+  syncAuras(unit.sim);
   return item;
 }
 
 /**
- * Starts the effects of what the unit wears, a unique's or a socketed
+ * Starts the effects of what the unit wears, a socketed
  * card's, and stops those of what it no longer wears. Call it after gear
  * or sockets change.
  */
 export function refreshCards(unit: Unit): void {
   const worn = new Map<string, (unit: Unit) => Lifecycle>();
   for (const item of workingItems(unit)) {
-    if (item.effect) {
-      worn.set(`${item.uid}:unique`, item.effect);
-    }
-    // A Rare's element works while worn
-    const element = elementEffect(item);
-    if (element) {
-      worn.set(`${item.uid}:element`, element);
-    }
     for (const [i, card] of item.cards.entries()) {
       if (card.socket?.setup) {
         worn.set(`${item.uid}:${i}`, card.socket.setup);
@@ -173,10 +178,9 @@ export function refreshCards(unit: Unit): void {
  * changes: level, raised stats, gear or a bonus starting or ending.
  */
 export function recalc(unit: Unit): void {
-  // A stripped weapon leaves the unit bare-handed
-  const held = isStripped(unit, EquipSlot.Weapon)
-    ? undefined
-    : unit.equipment.get(EquipSlot.Weapon);
+  // A merc's weapon is its job's tier; anyone else uses the bare weapon
+  const weapon =
+    unit.weaponLevel === null ? unit.weapon : tierDamage(weaponOf(unit.kind, unit.weaponLevel));
   const modifiers: Modifier[] = [];
   for (const source of RECALC_SOURCES) {
     modifiers.push(...source.modifiers(unit));
@@ -185,7 +189,7 @@ export function recalc(unit: Unit): void {
     job: unit.job,
     level: unit.level,
     base: unit.base,
-    weapon: (held && weaponOf(held)) ?? unit.weapon,
+    weapon,
     modifiers,
   });
   unit.hp = Math.min(unit.hp, unit.derived.maxHp);

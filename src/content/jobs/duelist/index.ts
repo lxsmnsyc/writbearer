@@ -7,6 +7,7 @@ import { job, stats } from '../stats';
 import type { JobDef } from '../types';
 import { DUEL, FLURRY, LUNGE, RIPOSTE, SHADOWSTEP, riposteText } from './spells';
 import DUELIST_UPGRADES from './upgrades';
+import DUELIST_WEAPON from '../../weapons/duelist';
 
 // Daggers and swords: fast hits on one target, and a duel with the elite.
 const DUELIST: JobDef = {
@@ -14,7 +15,7 @@ const DUELIST: JobDef = {
   template: {
     job: job('Duelist', 200, 20, 50, Range.Melee),
     base: stats(9, 16, 8, 2, 14, 5),
-    // Bare hands. Its stiletto, buckler and jerkin come as starter gear.
+    // Bare hands. Its job weapon (`weapon` below) replaces it.
     weapon: { min: 5, max: 8, matk: 0 },
     kit: { reach: 1.0, interval: 0.8, hitAt: 0.5, moveSpeed: 2.8 },
   },
@@ -26,7 +27,7 @@ const DUELIST: JobDef = {
   spells: [DUEL, SHADOWSTEP, LUNGE, FLURRY],
   innate: { name: 'Riposte', effect: RIPOSTE, describe: riposteText },
   upgrades: DUELIST_UPGRADES,
-  starterGear: ['stiletto', 'buckler', 'jerkin'],
+  weapon: DUELIST_WEAPON,
   starterBelt: [['healingDraught', 2]],
   icons: {
     duel: GiDuel,

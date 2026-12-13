@@ -10,8 +10,8 @@
 // merc, the Camp's rating share of healing, and the story Events' own choices.
 // The mercs go ahead of the bearer, which keeps behind them.
 //
-// What it leaves out: equipment from loot, wages and morale (the gold the
-// party holds at each Waystation is reported against the wages), mutators'
+// What it leaves out: equipment from loot and morale (the gold the party
+// holds at each Guild House is reported), mutators'
 // effects, the level director (every fight at its usual threat, and no relief
 // blossoms), the bonus challenges and Horn-Bearers' alarms. A Vault's key is
 // taken the moment its holder dies.
@@ -20,7 +20,12 @@
 // - Road: a Labyrinth when one is offered and the rating's traps are under a
 //   full health bar, else a Lives road, else at random.
 // - Event: the first choice the party can afford. A Camp heals the rating's
-//   share of missing health and mana. A Town buys healing draughts.
+//   share of missing health and mana.
+// - Phase start: at the Guild House the item merchant first sells by the
+//   buy rule of items-v2 "Gauging start gold" (`visitShop`): each merc aims
+//   at one finished item by its job, then weapon tier 2, buying the cheapest
+//   missing part, merc by merc. Then the market sells healing draughts for
+//   the gold left.
 // - Lives chest: each life to the merc with the fewest.
 //
 // A lost seed is replayed from the area it failed in, with the party as it
@@ -30,16 +35,14 @@
 // every variation loses.
 //
 // Loot it skips or orders differently from the game:
-// - Monster drops roll `rollDrops` once per kill on the run's loot stream,
-//   and only potions and gold are kept. The game also rolls cards, uniques,
-//   set pieces and materials on the same stream after the drops, so a seed's
-//   draws differ from the game's (src/game/game/listeners.ts).
+// - Monster drops roll `rollGoldDrop` and `rollCardDrop` once per kill on the
+//   run's loot stream, as the game does (src/game/game/listeners.ts). Only the
+//   gold is kept: the sim holds no cards.
 // - A fight's chest is not laid on the floor: on a clear the party gets a
 //   potion stack of 2, one pile of gold, the chest-side pile and the Gold
-//   reward's multiplier, without the chest's item or the Items fill
+//   reward's multiplier, without the Cards fill (the sim holds no cards)
 //   (src/game/game/pickups.ts, rewards.ts).
 // - Every drop and chest is picked up, and a full pack refuses an item.
-// - Towns sell healing draughts only, and sell nothing of the party's.
 import { EventPriority } from '../../src/core/event-emitter';
 import type RNG from '../../src/core/rng';
 import { RunStreams, Stream } from '../../src/core/seed';
@@ -47,7 +50,6 @@ import { BOSS_ROLL, rollBoss } from '../../src/content/bosses/index';
 import { reveal } from '../../src/content/creditor';
 import { pickEvent } from '../../src/content/events';
 import { BASE_BY_ID, STARTER_PACK } from '../../src/content/items';
-import { wageOf } from '../../src/content/recruits';
 import Footing from '../../src/game/footing';
 import Hazards from '../../src/game/hazards';
 import { LabyrinthGold } from '../../src/game/bonus';
@@ -59,13 +61,23 @@ import { LIVES_CHEST } from '../../src/game/game/rewards';
 import { workWalkUps } from '../../src/game/game/walkups';
 import type GameState from '../../src/game/game/state';
 import { buy } from '../../src/game/town';
-import { ItemType } from '../../src/sim/item';
-import { potionStack, rollDrops, rollGold, rollPotion } from '../../src/gen/loot';
+import {
+  buildItem,
+  buyComponent,
+  buyWeaponTier,
+  nextWeapon,
+  partsOf,
+  poolItem,
+  priceOf,
+} from '../../src/game/recipes';
+import type { ItemBase } from '../../src/sim/item';
+import { potionStack, rollCardDrop, rollGold, rollGoldDrop, rollPotion } from '../../src/gen/loot';
 import { type JobKind, isJobKind } from '../../src/content/jobs';
 import { type MiniBossId, miniBossesOf } from '../../src/content/minibosses';
 import { spawnBearer, spawnMerc } from '../../src/content/roster';
 import ObjectiveRun from '../../src/game/objective';
 import { bossGives, clearTier } from '../../src/game/offers';
+import { type RarityCard, offerCards, pickCard } from '../../src/sim/rarity';
 import { START_LEVEL, carryParty, enterStage, wakeBoss } from '../../src/game/stage';
 import { type EventKind, type MapNode, type RunKind, generateLayerMap } from '../../src/gen/graph';
 import { AREAS_PER_LAYER, LAYERS, TOMB_PHASE, itemLevel, typicalLevel } from '../../src/gen/layers';
@@ -79,12 +91,10 @@ import {
   generateTomb,
 } from '../../src/gen/stage';
 import {
-  type Upgrade,
   type Tier as UpgradeTier,
   cannotRaise,
-  legendariesOf,
+  covenantsOf,
   offerTier,
-  pickUpgrade,
   raise,
 } from '../../src/sim/builds';
 import { Shout, cry } from '../../src/sim/shout';
@@ -101,7 +111,7 @@ import dodge from './dodge';
 
 /**
  * How a merc picks 1 of its 3 cards: `random` takes any card, `focus` takes
- * the card for the spell that holds the most legendaries, as the intended
+ * the card for the spell that holds the most covenants, as the intended
  * play builds one spell.
  */
 export type PickMode = 'random' | 'focus';
@@ -123,8 +133,6 @@ export interface RunOptions {
   labyrinth?: Choice['labyrinth'];
   // Gets a line for each fight area as it ends, to follow a run
   trace?: (line: string) => void;
-  // Told each time the party visits a Town
-  notes?: (what: 'town') => void;
   // Gets the trace of a lost run, as a block of lines
   losses?: (block: string) => void;
   // Told of every hit on the bearer in the first try: the attacker's kind,
@@ -132,6 +140,8 @@ export interface RunOptions {
   hits?: (kind: string, damage: number, nearest: number | null) => void;
   // Sim-only overrides, none of them a game number
   levers?: Levers;
+  // Gold at the run's start in place of START_GOLD, to gauge it
+  startGold?: number;
 }
 
 /**
@@ -143,7 +153,7 @@ export interface Levers {
   // the game's, 0 holds every area to the first area's budget (default 1)
   threat?: number;
   // Heals every merc and the bearer to full before every area, as an upper
-  // bound on the Life road rewards, potions and Towns the sim leaves out
+  // bound on the Life road rewards and potions the sim leaves out
   rest?: boolean;
 }
 
@@ -275,9 +285,8 @@ export interface PhaseResult {
   bearerLow: number;
   // Seconds of sim time spent in areas, Events and the boss arena
   fightTime: number;
-  // Gold in the pack as the phase's Waystation opens, and the wages it asks of the mercs
+  // Gold in the pack as the phase's Guild House opens
   goldIn: number | null;
-  wagesDue: number | null;
   // Fight areas by objective and how each was cleared
   objectives: { objective: RunKind | 'boss'; cleared: Cleared }[];
 }
@@ -314,6 +323,9 @@ export interface RunResult {
   // Fight areas that hit the cap with the objective not done. These are sim
   // faults: the party could not finish the area.
   capped: { phase: number; area: number; objective: RunKind }[];
+  // Gold in the pack when the run ended, which a next phase's Guild House
+  // would open with
+  goldLeft: number;
 }
 
 // How long a fight area or a boss fight may last before the sim gives up
@@ -370,31 +382,36 @@ const TOMB_WALK_CAP = 30;
 
 /**
  * Gives a merc an upgrade of a tier: it takes 1 card of the 3 the game
- * offers, by `mode`. A merc with no card to take gets nothing. Every call
- * into the upgrade rules stays in here.
+ * offers, by `mode`. A covenant offer holds covenants; any other rolls each
+ * card's rarity at `rating`, an elite offer one step up. A merc with no card
+ * to take gets nothing. Every call into the upgrade rules stays in here.
  */
 export function pickUpgrades(
   merc: Unit,
   tier: UpgradeTier,
   rng: RNG,
   mode: PickMode = 'random',
+  rating: number = DEFAULT_RATING,
 ): void {
-  const offer = offerTier(merc, tier, rng);
-  if (offer.length > 0) {
-    pickUpgrade(merc, mode === 'focus' ? focusCard(merc, offer) : rng.pick(offer));
+  const cards: RarityCard[] =
+    tier === 'covenant'
+      ? offerTier(merc, tier, rng).map((u) => ({ spell: u.spell, lines: [u.id] }))
+      : offerCards(merc, rng, rating, tier === 'elite' ? 1 : 0);
+  if (cards.length > 0) {
+    pickCard(merc, mode === 'focus' ? focusCard(merc, cards) : rng.pick(cards));
   }
   spendShards(merc);
 }
 
-// The card for the spell holding the most legendaries, the first spell on
+// The card for the spell holding the most covenants, the first spell on
 // a tie or when none holds one. A spell with no card gives way to the next.
-function focusCard(merc: Unit, offer: readonly Upgrade[]): Upgrade {
+function focusCard(merc: Unit, offer: readonly RarityCard[]): RarityCard {
   let best = offer[0];
   let bestScore = -Infinity;
   for (const card of offer) {
     const order = merc.spells.findIndex((s) => s.id === card.spell);
-    // More legendaries first, then the earlier spell
-    const score = legendariesOf(merc, card.spell).length * 100 - order;
+    // More covenants first, then the earlier spell
+    const score = covenantsOf(merc, card.spell).length * 100 - order;
     if (score > bestScore) {
       best = card;
       bestScore = score;
@@ -924,8 +941,98 @@ export function stockBelts(sim: Sim, bearer: Unit, pack: Pack, mercs: readonly U
   pack.tidy();
 }
 
-// A Town: the Market sells healing draughts for the gold the party has.
-export function visitTown(pack: Pack): void {
+// The finished item each job's merc aims at (items-v2 "Gauging start gold")
+export const AIMS: Record<JobKind, string> = {
+  vanguard: 'briarPlate',
+  warden: 'briarPlate',
+  sellsword: 'reaversFang',
+  ranger: 'executionersEdge',
+  duelist: 'executionersEdge',
+  arcanist: 'sorcerersCrown',
+  cleric: 'hymnal',
+};
+
+// How many copies of `base` the merc wears
+function wornCount(merc: Unit, base: ItemBase): number {
+  let n = 0;
+  for (const item of merc.equipment.values()) {
+    if (item.base === base) {
+      n++;
+    }
+  }
+  return n;
+}
+
+// The next purchase toward `target`: build it when every part is worn, else
+// the next step toward its cheapest missing part. Null when it is worn.
+function stepToward(
+  merc: Unit,
+  target: ItemBase,
+  have = new Map<ItemBase, number>(),
+): { build: boolean; base: ItemBase } | null {
+  const spare = (b: ItemBase): number => wornCount(merc, b) - (have.get(b) ?? 0);
+  if (spare(target) > 0) {
+    have.set(target, (have.get(target) ?? 0) + 1);
+    return null;
+  }
+  if (!target.recipe) {
+    return { build: false, base: target };
+  }
+  const missing: ItemBase[] = [];
+  for (const part of partsOf(target)) {
+    if (spare(part) > 0) {
+      have.set(part, (have.get(part) ?? 0) + 1);
+    } else {
+      missing.push(part);
+    }
+  }
+  if (missing.length === 0) {
+    return { build: true, base: target };
+  }
+  let cheapest = missing[0];
+  for (const part of missing) {
+    if (priceOf(part) < priceOf(cheapest)) {
+      cheapest = part;
+    }
+  }
+  return stepToward(merc, cheapest, have);
+}
+
+/**
+ * The item merchant at a Guild House visit, by the buy rule: merc by merc,
+ * each takes its next step toward its aim (a part, a build fee), then weapon
+ * tier 2, one step a turn, until no merc can pay for its next step. Parts go
+ * on the merc's free slots. Returns the gold spent.
+ */
+export function visitShop(pack: Pack, mercs: readonly Unit[], visit: number): number {
+  const before = pack.gold;
+  let bought = true;
+  while (bought) {
+    bought = false;
+    for (const merc of mercs) {
+      if (!isJobKind(merc.kind)) {
+        continue;
+      }
+      const aim = poolItem(AIMS[merc.kind]);
+      const step = aim ? stepToward(merc, aim) : null;
+      const h = { pack, merc };
+      let why: string | null;
+      if (step) {
+        why = step.build ? buildItem(h, step.base, visit) : buyComponent(h, step.base, visit);
+      } else if (merc.weaponLevel === 1 && nextWeapon(merc)) {
+        why = buyWeaponTier(pack, merc);
+      } else {
+        continue;
+      }
+      bought ||= why === null;
+    }
+  }
+  return before - pack.gold;
+}
+
+// A phase start at the Guild House: the stall's market sells potions. The
+// sim buys healing draughts for all its gold, until the pack refuses.
+export function visitMarket(pack: Pack): void {
   while (buy(pack, 'healingDraught') === null) {
     // Buys until the gold or the pack runs out
   }
@@ -1078,8 +1185,8 @@ export function simulateRun(options: RunOptions): RunResult {
     tried: [],
     won: null,
   };
-  // The replays say nothing: the first try's trace and notes stand for the seed
-  const quiet: RunOptions = { ...options, trace: undefined, notes: undefined, losses: undefined };
+  // The replays say nothing: the first try's trace stands for the seed
+  const quiet: RunOptions = { ...options, trace: undefined, losses: undefined };
   for (const choice of VARIATIONS) {
     replay.tried.push(choice.name);
     const run = playRun(quiet, choice, loss.step);
@@ -1128,7 +1235,7 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
   // The starter pack's potions: one healing potion stays for the bearer and
   // the rest go on the mercs' belts
   const pack = new Pack();
-  pack.gold = START_GOLD;
+  pack.gold = options.startGold ?? START_GOLD;
   for (const [id, n] of STARTER_PACK) {
     pack.add(potionStack(BASE_BY_ID.get(id)!, n));
   }
@@ -1196,21 +1303,17 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
     if (dead.side !== Side.Monster || dead.still) {
       return;
     }
-    // Potions and gold drop as the game rolls them, and the party picks
-    // them up. The equipment they roll alongside is left out.
+    // Gold drops as the game rolls it, and the party picks it up.
     if (!fellTurned(dead)) {
-      for (const item of rollDrops(
+      for (const item of rollGoldDrop(
         lootRng,
-        itemLevel(areaIndex),
-        dead.rank,
-        dead.bounty,
-        sim,
         itemLevel(areaIndex) + (dead.rank === Rank.Boss || dead.named ? 1 : 0),
+        dead.bounty,
       )) {
-        if (item.base.type === ItemType.Gold || item.base.potion) {
-          pack.add(item);
-        }
+        pack.add(item);
       }
+      // The card roll takes its draw, as the game's does; the sim keeps no cards.
+      rollCardDrop(lootRng, dead.kind, dead.rank);
     }
     const share = takeKillShare(dead);
     for (const m of share > 0 ? living() : []) {
@@ -1238,7 +1341,7 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
   const offer = (tier: UpgradeTier): void => {
     const now = active();
     for (const m of living()) {
-      pickUpgrades(m, tier, upgradeRngs[now.stream], now.pick ?? mode);
+      pickUpgrades(m, tier, upgradeRngs[now.stream], now.pick ?? mode, rating);
     }
   };
   // A Lives chest's lives, each to the merc with the fewest
@@ -1489,10 +1592,6 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
       // The living regain the rating's share of what they lack
       mend(sim, rules.campHeal);
       stockBelts(sim, bearer, pack, mercs);
-    } else if (due.kind === 'town') {
-      visitTown(pack);
-      options.notes?.('town');
-      stockBelts(sim, bearer, pack, mercs);
     } else {
       playEvent(due);
     }
@@ -1522,15 +1621,17 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
       bearerLow: bearer.hp / bearer.derived.maxHp,
       fightTime: 0,
       goldIn: phase > 0 ? pack.gold : null,
-      wagesDue: phase > 0 ? mercs.reduce((n, m) => n + wageOf(m), 0) : null,
       objectives: [],
     };
     results.push(result);
     const soulsBefore = souls;
-    // The run's start gives each merc a legendary.
+    // The run's start gives each merc a covenant.
     if (phase === 0) {
-      offer('legendary');
+      offer('covenant');
     }
+    visitShop(pack, mercs, phase + 1);
+    visitMarket(pack);
+    stockBelts(sim, bearer, pack, mercs);
     // The Event the party owes on leaving an area
     let owed: Owed | undefined;
     let prev: MapNode | null = null;
@@ -1611,7 +1712,7 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
         result.objectives.push({ objective: 'boss', cleared: 'played' });
         levelUp();
         if (bossGives(index)) {
-          offer('legendary');
+          offer('covenant');
         }
         continue;
       }
@@ -1702,6 +1803,7 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
     loss,
     replay: null,
     capped,
+    goldLeft: pack.gold,
   };
 }
 
@@ -1720,9 +1822,8 @@ export interface PhaseRow {
   meanMercsLost: number | null;
   meanBearerLow: number | null;
   meanFightTime: number | null;
-  // Gold in the pack as the phase's Waystation opened, and the wages it asked
+  // Gold in the pack as the phase's Guild House opened
   meanGoldIn: number | null;
-  meanWagesDue: number | null;
 }
 
 /** A run set's report: a row per phase, and how each objective was cleared. */
@@ -1850,7 +1951,6 @@ export function report(runs: readonly RunResult[], phases: number): Report {
       meanBearerLow: mean(here.map((p) => p.bearerLow)),
       meanFightTime: mean(here.map((p) => p.fightTime)),
       meanGoldIn: mean(present(here, (p) => p.goldIn)),
-      meanWagesDue: mean(present(here, (p) => p.wagesDue)),
     });
   }
   const finals: FinalResult[] = [];
@@ -1949,12 +2049,12 @@ export function formatReport(title: string, r: Report): string {
     '',
     `${r.runs} runs, ${r.won} won (${r.firstTryWon} on the first try, ${r.savedByReplay} by a replay under other choices). Ends: bearer died ${r.ends.bearer}, party died ${r.ends.party}, boss outlasted ${r.ends['boss-time']}.`,
     '',
-    '| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Waystation | Wages due |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Phase | Enter | Reach boss | Beat boss | Merc level at boss | Lives at boss | Falls | Bearer low | Fight time (s) | Gold at Guild House |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
   for (const row of r.rows) {
     lines.push(
-      `| ${row.phase} | ${pct(row.entered, r.runs)} | ${pct(row.reached, r.runs)} | ${pct(row.beat, r.runs)} | ${fixed(row.meanMercLevel)} | ${fixed(row.meanLives)} | ${fixed(row.meanMercsLost, 2)} | ${pct(row.meanBearerLow, 1)} | ${fixed(row.meanFightTime, 0)} | ${fixed(row.meanGoldIn, 0)} | ${fixed(row.meanWagesDue, 0)} |`,
+      `| ${row.phase} | ${pct(row.entered, r.runs)} | ${pct(row.reached, r.runs)} | ${pct(row.beat, r.runs)} | ${fixed(row.meanMercLevel)} | ${fixed(row.meanLives)} | ${fixed(row.meanMercsLost, 2)} | ${pct(row.meanBearerLow, 1)} | ${fixed(row.meanFightTime, 0)} | ${fixed(row.meanGoldIn, 0)} |`,
     );
   }
   const cleared = Object.entries(r.objectives)
@@ -1976,7 +2076,7 @@ export function formatReport(title: string, r: Report): string {
   lines.push(
     '',
     `Replay: ${r.replayed} seeds lost on the first try; ${r.savedByReplay} won by a variation, ${r.unbeatable} unbeatable (every variation lost). Winning choices: ${won || 'none'}. A win by a variation can be combat luck: another choice only changes how the fights run. A seed lost under all 8 variations is the strong signal.`,
-    `Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Waystations or menus): ${fixed(r.meanRunTime / 60)} min over every run, ${r.meanFullRunTime === null ? '-' : `${fixed(r.meanFullRunTime / 60)} min`} over runs reaching the last boss. The target is 45 to 60 minutes of play.`,
+    `Sim time per run counts only fight, Labyrinth, Event and boss ticks (no walking, Guild House returns or menus): ${fixed(r.meanRunTime / 60)} min over every run, ${r.meanFullRunTime === null ? '-' : `${fixed(r.meanFullRunTime / 60)} min`} over runs reaching the last boss. The target is 45 to 60 minutes of play.`,
     `Unbeatable seeds (failed area, phase:area): ${r.unbeatableAt.length > 0 ? r.unbeatableAt.join(', ') : 'none'}.`,
     `Labyrinth share: ${pct(r.labyrinthShare, 1)} of the areas played.`,
     `Capped areas (sim faults, the party could not finish them within the cap): ${r.capped.length}${r.capped.length > 0 ? `: ${r.capped.join(', ')}` : ''}.`,

@@ -13,6 +13,9 @@ depends_on:
     why: uses the defense element and spell-rank bonus forms that node adds
 ---
 
+Note 2026-12-12: the item rework keeps cards in for good ("none is taken out"), so the Card collector is out. Cards scale by percent (`card-percent`).
+
+
 # Card families and the Card collector
 
 ## Goal

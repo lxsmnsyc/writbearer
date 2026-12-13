@@ -1,6 +1,5 @@
 import { Hunt } from '../../../sim/ai';
 import { isAloft, land } from '../../../sim/flight';
-import { ItemType } from '../../../sim/item';
 import { strike } from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import { DamageFlags, Element, Race, Range, Side } from '../../../sim/types';
@@ -109,7 +108,6 @@ const RIFT_VULTURE: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('riftVulture', 'Rift Vulture', 2, {
-    fits: [ItemType.Accessory],
     describe: '+5% evasion.',
     modifiers: [{ stat: 'evasion', percent: 5 }],
   }),

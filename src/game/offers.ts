@@ -1,34 +1,34 @@
 import { Stream } from '../core/seed';
 import type RNG from '../core/rng';
 import { AREAS_PER_LAYER } from '../gen/layers';
-import {
-  TIER_CARDS,
-  type Tier,
-  cannotPick,
-  offerTier,
-  pickUpgrade,
-  upgradeById,
-} from '../sim/builds';
+import { TIER_CARDS, type Tier, offerTier, tierOf, upgradeById } from '../sim/builds';
+import { type RarityCard, cannotTakeCard, offerCards, pickCard } from '../sim/rarity';
 import type Unit from '../sim/unit';
 import type GameState from './game/state';
 import { rulesFor } from './rating';
 
-// Upgrade offers, as `GOAL.md` ("Upgrade tiers") says: each living merc gets
-// its own offer of 3 cards, pick 1, at every tier.
+// Upgrade offers, as `GOAL.md` ("Upgrade tiers" and "Eighth round") say: each
+// living merc gets its own offer of 3 cards, pick 1. A covenant offer holds
+// covenants. Any other offer holds cards that each roll a rarity
+// (src/sim/rarity.ts), and an elite offer moves each one up a step.
 
 /** Area stream ids for each source of offers, apart from the layouts'. */
 export const OFFER_STREAM = { clear: 3000, boss: 4000, start: 5000 };
 
-/** The phases (1 and 2) whose boss gives a legendary in story. With the start offer, a run gives 3. */
-export const BOSS_LEGENDARY_LAYERS = 2;
+/** The phases (1 and 2) whose boss gives a covenant in story. With the start offer, a run gives 3. */
+export const BOSS_COVENANT_LAYERS = 2;
 
-/** One merc's offer: the ids of its cards, and which tier they are. */
+/**
+ * One merc's offer. `tier` is where it comes from: 'common' for a Fight area,
+ * 'elite' for an Elite or Labyrinth area (a shift up), 'covenant' for the
+ * run's start and the bosses.
+ */
 export interface UpgradeOffer {
   title: string;
   tier: Tier;
   // Index in the party's mercs, the bearer left out
   merc: number;
-  cards: string[];
+  cards: RarityCard[];
 }
 
 /**
@@ -40,20 +40,19 @@ export function offersFor(
   tier: Tier,
   rng: RNG,
   n = TIER_CARDS,
+  rating = 1,
 ): UpgradeOffer[] {
   const offers: UpgradeOffer[] = [];
   for (const [i, merc] of mercs.entries()) {
     if (!merc.alive) {
       continue;
     }
-    const picks = offerTier(merc, tier, rng, n);
-    if (picks.length > 0) {
-      offers.push({
-        title: `${merc.name}, ${merc.job.name}`,
-        tier,
-        merc: i,
-        cards: picks.map((u) => u.id),
-      });
+    const cards =
+      tier === 'covenant'
+        ? offerTier(merc, tier, rng, n).map((u) => ({ spell: u.spell, lines: [u.id] }))
+        : offerCards(merc, rng, rating, tier === 'elite' ? 1 : 0, n);
+    if (cards.length > 0) {
+      offers.push({ title: `${merc.name}, ${merc.job.name}`, tier, merc: i, cards });
     }
   }
   return offers;
@@ -61,15 +60,19 @@ export function offersFor(
 
 /**
  * Queues an offer of `tier` for every living merc, drawn from one stream of
- * the run. It does not save: a save resumes at the area's entrance, and the
- * replayed area draws the same offers from the same stream.
+ * the run. A clear's offers queue on entering the fork room, and the save
+ * taken there keeps them.
  */
 export function queueOffers(g: GameState, tier: Tier, stream: number): void {
   const rng = g.streams.area(1, Stream.Loot, stream);
-  const offers = offersFor(g.mercs(), tier, rng, rulesFor(g.rating).offerCards);
+  const offers = offersFor(g.mercs(), tier, rng, rulesFor(g.rating).offerCards, g.rating);
   if (offers.length > 0) {
     g.offers.push(...offers);
-    g.say(`Each merc may take a ${tier} upgrade.`);
+    g.say(
+      tier === 'covenant'
+        ? 'Each merc may take a covenant.'
+        : 'Each merc may take an upgrade card.',
+    );
     g.itemsChanged();
   }
 }
@@ -81,9 +84,9 @@ export function queueOffers(g: GameState, tier: Tier, stream: number): void {
 export const clearTier = (stageKind: string): Tier =>
   stageKind === 'elite' || stageKind === 'labyrinth' ? 'elite' : 'common';
 
-/** The boss of this phase gives a legendary, in story only for phases 1 and 2. */
+/** The boss of this phase gives a covenant, in story only for phases 1 and 2. */
 export const bossGives = (stageIndex: number): boolean =>
-  Math.floor(stageIndex / AREAS_PER_LAYER) < BOSS_LEGENDARY_LAYERS;
+  Math.floor(stageIndex / AREAS_PER_LAYER) < BOSS_COVENANT_LAYERS;
 
 /** Why card `i` of an offer cannot be taken, or null. */
 export function cannotTake(mercs: readonly Unit[], offer: UpgradeOffer, i: number): string | null {
@@ -91,9 +94,8 @@ export function cannotTake(mercs: readonly Unit[], offer: UpgradeOffer, i: numbe
   if (!merc?.alive) {
     return 'That merc is gone.';
   }
-  const id = offer.cards.at(i);
-  const upgrade = id === undefined ? undefined : upgradeById(id);
-  return upgrade ? cannotPick(merc, upgrade) : 'Unknown upgrade.';
+  const card = offer.cards.at(i);
+  return card ? cannotTakeCard(merc, card) : 'No such card.';
 }
 
 /** Gives a merc the card `i` of its offer. Returns why it failed, or null. */
@@ -102,14 +104,29 @@ export function takeCard(mercs: readonly Unit[], offer: UpgradeOffer, i: number)
   if (why) {
     return why;
   }
-  const upgrade = upgradeById(offer.cards[i]);
-  return upgrade ? pickUpgrade(mercs[offer.merc], upgrade) : 'Unknown upgrade.';
+  return pickCard(mercs[offer.merc], offer.cards[i]);
+}
+
+// A card of a save from before the rarities: a bare upgrade id. An elite line
+// is a rare card (x2), anything else a common one.
+function cardOfOldId(id: string): RarityCard | null {
+  const upgrade = upgradeById(id);
+  if (!upgrade) {
+    return null;
+  }
+  const tier = tierOf(upgrade);
+  const card: RarityCard = { spell: upgrade.spell, lines: [id] };
+  if (tier !== 'covenant') {
+    card.rarity = tier === 'elite' ? 'rare' : 'common';
+  }
+  return card;
 }
 
 /**
  * Offers read back from a save, once the mercs are loaded: without cards that
  * can no longer be taken, and without an offer left with none, so a stale
  * save cannot pause the game for good. An offer of the old shape is dropped.
+ * A save from before the rarities holds card ids, read as common or rare.
  */
 export function loadOffers(saved: readonly UpgradeOffer[], mercs: readonly Unit[]): UpgradeOffer[] {
   const offers: UpgradeOffer[] = [];
@@ -117,10 +134,16 @@ export function loadOffers(saved: readonly UpgradeOffer[], mercs: readonly Unit[
     if (typeof offer.tier !== 'string' || typeof offer.merc !== 'number') {
       continue;
     }
-    const kept: UpgradeOffer = { ...offer, cards: [] };
-    for (const [i, id] of offer.cards.entries()) {
-      if (typeof id === 'string' && cannotTake(mercs, offer, i) === null) {
-        kept.cards.push(id);
+    // A save from before the rename names the tier 'legendary'.
+    const tier = (offer.tier as string) === 'legendary' ? 'covenant' : offer.tier;
+    const kept: UpgradeOffer = { ...offer, tier, cards: [] };
+    for (const raw of offer.cards as readonly (RarityCard | string)[]) {
+      const card = typeof raw === 'string' ? cardOfOldId(raw) : raw;
+      if (!card || !Array.isArray(card.lines)) {
+        continue;
+      }
+      if (cannotTake(mercs, { ...offer, tier, cards: [card] }, 0) === null) {
+        kept.cards.push(card);
       }
     }
     if (kept.cards.length > 0) {

@@ -5,8 +5,8 @@ import type { Add } from './props';
 import { distanceToSegment } from './reach';
 import type { Stage } from './types';
 
-/** Where an area's exit leads: an area of the layer's map, the Event after it, or down. */
-export type Ahead = NodeKind | EventKind | 'down';
+/** Where an area's exit leads: an area of the layer's map, the Event after it, its fork room, or down. */
+export type Ahead = NodeKind | EventKind | 'fork' | 'down';
 
 /** Which edge of an area an exit leaves by, as the area is laid out: ahead, left or right. */
 export type ExitSide = 'east' | 'north' | 'south';

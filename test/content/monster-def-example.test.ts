@@ -31,7 +31,6 @@ vi.mock('../../src/content/monsters/defs/p1a', async () => {
     ),
     threat: 2,
     card: monsterCard('gibbetKeeper', 'Gibbet Keeper', 1, {
-      fits: [],
       describe: '+1 STR.',
       modifiers: [{ base: 'str', add: 1 }],
     }),

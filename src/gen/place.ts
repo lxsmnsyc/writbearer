@@ -79,7 +79,6 @@ export function placeStage(stage: Stage, facing: Spot, at: Spot): Stage {
   ]) {
     move(p);
   }
-  stage.recruits?.forEach(move);
   stage.chasm?.forEach(move);
   stage.patches?.forEach(move);
   stage.refugees?.forEach(move);

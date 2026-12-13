@@ -1,7 +1,6 @@
 import { EventPriority } from '../../../core/event-emitter';
 import { Hunt } from '../../../sim/ai';
 import { SimEvents } from '../../../sim/events';
-import { ItemType } from '../../../sim/item';
 import type Sim from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import { Race, Range, Side } from '../../../sim/types';
@@ -172,7 +171,6 @@ const BEACON_KEEPER: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('beaconKeeper', 'Beacon Keeper', 2, {
-    fits: [ItemType.Body],
     describe: '+8% max health.',
     modifiers: [{ stat: 'maxHp', percent: 8 }],
   }),

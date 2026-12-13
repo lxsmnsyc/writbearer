@@ -7,6 +7,7 @@ import { job, stats } from '../stats';
 import type { JobDef } from '../types';
 import VANGUARD_UPGRADES from './upgrades';
 import { CHALLENGE, CRUSH, INTERCEPT, SHIELD_WALL_SKILL, SUNDER, sunderText } from '../../vanguard';
+import VANGUARD_WEAPON from '../../weapons/vanguard';
 
 // The guard: holds the line with a tower shield and taunts. Soldiers drill,
 // so it starts well disciplined.
@@ -15,7 +16,7 @@ const VANGUARD: JobDef = {
   template: {
     job: job('Vanguard', 300, 30, 40, Range.Melee),
     base: stats(14, 5, 16, 1, 8, 6),
-    // Bare hands. Its sword, shield and mail come as starter gear.
+    // Bare hands. Its job weapon (`weapon` below) replaces it.
     weapon: { min: 6, max: 10, matk: 0 },
     kit: { reach: 1.1, interval: 1.0, hitAt: 0.55, moveSpeed: 2.6 },
   },
@@ -27,7 +28,7 @@ const VANGUARD: JobDef = {
   spells: [INTERCEPT, CHALLENGE, SHIELD_WALL_SKILL, CRUSH],
   innate: { name: 'Sunder', effect: SUNDER, describe: () => sunderText(1) },
   upgrades: VANGUARD_UPGRADES,
-  starterGear: ['armingSword', 'towerShield', 'hauberk'],
+  weapon: VANGUARD_WEAPON,
   starterBelt: [['healingDraught', 2]],
   icons: {
     intercept: GiShieldImpact,

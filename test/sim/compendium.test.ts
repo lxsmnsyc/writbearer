@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { CARD_BY_MONSTER } from '../../src/content/cards';
-import { BASE_BY_ID } from '../../src/content/items';
-import { UNIQUE_BY_ID } from '../../src/content/uniques';
-import RNG from '../../src/core/rng';
+import { BASE_BY_ID, ITEM_POOL, POTIONS } from '../../src/content/items';
 import {
   Compendium,
+  type CompendiumData,
   type Entry,
   MONSTER_ORDER,
   type Section,
   compendiumView,
 } from '../../src/game/compendium';
-import { makeUnique, plainItem } from '../../src/gen/loot';
+import { plainItem } from '../../src/gen/loot';
 
 const book = (): Compendium => new Compendium(false);
 const section = (c: Compendium, title: string): Section =>
@@ -66,18 +65,35 @@ describe('the compendium', () => {
     expect(entry().lines[0]).toBe('+10% max health.');
   });
 
-  it('shows a unique’s silhouette, then its name and value ranges', () => {
+  it('lists the pool and the potions as gear, hidden until acquired', () => {
     const c = book();
-    const entries = (): Entry[] => section(c, 'Uniques').entries;
-    expect(entries()[0]).toMatchObject({
-      name: '?',
-      known: false,
-      lines: ['A unique Flanged Mace.'],
-    });
-    c.acquire(makeUnique(new RNG(1), UNIQUE_BY_ID.get('debtorsChain')!));
-    expect(entries()[0].name).toBe('Debtor’s Chain');
-    expect(entries()[0].lines).toContain('+30–50% attack');
-    expect(c.data.bases).toContain('flangedMace');
+    const gear = (): Section => section(c, 'Gear');
+    expect(gear().entries).toHaveLength(ITEM_POOL.length + POTIONS.length);
+    expect(gear().entries.every((e) => !e.known)).toBe(true);
+    c.acquire(plainItem(BASE_BY_ID.get('ironPlate')!));
+    c.acquire(plainItem(BASE_BY_ID.get('healingDraught')!));
+    expect(
+      gear()
+        .entries.filter((e) => e.known)
+        .map((e) => e.name),
+    ).toEqual(['Iron Plate', 'Healing Draught']);
+    expect(c.data.bases).toEqual(['ironPlate', 'healingDraught']);
+    expect(compendiumView(c.data).map((s) => s.title)).not.toContain('Uniques');
+    expect(compendiumView(c.data).map((s) => s.title)).not.toContain('Sets');
+  });
+
+  it('merges a record of the old shape, with uniques, set pieces and old gear', () => {
+    const old = {
+      ...book().data,
+      bases: ['hauberk', 'ironPlate'],
+      uniques: ['lastContract'],
+      pieces: ['wardenHelm'],
+    } satisfies CompendiumData & { uniques: string[]; pieces: string[] };
+    const c = book();
+    c.merge(old);
+    const gear = section(c, 'Gear');
+    expect(gear.entries.filter((e) => e.known).map((e) => e.name)).toEqual(['Iron Plate']);
+    expect(() => compendiumView(c.data)).not.toThrow();
   });
 
   it('records each merc met once, and gear and cards set in it', () => {
@@ -85,7 +101,7 @@ describe('the compendium', () => {
     const odo = { name: 'Odo', job: 'Vanguard', traits: ['loyal'], level: 5 };
     expect(c.meet(odo)).toBe(true);
     expect(c.meet({ ...odo })).toBe(false);
-    const sword = plainItem(BASE_BY_ID.get('armingSword')!);
+    const sword = plainItem(BASE_BY_ID.get('whetstone')!);
     sword.cards = [CARD_BY_MONSTER.crawler];
     c.acquire(sword);
     expect(c.data.cards).toEqual(['crawlerCard']);

@@ -30,6 +30,7 @@ Docs 17 and 18 hold the settled rules of the three phases. Where an older doc di
 16. [Builds: skill trees or fixed spells with upgrades](16-builds.md) (draft)
 17. [Phases: encounters, Labyrinth areas, Events, road rewards and merc lives](17-phases.md)
 18. [Difficulty: monster pairs, area effects, the rating, levels and monster strength](18-difficulty.md)
+19. [Omens and Events: the Major Arcana and the Event redesign](19-omens-and-events.md) (draft)
 
 ## Decisions so far
 
@@ -60,12 +61,13 @@ Docs 17 and 18 hold the settled rules of the three phases. Where an older doc di
 | Compendium | Hides monster, boss, card and unique details until discovered once. Only the UI hides them. |
 | Squad sets | Added after uniques are tested. |
 | Stages | Open fields, as in Diablo 2, joined seamlessly. Paths collapse behind the party. Bosses fight in closed arenas. |
-| Recruiting | Only at the Guild House, before phase 1. No tavern, wandering merc, Camp, Town or Event hires. |
-| Starting recruits | Six at the Guild House, drawn by slot: a guard, a striker, a support and three more, six jobs. The player hires up to four. Mercs start at level 1. |
+| Recruiting | Only on the mercenary pick screen, before the run begins. No tavern, wandering merc, Camp, Town or Event hires. |
+| Starting recruits | Six on the pick screen, drawn by slot: a guard, a striker, a support and three more, six jobs. The player picks four and confirms. Mercs start at level 1. |
 | Builds | Model B of doc 16: 4 spells, 1 innate and 12 elite upgrades per job; shards raise spell ranks. |
 | Shortcuts | None. They leave the story run. |
 | Endless mode | None. Dropped. |
-| Camps and Towns | Events between columns, not map areas. The Town has no tavern and no Temple. |
+| Camps and Towns | Camps are Events between columns, not map areas. The Town is removed. |
+| Guild House | The run's hub. Every phase starts there, and the party returns after the bosses of phases 1 and 2 for the vault, the stall, the merchant and a full rest. |
 | Labyrinth | Its own map area, beside a fight. It has traps and no monsters. |
 | Road rewards | Gold, Items or Lives. |
 | Monster modifiers | Area effects only. Monsters roll no affixes. |

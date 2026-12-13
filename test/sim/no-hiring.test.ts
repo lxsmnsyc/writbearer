@@ -54,18 +54,17 @@ describe('no hiring after the Guild House', () => {
     }
   });
 
-  it('a Town, a Camp and a field hold no merc to hire', () => {
+  it('a Camp and a field hold no merc to hire', () => {
     for (let seed = 1; seed <= 6; seed++) {
-      for (const kind of ['town', 'camp', 'combat'] as const) {
+      for (const kind of ['camp', 'combat'] as const) {
         const stage = generateStage(new RNG(seed), 6, { kind, ahead: ['combat'] });
-        expect(stage.recruits, `${kind} ${seed}`).toBeUndefined();
-        expect(stage.props.some((p) => p.kind === 'campfire') && kind === 'town').toBe(false);
+        expect(Object.hasOwn(stage, 'recruits'), `${kind} ${seed}`).toBe(false);
       }
     }
   });
 
-  it('the Guild House still offers recruits', () => {
+  it('the Guild House holds no recruit: the pick screen offers them', () => {
     const stage = generateGuild(new RNG(1), ['combat']);
-    expect(stage.recruits?.length).toBeGreaterThan(0);
+    expect(Object.hasOwn(stage, 'recruits')).toBe(false);
   });
 });

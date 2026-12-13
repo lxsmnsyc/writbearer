@@ -4,6 +4,7 @@ import { Side } from '../types';
 import type Unit from '../unit';
 import { flee } from './common';
 import sidestep from './dodge';
+import { useItemAbilities } from './item-abilities';
 import { drinkFromBelt, thinkMerc } from './merc';
 import { thinkMonster } from './monster';
 import { DEFAULT_TOGGLES } from './orders';
@@ -14,6 +15,7 @@ import thinkWard from './ward';
 export default function think(sim: Sim, u: Unit, dt: number): void {
   if (u.alive && u.side === Side.Party && u !== sim.bearer && !u.disabled) {
     drinkFromBelt(u, u.toggles ?? DEFAULT_TOGGLES);
+    useItemAbilities(sim, u);
   }
   if (!u.alive || u.busy || u.disabled) {
     return;

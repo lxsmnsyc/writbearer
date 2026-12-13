@@ -60,7 +60,7 @@ export function teach(m: Unit, thing: Skill | Passive, rank = 1): void {
 export function tierLines(spells: readonly Skill[]): Upgrade[] {
   const lines: Upgrade[] = [];
   for (const spell of spells) {
-    for (const tier of ['common', 'elite', 'legendary'] as const) {
+    for (const tier of ['common', 'elite', 'covenant'] as const) {
       for (const n of [1, 2]) {
         lines.push({
           id: `${spell.id}-${tier}-${n}`,

@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { type Skill, Targeting } from '../../../sim/skill';
 import type { StatusDef } from '../../../sim/status';
 import { Race, Range, Side } from '../../../sim/types';
@@ -95,9 +94,8 @@ const ROYAL_ARMORER: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('royalArmorer', 'Royal Armorer', 3, {
-    fits: [ItemType.Body],
-    describe: '+20 armor.',
-    modifiers: [{ stat: 'armor', add: 20 }],
+    describe: '+20% armor.',
+    modifiers: [{ stat: 'armor', percent: 20 }],
   }),
   bestiary: {
     who: 'The armorer who tempered the Old King’s guard, and still tempers it.',

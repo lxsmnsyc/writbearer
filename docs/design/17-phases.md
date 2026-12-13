@@ -2,17 +2,20 @@
 
 Design, settled by the maintainer on 2026-12-01. It designs the three phases of the story run. It covers the encounters, the Labyrinth areas, the Events, the road rewards, merc lives and the boss at the end of each phase. It follows the decisions "Road rewards and merc lives" and "Three phases, act 3 style" in `docs/roadmaps/writbearer/GOAL.md`, with their third and fourth rounds (2026-12-01). Where they differ, they replace the earlier drafts of this doc and "Four phases and run length" (2026-11-30).
 
+The seventh round (maintainer, 2026-12-11) makes the Guild House the run's hub and phases 1 and 2 contracts to regions. See [the Guild House](#the-guild-house) and [regions](#regions). Where this doc still describes phases 1 and 2 as steps down the chasm, that is their first region each.
+
 ## Summary
 
 | Phase | Setting | Ground | Encounters | Ends at |
 |---|---|---|---|---|
-| 1 | The outskirts and the approach: the surface, up to the rim of the Hollow. | Earth | 8 | A boss from Brood Mother, Drowned Reeve, Lantern-Eater, Abbess, Drowned Choir |
-| 2 | The exterior of the capital: the chasm walls and the ground outside the city walls. | Rock | 8 | A boss from `Gatekeeper`, Siege Crew, Bridge-Warden, Ossuary Bishop, Usurper |
+| 1 | A contract to a region outside the capital. First region: the outskirts, up to the rim of the Hollow. | Earth | 8 | A boss from Brood Mother, Drowned Reeve, Lantern-Eater, Abbess, Drowned Choir |
+| 2 | A contract to a region outside the capital. First region: the chasm walls and the ground outside the city walls. | Rock | 8 | A boss from `Gatekeeper`, Siege Crew, Bridge-Warden, Ossuary Bishop, Usurper |
 | 3 | The interior of the capital and the palace: the streets, cellars, cloisters, palace and cathedral over the tomb. | Flagstone | 16 | The Creditor's tomb |
 
 - **Run length:** 45 to 60 minutes, so 15 to 20 minutes a phase. See [run length](01-overview.md#run-length).
 - **Areas:** 5 areas a phase. Phases 1 and 2 are 4 fight columns, then the boss. Phase 3 is 4 fight columns, then the tomb. See [the map of a phase](#the-map-of-a-phase).
-- **Start of a phase:** phase 1 begins at the Guild House. Phases 2 and 3 begin at a Waystation that stands before column 1 and is not an area.
+- **Start of a phase:** every phase begins at the Guild House. The party returns there after the bosses of phases 1 and 2. See [the Guild House](#the-guild-house).
+- **Contracts and keys:** phases 1 and 2 are Guild contracts to regions, picked at the Guild House. Each boss gives a key, and the two keys open the capital for phase 3. See [regions](#regions).
 - **Labyrinth, Events and rewards:** the Labyrinth is its own map area. Events stand between columns. A fight's chest holds Gold, Items or Lives. See [Labyrinth areas](#labyrinth-areas), [Events](#events) and [road rewards](#road-rewards).
 - **Lives:** every merc has lives. A merc is never lost for good. See [merc lives](#merc-lives).
 - **Old layers:** the Marches, the Rift Road, the Drowned Undercroft and the Sunken Crown are not phases. Their monsters, bosses and looks are the material the encounters draw on.
@@ -24,7 +27,7 @@ Aghanim's Labyrinth (Continuum Conundrum) is the model. Only its structure is us
 - Each room is a fixed encounter: an enemy roster, a spawn style and a map. Enemies are placed, come in waves, or are fed by a captain.
 - Each act has 4 depths and then its boss. Each depth draws from the act's pool of rooms. Some rooms come back at a later depth, harder.
 - The act's boss is shown at the start of the act, so the team can prepare.
-- A rest room with all shops stands before acts 2 and 3 and before the final boss.
+- Every act starts in the same room, with all shops. A rest room also stands before the final boss.
 
 This game maps those parts as follows.
 
@@ -35,7 +38,7 @@ This game maps those parts as follows.
 | 4 depths and a boss | 4 fight columns and a boss, or the tomb. |
 | Depth bands | An encounter may open only from a given column. |
 | Boss statue at the act's start | The boss's name on the layer map. |
-| Rest room | The Waystation before phases 2 and 3. A Camp Event before the tomb. |
+| Starting room | The Guild House, before every phase. A Camp Event before the tomb. |
 | Trap room | A Labyrinth area. See [Labyrinth areas](#labyrinth-areas). |
 | Event room | An Event. See [Events](#events). |
 | Room rewards | Gold, Items or Lives. See [road rewards](#road-rewards). |
@@ -49,14 +52,16 @@ A column is a set of areas the party can choose between. Every path crosses ever
 - **Phase 1, column 1:** 1 area, a Hunt. The run's first fight has no choice.
 - **Boss column:** 1 area, in phases 1 and 2. The boss follows the last fight directly, with no Camp.
 - **Tomb:** 1 area, in phase 3, after a Camp Event that always stands there.
-- **Waystation:** it stands before column 1 of phases 2 and 3 and holds the road choice into column 1. It has the paymaster, the party vault and the consumables stall. It is not an area and gives no level.
-- **Exits:** every area has 1 to 3 exits. An area that leads into an Event has exactly 1, to the Event. See [Events](#events).
+- **Fork rooms:** every area has exactly 1 exit, to a fork room. The fork room gives the area's rewards and holds the road choice into the next column: 2 roads, or 1 where the next column has a single area. See [fork rooms](#fork-rooms).
+- **Guild House:** the Guild House's road for the phase leads to the phase's first fork room. In phases 1 and 2 its 2 roads are the region choice, and the chosen region's road leads into its column 1. In phase 3 they lead into column 1. See [the Guild House](#the-guild-house).
+- **Boss reward room:** the boss field's exit leads to a reward room with the Guild's portal home. See [the boss reward room](#the-boss-reward-room).
 
 ### Phase 1
 
 | Step | Areas | Labyrinth | Events may follow |
 |---|---|---|---|
-| Guild House | The start, not an area. | No | No |
+| Guild House | Not an area. The run begins here after the pick screen. | No | No |
+| Fork room | Not an area. The region choice. | No | No |
 | Column 1 | 1, a Hunt. | No | Yes |
 | Column 2 | 2 or 3 | Yes | Yes |
 | Column 3 | 2 or 3 | Yes | Yes |
@@ -67,7 +72,8 @@ A column is a set of areas the party can choose between. Every path crosses ever
 
 | Step | Areas | Labyrinth | Events may follow |
 |---|---|---|---|
-| Waystation | Not an area. | No | No |
+| Guild House | Not an area. | No | No |
+| Fork room | Not an area. The region choice. | No | No |
 | Column 1 | 2 | Yes | Yes |
 | Column 2 | 2 or 3 | Yes | Yes |
 | Column 3 | 2 or 3 | Yes | Yes |
@@ -78,7 +84,8 @@ A column is a set of areas the party can choose between. Every path crosses ever
 
 | Step | Areas | Labyrinth | Events may follow |
 |---|---|---|---|
-| Waystation | Not an area. | No | No |
+| Guild House | Not an area. | No | No |
+| Fork room | Not an area. The road choice into column 1. | No | No |
 | Column 1 | 2 | Yes | Yes |
 | Column 2 | 2 or 3 | Yes | Yes |
 | Column 3 | 2 or 3 | Yes | Yes |
@@ -89,6 +96,61 @@ A column is a set of areas the party can choose between. Every path crosses ever
 - **Labyrinth columns:** 3 in phase 1, 4 in phase 2 and 3 in phase 3. That is 10, as Aghanim's trap depths 1-2 to 1-4, 2-1 to 2-4 and 3-1 to 3-3.
 - **Events may follow:** only columns 1 to 3 are source columns of random Events. Column 4 leads to the boss, or in phase 3 to the Camp.
 - **Levels:** a party gains exactly 2 levels in every column and for every boss. The tomb gives none. See [levels over a run](18-difficulty.md#levels-over-a-run).
+
+## The Guild House
+
+Settled by the maintainer on 2026-12-11. The Guild House is the run's hub, as Aghanim's Labyrinth starts every act in the same room and as Diablo 2's party returns to town when a quest is settled. It replaces the Waystations: a shop in the middle of a dungeon fits neither the world nor the Labyrinth.
+
+- **Every phase starts here.** The Guild House has 3 exits, one road for each phase.
+- **Exits open in order:** the road of phase 1 opens at the start, the road of phase 2 after phase 1's boss, and the road of phase 3 after phase 2's boss, with both keys.
+- **Finished phases close:** once the party returns, the road of a finished phase is closed. No phase is played twice.
+- **The first fork room:** each phase's road leads first to a fork room. It gives no rewards. Its two roads are the phase's two choices: in phases 1 and 2, the two regions on offer; in phase 3, the two areas of column 1. See [fork rooms](#fork-rooms).
+- **Return:** once a boss of phase 1 or 2 falls, the party uses the Guild's portal in [the boss reward room](#the-boss-reward-room) to return here.
+- **On each return:** the party vault, the consumables stall and the item merchant open, and every merc rests back to full health and mana.
+- **No hiring:** the party is picked on the [pick screen](05-mercenaries.md#the-pick-screen) before the run. Nothing hires here, before phase 1 or on a return.
+- **The way into the capital:** phase 3's road leads to the sealed capital, opened by the two keys.
+- **Levels:** the Guild House is not an area and gives no level.
+
+## Fork rooms
+
+Settled by the maintainer on 2026-12-11. Every area offers 2 choices for the next, so the choice moves out of the area and into a room of its own, as Aghanim's Labyrinth shows a room's reward and then its two doors.
+
+- **One exit:** every Fight, Elite and Labyrinth area has exactly 1 exit, to its fork room. The area shows no road choice.
+- **The same room:** every fork room is the same small safe room, in the phase's ground and its plainest look. It holds no monsters and is not an area. It gives no level of its own.
+- **Rest point:** the party pauses here after each area. Nothing attacks, and nothing hurries the player on. It does not heal: Camps, blossoms and potions do.
+- **Rewards:** the area's rewards wait here: every living merc's upgrade offer (common, or elite after an Elite or Labyrinth area), the area's chest (by the [road reward](#road-rewards): Gold, Cards or Lives) and a Labyrinth area's bonus gold. The Lives chest's choice of mercs is made here.
+- **Roads:** 2 roads, each with the Guild's signpost naming the area ahead, its objective, its encounter and its road reward. 1 road where the next column has a single area: the boss, or phase 3's Camp.
+- **Events:** an Event stands in the fork room when one rolls. The party takes the rewards, finishes the Event, then picks a road. See [Events](#events).
+- **Phase 3's Camp:** the fork room after column 4 of phase 3 holds the Camp, and its one way on is the stair down to the tomb.
+- **Crossing:** the area behind collapses once the bearer is in the fork room, as it does today when the bearer crosses into a new area. See [stages](11-stages.md#layout).
+
+## The boss reward room
+
+The boss field of phases 1 and 2 has 1 exit, to a reward room. It is built as a fork room with no roads.
+
+- **Rewards:** every living merc's Covenant offer and the region's key.
+- **The Guild's portal:** in place of roads, a Guild portal, as Diablo 2's town portal. The bearer walks to it and uses it. A short resolution screen says the contract is settled and the party returns to the Guild House, then the party stands in the Guild House.
+- **No way on:** the portal is the only way out. Phase 3 has no boss reward room: the tomb ends the run.
+
+## Regions
+
+Settled in outline by the maintainer on 2026-12-11. The regions themselves are open.
+
+Phases 1 and 2 are Guild contracts. Each sends the party to a region outside the sealed capital, ending at the region's boss, who gives a key. A region is not bound to the Hollow, its four factions or the four old layers, so new regions can bring new levels and monsters.
+
+- **The pick:** the fork room after the Guild House offers 2 regions, one on each road. Taking a road picks the phase's contract. See [the Guild House](#the-guild-house).
+- **A region sets:** its encounter pool, its boss pool, its ground and its look. The map of the phase, its columns, Labyrinth columns and Events stay as [the map of a phase](#the-map-of-a-phase) says.
+- **Keys:** the boss of each contract gives a key. The two keys open the way into the capital for phase 3.
+- **First regions:** the outskirts (phase 1 below) and the chasm walls (phase 2 below) are the first region of each phase, with their encounters and boss pools as written.
+- **Phase 3:** it has no region pick. It is always the capital's interior, the palace and the tomb.
+
+Open questions:
+
+- Which new regions exist, and their encounters and bosses.
+- What the keys are.
+- Whether a region can serve either phase, with its monsters' stats written per phase, or belongs to one.
+- Whether the fork room's signposts show each region's rolled boss, as the layer map shows the boss today.
+- The pick's draws must come after the `map` stream's existing draws, so old seeds keep their maps.
 
 ## Phases
 
@@ -214,7 +276,7 @@ Phase 3 rolls from 16 encounters. The first 8 are the old phase 3's, the interio
 ### Places that are not encounters
 
 - **Camps and Towns** are Events. They take no encounter and are not areas. See [Events](#events). Their scene uses the phase's ground and its plainest look: the look of the phase's first encounter, with no enemies.
-- **Waystations** stand before column 1 of phases 2 and 3. They are not areas. Phase 1 begins at the Guild House.
+- **The Guild House and the fork room** stand before column 1 of every phase. Neither is an area.
 
 ## Choosing an area's encounter
 
@@ -262,16 +324,16 @@ Each of phases 1 and 2 rolls its boss from a pool of 5, from the `map` stream. T
 
 - **Parked:** the Hollowed Saint and the Faceless Regent are Hollowed, who appear only inside the walls. No phase fits them, so they leave the pools until a phase does. The bestiary notes them as parked.
 - **Stats:** a moved boss takes its new phase's boss stats. See [bosses](18-difficulty.md#bosses).
-- **Legendaries:** a story run gives 3: the start and the bosses of phases 1 and 2. Nothing sells a legendary, and the Creditor gives none.
+- **Covenants:** a story run gives 3: the start and the bosses of phases 1 and 2. Nothing sells a Covenant, and the Creditor gives none.
 - **Field look:** each boss field takes the look of the encounter named in its phase's section.
 - **Built today:** the Brood Mother, the `Gatekeeper`, the Abbess and the Hollowed Saint. `resolveBoss` falls back to the first built boss of a pool. Check which of the moved bosses are built.
 - **Pools in code:** `POOLS` in `src/content/bosses/index.ts` becomes two pools of 5. The order of ids inside a pool decides old seeds' rolls, so three-phases records the change in its outcome.
 
 ## Phase 3 and the tomb
 
-Phase 3 begins at the last Waystation and ends at the tomb. It has no boss and gives no legendary.
+Phase 3 begins at the Guild House and ends at the tomb. It has no boss and gives no Covenant.
 
-- **The way in:** the Waystation holds the paymaster, the vault and the consumables stall. It is the last chance to pay wages. Wages stay, as the lore says the mercs are paid.
+- **The way in:** the road from the Guild House to the capital, opened by the keys of phases 1 and 2.
 - **Fight columns:** columns 1 to 4, each area rolled from phase 3's 16 encounters by the [opening columns](#phase-3-encounters).
 - **The Camp:** every area of column 4 has one exit, to a Camp Event. The Camp is not an area and holds the stair down to the tomb, between two braziers. The bearer's dreams of the tomb are clearest there.
 - **The tomb:** the closed chamber of [the final fight](10-lore.md#the-final-fight). It is the phase's only area after column 4.
@@ -302,7 +364,7 @@ A Labyrinth area is its own map area, as a Trap room is in Aghanim's Labyrinth. 
 ### The map guarantees a way in
 
 - **Pair:** in each Labyrinth column the Labyrinth area stands beside a fight area, in neighbouring rows, as Aghanim's two doors stand side by side. The two share their roads in: every road into one also enters the other. Every road into a Labyrinth column enters such a pair, so a path always meets the choice. Taking the fight does not force the Labyrinth, so the Labyrinth stays optional.
-- **Roads:** every area before the column, and the Waystation or Guild House, has an exit to both rooms of the pair. A room that had one exit on the plan gets a second. The second road may lead to a room that is not beside it on the plan. Such a road takes an edge no other road of the room uses.
+- **Roads:** every area before the column, and the fork room, has an exit to both rooms of the pair. A room that had one exit on the plan gets a second. The second road may lead to a room that is not beside it on the plan. Such a road takes an edge no other road of the room uses.
 - **No fight to pair with:** the roll adds a fight area beside the Labyrinth, up to 3 rooms in the column. Camps, Towns and Events are not areas, so a column of two or more areas always holds two fights in neighbouring rows.
 - **Draw order:** the Labyrinth marks draw from the `map` stream before the encounter roll, because they add roads and the encounter roll must read every road into a room. The draws of the layer map do not move. The encounter roll gives the Labyrinth its encounter by steps 1 to 4.
 
@@ -310,7 +372,7 @@ A Labyrinth area is its own map area, as a Trap room is in Aghanim's Labyrinth. 
 
 - **Offer:** the elite-tier offer, as an Elite area gives. Every living merc picks 1 of 3 cards.
 - **Level:** the area's level. A Labyrinth area gives one. See [experience per area](18-difficulty.md#experience-per-area).
-- **Chest:** the area's chest. It holds Gold, Items or Lives, by the [road reward](#road-rewards) the map showed.
+- **Chest:** the area's chest, in its fork room. It holds Gold, Cards or Lives, by the [road reward](#road-rewards) the map showed.
 - **Bonus gold:** +50% of the road gold for no merc going down, and +25% for no trap hit on the party. A merc goes down when it falls, with or without a life.
 - **No effects:** it rolls no area effects and no mutators. It fields no monsters.
 
@@ -323,15 +385,17 @@ A Labyrinth area is its own map area, as a Trap room is in Aghanim's Labyrinth. 
 
 ## Events
 
+A redesign of the Events (no monsters, most choices on one merc) is drafted in [omens and Events](19-omens-and-events.md#events-redesign), not settled. This section is the game as built until it settles.
+
 An Event follows Aghanim's event rooms. It stands between two columns, and the player cannot pick it. It appears at random, and its list is gated by phase. No Event is guaranteed, except the Camp before the tomb.
 
 ### Where an Event stands
 
-- **One exit:** the area before an Event has exactly 1 exit, to the Event. It shows no road choice of its own.
-- **The Event holds the choice:** the exits the area would have shown are shown by the Event, after the party finishes it.
+- **In the fork room:** every area already has 1 exit, to its fork room (2026-12-11). An Event stands in that fork room.
+- **The Event holds the choice:** the fork room's roads open after the party finishes the Event.
 - **Where it belongs:** the Event belongs to the area before it (`MapNode.event`) and the map draws it as a small room between the two columns, on the roads that leave that area.
 - **No column, no level:** an Event is not an area. It replaces no fight and gives no level.
-- **Signpost:** the area's signpost shows an Event symbol and no branches, so the player knows a choice follows.
+- **Signpost:** the signpost into the area shows an Event symbol, so the player knows an Event waits in its fork room.
 - **Labyrinth guarantee:** an Event keeps [the rule above](#the-map-guarantees-a-way-in). When it leads into a Labyrinth column, one of its exits is a Labyrinth area and another is a fight.
 - **Removed from the map:** Event areas, Camp areas, Town areas and Ambush leave the map. Events, Camps and Towns exist only as these nodes.
 
@@ -341,7 +405,7 @@ An Event follows Aghanim's event rooms. It stands between two columns, and the p
 |---|---|---|
 | The 8 story events | The text choices of `src/content/events.ts`, listed below. | By list |
 | Camp | Rest and heal, drill, and the bearer's dreams. | 1 to 3 |
-| Town | Shops: merchant, blacksmith and temple. | 1 and 2 |
+| Town | Removed (maintainer, 2026-12-11): the shop opens at every phase start. See [the item rework](06-items-inventory.md#item-rework-maintainer-2026-12-10-and-2026-12-11). | None |
 
 - **Kind weights:** a story Event weighs 1, a Camp 2 and a Town 2. A phase 3 Event can be a story Event or a Camp.
 - **The Camp:** it heals every merc and the bearer. It does not give lives. See [merc lives](#merc-lives).
@@ -393,7 +457,7 @@ A fight's chest holds one of three things: Gold, Items or Lives. The signpost an
 | Reward | What it gives |
 |---|---|
 | Gold | Gold for the road, plus the bonus for the area's challenge. |
-| Items | The area's item drops. This is the old Arms reward. |
+| Cards | The area's card drops, guaranteed. It replaces the Items reward (maintainer, 2026-12-11), since monsters no longer drop gear. |
 | Lives | 4 lives, which the player assigns to mercs. See [merc lives](#merc-lives). |
 
 - **Not rewards any more:** Cards, Materials and Respite. Players are not drawn to Cards or Materials, and a well-built healer fills Respite's place. Cards and Materials still drop from monsters as items do today. Only the road reward kind goes.
@@ -432,15 +496,15 @@ Every merc has lives, as in Aghanim's Labyrinth. The bearer has none: its death 
 
 ### Standing up
 
-- **After 10 seconds:** a merc that spent a life stands up fully healed and keeps its mana.
-- **After the area:** a merc with no life stands up fully healed when the area is cleared.
+- **After 10 seconds:** a merc that spent a life stands up with full health and mana, as in Aghanim's Labyrinth (maintainer, 2026-12-10).
+- **After the area:** a merc with no life stands up with full health and mana when the area is cleared.
 - **Camp healing:** a Camp heals every merc and the bearer to full health and mana, or half the missing amount at rating 7. No merc is down at a Camp, since the area before it was cleared and stood every merc up. A Camp gives no lives.
 
 ### No hiring
 
-- **The party:** the run starts with mercenary selection at the Guild House: 6 recruits, and the player picks the party from them. That party is the run's party. No Town, Camp, wanderer or Event hires a merc.
+- **The party:** the run starts with the mercenary pick screen: 6 recruits, and the player picks the party of 4 from them. That party is the run's party. No Town, Camp, wanderer or Event hires a merc.
 - **Lives:** every merc holds its own lives from the start, and none leaves the run.
-- **No bench:** the 2 recruits not hired leave once the party leaves the Guild House (maintainer, 2026-12-02).
+- **No bench:** the 2 recruits not picked are gone once the pick is confirmed (maintainer, 2026-12-02; the pick screen 2026-12-11).
 - **No desertion:** a merc whose morale breaks stays in the party. Broken morale keeps half of its Discipline in a fight (maintainer, 2026-12-02). See [morale](05-mercenaries.md#morale).
 
 ### Other places lives touch
@@ -496,13 +560,15 @@ The maintainer does not approve these. The fit nodes and the run sim tune them.
 
 ## Settled
 
-- **Open choices of the first draft:** answered by the maintainer on 2026-12-01. 3 legendaries, with nothing selling one. The Drowned Choir goes to phase 1 and the Usurper to phase 2. The Hollowed Saint and the Faceless Regent are parked. Encounter names show on the map and the signpost. The trap field rolls only in stone encounters. The rating's trap damage covers every trap. The Labyrinth bonus gold is +50% and +25%. The Abbess stays in phase 1. The Necropolis does not take Ritual.
+- **Open choices of the first draft:** answered by the maintainer on 2026-12-01. 3 Covenants, with nothing selling one. The Drowned Choir goes to phase 1 and the Usurper to phase 2. The Hollowed Saint and the Faceless Regent are parked. Encounter names show on the map and the signpost. The trap field rolls only in stone encounters. The rating's trap damage covers every trap. The Labyrinth bonus gold is +50% and +25%. The Abbess stays in phase 1. The Necropolis does not take Ritual.
 - **Trap field:** pressure plates and pits roll in stone encounters only: the Cliff Terraces, Chasm Bridges, Ember Kilns, Barracks, Armory, Throne Halls, Royal Crypts and Reliquary (`FIELD_CHANCE` in `src/gen/stage/hazards.ts`). The Vault's ring and the Labyrinth area's traps are the other traps. See [the rating](18-difficulty.md#the-rating).
 - **Camps and Towns:** they are Events, not areas. Ambush is no longer an objective.
 - **One modifier system:** area effects. Monsters carry no modifier of their own. See [area effects](18-difficulty.md#area-effects).
 - **No raises, no hiring, no endless:** decided on 2026-12-01.
 - **Level scale:** mercs start at level 1 and gain 2 levels per fight area and boss.
 - **Second draft answers:** an Elite area does not double its chest. A merc that stands up is fully healed. Shortcuts leave the story run. An elite large monster keeps its stat boost. An Event may follow a Labyrinth area. Monster stat bands stay and the sim tunes them.
-- **Fourth round (maintainer, 2026-12-01):** job design replaces the Cleric's Resurrection and Martyr legendaries. The Guild House offers 6 recruits and the Town loses its tavern. Wages stay. A merc down in the tomb stays down, and the Creditor collects its soul. Every fight column opens at least 3 encounters. The 32 new monsters and 12 new encounters stay.
+- **Fourth round (maintainer, 2026-12-01):** job design replaces the Cleric's Resurrection and Martyr Covenants. The Guild House offers 6 recruits and the Town loses its tavern. Wages stay. A merc down in the tomb stays down, and the Creditor collects its soul. Every fight column opens at least 3 encounters. The 32 new monsters and 12 new encounters stay.
+- **Wages removed (maintainer, 2026-12-10):** no wages and no paymaster. Hiring is free. Debtor's Chain is gone. Nothing replaces wages as a morale source. This replaces "Wages stay" of the fourth round.
+- **Items and shop (maintainer, 2026-12-10 and 2026-12-11):** no gear drops; monsters drop gold and cards. The shop opens only at phase starts and builds DotA-style recipes, whose lower tiers have more sockets. Quality tiers, affixes, refining, materials and the Town are removed. The Items road reward becomes Cards. A merc that stands up has full mana. See [the item rework](06-items-inventory.md#item-rework-maintainer-2026-12-10-and-2026-12-11).
 - **Fifth round (maintainer, 2026-12-02):** no bench and no desertion. The Silence is dropped. Restless dead rise only from monster bodies. An item's level comes from its fight area. Lore is not a road reward: story text goes in Events, with a choice.
 - **Areas per phase:** 5, decided by the orchestrator and kept here. The maintainer keeps the Camp before the tomb.

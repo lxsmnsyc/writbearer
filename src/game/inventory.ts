@@ -1,28 +1,19 @@
 import { potionStack } from '../gen/loot';
 import {
-  EQUIP_SLOTS,
-  EquipSlot,
   type Item,
+  type ItemSlot,
   ItemType,
+  SLOT_INDEXES,
   canSocket,
-  checksRequirements,
   isPotion,
-  meetsRequirements,
-  requirementText,
-  slotFor,
   stacks,
-  usableBy,
 } from '../sim/item';
-import type { Materials } from '../content/materials';
 import type Sim from '../sim/sim';
 import { Side } from '../sim/types';
 import type Unit from '../sim/unit';
 
-// The bearer's pack, as rAthena's inventory: limited by slots and by weight.
+// The bearer's pack, as rAthena's inventory: limited by slots.
 const PACK_SLOTS = 30;
-const PACK_WEIGHT = 400;
-// Above half the weight limit, the bearer walks this much slower.
-const HEAVY_SPEED = 0.75;
 // In a fight, an item is handed over only from this close.
 const HAND_REACH = 2;
 // A fight is on when an awake monster is this close to the bearer.
@@ -39,20 +30,8 @@ export interface GroundItem {
 export class Pack {
   readonly items: Item[] = [];
   gold = 0;
-  // The pouch: crafting materials, with no weight and no slot limit
-  readonly materials: Materials = new Map();
 
-  get weight(): number {
-    return this.items.reduce((sum, i) => sum + i.base.weight * i.quantity, 0);
-  }
-
-  readonly maxWeight = PACK_WEIGHT;
   readonly slots = PACK_SLOTS;
-
-  /** How the load slows the bearer, as rAthena's 50% rule. */
-  get speed(): number {
-    return this.weight > PACK_WEIGHT / 2 ? HEAVY_SPEED : 1;
-  }
 
   /** Why an item cannot go in, or null if it can. */
   refuses(item: Item): string | null {
@@ -61,9 +40,6 @@ export class Pack {
     }
     if (this.items.length >= PACK_SLOTS && !this.stackFor(item)) {
       return 'The pack is full.';
-    }
-    if (this.weight + item.base.weight * item.quantity > PACK_WEIGHT) {
-      return 'The pack is too heavy for that.';
     }
     return null;
   }
@@ -125,7 +101,7 @@ const VAULT_SLOTS = 40;
 
 /**
  * The party's storage for the run, as rAthena's Kafra storage. It opens only
- * at a Waystation. What is in it is safe until the run ends.
+ * at the Guild House. What is in it is safe until the run ends.
  */
 export class Vault {
   readonly items: Item[] = [];
@@ -161,7 +137,7 @@ export function takeFromVault(pack: Pack, vault: Vault, uid: number): string | n
 
 /** The first item a merc wears that a card or gem can go into, if any. */
 export function socketFor(merc: Unit, card: Item): Item | null {
-  for (const slot of EQUIP_SLOTS) {
+  for (const slot of SLOT_INDEXES) {
     const worn = merc.equipment.get(slot);
     if (worn && canSocket(card, worn)) {
       return worn;
@@ -171,8 +147,8 @@ export function socketFor(merc: Unit, card: Item): Item | null {
 }
 
 /**
- * Sets a card or gem from the pack into the first item the merc wears that
- * fits it and has a free socket. It stays there for good. Returns why it
+ * Sets a card or gem from the pack into the first item the merc wears that has a
+ * free socket. It stays there for good. Returns why it
  * could not, or null.
  */
 export function socketCard(
@@ -230,29 +206,25 @@ export function equipFromPack(
   pack: Pack,
   merc: Unit,
   uid: number,
+  // The slot to fill; absent means the first empty one, else the first
+  into?: ItemSlot,
 ): string | null {
   const item = pack.items.find((x) => x.uid === uid);
   if (!item) {
     return 'That item is gone.';
   }
-  if (!usableBy(item, merc.job.name)) {
-    return `${merc.name} cannot use that.`;
+  if (item.base.type === ItemType.Gold || isPotion(item) || item.base.type === ItemType.Card) {
+    return 'That cannot be worn.';
   }
-  if (checksRequirements(item) && !meetsRequirements(item, merc)) {
-    return `${merc.name} needs more strength or dexterity for that. ${requirementText(item)}.`;
+  if (into !== undefined && !SLOT_INDEXES.includes(into)) {
+    return 'There is no such slot.';
   }
   const blocked = cannotHand(sim, bearer, merc);
   if (blocked) {
     return blocked;
   }
-  // An accessory goes in the first free accessory slot, or replaces the first.
-  let slot = slotFor(item);
-  if (slot === EquipSlot.Accessory1 && merc.equipment.has(EquipSlot.Accessory1)) {
-    slot = merc.equipment.has(EquipSlot.Accessory2) ? EquipSlot.Accessory1 : EquipSlot.Accessory2;
-  }
-  if (slot === null) {
-    return 'That cannot be worn.';
-  }
+  // Any item goes in any slot: the one asked for, else the first free one
+  const slot = into ?? SLOT_INDEXES.find((i) => !merc.equipment.has(i)) ?? SLOT_INDEXES[0];
   pack.take(uid);
   const before = merc.equip(slot, item);
   if (before) {
@@ -330,7 +302,7 @@ export function unequipToPack(
   bearer: Unit,
   pack: Pack,
   merc: Unit,
-  slot: EquipSlot,
+  slot: ItemSlot,
 ): string | null {
   const item = merc.equipment.get(slot);
   if (!item) {

@@ -5,14 +5,12 @@ import {
   STARTING_OFFERS,
   rollOffer,
   rollStartingOffers,
-  wageFor,
 } from '../../src/content/recruits';
 import { JOBS } from '../../src/content/jobs';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { HEAL, SMITE } from '../../src/content/cleric';
 import { TRAIT_BY_ID, rollTraits } from '../../src/content/traits';
 import RNG from '../../src/core/rng';
-import { START_GOLD } from '../../src/game/game';
 import { START_LEVEL } from '../../src/game/stage';
 import { RunStreams, Stream } from '../../src/core/seed';
 import { generateGuild } from '../../src/gen/stage';
@@ -74,10 +72,6 @@ describe('offers', () => {
     expect(seen).toEqual(new Set(HIREABLE));
   });
 
-  it('start with gold enough to hire three recruits beside the one the Guild pays for', () => {
-    expect(START_GOLD).toBeGreaterThanOrEqual(3 * wageFor(START_LEVEL));
-  });
-
   it('never roll traits that exclude each other', () => {
     const rng = new RNG(9);
     for (let i = 0; i < 500; i++) {
@@ -89,38 +83,12 @@ describe('offers', () => {
     }
   });
 
-  it('ask a greedy merc for more', () => {
-    const rng = new RNG(3);
-    const offers = Array.from({ length: 300 }, () => rollOffer(rng, START_LEVEL));
-    const greedy = offers.find((o) => o.traits.length === 1 && o.traits[0] === 'greedy')!;
-    const plain = offers.find((o) => o.traits.length === 1 && o.traits[0] === 'brave')!;
-    expect(greedy.wage).toBeGreaterThan(plain.wage);
-  });
-
-  it('wait six at the Guild House, before the road into the first phase', () => {
+  it('leave the Guild House empty of recruits, before the road into the first phase', () => {
     const stage = generateGuild(new RNG(1), ['combat']);
-    expect(stage.recruits).toHaveLength(STARTING_OFFERS);
+    expect(Object.hasOwn(stage, 'recruits')).toBe(false);
     expect(stage.packs).toHaveLength(0);
     expect(stage.town).toBeDefined();
     expect(stage.exits).toHaveLength(1);
-  });
-
-  it('stand clear of each other and of the props at the Guild House', () => {
-    for (let i = 0; i < 50; i++) {
-      const stage = generateGuild(new RNG(i), ['combat']);
-      const spots = stage.recruits!;
-      const marks = stage.props;
-      const room: number[] = [];
-      for (const [a, spot] of spots.entries()) {
-        for (const other of spots.slice(a + 1)) {
-          room.push(Math.hypot(spot.x - other.x, spot.z - other.z) - 1.9);
-        }
-        for (const mark of marks) {
-          room.push(Math.hypot(spot.x - mark.x, spot.z - mark.z) - 1.2);
-        }
-      }
-      expect(Math.min(...room), `${i}`).toBeGreaterThan(0);
-    }
   });
 });
 
@@ -202,21 +170,5 @@ describe('the Cleric', () => {
     cleric.startCast(SMITE, soldier);
     sim.run(SMITE.windup + 0.05);
     expect(ratios[0]).toBe(120 * 1.5);
-  });
-
-  it('stand inside the first frame, round the bearer start', () => {
-    // The frame is 384 by 216 pixels, centered on the bearer. A tile is 32 by
-    // 16, so a floor offset (dx, dz) lands at ((dx - dz) * 16, (dx + dz) * 8)
-    // pixels. A figure is up to 40 pixels tall and a label 45 pixels wide each side.
-    for (let i = 0; i < 20; i++) {
-      const stage = generateGuild(new RNG(i), ['combat']);
-      for (const spot of stage.recruits!) {
-        const dx = spot.x - stage.entrance.x;
-        const dz = spot.z - stage.entrance.z;
-        expect(Math.abs((dx - dz) * 16) + 45).toBeLessThanOrEqual(192);
-        expect((dx + dz) * 8 - 40).toBeGreaterThanOrEqual(-108);
-        expect((dx + dz) * 8).toBeLessThanOrEqual(108 - 12);
-      }
-    }
   });
 });

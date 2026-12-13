@@ -38,9 +38,6 @@ export const MORALE_NAME: Record<Morale, string> = {
 };
 
 // What shifts morale
-export const PAID = 10;
-export const UNPAID = -40;
-export const UNPAID_DISCIPLINE = -10;
 export const RESTED = 10;
 const ALLY_DIED = -10;
 const DREADED = -8;

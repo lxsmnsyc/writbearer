@@ -6,13 +6,27 @@ import { Targeting } from './skill';
 import { forbids } from './targeting';
 import type Unit from './unit';
 
-/** How many of an upgrade the unit holds, 0 if none. */
+/**
+ * An entry of `unit.upgrades` is an upgrade id, which counts 1, or `id*w`,
+ * a part of a pick that counts `w` (a rarity's x1.5 saves as `id` and `id*0.5`).
+ */
+export function splitHeld(entry: string): { id: string; weight: number } {
+  const at = entry.lastIndexOf('*');
+  const weight = at > 0 ? Number(entry.slice(at + 1)) : Number.NaN;
+  if (Number.isFinite(weight) && weight > 0) {
+    return { id: entry.slice(0, at), weight };
+  }
+  return { id: entry, weight: 1 };
+}
+
+/** How many of an upgrade the unit holds, 0 if none. A card above x1 holds a part more. */
 export function countOf(unit: Unit, upgrade: string): number {
   let n = 0;
   for (const ids of unit.upgrades.values()) {
-    for (const id of ids) {
-      if (id === upgrade) {
-        n++;
+    for (const entry of ids) {
+      const held = splitHeld(entry);
+      if (held.id === upgrade) {
+        n += held.weight;
       }
     }
   }
@@ -24,7 +38,7 @@ export function countOf(unit: Unit, upgrade: string): number {
 const LINKING = new WeakMap<Unit, Set<string>>();
 
 /**
- * Fires one of the unit's spells for a link legendary: free, at the
+ * Fires one of the unit's spells for a link covenant: free, at the
  * spell's own rank, with every line it holds. It spends no mana, starts no
  * cooldown and does not stop the cast in progress. It emits only
  * `UnitSkillRelease`, at once: there is no windup.

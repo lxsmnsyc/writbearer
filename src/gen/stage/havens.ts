@@ -1,11 +1,10 @@
-// Small safe fields: the Waystation, the Guild House, a Town, a Camp and an Event.
+// Small safe fields: the Guild House, a Camp and an Event.
 import type RNG from '../../core/rng';
 import type { Spot } from '../../sim/nav';
-import { layerIndexOf } from '../layers';
 import { coverOf, phaseLook } from './looks';
 import { type Ahead, type ExitSide, beyond, onRoads, placeExits } from './exits';
 import type { EncounterLook } from '../encounters/types';
-import { type Add, type PropKind, adder, tallFor } from './props';
+import { type Add, type PropKind, SOLID, adder, tallFor } from './props';
 import type { AreaPlan, Stage } from './types';
 
 // A small safe field: the entrance on the west, the exits on the east and
@@ -51,7 +50,7 @@ export function edgeTrees(
   place: Spot,
   look?: EncounterLook,
 ): void {
-  // Camps, Events and Towns pass their phase's first encounter's look.
+  // Camps and Events pass their phase's first encounter's look.
   const tall = look ? coverOf(look, stage.biome) : tallFor(stage.biome);
   for (let i = 0; i < 16; i++) {
     const x = rng.range(1.5, stage.width - 1.5);
@@ -63,94 +62,48 @@ export function edgeTrees(
 }
 
 /**
- * The Guild's Waystation at the top of a layer, before its first area: a
- * small safe field with the paymaster's post and the vault's strongbox
- * between the roads on. No monsters come here. `index` is the index of the
- * layer's first area.
+ * The Guild House, the run's hub: where a run begins and where the party
+ * returns after a phase's boss. A small safe field with the quartermaster's
+ * stall, the vault's post and strongbox, and three roads east, one per phase.
+ * `open` says which roads can be taken; the others are shut.
+ *
+ * The item merchant's stall stands west of the market stall (`stage.merchant`).
+ * The market stall is `stage.town`.
  */
-export function generateWaystation(
-  rng: RNG,
-  index: number,
-  ahead: Ahead[] = ['combat'],
-  biome = layerIndexOf(index),
-  sides?: readonly ExitSide[],
-): Stage {
-  const { stage, add } = smallField(rng, index, 'waystation', ahead, biome, sides);
-  const post = { x: stage.width / 2, z: stage.depth / 2 };
-  stage.station = { x: post.x - 1.8, z: post.z };
-  add('post', post.x, post.z);
-  add('strongbox', post.x + 1.6, post.z + 1.4);
-  add('torch', post.x - 1.6, post.z - 1.4);
-  edgeTrees(stage, add, rng, post);
-  return stage;
-}
-
-/** How many recruits wait at the Guild House. */
-export const GUILD_RECRUITS = 6;
-
-// Where the recruits stand, as screen-axis offsets from the bearer's start,
-// in tiles: two rows of three, the second row half a step across, and all of them
-// south of the lane from the start to the east road, which stays open. The first
-// row is 6 tiles down the screen, so the bearer does not stand behind a
-// recruit. The start view shows 12 tiles each way across and 13 down, so all
-// six figures and their labels are in the first frame.
-const RECRUIT_SPOTS: readonly { down: number; across: number }[] = [
-  { down: 6, across: -6 },
-  { down: 6, across: -1 },
-  { down: 6, across: 4 },
-  { down: 10, across: -3 },
-  { down: 10, across: 2 },
-  { down: 10, across: 7 },
-];
-
-/**
- * The Guild House at the rim, where a run begins: a small safe field where
- * the bearer hires its party from the recruits waiting in two rows in front of
- * the bearer's start, and buys potions at the quartermaster's stall, before the road east
- * to the first phase.
- */
-export function generateGuild(rng: RNG, ahead: Ahead[], sides?: readonly ExitSide[]): Stage {
-  const { stage, add } = smallField(rng, 0, 'guild', ahead, 0, sides);
+export function generateGuild(rng: RNG, ahead: Ahead[], open: readonly boolean[] = []): Stage {
+  const { stage, add } = smallField(rng, 0, 'guild', ahead, 0);
   const mid = { x: stage.width / 2, z: stage.depth / 2 };
-  stage.recruits = [];
-  for (const { down, across } of RECRUIT_SPOTS) {
-    stage.recruits.push({
-      x: stage.entrance.x + (down + across) / 2,
-      z: stage.entrance.z + (down - across) / 2,
-    });
-  }
   add('banner', mid.x - 8.2, mid.z - 5.5);
   add('banner', mid.x + 8.2, mid.z - 5.5);
   add('torch', mid.x - 7.8, mid.z - 3);
   add('torch', mid.x + 7.8, mid.z - 3);
   add('stall', mid.x, mid.z + 4);
   stage.town = { x: mid.x, z: mid.z + 2.4 };
-  add('strongbox', mid.x + 2, mid.z + 4.4);
+  // The vault: the paymaster's post and the strongbox, east of the stall
+  add('post', mid.x + 5, mid.z + 3.6);
+  add('strongbox', mid.x + 6.6, mid.z + 5);
+  stage.station = { x: mid.x + 3.4, z: mid.z + 3.6 };
   edgeTrees(stage, add, rng, mid);
-  return stage;
-}
-
-/**
- * A Town, in the layers where people still live: a small safe field round a
- * well, with a smithy, a Synthesis bench, a chapel and a market stall.
- */
-export function generateTown(
-  rng: RNG,
-  index: number,
-  ahead: Ahead[],
-  biome: number,
-  sides?: readonly ExitSide[],
-): Stage {
-  const { stage, add } = smallField(rng, index, 'town', ahead, biome, sides);
-  const well = { x: stage.width / 2, z: stage.depth / 2 };
-  add('well', well.x, well.z);
-  stage.town = { x: well.x - 1.4, z: well.z };
-  add('anvil', well.x - 2, well.z - 3.2);
-  add('bench', well.x + 2.2, well.z - 3.2);
-  add('chapel', well.x + 3.6, well.z + 0.2);
-  add('stall', well.x - 2, well.z + 3.2);
-  add('torch', well.x + 0.4, well.z - 1.8);
-  edgeTrees(stage, add, rng, { x: well.x, z: well.z }, phaseLook(biome));
+  // A road not open is shut: rubble across it, and no way out
+  stage.exits.forEach((e, k) => {
+    if (open.at(k) === false) {
+      e.closed = true;
+      const across = { x: -e.out.z, z: e.out.x };
+      for (const t of [-1.2, 0, 1.2]) {
+        stage.props.push({
+          kind: 'rubble',
+          x: e.x + across.x * t,
+          z: e.z + across.z * t,
+          r: 0.6,
+          seed: 0.3 + t * 0.1,
+        });
+      }
+    }
+  });
+  // The item merchant's stall, west of the market. Laid last with a fixed
+  // seed, so the draws above are as they were.
+  stage.props.push({ kind: 'stall', x: mid.x - 4.5, z: mid.z + 4, r: SOLID.stall, seed: 0.5 });
+  stage.merchant = { x: mid.x - 4.5, z: mid.z + 2.4 };
   return stage;
 }
 

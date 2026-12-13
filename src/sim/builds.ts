@@ -5,7 +5,7 @@ import type Unit from './unit';
 import { MAX_RANK } from './stats';
 import { RANK_LISTENERS } from './unit/gear';
 import { effectiveRank } from './unit/casting';
-import { countOf } from './links';
+import { countOf, splitHeld } from './links';
 
 // The link helpers live in a module without the job registry, so job
 // modules can import them without an import cycle.
@@ -15,18 +15,18 @@ export { castLinked, countOf, isLinkedCast } from './links';
 // from level 1. Shards raise a spell's rank, 1 per merc level. Upgrades come
 // in three tiers (docs/roadmaps/writbearer/GOAL.md, "Upgrade tiers"):
 // commons and elites are scaling lines that stack with no cap, and a spell
-// holds up to 3 legendaries, which change what it does.
+// holds up to 3 covenants, which change what it does.
 
 /** An upgrade's tier. */
-export type Tier = 'common' | 'elite' | 'legendary';
+export type Tier = 'common' | 'elite' | 'covenant';
 
-/** A spell holds at most this many legendaries. */
-export const LEGENDARY_CAP = 3;
+/** A spell holds at most this many covenants. */
+export const COVENANT_CAP = 3;
 
 /** The cards in an offer, unless the caller asks for another number. */
 export const TIER_CARDS = 3;
 
-/** A line or a legendary on one of the job's spells. */
+/** A line or a covenant on one of the job's spells. */
 export interface Upgrade {
   id: string;
   // Id of the spell it changes, one of the job's 4
@@ -42,10 +42,10 @@ export interface Upgrade {
   // A passive the upgrade starts, set up at the spell's rank, again on each
   // raise and each pick of the same line. Read the count with `countOf`.
   effect?: Passive;
-  // A damage line, or the damage legendary of a spell that deals no damage
+  // A damage line, or the damage covenant of a spell that deals no damage
   damage?: boolean;
-  // Id of a legendary on the same spell: the line grows a number only that
-  // legendary has, so it is not offered or picked before the legendary
+  // Id of a covenant on the same spell: the line grows a number only that
+  // covenant has, so it is not offered or picked before the covenant
   requires?: string;
 }
 
@@ -119,40 +119,41 @@ export interface Held {
 
 /**
  * The upgrades a spell holds, each once with its count, in the order they
- * fold: commons and elites in the order first picked, then legendaries.
+ * fold: commons and elites in the order first picked, then covenants.
  * Ids no job has are left out.
  */
 export function heldOn(unit: Unit, spell: string): Held[] {
   const lines: Held[] = [];
-  const legendaries: Held[] = [];
+  const covenants: Held[] = [];
   const seen = new Map<string, Held>();
-  for (const id of unit.upgrades.get(spell) ?? []) {
+  for (const entry of unit.upgrades.get(spell) ?? []) {
+    const { id, weight } = splitHeld(entry);
     const known = seen.get(id);
     if (known) {
-      known.count++;
+      known.count += weight;
       continue;
     }
     const upgrade = upgradeById(id);
     if (!upgrade) {
       continue;
     }
-    const held = { upgrade, count: 1 };
+    const held = { upgrade, count: weight };
     seen.set(id, held);
-    (tierOf(upgrade) === 'legendary' ? legendaries : lines).push(held);
+    (tierOf(upgrade) === 'covenant' ? covenants : lines).push(held);
   }
-  return [...lines, ...legendaries];
+  return [...lines, ...covenants];
 }
 
-/** The legendaries a unit holds, on one spell or on all, in the order picked. */
-export function legendariesOf(unit: Unit, spell?: string): Upgrade[] {
+/** The covenants a unit holds, on one spell or on all, in the order picked. */
+export function covenantsOf(unit: Unit, spell?: string): Upgrade[] {
   const out: Upgrade[] = [];
   for (const [on, ids] of unit.upgrades) {
     if (spell !== undefined && on !== spell) {
       continue;
     }
-    for (const id of ids) {
-      const upgrade = upgradeById(id);
-      if (upgrade && tierOf(upgrade) === 'legendary' && !out.includes(upgrade)) {
+    for (const entry of ids) {
+      const upgrade = upgradeById(splitHeld(entry).id);
+      if (upgrade && tierOf(upgrade) === 'covenant' && !out.includes(upgrade)) {
         out.push(upgrade);
       }
     }
@@ -238,12 +239,12 @@ export function raise(unit: Unit, spell: string): string | null {
   return null;
 }
 
-// The built damage legendary the job gives this spell, if any: the mark of
+// The built damage covenant the job gives this spell, if any: the mark of
 // a spell that deals no damage. An unbuilt one is never offered, so it
 // must not hold back the spell's damage lines.
-function findDamageLegendary(unit: Unit, spell: string): Upgrade | undefined {
+function findDamageCovenant(unit: Unit, spell: string): Upgrade | undefined {
   for (const upgrade of buildFor(unit.kind)?.upgrades ?? []) {
-    const isKey = upgrade.spell === spell && upgrade.damage && tierOf(upgrade) === 'legendary';
+    const isKey = upgrade.spell === spell && upgrade.damage && tierOf(upgrade) === 'covenant';
     if (isKey && isBuilt(upgrade)) {
       return upgrade;
     }
@@ -253,25 +254,25 @@ function findDamageLegendary(unit: Unit, spell: string): Upgrade | undefined {
 
 /**
  * Why a unit cannot pick an upgrade of any tier, or null if it can. Commons
- * and elites stack with no cap. A legendary is held once, up to 3 a spell. A
- * damage line on a spell that deals no damage waits for its damage legendary,
- * and a line that `requires` a legendary waits for that one.
+ * and elites stack with no cap. A covenant is held once, up to 3 a spell. A
+ * damage line on a spell that deals no damage waits for its damage covenant,
+ * and a line that `requires` a covenant waits for that one.
  */
 export function cannotPick(unit: Unit, upgrade: Upgrade): string | null {
   if (!unit.spells.some((s) => s.id === upgrade.spell)) {
     return 'Not one of its spells.';
   }
-  if (tierOf(upgrade) === 'legendary') {
+  if (tierOf(upgrade) === 'covenant') {
     if (countOf(unit, upgrade.id) > 0) {
       return 'Already held.';
     }
-    if (legendariesOf(unit, upgrade.spell).length >= LEGENDARY_CAP) {
-      return `The spell holds ${LEGENDARY_CAP} legendaries.`;
+    if (covenantsOf(unit, upgrade.spell).length >= COVENANT_CAP) {
+      return `The spell holds ${COVENANT_CAP} covenants.`;
     }
     return null;
   }
   if (upgrade.damage) {
-    const key = findDamageLegendary(unit, upgrade.spell);
+    const key = findDamageCovenant(unit, upgrade.spell);
     if (key && countOf(unit, key.id) === 0) {
       return `Needs ${key.name} first.`;
     }
@@ -282,13 +283,23 @@ export function cannotPick(unit: Unit, upgrade: Upgrade): string | null {
   return null;
 }
 
-/** Adds an upgrade of any tier to its spell. Returns why it failed, or null. */
-export function pickUpgrade(unit: Unit, upgrade: Upgrade): string | null {
+/**
+ * Adds an upgrade of any tier to its spell, `scale` times (a rarity's size:
+ * 1, 1.5, 2 or 3). Returns why it failed, or null.
+ */
+export function pickUpgrade(unit: Unit, upgrade: Upgrade, scale = 1): string | null {
   const why = cannotPick(unit, upgrade);
   if (why) {
     return why;
   }
-  hold(unit, upgrade.spell, upgrade.id);
+  // Whole times as the id, a part left over as `id*part`
+  const whole = Math.floor(scale);
+  for (let i = 0; i < whole; i++) {
+    hold(unit, upgrade.spell, upgrade.id);
+  }
+  if (scale > whole) {
+    hold(unit, upgrade.spell, `${upgrade.id}*${scale - whole}`);
+  }
   refresh(unit, upgrade.spell);
   startEffect(unit, upgrade);
   return null;
@@ -321,7 +332,7 @@ export function restoreUpgrades(unit: Unit, spell: string, ids: readonly string[
 
 /**
  * Up to `n` cards of one tier for a unit, from its job's built upgrades it
- * can pick. When the unit holds a legendary, a common or elite offer has a
+ * can pick. When the unit holds a covenant, a common or elite offer has a
  * card for a spell holding one: that spell is drawn first, each such spell
  * with equal weight. The rest are drawn at random. The same seed gives the
  * same offer, and only `rng` is drawn from.
@@ -336,12 +347,12 @@ export function offerTier(unit: Unit, tier: Tier, rng: RNG, n = TIER_CARDS): Upg
   if (n <= 0 || open.length === 0) {
     return [];
   }
-  // The spells that pull: they hold a legendary and have a card open.
+  // The spells that pull: they hold a covenant and have a card open.
   const pulling: string[] = [];
-  if (tier !== 'legendary') {
+  if (tier !== 'covenant') {
     for (const spell of unit.spells) {
       const pulls =
-        legendariesOf(unit, spell.id).length > 0 && open.some((u) => u.spell === spell.id);
+        covenantsOf(unit, spell.id).length > 0 && open.some((u) => u.spell === spell.id);
       if (pulls) {
         pulling.push(spell.id);
       }

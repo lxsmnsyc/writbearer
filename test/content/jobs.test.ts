@@ -26,7 +26,7 @@ describe('the job registry', () => {
     expect(isJobKind('bearer')).toBe(false);
   });
 
-  // A job on the upgrade tiers counts its legendaries; one not yet moved counts
+  // A job on the upgrade tiers counts its covenants; one not yet moved counts
   // its old elite upgrades. Either way 12, 3 for each spell.
   it('gives every job 4 spells, an innate and 12 upgrades, 3 for each spell', () => {
     for (const kind of JOB_KINDS) {
@@ -36,7 +36,7 @@ describe('the job registry', () => {
       expect(def.innate.name, kind).not.toBe('');
       expect(def.innate.describe(), kind).not.toBe('');
       const tiered = def.upgrades.some((u) => u.tier !== undefined);
-      const twelve = tiered ? def.upgrades.filter((u) => u.tier === 'legendary') : def.upgrades;
+      const twelve = tiered ? def.upgrades.filter((u) => u.tier === 'covenant') : def.upgrades;
       expect(twelve, kind).toHaveLength(12);
       for (const spell of spells) {
         expect(
@@ -87,17 +87,11 @@ describe('the job registry', () => {
     }
   });
 
-  it('gives every job a look, and starter gear that resolves to bases it may wear', () => {
+  it('gives every job a look, a weapon line and belt potions that resolve', () => {
     for (const kind of JOB_KINDS) {
       const def = JOBS[kind];
       expect(LOOKS[kind], kind).toBeDefined();
-      for (const id of def.starterGear) {
-        const base = BASE_BY_ID.get(id);
-        expect(base, `${kind} ${id}`).toBeDefined();
-        expect(base!.jobs ?? [def.template.job.name], `${kind} ${id}`).toContain(
-          def.template.job.name,
-        );
-      }
+      expect(def.weapon.tiers, kind).toHaveLength(3);
       for (const [id] of def.starterBelt) {
         expect(BASE_BY_ID.get(id), `${kind} ${id}`).toBeDefined();
       }
@@ -117,7 +111,7 @@ describe('the job registry', () => {
 });
 
 describe('every job', () => {
-  it('spawns knowing its 4 spells at rank 1 and its innate, wearing its gear', () => {
+  it('spawns knowing its 4 spells at rank 1 and its innate, with its tier-1 weapon and empty slots', () => {
     for (const kind of JOB_KINDS) {
       const def = JOBS[kind];
       const m = spawnMerc(new Sim(1), kind, 5, 0, 0);
@@ -126,7 +120,8 @@ describe('every job', () => {
       expect(m.spells.map((s) => m.skillRank(s.id))).toEqual([1, 1, 1, 1]);
       expect(m.shards).toBe(4);
       expect(m.passives.has(def.innate.effect.id), kind).toBe(true);
-      expect(m.equipment.size, kind).toBe(def.starterGear.length);
+      expect(m.equipment.size, kind).toBe(0);
+      expect(m.weaponLevel, kind).toBe(1);
       expect(m.discipline).toBe(def.discipline + 5);
     }
   });

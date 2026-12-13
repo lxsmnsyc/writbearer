@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { Race, Range } from '../../../sim/types';
 import monsterCard from '../defs/card';
 import type { MonsterDef } from '../defs/types';
@@ -26,7 +25,6 @@ const HOLLOW_RUNNER: MonsterDef = {
   ),
   threat: 3,
   card: monsterCard('hollowRunner', 'Hollow Runner', 2, {
-    fits: [ItemType.Accessory],
     describe: '+5% evasion.',
     modifiers: [{ stat: 'evasion', percent: 5 }],
   }),

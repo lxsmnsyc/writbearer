@@ -1,5 +1,64 @@
 # Items, equipment and inventory
 
+## Item rework (maintainer, 2026-12-10 and 2026-12-11)
+
+This section replaces the rest of this doc where they disagree. The sections after it are the old design, kept until the rework is built. Where they describe quality tiers, affixes, refining, materials, crafting, salvage, weight or gear drops, they are out of date.
+
+### What drops
+
+- Monsters drop gold and cards. Nothing else: no weapons, armor or trinkets.
+- The Items road reward becomes **Cards**: the area's card drops, guaranteed. Gold and Lives stay.
+
+### The shop
+
+- It opens only at the Guild House, before each phase. The party returns there after the bosses of phases 1 and 2. This follows Aghanim's Labyrinth, where the shop is open only between acts.
+- It sells components and builds recipes. An item sells back for part of its price.
+- No Town. The Town Event is removed: with a shop at every phase start it has no job left.
+
+### Recipes
+
+Items are built as in DotA 2: a recipe is a list of exact parts plus a gold fee, and the same part feeds many recipes (maintainer, 2026-12-13).
+
+| Tier | What it is | Sockets | Gold |
+|---|---|---|---|
+| 1 Component | One stat aspect, bought plain. 12, one per stat, no duplicates. | 3 | 100 |
+| 2 Pair | 2 exact components and a fee. Both stats plus one light hidden stat (Vital Charm: health, health regen, heals received +10%). | 2 | 300 |
+| 3 Finished | 1 exact pair, 1 exact component and a fee. All stats plus one effect: a strong hidden stat, an aura or an item ability. | 1 | 600 |
+
+- **Exact parts:** every item has exactly one recipe. No item stands in for another.
+- **Roles come from builds.** A merc's role comes from its upgrade path; items amplify it. A Cleric can go Support or Caster and build items for either. Each role (Support, Damage, Tank, Caster, Control) has 3 pairs and 3 finished items.
+- **Hidden stats:** existing hooks (amplify, reduce, heal amp, status buildup and duration) plus 6 new ones: lifesteal, cooldown reduction, mana cost reduction, crit damage, health regen amp, thorns.
+- **Item abilities:** every finished item has one named ability, as in DotA 2: an active (the player sets Auto, Elites or Off, as for spells; the AI fires it by a simple rule), a passive proc or trigger (Bash, Cleave, a lightning arc; with a chance, an internal cooldown and a condition), or an aura (the same aura counts once per ally).
+- **Stacking:** each stat combines its sources by its own rule, as in DotA 2: additive, multiplicative, independent rolls, highest only, or once per name.
+- **Sockets trade against tier,** as in Ragnarok Online: the lower the tier, the more sockets.
+- **No quality tiers, affixes or refining.** Every copy of an item is the same.
+- **No named Uniques, no sets.** The shop shows the whole pool from the run's start.
+- **Sell-back** 50%, or 100% during the Guild House visit of purchase.
+- **Start kit:** each merc starts with its job weapon and 4 empty slots. Start gold is set by a run-sim measurement.
+- **Phase 3** drops no gold and no items, only cards and levels, since no shop follows it. Its area rewards offer Cards or Lives only.
+- **Old saves:** old gear becomes 50 gold an item; its cards go to the pack.
+
+The full content (components, pairs, finished items, weapon tiers, prices, the gold curve, a worked Cleric example and the start gold measurement) is in [the items-v2 contract](../roadmaps/writbearer/contracts/items-v2.md#design).
+
+### Slots
+
+- 4 item slots per merc, all alike (maintainer, 2026-12-13). Any item goes in any slot. Body, Head and Trinket kinds, armor bases and weight classes go.
+- **The job weapon is not an item** and takes no slot. It is part of the merc: its one signature shape and its basic attack. It is upgraded at the Guild House for gold only, in 3 tiers, with no role effect and no parts. Block stays on the Vanguard's weapon.
+- **Parts are worn while saving** for a recipe, as in DotA 2.
+- **Two-handed weapons** deal about 25% more damage than a one-handed weapon and have no block.
+- **The pack** holds items and cards until they are used. It has slots only, no weight.
+
+### Cards
+
+- Monster cards and sockets stay. See [cards](#cards) for why they exist.
+- **Each bonus kind has its own rule** (maintainer, 2026-12-13, after Ragnarok Online and Diablo 2): base stats and resistance are flat; max health, max mana, attack, armor, accuracy and evasion are a percent of the wearer's total; chances stay points; damage against a race, element or rank is a percent of the hit, added within a category and multiplied across categories.
+- **Buildup cards:** buildup a hit adds is a share of the target's threshold and adds; a rate on buildup taken multiplies.
+- **Cards fit any item.** The job weapon has no sockets.
+- **An item with cards in it cannot go into a recipe.** No card is lost by surprise, and none is taken out.
+- **Sets** are removed.
+
+## The old design
+
 Equipment and inventory follow rAthena: fixed equipment slots, refine levels, cards in sockets, and weight limits. Item stats are rolled per copy, as in Diablo 2.
 
 ## Inventory layers
@@ -16,6 +75,8 @@ Equipment and inventory follow rAthena: fixed equipment slots, refine levels, ca
 - Capacity grows with the citizen's background, pack upgrades and trinkets.
 
 ### Merc loadout
+
+**Fewer slots (maintainer, 2026-12-10):** the 8 slots shrink to 4 or 5: 1 weapon, 2 armor slots and 1 or 2 trinkets. Which armor slots, where shields go and the trinket count are open. The table below is the old design until that is settled.
 
 Each merc has 8 equipment slots and a belt.
 
@@ -55,11 +116,11 @@ Equipment weight:
 ### Vault
 
 - The party's storage for the current run, based on rAthena's Kafra storage.
-- It opens only at the Waystation at the start of each phase.
+- It opens only at the Guild House, before each phase.
 - Items in the vault are safe. Items in the pack and on the caravan can be stolen or lost.
 - It has no weight limit and a fixed number of slots.
 - It is emptied when the run ends. Nothing carries over to the next run.
-- **In the game so far:** the vault opens at the paymaster's post of each Waystation, beside the wages. It holds 40 stacks with no weight limit. An item taken out must fit the pack.
+- **In the game so far:** the vault opens at the Guild's post of each Waystation. The Waystation is removed (maintainer, 2026-12-11) and the vault moves to the Guild House's strongbox. It holds 40 stacks with no weight limit. An item taken out must fit the pack.
 - Opening it only at phase starts makes the player decide what to carry into the phase and what to leave behind.
 
 ## In the game so far
@@ -105,7 +166,6 @@ Equipment weight:
 
 | Unique | Base | Bonuses | Effect |
 |---|---|---|---|
-| Debtor's Chain | Flanged mace | +30 to 50% attack | Its wearer's wage doubles. |
 | The Last Contract | Hauberk, 1 socket | +20 to 40 armor | When the bearer would die, its wearer takes the blow and falls instead, its body whole. Once an area. |
 | Widow's Lantern | Amulet | -10 to 20% Occult damage taken, +2 to 4 WIL | |
 | Penitent's Lash | Stiletto | +25 to 40% attack | Each blow it lands costs its wielder 3% of max health. |
@@ -312,6 +372,12 @@ rAthena's cards and Diablo 2's sockets are the same idea. This game uses monster
 
 ### Cards
 
+**Why cards exist (maintainer, 2026-12-10).** A card is a debt note. Every subject of the kingdom signed with the Creditor, and each signature became a note naming the soul it owed. When a merc kills something in the Hollow, its note falls out. Set in gear, it binds that debt to the wearer, who borrows the dead one's strength. See [the fall of the kingdom](10-lore.md#the-fall-of-the-kingdom).
+
+- A boss's card always drops: its debt is the largest.
+- A card cannot be taken out of its socket: a signed debt stays signed.
+- The Creditor drops no card: it holds the ledger.
+
 - Each monster kind can drop its card. Drop rates are set for a short run, not for an MMO:
   - Normal monsters: 5%.
   - Elites: 25%.
@@ -469,7 +535,6 @@ Breaking is the riskier choice. A +7 Normal item with 4 cards is the result of a
 ## Unique item examples
 
 - **Widow's Lantern** (Accessory). The citizen's lantern also reveals invisible enemies. +10 to 20 Occult resistance.
-- **Debtor's Chain** (Weapon, flail). +30 to 50% damage. The merc's wage doubles.
 - **The Last Contract** (Body). When the citizen would die, this merc takes the hit instead and falls. Once per stage.
 - **Rimecaller** (Weapon, staff). Frost spells add twice the buildup. Fire spells cannot be cast.
 

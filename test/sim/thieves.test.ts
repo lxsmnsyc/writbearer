@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { spawnBearer, spawnMonster } from '../../src/content/roster';
+import { BASE_BY_ID } from '../../src/content/items';
 import RNG from '../../src/core/rng';
 import { RunStreams } from '../../src/core/seed';
 import watchTheft from '../../src/game/game/theft';
@@ -7,7 +8,7 @@ import { type GroundItem, Pack } from '../../src/game/inventory';
 import ObjectiveRun from '../../src/game/objective';
 import { generateStage } from '../../src/gen/stage';
 import { loadItem, saveItem } from '../../src/game/save';
-import { rollItem } from '../../src/gen/loot';
+import { plainItem } from '../../src/gen/loot';
 import { SimEvents } from '../../src/sim/events';
 import Sim from '../../src/sim/sim';
 import { STUN } from '../../src/sim/statuses';
@@ -32,9 +33,8 @@ function rig(items: number, gold = 0): Rig {
   const sim = new Sim(1);
   sim.setFloor(40, 20);
   const pack = new Pack();
-  const rng = new RNG(5);
   for (let i = 0; i < items; i++) {
-    pack.add(rollItem(rng, 10));
+    pack.add(plainItem(BASE_BY_ID.get('whetstone')!));
   }
   pack.gold = gold;
   const ground: GroundItem[] = [];

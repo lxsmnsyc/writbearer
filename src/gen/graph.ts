@@ -2,14 +2,14 @@ import type RNG from '../core/rng';
 import type { EncounterId } from './encounters/types';
 import { AREAS_PER_LAYER } from './layers';
 
-/** What waits in an area of a layer's map. Camps, Towns and Events are not areas: see `EventKind`. */
+/** What waits in an area of a layer's map. Camps and Events are not areas: see `EventKind`. */
 export type NodeKind = 'combat' | 'elite' | 'labyrinth' | 'boss';
 
 /**
- * What an Event between two columns is: a story event, a Camp or a Town. An
+ * What an Event between two columns is: a story event or a Camp. An
  * Event stands after an area (`MapNode.event`), and the player cannot pick it.
  */
-export type EventKind = 'event' | 'camp' | 'town';
+export type EventKind = 'event' | 'camp';
 
 /**
  * What a fight area asks of the party before its exits open, as Aghanim's
@@ -39,14 +39,14 @@ export const OBJECTIVE_NAME: Record<RunKind, string> = {
  * What a fight's chest holds once its objective is done, as Hades's doors.
  * The signpost and the map show it before the party chooses the road.
  */
-export type Reward = 'gold' | 'items' | 'lives';
+export type Reward = 'gold' | 'cards' | 'lives';
 
 /** The rewards the draw picks from: a fork has at most 3 exits, so 3 kinds always differ. */
-export const REWARDS: readonly Reward[] = ['gold', 'items', 'lives'];
+export const REWARDS: readonly Reward[] = ['gold', 'cards', 'lives'];
 
 export const REWARD_NAME: Record<Reward, string> = {
   gold: 'Gold',
-  items: 'Items',
+  cards: 'Cards',
   lives: 'Lives',
 };
 
@@ -144,7 +144,7 @@ export interface MapNode {
  * A layer's map: its areas as rooms on a plan, a column for each step from
  * the start, the last the boss's arena. Each road joins two rooms side by
  * side on the plan, so the map shows the world as it lies: a road that
- * leaves north on the map leaves north in the world. The Waystation, or
+ * leaves north on the map leaves north in the world. The Guild House, or
  * the Guild House, stands on `start` and leads into every room of the first
  * column.
  */
@@ -362,7 +362,7 @@ const TOMB_SHORT = 1;
 
 /**
  * Rolls a layer's map from the `map` stream. `opening` is how many areas
- * its first column has: 2 below a Waystation, 1 where the run begins.
+ * its first column has: 2 below a Guild House, 1 where the run begins.
  * `depth` is the layer, counting from 0. A layer has 5 columns: 4 of
  * fights, then the boss. With `tomb`, the map is the story's last phase:
  * the 4 fight columns only, and every area of the last one leads down to

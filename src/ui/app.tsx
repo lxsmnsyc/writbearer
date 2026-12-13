@@ -4,20 +4,23 @@ import Game, { type EventView, type GameOptions } from '../game/game';
 import { type RunSave, describeSave, readSave } from '../game/save';
 import { randomSeed } from '../core/seed';
 import { OBJECTIVES } from '../gen/graph';
-import { HIREABLE } from '../content/recruits';
 import { MORALE_NAME, Morale, moraleOf } from '../sim/morale';
 import type Unit from '../sim/unit';
 import Inventory from './inventory';
 import MercPanel from './merc-panel';
 import Station from './station';
+import Merchant from './merchant';
 import UpgradeOffer from './upgrade-offer';
 import Lives from './lives';
+import Resolution from './resolution';
 import ShoutBar, { type ShoutEntry } from './shouts';
 import LayerMapPanel from './map';
 import Town from './town';
 import EventPanel from './event';
 import CompendiumPanel from './compendium';
-import { RecruitDialog, StartPicker } from './offer';
+import StartPicker from './offer';
+import PickScreen from './pick-screen';
+import { HIREABLE } from '../content/recruits';
 import type { Offer } from '../content/recruits';
 import { parseRating } from '../game/rating';
 import { iconOr } from './icons';
@@ -61,7 +64,6 @@ function runOptions(): GameOptions {
     area: Number.isInteger(area) && area > 0 ? area : undefined,
     station: params.has('station'),
     tomb: params.has('tomb'),
-    town: params.has('town'),
     event: params.get('event') ?? undefined,
     rating: parseRating(params.get('rating')) ?? undefined,
     objective: [...OBJECTIVES, 'labyrinth' as const].find((o) => o === params.get('objective')),
@@ -79,10 +81,11 @@ export default function App(): JSX.Element {
   const [director, setDirector] = createSignal<DirectorStatus | null>(null);
   const [inventory, setInventory] = createSignal(false);
   const [title, setTitle] = createSignal(false);
-  const [recruit, setRecruit] = createSignal<Offer | null>(null);
+  const [picking, setPicking] = createSignal(false);
   const [station, setStation] = createSignal(false);
   const [map, setMap] = createSignal(false);
   const [town, setTown] = createSignal(false);
+  const [merchant, setMerchant] = createSignal(false);
   const [event, setEvent] = createSignal<EventView | null>(null);
   // The suspended run, offered at the start of a new one
   const [saved, setSaved] = createSignal<RunSave | null>(null);
@@ -112,8 +115,8 @@ export default function App(): JSX.Element {
           setTitle(open);
           setRunSeed(seed);
         },
-        onRecruit: (o) => {
-          setRecruit(o);
+        onPick: (open) => {
+          setPicking(open);
         },
         onStation: (open) => {
           setStation(open);
@@ -123,6 +126,9 @@ export default function App(): JSX.Element {
         },
         onTown: (open) => {
           setTown(open);
+        },
+        onMerchant: (open) => {
+          setMerchant(open);
         },
         onEvent: (e) => {
           setEvent(e);
@@ -387,6 +393,17 @@ export default function App(): JSX.Element {
           />
         )}
       </Show>
+      <Show when={merchant() && game()} keyed>
+        {(g) => (
+          <Merchant
+            game={g}
+            version={items()}
+            onClose={() => {
+              g.closeMerchant();
+            }}
+          />
+        )}
+      </Show>
       <Show when={game() && event()} keyed>
         {(e) => {
           const g = game();
@@ -428,6 +445,9 @@ export default function App(): JSX.Element {
       <Show when={game()} keyed>
         {(g) => <Lives game={g} version={items()} />}
       </Show>
+      <Show when={game()} keyed>
+        {(g) => <Resolution game={g} version={items()} />}
+      </Show>
       <Show when={title() && game()} keyed>
         {(g) => (
           <StartPicker
@@ -468,15 +488,13 @@ export default function App(): JSX.Element {
         )}
       </Show>
 
-      <Show when={recruit() && game()} keyed>
+      <Show when={picking() && game()} keyed>
         {(g) => (
-          <RecruitDialog
-            offer={recruit()!}
-            gold={items() >= 0 ? g.pack.gold : 0}
-            guild={g.atGuild}
-            onHire={() => g.hire()}
-            onLeave={() => {
-              g.endTalk();
+          <PickScreen
+            offers={g.recruits}
+            problem={(chosen) => g.pickProblem(chosen)}
+            onConfirm={(chosen) => {
+              g.confirmPick(chosen);
             }}
           />
         )}

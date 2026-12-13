@@ -1,13 +1,10 @@
 import { ELEMENT_NAME, RACE_NAME, bestiaryOf } from '../content/bestiary';
 import { BOSSES } from '../content/bosses/index';
 import { BONUS_CARDS, CARDS, CARD_OF } from '../content/cards';
-import { BASES, BASE_BY_ID } from '../content/items';
+import { ITEM_POOL, POTIONS } from '../content/items';
 import { PAIR_KINDS } from '../content/monsters/defs/kinds';
 import { MONSTERS, type MonsterKind, isBuilt, templateOf } from '../content/roster';
 import { TRAIT_BY_ID } from '../content/traits';
-import { SETS, type SetDef, type SetPiece } from '../content/sets';
-import { UNIQUES, type UniqueDef } from '../content/uniques';
-import { TYPE_NAME } from '../gen/loot';
 import { type Item, ItemType } from '../sim/item';
 import { Element, Race } from '../sim/types';
 import { Store, readRecord, writeRecord } from './store';
@@ -37,11 +34,9 @@ export interface CompendiumData {
   // Monster kinds seen awake, and how many of each were beaten
   seen: string[];
   beaten: Record<string, number>;
-  // Item bases, uniques and cards acquired, and cards seen dropped
+  // Item bases and cards acquired, and cards seen dropped. A record of the
+  // old shape also holds `uniques` and `pieces`, which nothing reads.
   bases: string[];
-  uniques: string[];
-  // Set pieces acquired, by piece id
-  pieces?: string[];
   cards: string[];
   cardsSeen: string[];
   endings: Record<Ending, number>;
@@ -59,7 +54,6 @@ const empty = (): CompendiumData => ({
   seen: [],
   beaten: {},
   bases: [],
-  uniques: [],
   cards: [],
   cardsSeen: [],
   endings: { fallen: 0, sealed: 0, risen: 0 },
@@ -167,8 +161,6 @@ export class Compendium {
     const union = (a: string[], b: string[]): string[] => [...new Set([...a, ...b])];
     d.seen = union(d.seen, other.seen);
     d.bases = union(d.bases, other.bases);
-    d.uniques = union(d.uniques, other.uniques);
-    d.pieces = union(d.pieces ?? [], other.pieces ?? []);
     d.cards = union(d.cards, other.cards);
     d.cardsSeen = union(d.cardsSeen, other.cardsSeen);
     for (const [kind, n] of Object.entries(other.beaten)) {
@@ -243,21 +235,14 @@ export class Compendium {
     return n === 0;
   }
 
-  /** An item acquired: its base, and a unique or the cards set in it. */
+  /** An item acquired: its base, and the cards set in it. */
   acquire(item: Item): boolean {
     let found = false;
     if (item.base.type === ItemType.Card) {
       found = this.add(this.data.cardsSeen, item.base.id) || found;
       found = this.add(this.data.cards, item.base.id) || found;
-    } else if (item.base.type !== ItemType.Gold && item.base.type !== ItemType.Potion) {
+    } else if (item.base.type !== ItemType.Gold) {
       found = this.add(this.data.bases, item.base.id) || found;
-    }
-    if (item.unique !== undefined) {
-      found = this.add(this.data.uniques, item.unique) || found;
-    }
-    if (item.piece !== undefined) {
-      this.data.pieces ??= [];
-      found = this.add(this.data.pieces, item.piece) || found;
     }
     for (const card of item.cards) {
       found = this.add(this.data.cards, card.id) || found;
@@ -340,48 +325,6 @@ function monsterEntry(d: CompendiumData, kind: MonsterKind): Entry {
   };
 }
 
-// Each number in a line from the lowest rolls, as a range up to the highest.
-function rangeLines(def: UniqueDef): string[] {
-  const low = def.lines(def.rolls.map((s) => s.min));
-  const high = def.lines(def.rolls.map((s) => s.max));
-  return low.map((line, i) => {
-    const tops = high[i]?.match(/\d+/g) ?? [];
-    let n = 0;
-    return line.replaceAll(/\d+/g, (m) => {
-      const top = tops.at(n++);
-      return top !== undefined && top !== m ? `${m}–${top}` : m;
-    });
-  });
-}
-
-function uniqueEntry(d: CompendiumData, def: UniqueDef): Entry {
-  const base = BASE_BY_ID.get(def.base);
-  if (!d.uniques.includes(def.id)) {
-    // Only its silhouette: what it is made on
-    return { name: HIDDEN, known: false, lines: [`A unique ${base?.name ?? 'item'}.`] };
-  }
-  return {
-    name: def.name,
-    known: true,
-    lines: [base?.name ?? def.base, ...rangeLines(def), def.lore],
-  };
-}
-
-function pieceEntry(d: CompendiumData, set: SetDef, piece: SetPiece): Entry {
-  const base = BASE_BY_ID.get(piece.base);
-  if (!d.pieces?.includes(piece.id)) {
-    return { name: HIDDEN, known: false, lines: [`A piece of ${set.name}: ${base?.name ?? ''}.`] };
-  }
-  return {
-    name: piece.name,
-    known: true,
-    lines: [
-      ...piece.lines,
-      `${set.name}: ${set.bonuses.map((b) => `${b.count}, ${b.line}`).join('; ')}`,
-    ],
-  };
-}
-
 function cardEntry(d: CompendiumData, id: string): Entry {
   const card = CARDS.find((c) => c.id === id);
   if (!card?.socket) {
@@ -393,14 +336,10 @@ function cardEntry(d: CompendiumData, id: string): Entry {
   if (!d.cards.includes(id)) {
     return { name: card.name, known: false, lines: [`Effect: ${HIDDEN}`] };
   }
-  const { fits } = card.socket;
   return {
     name: card.name,
     known: true,
-    lines: [
-      card.socket.describe,
-      fits === 'any' ? 'Fits any socket.' : `Fits ${fits.map((t) => TYPE_NAME[t]).join(', ')}.`,
-    ],
+    lines: [card.socket.describe, 'Fits any item with a free socket.'],
   };
 }
 
@@ -409,7 +348,7 @@ const count = (found: number, total: number): string => `${found} of ${total}`;
 /** The compendium's sections, as the interface shows them. */
 export function compendiumView(d: CompendiumData): Section[] {
   const monsters = MONSTER_ORDER.map((k) => ({ ...monsterEntry(d, k), icon: k }));
-  const gear = BASES;
+  const gear = [...ITEM_POOL, ...POTIONS];
   const ended = d.endings.fallen + d.endings.sealed + d.endings.risen;
   return [
     {
@@ -429,18 +368,6 @@ export function compendiumView(d: CompendiumData): Section[] {
           m.traits.map((t) => TRAIT_BY_ID.get(t)?.name ?? t).join(', ') || 'No traits',
         ],
       })),
-    },
-    {
-      title: 'Uniques',
-      found: count(d.uniques.length, UNIQUES.length),
-      entries: UNIQUES.map((u) => ({ ...uniqueEntry(d, u), icon: u.base })),
-    },
-    {
-      title: 'Sets',
-      found: count(d.pieces?.length ?? 0, SETS.flatMap((s) => s.pieces).length),
-      entries: SETS.flatMap((set) =>
-        set.pieces.map((p) => ({ ...pieceEntry(d, set, p), icon: p.base })),
-      ),
     },
     {
       title: 'Cards',

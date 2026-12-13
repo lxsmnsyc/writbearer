@@ -9,15 +9,12 @@ export const EVENT_SOURCE_COLUMNS: readonly number[] = [0, 1, 2];
 /** The chance that an area of a source column leads into an Event, by phase. First guesses. */
 export const EVENT_CHANCE: readonly number[] = [0.25, 0.3, 0.25];
 
-/** What a random Event is, and how often: a story Event 1, a Camp 2, a Town 2. */
-const KIND_WEIGHT: Record<EventKind, number> = { event: 1, camp: 2, town: 2 };
+/** What a random Event is, and how often: a story Event 1, a Camp 2. */
+const KIND_WEIGHT: Record<EventKind, number> = { event: 1, camp: 2 };
 
-// Towns stand in the first two phases only, where people still live
-const TOWN_PHASES = 2;
-
-/** The kinds a phase's random Events may be. */
-export function eventKindsOf(phase: number): EventKind[] {
-  return phase < TOWN_PHASES ? ['event', 'camp', 'town'] : ['event', 'camp'];
+/** The kinds a phase's random Events may be. The same in every phase. */
+export function eventKindsOf(_phase: number): EventKind[] {
+  return ['event', 'camp'];
 }
 
 // One kind drawn by weight from the kinds the phase allows
@@ -40,7 +37,7 @@ function pickKind(rng: RNG, phase: number): EventKind {
 /**
  * Rolls a phase's Events, after the Labyrinth marks, from the `map` stream.
  * Step 1: each area of the source columns 1 to 3 leads into an Event by the
- * phase's chance, and the Event is a story Event, a Camp or a Town by weight.
+ * phase's chance, and the Event is a story Event or a Camp by weight.
  * An area may be a Labyrinth. Column 4 never leads into a random Event.
  * Step 2: in the last phase, whose map ends on the way down to the tomb, every
  * area of the last column leads into a Camp. That Camp is not rolled.

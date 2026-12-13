@@ -1,72 +1,35 @@
 import { type Page, expect, test } from '@playwright/test';
-import { enterGuild, hire, kinds, recruits, talkTo, titlePanel } from './support/guild';
+import {
+  card,
+  confirmParty,
+  enterGuild,
+  kinds,
+  pick,
+  pickScreen,
+  recruits,
+  titlePanel,
+} from './support/guild';
 
-// The names of the Guild House recruits of the seed ASHEN, cheapest first,
-// from the same draw the game makes.
-async function byWage(page: Page): Promise<string[]> {
-  const paths = ['/src/content/recruits.ts', '/src/core/seed.ts', '/src/game/stage.ts'] as const;
-  return page.evaluate(async (from) => {
-    const read = (mod: unknown, key: string): unknown =>
-      mod !== null && typeof mod === 'object'
-        ? Object.getOwnPropertyDescriptor(mod, key)?.value
-        : undefined;
-    const content: unknown = await import(from[0]);
-    const seed: unknown = await import(from[1]);
-    const stage: unknown = await import(from[2]);
-    const Streams = read(seed, 'RunStreams');
-    const roll = read(content, 'rollStartingOffers');
-    if (typeof Streams !== 'function' || typeof roll !== 'function') {
-      return [];
-    }
-    const streams: unknown = Reflect.construct(Streams, ['ASHEN']);
-    const get = read(Object.getPrototypeOf(streams), 'get');
-    if (typeof get !== 'function') {
-      return [];
-    }
-    // Stream.Recruits is 'recruits', a const enum the browser cannot import.
-    const rng: unknown = Reflect.apply(get, streams, [1, 'recruits']);
-    const offers: unknown = Reflect.apply(roll, null, [rng, read(stage, 'START_LEVEL')]);
-    const list: { name: string; wage: number }[] = [];
-    for (const o of Array.isArray(offers) ? offers : []) {
-      list.push({ name: String(read(o, 'name')), wage: Number(read(o, 'wage')) });
-    }
-    list.sort((x, y) => x.wage - y.wage);
-    const names: string[] = [];
-    for (const o of list) {
-      names.push(o.name);
-    }
-    return names;
-  }, paths);
-}
-
-// The Guild House offers six recruits, drawn by slot.
+// The pick screen offers six recruits, drawn by slot; the player takes four.
 const OFFERS = 6;
+const PARTY = 4;
 
-test('a run begins in the Guild House: six recruits of six jobs, the first one free', async ({
-  page,
-}) => {
+const confirm = (page: Page): ReturnType<Page['getByRole']> =>
+  pickScreen(page).getByRole('button', { name: 'Confirm the party' });
+
+test('a run begins at the pick screen: six recruits of six jobs', async ({ page }) => {
   await page.goto('/?seed=ASHEN');
   await expect(titlePanel(page)).toBeVisible();
   await enterGuild(page);
   const HIREABLE = await kinds(page, 'HIREABLE');
-  const FIGHTERS = await kinds(page, 'FIGHTERS');
   const waiting = await recruits(page);
   expect(waiting).toHaveLength(OFFERS);
   expect(new Set(waiting.map((r) => r.name)).size).toBe(OFFERS);
   expect(new Set(waiting.map((r) => r.kind)).size).toBe(OFFERS);
   for (const r of waiting) {
     expect(HIREABLE).toContain(r.kind);
+    await expect(card(page, r)).toBeVisible();
   }
-
-  const party = page.getByRole('navigation', { name: 'Party' });
-  const fighter = waiting.find((r) => FIGHTERS.includes(r.kind))!;
-  await hire(page, fighter);
-  await expect(party.getByRole('button')).toHaveCount(1);
-  await expect(party.getByRole('button').first()).toContainText(fighter.name);
-
-  // The next costs its wage.
-  const dialog = await talkTo(page, (await recruits(page))[0]);
-  await expect(dialog.getByRole('button', { name: /Hire for \d+ gold/ })).toBeVisible();
 });
 
 test('the same seed offers the same recruits', async ({ page }) => {
@@ -78,36 +41,63 @@ test('the same seed offers the same recruits', async ({ page }) => {
   expect(await names()).toEqual(await names());
 });
 
-test('four of the six may be hired; the other two stay at the Guild House', async ({ page }) => {
-  test.setTimeout(180_000);
+test('confirm waits for four picks and a fighter, and says why', async ({ page }) => {
   await enterGuild(page);
-  const party = page.getByRole('navigation', { name: 'Party' });
-  // The dearest one first, which the Guild pays, so the purse covers the
-  // three cheapest after it.
-  const order = await byWage(page);
-  for (let n = 1; n <= 4; n++) {
-    const next = (await recruits(page)).find(
-      (r) => r.name === order[n === 1 ? OFFERS - 1 : n - 2],
-    )!;
-    await hire(page, next);
-    await expect(party.getByRole('button')).toHaveCount(n);
+  const FIGHTERS = await kinds(page, 'FIGHTERS');
+  const waiting = await recruits(page);
+  const fighters = waiting.filter((r) => FIGHTERS.includes(r.kind));
+  const others = waiting.filter((r) => !FIGHTERS.includes(r.kind));
+  await expect(confirm(page)).toBeDisabled();
+  await expect(pickScreen(page)).toContainText('4 more');
+  // Unpicking puts a recruit back
+  await pick(page, waiting[0]);
+  await card(page, waiting[0]).click();
+  await expect(card(page, waiting[0])).toHaveAttribute('aria-pressed', 'false');
+  await expect(pickScreen(page)).toContainText('0 of 4');
+  // Without a fighter, four picks still do not confirm
+  const noSword = others.slice(0, PARTY);
+  if (noSword.length === PARTY) {
+    for (const r of noSword) {
+      await pick(page, r);
+    }
+    await expect(confirm(page)).toBeDisabled();
+    await expect(pickScreen(page)).toContainText('fighter');
+    for (const r of noSword) {
+      await card(page, r).click();
+    }
   }
-  const left = await recruits(page);
-  expect(left).toHaveLength(2);
-  expect(left.map((r) => r.name).sort()).toEqual([order[3], order[4]].sort());
-  const dialog = await talkTo(page, left[0]);
-  await dialog.getByRole('button', { name: /Take|Hire/ }).click();
-  await expect(dialog.getByText('The party is full: 4 mercs at most.')).toBeVisible();
-  await expect(party.getByRole('button')).toHaveCount(4);
-  expect(await recruits(page)).toHaveLength(2);
+  // A fighter and three others confirm
+  const party = [fighters[0], ...waiting.filter((r) => r !== fighters[0])].slice(0, PARTY);
+  for (const r of party) {
+    await pick(page, r);
+  }
+  await expect(confirm(page)).toBeEnabled();
+  // A fifth cannot be added
+  const left = waiting.find((r) => !party.includes(r))!;
+  await card(page, left).click();
+  await expect(card(page, left)).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('the road out stays shut until a fighter is hired', async ({ page }) => {
+test('after confirm the party stands in the Guild House, with no recruit and an open road', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
   await enterGuild(page);
-  const cleric = (await recruits(page)).find((r) => r.kind === 'cleric')!;
-  await hire(page, cleric);
+  const FIGHTERS = await kinds(page, 'FIGHTERS');
+  const waiting = await recruits(page);
+  const fighter = waiting.find((r) => FIGHTERS.includes(r.kind))!;
+  const party = [fighter, ...waiting.filter((r) => r !== fighter)].slice(0, PARTY);
+  for (const r of party) {
+    await pick(page, r);
+  }
+  await confirmParty(page);
+  const nav = page.getByRole('navigation', { name: 'Party' });
+  await expect(nav.getByRole('button')).toHaveCount(PARTY);
+  await expect(nav.getByRole('button').first()).toContainText(party[0].name);
   const canvas = page.locator('canvas');
-  // North first, clear of the recruits and the Town's well, then east to the road.
+  expect(await canvas.getAttribute('data-recruits')).toBe('');
+
+  // The road east is open: walk to it and click its plate.
   const at = async (i: number): Promise<number> =>
     Number((await canvas.getAttribute('data-bearer'))?.split(',')[i]);
   await page.keyboard.down('w');
@@ -117,17 +107,15 @@ test('the road out stays shut until a fighter is hired', async ({ page }) => {
   await page.keyboard.up('d');
   await page.keyboard.down('d');
   await page.keyboard.down('s');
-  await expect
-    .poll(async () => Number((await canvas.getAttribute('data-bearer'))?.split(',')[0]), {
-      timeout: 15000,
-    })
-    .toBeGreaterThan(20);
+  await expect.poll(async () => at(0), { timeout: 15000 }).toBeGreaterThan(20);
   await page.keyboard.up('d');
   await page.keyboard.up('s');
+  const before = await canvas.getAttribute('data-exits');
   const box = (await canvas.boundingBox())!;
-  const [sx, sy] = ((await canvas.getAttribute('data-exits')) ?? '').split(',').map(Number);
+  const [sx, sy] = (before ?? '').split(';')[0].split(',').map(Number);
   await page.mouse.click(box.x + sx * box.width, box.y + sy * box.height);
-  await page.waitForTimeout(3000);
-  // Still in the Guild House, its other recruits waiting
-  expect((await recruits(page)).length).toBe(OFFERS - 1);
+  // The party leaves: the next area has other exits.
+  await expect
+    .poll(async () => canvas.getAttribute('data-exits'), { timeout: 30000 })
+    .not.toBe(before);
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import RNG from '../../src/core/rng';
 import { RunStreams } from '../../src/core/seed';
-import { aheadOf, eventAhead, fightsAhead, sidesAhead } from '../../src/game/game/route';
+import { aheadOf, fightsAhead, sidesAhead } from '../../src/game/game/route';
 import type GameState from '../../src/game/game/state';
 import { SAVE_VERSION, isSave } from '../../src/game/save';
 import { type EventKind, type LayerMap, type MapNode, generateLayerMap } from '../../src/gen/graph';
@@ -30,13 +30,13 @@ function stand(
   map: LayerMap,
   column: number,
   row: number,
-  inEvent = false,
+  inFork = false,
 ): GameState {
   const g = {
     streams: new RunStreams(seed),
     stageIndex: 0,
     map,
-    node: { column, row, ...(inEvent ? { inEvent } : {}) },
+    node: { column, row, ...(inFork ? { inFork } : {}) },
     path: [{ column, row }],
   };
   return g as unknown as GameState; // oxlint-disable-line typescript/no-unsafe-type-assertion
@@ -87,7 +87,7 @@ describe('Events on the map', () => {
     }
   });
 
-  it('are never an area: no map holds a camp, event, town or ambush', () => {
+  it('are never an area: no map holds a camp, event or ambush', () => {
     for (const { map } of mapsOf(SEEDS.slice(0, 200), PHASES)) {
       for (const node of map.columns.flat()) {
         expect(['combat', 'elite', 'labyrinth', 'boss']).toContain(node.kind);
@@ -107,7 +107,7 @@ describe('Events on the map', () => {
     }
   });
 
-  it('give a Town in phases 1 and 2 only, and a Camp or story Event in all', () => {
+  it('give a Camp or a story Event in every phase, and no Town', () => {
     const seen: Record<number, Set<EventKind>> = { 0: new Set(), 1: new Set(), 2: new Set() };
     for (const seed of SEEDS) {
       for (const phase of PHASES) {
@@ -118,26 +118,25 @@ describe('Events on the map', () => {
         }
       }
     }
-    expect([...seen[0]].toSorted()).toEqual(['camp', 'event', 'town']);
-    expect([...seen[1]].toSorted()).toEqual(['camp', 'event', 'town']);
+    // The Town is gone: phases 1 and 2 roll the same two kinds as phase 3
+    expect([...seen[0]].toSorted()).toEqual(['camp', 'event']);
+    expect([...seen[1]].toSorted()).toEqual(['camp', 'event']);
     expect([...seen[2]].toSorted()).toEqual(['camp', 'event']);
   });
 
-  it('give an area with an Event one exit, to the Event, and the Event the area’s exits', () => {
+  it('give an area with an Event one exit, to the fork room, which holds the Event and then the roads', () => {
     for (const { seed, map } of mapsOf(SEEDS.slice(0, 200), PHASES)) {
       for (const { c, r, node } of areasOf(map).filter((a) => a.node.event)) {
         const before = stand(`ev-${seed}`, map, c, r);
-        expect(eventAhead(before, node)).toBe(true);
-        expect(aheadOf(before, node)).toEqual([node.event]);
+        expect(aheadOf(before, node)).toEqual(['fork']);
         expect(sidesAhead(before)).toHaveLength(1);
         expect(fightsAhead(before, node)).toEqual([]);
+        // The fork room holds the roads on (the last column's is the way down)
         const inside = stand(`ev-${seed}`, map, c, r, true);
-        expect(eventAhead(inside, node)).toBe(false);
         const last = c === map.columns.length - 1;
-        expect(aheadOf(inside, node)).toHaveLength(last ? 1 : node.next.length);
-        if (!last) {
-          expect(sidesAhead(inside)).toHaveLength(node.next.length);
-        }
+        expect(aheadOf(inside, node)).toEqual(
+          last ? ['down'] : node.next.map((n) => map.columns[c + 1][n].kind),
+        );
       }
     }
   });
@@ -152,7 +151,7 @@ describe('the Camp before the tomb', () => {
       for (const [r, node] of last.entries()) {
         expect(node.event).toBe('camp');
         expect(node.next).toEqual([]);
-        expect(aheadOf(stand('t', map, 3, r), node)).toEqual(['camp']);
+        expect(aheadOf(stand('t', map, 3, r), node)).toEqual(['fork']);
         expect(aheadOf(stand('t', map, 3, r, true), node)).toEqual(['down']);
       }
     }

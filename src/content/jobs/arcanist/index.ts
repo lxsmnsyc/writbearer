@@ -14,6 +14,7 @@ import {
   elementalSenseText,
 } from './spells';
 import ARCANIST_UPGRADES from './upgrades';
+import ARCANIST_WEAPON from '../../weapons/arcanist';
 
 // Fire and Frost magic: area spells, and a bolt picked by what the target
 // is weak to. The highest damage of the starting jobs, at some risk to its
@@ -23,7 +24,7 @@ const ARCANIST: JobDef = {
   template: {
     job: job('Arcanist', 190, 18, 110, Range.Ranged),
     base: stats(3, 6, 7, 18, 8, 12),
-    // Bare hands. Its staff and jerkin come as starter gear.
+    // Bare hands. Its job weapon (`weapon` below) replaces it.
     weapon: { min: 3, max: 6, matk: 0 },
     kit: { reach: 5.5, interval: 1.2, hitAt: 0.55, moveSpeed: 2.6 },
   },
@@ -35,7 +36,7 @@ const ARCANIST: JobDef = {
   spells: [FROST_NOVA, FIREBALL, FROST_SHARD, FIREBOLT],
   innate: { name: 'Elemental Sense', effect: ELEMENTAL_SENSE, describe: elementalSenseText },
   upgrades: ARCANIST_UPGRADES,
-  starterGear: ['ashStaff', 'jerkin'],
+  weapon: ARCANIST_WEAPON,
   starterBelt: [
     ['healingDraught', 1],
     ['manaTincture', 2],

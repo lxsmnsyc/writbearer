@@ -38,7 +38,9 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 
 - Each phase is a layer of the Hollow with its own biome. See [lore](10-lore.md#why-the-citizen-keeps-going-deeper).
 - Each phase rolls one or two modifiers: night, rain, plague, war zone, faction control.
-- Phase 1 starts at the Guild House. Phases 2 and 3 start at a Waystation, where the party's vault opens. See [items](06-items-inventory.md#vault).
+- The run begins with a mercenary pick screen, as DotA 2's hero pick: 6 recruits, pick 4, confirm. See [recruiting](05-mercenaries.md#the-pick-screen).
+- Every phase starts at the Guild House, the run's hub. After the bosses of phases 1 and 2 the party returns there to rest, shop and use the vault, as Diablo 2's party returns to town. See [the Guild House](17-phases.md#the-guild-house).
+- Phases 1 and 2 are Guild contracts to regions outside the sealed capital, picked at the fork room past the Guild House. The Guild House has one exit per phase; a finished phase's exit closes. Each boss gives a key. Phase 3 enters the capital with both keys. See [phases](17-phases.md).
 - Each phase has 5 areas: 4 fight columns, then a boss in a closed arena (phases 1 and 2) or the Creditor's tomb (phase 3). A Camp Event always stands before the tomb. See [phases](17-phases.md#the-map-of-a-phase).
 - After the boss, the party descends to the next layer. This is the only loading screen inside a run.
 
@@ -46,7 +48,7 @@ Inside a phase, the world is one continuous place, as Diablo 2's areas. The stag
 
 - Areas: Fight, Elite, Labyrinth and Boss. A fight's objective is Hunt, Horde, Vault, Escort, Collapse or Ritual.
 - Labyrinth: an area of traps and no monsters, with the elite-tier offer. See [Labyrinth areas](17-phases.md#labyrinth-areas).
-- Events, between two columns and not areas: the 8 story events, Camp (rest, reorganize the party, craft) and Town (merchant and blacksmith; phases 1 and 2 only; no tavern and no Temple). See [Events](17-phases.md#events).
+- Events, between two columns and not areas: the 8 story events, Camp (rest, reorganize the party, craft). The Town is removed: the Guild House has the merchant. See [Events](17-phases.md#events).
 - Road rewards: Gold, Items or Lives. See [road rewards](17-phases.md#road-rewards).
 - Refugee: an extra NPC to escort for a reward.
 - Shrine: a buff, or a stronger buff with a curse. Shrines are the Creditor's altars. See [lore](10-lore.md#the-creditors-strength).
@@ -139,5 +141,5 @@ The UI hides details the player has not discovered in any run yet.
 ## Tone
 
 - Adult. Mercs are paid killers with vices.
-- Unpaid mercs lose heart and follow fewer orders. No merc deserts: a merc whose morale breaks stays in the party, weakened.
+- Mercs lose heart and follow fewer orders. No merc deserts: a merc whose morale breaks stays in the party, weakened.
 - Occult enemies can corrupt mercs.

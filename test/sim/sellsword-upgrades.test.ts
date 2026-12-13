@@ -18,7 +18,7 @@ import { TURNED_ID } from '../../src/sim/ai/turned';
 import { DamageFlags, DamagePriority, ValuePriority } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 
-// The Sellsword's 12 legendaries and its common and elite lines.
+// The Sellsword's 12 covenants and its common and elite lines.
 
 const SPELLS = ['rush', 'pocketSand', 'hamstring', 'cleave'];
 
@@ -120,13 +120,13 @@ function damageWith(spellId: string, ids: string[]): number {
 }
 
 describe('the Sellsword build', () => {
-  it('has 12 legendaries, 3 per spell, and every line of the Lines table, all built', () => {
+  it('has 12 covenants, 3 per spell, and every line of the Lines table, all built', () => {
     const { upgrades, spells } = JOBS.sellsword;
     expect(upgrades).toBe(SELLSWORD_UPGRADES);
-    const legendaries = upgrades.filter((u) => tierOf(u) === 'legendary');
-    expect(legendaries).toHaveLength(12);
+    const covenants = upgrades.filter((u) => tierOf(u) === 'covenant');
+    expect(covenants).toHaveLength(12);
     for (const s of spells) {
-      expect(legendaries.filter((u) => u.spell === s.id)).toHaveLength(3);
+      expect(covenants.filter((u) => u.spell === s.id)).toHaveLength(3);
     }
     expect(upgrades.filter((u) => tierOf(u) === 'common')).toHaveLength(20);
     expect(upgrades.filter((u) => tierOf(u) === 'elite')).toHaveLength(11);
@@ -136,7 +136,7 @@ describe('the Sellsword build', () => {
     }
   });
 
-  it('marks Pocket Sand damage legendary and the lines that wait for it or another legendary', () => {
+  it('marks Pocket Sand damage covenant and the lines that wait for it or another covenant', () => {
     expect(upgrade('grit').damage).toBe(true);
     expect(upgrade('coarseGrit').damage).toBe(true);
     expect(upgrade('sharpGrit').damage).toBe(true);
@@ -154,7 +154,7 @@ describe('the Sellsword build', () => {
   });
 });
 
-describe('Rush legendaries', () => {
+describe('Rush covenants', () => {
   it('Bloodrush Rushes each other enemy attacking an ally within 8 tiles', () => {
     const { sim, sword } = sellswordWith('bloodrush');
     const a = foe(sim, 3, 0);
@@ -199,7 +199,7 @@ describe('Rush legendaries', () => {
   });
 });
 
-describe('Pocket Sand legendaries', () => {
+describe('Pocket Sand covenants', () => {
   it('Blind Brawl turns a blinded enemy on the nearest unit, friend or foe', () => {
     const { sim, sword } = sellswordWith('blindBrawl');
     const blind = foe(sim, 12, 0);
@@ -258,7 +258,7 @@ describe('Pocket Sand legendaries', () => {
   });
 });
 
-describe('Hamstring legendaries', () => {
+describe('Hamstring covenants', () => {
   it('Hobble slows every enemy within 3 tiles, and a second slow roots', () => {
     const { sim, sword } = sellswordWith('hobble');
     const main = foe(sim, 2, 0);
@@ -296,7 +296,7 @@ describe('Hamstring legendaries', () => {
   });
 });
 
-describe('Cleave legendaries', () => {
+describe('Cleave covenants', () => {
   it('Harvest casts Cleave again, free, when it kills', () => {
     const { sim, sword } = sellswordWith('harvest');
     const first = foe(sim, 1.8, 0);
@@ -598,7 +598,7 @@ describe('lines of one number add, not take the larger', () => {
   describe.each([
     ['in order', false],
     ['in reverse', true],
-  ])('a spell holding all 3 legendaries, picked %s', (_name, reverse) => {
+  ])('a spell holding all 3 covenants, picked %s', (_name, reverse) => {
     const order = (ids: string[]): string[] => (reverse ? [...ids].reverse() : ids);
 
     it('Rush keeps Bloodrush, Collar and Dust Up', () => {

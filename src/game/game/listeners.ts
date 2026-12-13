@@ -6,11 +6,9 @@ import { SimEvents } from '../../sim/events';
 import { DamageFlags, DamagePriority, Rank, Side } from '../../sim/types';
 import type Unit from '../../sim/unit';
 import { gainShare } from '../../sim/progress';
-import { rollCards, rollDrops, rollSetPiece, rollUnique } from '../../gen/loot';
-import { gather, materialsFrom } from '../../content/materials';
+import { rollCardDrop, rollGoldDrop } from '../../gen/loot';
 import { countWeaponUse, survivePhase } from '../../content/jobs/sellsword/upgrades';
 import { AREAS_PER_LAYER, itemLevel } from '../../gen/layers';
-import { applySets } from '../../content/sets';
 import { takeKillShare } from '../spawn-steps/xp';
 import type GameState from './state';
 import { endRun } from './saving';
@@ -54,10 +52,6 @@ export default function watchSim(g: GameState): void {
     g.hitStop = Math.max(g.hitStop, HIT_STOP);
     g.shake = Math.max(g.shake, Math.min(MAX_SHAKE, event.value / 12));
   });
-  // A merc that rises puts its set pieces back into the count.
-  g.sim.on(SimEvents.UnitRevived, EventPriority.Post, () => {
-    applySets(g.sim);
-  });
   g.sim.on(SimEvents.UnitDies, EventPriority.Post, (event) => {
     // The key to a Labyrinth's hall falls where its bearer dies.
     if (event.source.bearsKey) {
@@ -74,29 +68,15 @@ export default function watchSim(g: GameState): void {
       g.slain++;
       g.compendium.beat(event.source.kind);
       shareXp(g, event.source);
+      // A monster drops gold and its card, nothing else.
+      const loot = g.streams.get(1, Stream.Loot);
       g.scatter(
         [
-          ...rollDrops(
-            g.streams.get(1, Stream.Loot),
-            lootLevel(g),
-            event.source.rank,
-            event.source.bounty,
-            g.sim,
-            purseLevel(g, event.source),
-          ),
-          ...rollCards(g.streams.get(1, Stream.Loot), event.source.kind, event.source.rank),
-          ...[
-            rollUnique(g.streams.get(1, Stream.Loot), lootLevel(g), event.source.rank),
-            rollSetPiece(g.streams.get(1, Stream.Loot), lootLevel(g), event.source.rank),
-          ].filter((i) => i !== null),
+          ...rollGoldDrop(loot, purseLevel(g, event.source), event.source.bounty),
+          ...rollCardDrop(loot, event.source.kind, event.source.rank),
         ],
         event.source,
       );
-      gather(g.pack.materials, materialsFrom(g.streams.get(1, Stream.Loot), event.source));
-    }
-    // A merc's death takes its set pieces out of the count.
-    if (event.source.side === Side.Party) {
-      applySets(g.sim);
     }
     if (event.source === g.bearer) {
       g.over = true;

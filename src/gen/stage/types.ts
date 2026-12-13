@@ -8,6 +8,7 @@ import type { Plan } from '../fields';
 import type { BossCard } from './bosses';
 import type { Collapse } from './collapse';
 import type { Ahead, Exit, ExitSide, Fight } from './exits';
+import type { ForkHaven } from './fork-room';
 import type { Patch } from './ground';
 import type { Hazard } from './hazards';
 import type { Gate } from './maze';
@@ -27,10 +28,12 @@ export interface Ledge {
 
 /** What an area is, and where each of its exits leads, north first. */
 export interface AreaPlan {
-  kind: NodeKind | EventKind | 'waystation' | 'tomb' | 'guild';
+  kind: NodeKind | EventKind | 'tomb' | 'guild' | 'fork';
   ahead: Ahead[];
   // An Event's scenery, laid round where it happens
   scene?: readonly PropKind[];
+  // What else a fork room holds: the Camp's fire, or an Event
+  haven?: ForkHaven;
   // The layer whose ground and monsters it has, when not its own
   biome?: number;
   // A fight's objective, and the objective and reward of each fight its
@@ -88,16 +91,18 @@ export interface Stage {
   // Where the boss stands, and which boss it is
   boss?: Spot;
   bossId?: string;
-  // A Waystation's paymaster's post, where wages are paid and the vault opens
+  // The Guild House's paymaster's post, where the vault opens
   station?: Spot;
-  // Where the Guild House's recruits wait, one spot each
-  recruits?: Spot[];
   // A Camp's fire, where the party rests
   rest?: Spot;
   // The Creditor's sarcophagus, where the seal breaks
   tomb?: Spot;
-  // A Town's well, where its smith, bench and market are dealt with
+  // The Guild House's market stall, where potions are bought and items sold
   town?: Spot;
+  // The Guild House's item merchant, where items are bought, built and sold
+  merchant?: Spot;
+  // The Guild's portal in a boss reward room: using it ends the phase
+  portal?: Spot;
   // Where an Event happens: the bearer walks up to it to see what waits
   event?: Spot;
   // What the party must do before the exits open, and where the spoils

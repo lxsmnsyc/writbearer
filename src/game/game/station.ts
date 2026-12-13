@@ -1,11 +1,9 @@
-// Places the party stops at: a Waystation's post (wages and the vault), a
-// Town's well, and a Camp's fire.
+// Places the party stops at: the Guild House's post (the vault), its market stall, and a Camp's fire.
 import { Side } from '../../sim/types';
-import type Unit from '../../sim/unit';
 import { RESTED, shiftMorale } from '../../sim/morale';
 import { storeInVault, takeFromVault } from '../inventory';
-import type { Due } from '../wages';
 import { takeCard } from '../offers';
+import { buy as buyPotion, sell as sellItem } from '../town';
 import type GameState from './state';
 import { LEAVE_REACH, MEET_REACH } from './state';
 import { rulesFor } from '../rating';
@@ -13,7 +11,7 @@ import { rulesFor } from '../rating';
 // How near the fire the bearer must come for the party to rest at a Camp
 const REST_REACH = 2.2;
 
-// Opens the Waystation's post when the bearer walks up to it.
+// Opens the Guild House's post when the bearer walks up to it.
 export function visitStation(g: GameState): void {
   const post = g.stage.station;
   if (!post || g.stationOpen) {
@@ -45,13 +43,13 @@ export function pickCard(g: GameState, i: number): string | null {
   return why;
 }
 
-// Opens the Town's panel when the bearer walks up to the well.
+// Opens the market panel when the bearer walks up to the Guild stall.
 export function visitTown(g: GameState): void {
-  const well = g.stage.town;
-  if (!well || g.townOpen) {
+  const stall = g.stage.town;
+  if (!stall || g.townOpen) {
     return;
   }
-  const d = Math.hypot(g.bearer.x - well.x, g.bearer.z - well.z);
+  const d = Math.hypot(g.bearer.x - stall.x, g.bearer.z - stall.z);
   if (d > LEAVE_REACH) {
     g.townMet = false;
   } else if (d <= MEET_REACH && !g.townMet && g.bearer.alive) {
@@ -63,13 +61,13 @@ export function visitTown(g: GameState): void {
   }
 }
 
-/** Closes the Town's panel. Walking back to the well opens it again. */
+/** Closes the market panel. Walking back to the stall opens it again. */
 export function closeTown(g: GameState): void {
   g.townOpen = false;
   g.hooks.onTown?.(false);
 }
 
-/** Closes the Waystation's post. Walking back to it opens it again. */
+/** Closes the vault's post. Walking back to it opens it again. */
 export function closeStation(g: GameState): void {
   g.stationOpen = false;
   g.hooks.onStation?.(false);
@@ -99,32 +97,34 @@ export function rest(g: GameState): void {
   );
 }
 
-/** The wages owed at this Waystation, or none elsewhere. */
-export function dues(g: GameState): Due[] {
-  return g.payroll?.dues(g.sim) ?? [];
-}
-
-/** Pays one merc's wage. Returns why it could not, or null. */
-export function pay(g: GameState, merc: Unit): string | null {
-  const why = g.payroll?.pay(g.pack, merc) ?? 'Wages are paid only at a Waystation.';
-  g.itemsChanged();
-  return why;
-}
-
-/** Moves an item from the pack into the vault, at a Waystation only. */
+/** Moves an item from the pack into the vault, at the Guild House only. */
 export function store(g: GameState, uid: number): string | null {
   const why = g.stage.station
     ? storeInVault(g.pack, g.vault, uid)
-    : 'The vault opens only at a Waystation.';
+    : 'The vault opens only at the Guild House.';
   g.itemsChanged();
   return why;
 }
 
-/** Moves an item from the vault into the pack, at a Waystation only. */
+/** Moves an item from the vault into the pack, at the Guild House only. */
 export function takeOut(g: GameState, uid: number): string | null {
   const why = g.stage.station
     ? takeFromVault(g.pack, g.vault, uid)
-    : 'The vault opens only at a Waystation.';
+    : 'The vault opens only at the Guild House.';
+  g.itemsChanged();
+  return why;
+}
+
+/** The market sells a potion. */
+export function buy(g: GameState, id: string): string | null {
+  const why = buyPotion(g.pack, id);
+  g.itemsChanged();
+  return why;
+}
+
+/** The market buys a pack item. */
+export function sell(g: GameState, uid: number): string | null {
+  const why = sellItem(g.pack, uid);
   g.itemsChanged();
   return why;
 }

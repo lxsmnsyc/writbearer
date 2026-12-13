@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { strike } from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import { DamageFlags, Element, Race, Range, Side } from '../../../sim/types';
@@ -89,7 +88,6 @@ const KILN_BRUTE: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('kilnBrute', 'Kiln Brute', 2, {
-    fits: [ItemType.Body],
     describe: '+8% max health.',
     modifiers: [{ stat: 'maxHp', percent: 8 }],
   }),

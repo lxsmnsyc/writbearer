@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { RunStreams } from '../../src/core/seed';
 import { loot } from '../../src/game/game/pickups';
 import type GameState from '../../src/game/game/state';
-import { AREAS_PER_LAYER, itemLevel } from '../../src/gen/layers';
 import type { Prop } from '../../src/gen/stage';
 import { type Item, ItemType } from '../../src/sim/item';
 import Sim from '../../src/sim/sim';
@@ -30,25 +29,11 @@ function openChest(index: number, holds?: Prop['holds']): Item[] {
 }
 
 describe('a chest’s items', () => {
-  it('take the level of the fight area they are found in', () => {
+  it('hold no equipment, whatever the reward', () => {
     for (const index of [0, 3, 6, 12]) {
-      for (const holds of [undefined, 'gold', 'items'] as const) {
-        const items = openChest(index, holds);
-        expect(items.length).toBeGreaterThan(0);
-        for (const item of items) {
-          expect(item.itemLevel).toBe(itemLevel(index));
-        }
+      for (const holds of [undefined, 'gold', 'cards', 'lives'] as const) {
+        expect(openChest(index, holds)).toEqual([]);
       }
-    }
-  });
-
-  it('are of a higher level in a later area of a phase than in its first', () => {
-    for (let phase = 0; phase < 3; phase++) {
-      const first = phase * AREAS_PER_LAYER;
-      const later = first + AREAS_PER_LAYER - 2;
-      const low = Math.max(...openChest(first).map((i) => i.itemLevel));
-      const high = Math.min(...openChest(later).map((i) => i.itemLevel));
-      expect(high).toBeGreaterThan(low);
     }
   });
 });

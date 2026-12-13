@@ -16,16 +16,13 @@ export type PropKind =
   | 'candle'
   | 'chest'
   | 'stair'
+  | 'portal'
   | 'brazier'
   | 'torch'
   | 'signpost'
   | 'post'
   | 'strongbox'
   | 'sarcophagus'
-  | 'well'
-  | 'anvil'
-  | 'bench'
-  | 'chapel'
   | 'stall'
   | 'campfire'
   | 'gate'
@@ -48,6 +45,8 @@ export interface Prop {
   open?: boolean;
   holds?: Reward;
   better?: boolean;
+  // The monsters of the area the chest came from, for a Cards chest
+  kinds?: string[];
   // Items added for the fight's mutators
   extra?: number;
 }
@@ -68,10 +67,6 @@ export const SOLID: Partial<Record<PropKind, number>> = {
   campfire: 0.3,
   post: 1.1,
   sarcophagus: 0.9,
-  well: 0.6,
-  anvil: 0.4,
-  bench: 0.5,
-  chapel: 1.1,
   stall: 0.6,
   strongbox: 0.4,
   gate: 0.5,

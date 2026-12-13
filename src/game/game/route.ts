@@ -29,6 +29,8 @@ import type GameState from './state';
 const AREA_ROW_STREAM = 100;
 // An Event lays out from its own stream, apart from the area before it
 const EVENT_STREAM = 50;
+// A fork room lays out from its own stream too
+const FORK_STREAM = 4000;
 // How often an ordinary fight from the Rift Road down holds a mini-boss
 const MINI_BOSS_CHANCE = 0.25;
 
@@ -48,38 +50,43 @@ export function here(g: GameState): MapNode | null {
   return g.node ? (g.map.columns[g.node.column]?.[g.node.row] ?? null) : null;
 }
 
-// Whether the party stands in front of an area's Event: the area has one, and
-// the party has not been through it yet.
-export function eventAhead(g: GameState, node: MapNode | null): boolean {
-  return node?.event !== undefined && g.node?.inEvent !== true;
-}
-
-// What lies beyond each of this area's exits. An area with an Event shows one
-// exit, to the Event; the Event shows the area's exits.
+// What lies beyond each of this area's exits. An area shows one exit, to its
+// fork room (the boss's shows the way down); the fork room shows the roads to
+// the areas of the next column, or the way down from the last column of a
+// map. An Event or Camp stands in the fork room. A save from before that has
+// an Event stage after the area (`inEvent`), which also leads to a fork room.
 export function aheadOf(g: GameState, node: MapNode | null): Ahead[] {
   if (!node) {
     return g.map.columns[0].map((n) => n.kind);
   }
-  if (node.event && eventAhead(g, node)) {
-    return [node.event];
+  if (g.node?.inFork === true) {
+    // The boss reward room has no roads, only the Guild's portal
+    if (node.kind === 'boss') {
+      return [];
+    }
+    const next = g.map.columns[g.node.column + 1] ?? [];
+    return endsMap(g, node) ? ['down'] : node.next.map((row) => next[row].kind);
   }
-  if (endsMap(g, node)) {
+  if (node.kind === 'boss') {
+    // The boss field leads to its reward room
+    return ['fork'];
+  }
+  if (g.node?.inEvent === true && endsMap(g, node)) {
     return ['down'];
   }
-  const next = g.map.columns[(g.node?.column ?? 0) + 1];
-  return node.next.map((row) => next[row].kind);
+  return ['fork'];
 }
 
 // The areas beyond each of this area's exits, for their signposts. None
-// before an Event: its one exit leads to the Event, not to a fight.
+// before a fork room: its one exit leads to the room, not to a fight.
 export function fightsAhead(g: GameState, node: MapNode | null): (Fight | undefined)[] {
   if (!node) {
     return g.map.columns[0];
   }
-  if (eventAhead(g, node)) {
+  if (g.node?.inFork !== true) {
     return [];
   }
-  const next = g.map.columns[(g.node?.column ?? 0) + 1] ?? [];
+  const next = g.map.columns[g.node.column + 1] ?? [];
   return endsMap(g, node) ? [] : node.next.map((row) => next[row]);
 }
 
@@ -117,7 +124,7 @@ export function region(g: GameState): string {
   return PHASES[Math.min(phase, PHASES.length - 1)].name;
 }
 
-// The map column an index in the run stands for. A Waystation shares the
+// The map column an index in the run stands for. A Guild House shares the
 // index of its phase's column 1.
 export function columnAt(g: GameState): number {
   const column = g.stageIndex % AREAS_PER_LAYER;
@@ -148,8 +155,51 @@ function objectiveFor(
   return node?.objective && (g.options.objective ?? node.objective);
 }
 
+// Builds the fork room after the area the party came from: a safe room that
+// draws from its own stream, so no area's layout shifts.
+function buildFork(g: GameState): Stage {
+  const area = FORK_STREAM + g.stageIndex + AREA_ROW_STREAM * (g.node?.row ?? 0);
+  g.pendingEvent = null;
+  const node = here(g);
+  const plan: AreaPlan = {
+    kind: 'fork',
+    ahead: aheadOf(g, node),
+    aheadFights: fightsAhead(g, node),
+    biome: biome(g),
+    sides: sidesAhead(g),
+    rating: g.rating,
+  };
+  // An Event or Camp rolled after the area stands in its fork room, unless the
+  // party went through it already (a save from before)
+  if (node?.kind === 'boss') {
+    plan.haven = { portal: true };
+  } else if (node?.event === 'camp' && !g.node?.inEvent) {
+    plan.haven = { camp: true };
+  } else if (node?.event === 'event' && !g.node?.inEvent) {
+    // Drawn from the stream and seen-list the Event stage used, so seeds keep their Events
+    const eventArea = g.stageIndex + AREA_ROW_STREAM * (g.node?.row ?? 0) + EVENT_STREAM;
+    const rng = g.streams.area(1, Stream.Events, eventArea);
+    const forced = g.options.event ? EVENT_BY_ID.get(g.options.event) : undefined;
+    const def = forced ?? pickEvent(rng, biome(g), g.eventsSeen);
+    g.eventsSeen.add(def.id);
+    g.pendingEvent = { def, rng, state: rng.state };
+    plan.haven = { scene: def.props };
+  }
+  return generateStage(g.streams.area(1, Stream.Layout, area), g.stageIndex, plan);
+}
+
+// Builds the first fork room of the phase, past the Guild House: it gives no
+// rewards, and its roads lead to the first column's areas.
+export function buildFirstFork(g: GameState): Stage {
+  g.node = null;
+  return buildFork(g);
+}
+
 // Builds the area the party is in, as the map has it, or as `kind`.
 export function buildStage(g: GameState, kind?: EventKind): Stage {
+  if (g.node?.inFork && !kind) {
+    return buildFork(g);
+  }
   const node = here(g);
   const row = g.node?.row ?? 0;
   const area = g.stageIndex + AREA_ROW_STREAM * row + (g.node?.inEvent ? EVENT_STREAM : 0);
@@ -207,14 +257,14 @@ export function sidesAhead(g: GameState): ExitSide[] {
   if (node.kind === 'boss') {
     return [];
   }
+  if (g.node?.inFork !== true) {
+    // One road, straight on to the fork room (or down)
+    return ['east'];
+  }
   const before = g.path.at(-2);
   const from = before ? (columns[before.column]?.[before.row]?.cell ?? start) : start;
   const facing = { x: node.cell.x - from.x, y: node.cell.y - from.y };
-  if (eventAhead(g, node)) {
-    // One road, straight on to the Event
-    return ['east'];
-  }
-  const next = columns[(g.node?.column ?? 0) + 1] ?? [];
+  const next = columns[g.node.column + 1];
   return sidesToward(
     node.cell,
     facing,

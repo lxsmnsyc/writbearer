@@ -13,10 +13,8 @@ import type { MiniBossId } from '../../content/minibosses';
 import { Floods } from '../../content/minibosses';
 import type { EventDef, EventPlay } from '../../content/events';
 import type RNG from '../../core/rng';
-import { FIGHTERS, type Offer, wageFor } from '../../content/recruits';
-import { applySets } from '../../content/sets';
+import { FIGHTERS, type Offer } from '../../content/recruits';
 import { type GroundItem, Pack, Vault } from '../inventory';
-import type { Payroll } from '../wages';
 import { Compendium } from '../compendium';
 import type ObjectiveRun from '../objective';
 import Alarms from '../alarms';
@@ -28,32 +26,23 @@ import type { LabyrinthGold } from '../bonus';
 import type MutatorRun from '../mutators';
 import type Director from '../director';
 import type Flow from '../../sim/flow';
-import { START_LEVEL } from '../stage';
 import type { UpgradeOffer } from '../offers';
-import { giveSpareLives } from './rewards';
+import { type Owed, giveSpareLives } from './rewards';
 import type { GameHooks, GameOptions } from './types';
 
 // The most mercs in the party, living or dead.
 export const PARTY_SIZE = 4;
 
-/**
- * The Guild's purse at the start of a run: enough to hire three more mercs at the Guild House
- * of the starting level, unless they are greedy.
- */
-export const START_GOLD = 3 * wageFor(START_LEVEL + 1);
+/** The Guild's purse at the start of a run. Hiring is free, so it goes to the stalls. */
+// The maintainer chose 400 on 2026-12-13 (one component per merc at the first
+// visit), over the gauge's 100 (nodes/recipes-shop/gauge/gauge.mjs, table in
+// nodes/job-kits/outcome.md).
+export const START_GOLD = 400;
 // The bearer meets a recruit or an Event from this close, and leaves it from this far.
 export const MEET_REACH = 1.8;
 export const LEAVE_REACH = 4;
 // Seconds a notice stays on screen
 const NOTICE_TIME = 6;
-
-/** A merc waiting to be hired at the Guild House. */
-export interface Wanderer {
-  offer: Offer;
-  x: number;
-  z: number;
-  met: boolean;
-}
 
 /**
  * Everything a run holds between frames. `Game` keeps one and hands it to
@@ -88,7 +77,6 @@ export default class GameState {
   fetching: GroundItem | null = null;
   opening: Prop | null = null;
   leaving: number | null = null;
-  seeking: Wanderer | null = null;
   // The exit under the mouse, drawn brighter
   hoverExit: number | null = null;
   // What this area asks before its exits open, and whether it is done
@@ -106,6 +94,10 @@ export default class GameState {
   // What this fight's chest holds once its objective is done, its bonus
   // challenge, and whether that was met once the objective was done
   prize: Reward | null = null;
+  // What the cleared area owes, paid on entering its fork room. Not saved, so
+  // do not persist between a clear and the crossing: the fork-entry save holds
+  // the offers and the chest.
+  owed: Owed | null = null;
   bonus: Bonus | null = null;
   bonusMet: boolean | null = null;
   // A Labyrinth area's bonus gold, which its chest's loose gold grows by
@@ -124,27 +116,35 @@ export default class GameState {
   flow: Flow | null = null;
   // Whether the title panel is up, before the run begins
   title = false;
-  // The recruits rolled for the Guild House at the start of the run
+  // The recruits rolled for the pick screen at the start of the run
   starting: Offer[] = [];
-  // A merc waiting by its fire on this stage, and the one being talked to
-  wanderers: Wanderer[] = [];
+  // Whether the pick screen is up, after the title and before the party stands in the Guild House
+  picking = false;
   // The boss of a layer's last area, while the party is in it
   boss: Unit | null = null;
-  // The party's storage for the run, and the wages owed at this Waystation
+  // The party's storage for the run
   readonly vault = new Vault();
-  payroll: Payroll | null = null;
   stationOpen = false;
   // Upgrade offers waiting to be picked, the first open; and the stage index
-  // whose boss has paid its legendary (-1 if none yet)
+  // whose boss has paid its covenant (-1 if none yet)
   offers: UpgradeOffer[] = [];
   offeredAt = -1;
   // Lives from a Lives chest not yet given to a merc, and whether the screen
   // that gives them is open
   spareLives = 0;
   livesOpen = false;
+  // The region keys the party holds (0 to 2), one per boss of phases 1 and 2.
+  // Not `keys`, which holds the pressed keys. Saved.
+  regionKeys = 0;
+  // Whether the short screen after the Guild's portal is open
+  resolutionOpen = false;
   stationMet = false;
   townOpen = false;
   townMet = false;
+  // The Guild House's item merchant: whether its panel is open, and whether
+  // the bearer has met it since walking away
+  merchantOpen = false;
+  merchantMet = false;
   // The Event of this area, as it plays out, and the ones met on this run
   encounter: {
     def: EventDef;
@@ -165,11 +165,12 @@ export default class GameState {
   rating: Rating = DEFAULT_RATING;
   // A line shown under the hint for a while, such as who left unpaid
   notice: { text: string; until: number } | null = null;
-  // This layer's map, the area the party is in (null at a Waystation) and
+  // This layer's map, the area the party is in (null at a Guild House) and
   // the areas it has crossed
   map: LayerMap = { columns: [], start: { x: 0, y: 0 } };
   // The area the party is in. `inEvent`: it is in the Event after that area.
-  node: { column: number; row: number; inEvent?: boolean } | null = null;
+  // `inFork`: it is in the fork room after that area (and its Event).
+  node: { column: number; row: number; inEvent?: boolean; inFork?: boolean } | null = null;
   path: { column: number; row: number }[] = [];
   mapOpen = false;
   // Whether the party has rested at this area's Camp
@@ -182,7 +183,6 @@ export default class GameState {
   // The end of the run: the Creditor, once the seal breaks, and how it ended
   finale: { creditor: Unit; ending: 'sealed' | 'risen' | null } | null = null;
   callout: { text: string; until: number } | null = null;
-  recruiting: Wanderer | null = null;
   // Impact: a short freeze on heavy hits, and screen shake in pixels.
   hitStop = 0;
   shake = 0;
@@ -202,12 +202,14 @@ export default class GameState {
       this.selected !== null ||
       this.inventory ||
       this.title ||
-      this.recruiting !== null ||
+      this.picking ||
       this.stationOpen ||
       this.offers.length > 0 ||
       this.livesOpen ||
+      this.resolutionOpen ||
       this.mapOpen ||
       this.townOpen ||
+      this.merchantOpen ||
       this.eventOpen ||
       this.compendiumOpen
     );
@@ -224,17 +226,12 @@ export default class GameState {
   get saving(): boolean {
     const o = this.options;
     const placed = [o.party, o.area, o.event, o.objective].some((v) => v !== undefined);
-    return !placed && !o.station && !o.tomb && !o.town;
+    return !placed && !o.station && !o.tomb;
   }
 
   // Whether the party has a merc that can kill what attacks the bearer.
   get hasFighter(): boolean {
     return this.mercs().some((m) => m.alive && (FIGHTERS as readonly string[]).includes(m.kind));
-  }
-
-  // What a recruit asks to join: nothing for the first, which the Guild pays.
-  priceOf(offer: Offer): number {
-    return this.stage.kind === 'guild' && this.mercs().length === 0 ? 0 : offer.wage;
   }
 
   say(text: string): void {
@@ -247,8 +244,6 @@ export default class GameState {
   }
 
   itemsChanged(): void {
-    this.bearer.burden = this.pack.speed;
-    applySets(this.sim);
     // Whatever the party holds counts as acquired.
     for (const item of this.pack.items) {
       this.compendium.acquire(item);
@@ -306,12 +301,10 @@ export default class GameState {
       fetching?: GroundItem;
       opening?: Prop;
       leaving?: number;
-      seeking?: Wanderer | null;
     } = {},
   ): void {
     this.fetching = aim.fetching ?? null;
     this.opening = aim.opening ?? null;
     this.leaving = aim.leaving ?? null;
-    this.seeking = aim.seeking ?? null;
   }
 }

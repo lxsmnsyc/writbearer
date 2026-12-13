@@ -16,7 +16,7 @@ import listen from '../../passives';
 import { rankOf } from '../../skills';
 import { CHALLENGE_RADIUS, challengeTime, crushEarth, crushRatio, taunt } from '../../vanguard';
 
-// The Vanguard's 12 legendaries and its common and elite lines, from
+// The Vanguard's 12 covenants and its common and elite lines, from
 // docs/design/16-builds.md. Numbers are first guesses. A line reads its count
 // with `countOf` where it runs, so lines stack with no cap.
 
@@ -673,7 +673,7 @@ const tremor = (spell: Skill): Partial<Skill> => ({
 
 // ---------- The upgrades ----------
 
-// A line that only grows a number its spell or legendary reads at the cast
+// A line that only grows a number its spell or covenant reads at the cast
 const NUMBER: Partial<Skill> = {};
 
 const pct = (value: number): string => `${Math.round(value * 100)}%`;
@@ -683,7 +683,7 @@ const VANGUARD_UPGRADES: Upgrade[] = [
   {
     id: 'oathbound',
     spell: 'intercept',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Oathbound',
     describe: () =>
       `When an enemy within ${OATH_RANGE} tiles starts an attack on the bearer, Intercepts it by itself, once per enemy every ${OATH_COOLDOWN} seconds.`,
@@ -692,7 +692,7 @@ const VANGUARD_UPGRADES: Upgrade[] = [
   {
     id: 'bulldoze',
     spell: 'intercept',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Bulldoze',
     damage: true,
     describe: (rank) =>
@@ -702,7 +702,7 @@ const VANGUARD_UPGRADES: Upgrade[] = [
   {
     id: 'holdTheLine',
     spell: 'intercept',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Hold the Line',
     describe: () => 'The landing casts Challenge.',
     patch: (spell) => holdTheLine(spell),
@@ -779,7 +779,7 @@ const VANGUARD_UPGRADES: Upgrade[] = [
   {
     id: 'wholeField',
     spell: 'challenge',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Whole Field',
     describe: () =>
       `Taunts every enemy within ${WHOLE_FIELD_RADIUS} tiles. Taunted enemies deal ${pct(WHOLE_FIELD_CUT)} less damage.`,
@@ -789,7 +789,7 @@ const VANGUARD_UPGRADES: Upgrade[] = [
   {
     id: 'standard',
     spell: 'challenge',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Standard',
     describe: () =>
       `Also plants a banner ${BANNER_OFFSET} tiles from the bearer, toward the largest group of enemies. Enemies within ${BANNER_HOLD} tiles of it stay taunted while it stands.`,
@@ -798,7 +798,7 @@ const VANGUARD_UPGRADES: Upgrade[] = [
   {
     id: 'brokenRanks',
     spell: 'challenge',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Broken Ranks',
     damage: true,
     describe: (rank) =>
@@ -878,7 +878,7 @@ const VANGUARD_UPGRADES: Upgrade[] = [
   {
     id: 'phalanx',
     spell: 'shieldWall',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Phalanx',
     describe: () =>
       `Every ally within ${PHALANX_REACH} tiles gets the cover, and the formation can advance at half speed.`,
@@ -888,7 +888,7 @@ const VANGUARD_UPGRADES: Upgrade[] = [
   {
     id: 'shieldReflect',
     spell: 'shieldWall',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Reflect',
     damage: true,
     describe: (rank) =>
@@ -898,7 +898,7 @@ const VANGUARD_UPGRADES: Upgrade[] = [
   {
     id: 'counterblow',
     spell: 'shieldWall',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Counterblow',
     describe: () => 'Each blocked melee blow casts Crush on the attacker, once per enemy per wall.',
     effect: COUNTERBLOW_EFFECT,
@@ -977,7 +977,7 @@ const VANGUARD_UPGRADES: Upgrade[] = [
   {
     id: 'rift',
     spell: 'crush',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Rift',
     describe: () =>
       `Splits the ground in a ${RIFT_LENGTH}-tile line for ${RIFT_TIME} seconds. Enemies on it are Petrified.`,
@@ -986,7 +986,7 @@ const VANGUARD_UPGRADES: Upgrade[] = [
   {
     id: 'stoneCoffin',
     spell: 'crush',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Stone Coffin',
     describe: () =>
       `A target Crush Petrifies becomes a wall for ${COFFIN_TIME} seconds, then bursts for ${COFFIN_BURST * 100}% of Crush's damage.`,
@@ -996,7 +996,7 @@ const VANGUARD_UPGRADES: Upgrade[] = [
   {
     id: 'tremor',
     spell: 'crush',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Tremor',
     describe: () =>
       `Each Crush repeats on every stunned, rooted or Petrified enemy within ${TREMOR_RANGE} tiles.`,

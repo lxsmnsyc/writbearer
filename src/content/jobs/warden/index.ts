@@ -7,6 +7,7 @@ import { job, stats } from '../stats';
 import type { JobDef } from '../types';
 import { COVER, EXECUTE, INTERPOSE, PURSUE, TRIPWIRE, interposeText } from './spells';
 import WARDEN_UPGRADES from './upgrades';
+import WARDEN_WEAPON from '../../weapons/warden';
 
 // The bodyguard: stands by the bearer and punishes anyone who touches them.
 // Spells, innate and statuses are drawn in docs/design/16-builds.md and live
@@ -19,7 +20,7 @@ const WARDEN: JobDef = {
   template: {
     job: job('Warden', 270, 26, 50, Range.Melee),
     base: stats(12, 6, 14, 2, 9, 8),
-    // Bare hands. Its mace, buckler and mail come as starter gear.
+    // Bare hands. Its job weapon (`weapon` below) replaces it.
     weapon: { min: 6, max: 10, matk: 0 },
     kit: { reach: 1.1, interval: 1.1, hitAt: 0.55, moveSpeed: 2.7 },
   },
@@ -31,7 +32,7 @@ const WARDEN: JobDef = {
   spells: [COVER, EXECUTE, TRIPWIRE, PURSUE],
   innate: { name: 'Interpose', effect: INTERPOSE, describe: interposeText },
   upgrades: WARDEN_UPGRADES,
-  starterGear: ['flangedMace', 'buckler', 'hauberk'],
+  weapon: WARDEN_WEAPON,
   starterBelt: [['healingDraught', 2]],
   icons: {
     cover: GiShieldBounces,

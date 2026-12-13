@@ -1,7 +1,6 @@
 import type RNG from '../core/rng';
 import { JOBS, JOB_KINDS, type JobDef, type JobKind, type Role } from './jobs';
-import { TRAIT_BY_ID, rollTraits } from './traits';
-import { wageFactor } from './uniques';
+import { rollTraits } from './traits';
 
 /** A merc offered for hire, before it joins. */
 export interface Offer {
@@ -9,8 +8,6 @@ export interface Offer {
   name: string;
   level: number;
   traits: string[];
-  // Gold asked to join, and asked again at each phase once wages exist
-  wage: number;
 }
 
 // The hireable jobs, in registry order, that pass a test
@@ -56,43 +53,18 @@ const NAMES = [
   'Petra',
 ];
 
-const BASE_WAGE = 40;
-const WAGE_PER_LEVEL = 10;
-
-/** What a merc without wage traits asks at a level. */
-export const wageFor = (level: number): number => BASE_WAGE + WAGE_PER_LEVEL * level;
-
-/** How a merc's traits scale its wage, such as Greedy's half again. */
-export const traitScale = (traits: readonly string[]): number =>
-  traits.reduce((k, id) => k * (TRAIT_BY_ID.get(id)?.wage ?? 1), 1);
-
-/**
- * What a merc asks at a phase's start: its level's wage, scaled by its traits
- * and by what it wears, such as the Debtor's Chain.
- */
-export const wageOf = (merc: {
-  level: number;
-  traits: readonly string[];
-  equipment?: ReadonlyMap<unknown, { unique?: string }>;
-}): number =>
-  Math.round(
-    wageFor(merc.level) * traitScale(merc.traits) * wageFactor(merc.equipment?.values() ?? []),
-  );
-
-/** Rolls a recruit: a job, a name, its traits and its wage. */
+/** Rolls a recruit: a job, a name and its traits. */
 export function rollOffer(
   rng: RNG,
   level: number,
   jobs: readonly Offer['kind'][] = HIREABLE,
 ): Offer {
   const kind = rng.pick(jobs);
-  const traits = rollTraits(rng);
   return {
     kind,
     name: rng.pick(NAMES),
     level,
-    traits,
-    wage: wageOf({ level, traits }),
+    traits: rollTraits(rng),
   };
 }
 

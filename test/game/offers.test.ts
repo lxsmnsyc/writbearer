@@ -20,6 +20,7 @@ import {
   offersFor,
   queueOffers,
 } from '../../src/game/offers';
+import { RARITIES, type Rarity } from '../../src/sim/rarity';
 import { TIER_CARDS, type Tier, countOf, tierOf, upgradeById } from '../../src/sim/builds';
 import Sim from '../../src/sim/sim';
 import type Unit from '../../src/sim/unit';
@@ -41,6 +42,8 @@ function stand(mercs: Unit[], stageIndex = 0, kind = 'boss'): GameState {
     offers: [] as UpgradeOffer[],
     offeredAt: -1,
     stageIndex,
+    stage: { exits: [] },
+    regionKeys: 0,
     streams: new RunStreams('OFFERS'),
     saving: false,
     over: false,
@@ -75,8 +78,9 @@ function field(mercs: Unit[], kind: string): GameState {
     views: { snap: () => {} },
     director: { endArea: () => {} },
     pack: { items: [] },
-    sim: { living: () => [], obstacles: [], setWorld: () => {}, floor: null },
-    stage: { kind, reward: { x: 1, z: 1 }, props: [] },
+    sim: { living: () => [], units: [], obstacles: [], setWorld: () => {}, floor: null },
+    // No exit to a fork room: a save from before pays at the clear
+    stage: { kind, reward: { x: 1, z: 1 }, props: [], exits: [] },
     scatter: () => {},
   });
   return g;
@@ -97,18 +101,27 @@ describe('upgrade offers', () => {
     for (const offer of offers) {
       expect(offer.tier).toBe('common');
       expect(offer.cards).toHaveLength(TIER_CARDS);
-      for (const id of offer.cards) {
-        expect(tierOf(upgradeById(id)!)).toBe('common');
+      for (const card of offer.cards) {
+        expect(card.rarity).toBeDefined();
+        for (const id of card.lines) {
+          expect(tierOf(upgradeById(id)!)).toBe('common');
+        }
       }
     }
   });
 
-  it('gives an Elite area and a Labyrinth elites, a Vault a common', () => {
+  it('gives an Elite area and a Labyrinth a shifted offer, a Vault an unshifted one', () => {
     expect(clearTier('elite')).toBe('elite');
     expect(clearTier('labyrinth')).toBe('elite');
     expect(clearTier('combat')).toBe('common');
-    const [offer] = offersFor(party(1), 'elite', new RNG(1));
-    expect(offer.cards.every((id) => tierOf(upgradeById(id)!) === 'elite')).toBe(true);
+    // The same seed rolls the same rarities, one step higher
+    const mercs = party(1);
+    const [plain] = offersFor(mercs, 'common', new RNG(1));
+    const [shifted] = offersFor(mercs, 'elite', new RNG(1));
+    const up = (r: Rarity | undefined): number => (r ? RARITIES.indexOf(r) + 1 : 0);
+    expect(shifted.cards.map((c) => RARITIES.indexOf(c.rarity!))).toEqual(
+      plain.cards.map((c) => Math.min(7, up(c.rarity))),
+    );
   });
 
   it('gives a cleared Labyrinth area the elite offer, 2 levels and its bonus gold', () => {
@@ -190,21 +203,25 @@ describe('upgrade offers', () => {
     );
   });
 
-  it('offers a legendary at the run start, for each living merc', () => {
+  it('offers a covenant at the run start, for each living merc', () => {
     const mercs = party(2);
     mercs[0].alive = false;
     const g = stand(mercs);
-    queueOffers(g, 'legendary', OFFER_STREAM.start);
+    queueOffers(g, 'covenant', OFFER_STREAM.start);
     expect(g.offers).toHaveLength(1);
     expect(g.offers[0].merc).toBe(1);
-    expect(g.offers[0].cards.every((id) => tierOf(upgradeById(id)!) === 'legendary')).toBe(true);
+    expect(
+      g.offers[0].cards.every((c) =>
+        c.lines.every((id) => tierOf(upgradeById(id)!) === 'covenant'),
+      ),
+    ).toBe(true);
   });
 
-  it('offers legendaries for the boss of phases 1 and 2, and none after', () => {
+  it('offers covenants for the boss of phases 1 and 2, and none after', () => {
     for (const layer of [0, 1]) {
       const g = stand(party(2), layer * AREAS_PER_LAYER + AREAS_PER_LAYER - 1);
       checkBoss(g);
-      expect(tiers(g)).toEqual(['legendary', 'legendary']);
+      expect(tiers(g)).toEqual(['covenant', 'covenant']);
       // Checking again pays nothing more
       checkBoss(g);
       expect(g.offers).toHaveLength(2);
@@ -242,7 +259,7 @@ describe('upgrade offers', () => {
     const first = g.offers[0].cards[0];
     expect(pickCard(g, 0)).toBeNull();
     expect(g.offers).toHaveLength(1);
-    expect(countOf(mercs[0], first)).toBe(1);
+    expect(countOf(mercs[0], first.lines[0])).toBeGreaterThanOrEqual(1);
     expect(mercs[1].upgrades.size).toBe(0);
     expect(pickCard(g, 0)).toBeNull();
     expect(g.offers).toHaveLength(0);
@@ -257,8 +274,30 @@ describe('upgrade offers', () => {
     // A card gone since, and an offer of the old shape, are dropped
     const old = [{ title: 'x', cards: [{ merc: 0, upgrade: 'no-such' }] }];
     expect(loadOffers(old as unknown as UpgradeOffer[], mercs)).toEqual([]); // oxlint-disable-line typescript/no-unsafe-type-assertion
-    const gone = [{ ...g.offers[0], cards: ['no-such'] }];
+    const gone = [{ ...g.offers[0], cards: [{ spell: 'crush', lines: ['no-such'] }] }];
     expect(loadOffers(gone, mercs)).toEqual([]);
+  });
+
+  it('loads an offer saved with the old legendary tier as a covenant', () => {
+    const mercs = party(2);
+    const g = stand(mercs);
+    queueOffers(g, 'covenant', OFFER_STREAM.clear);
+    const old = structuredClone(g.offers).map((o) => ({ ...o, tier: 'legendary' }));
+    const loaded = loadOffers(old as unknown as UpgradeOffer[], mercs); // oxlint-disable-line typescript/no-unsafe-type-assertion
+    expect(loaded).toEqual(g.offers);
+    expect(loaded[0].tier).toBe('covenant');
+  });
+
+  it('loads a card id saved before the rarities as a common or a rare card', () => {
+    const mercs = party(1);
+    const g = stand(mercs);
+    queueOffers(g, 'common', OFFER_STREAM.clear);
+    const lines = JOBS.vanguard.upgrades.filter((u) => tierOf(u) !== 'covenant');
+    const [common] = lines.filter((u) => tierOf(u) === 'common');
+    const [elite] = lines.filter((u) => tierOf(u) === 'elite');
+    const old = [{ title: 'x', tier: 'common', merc: 0, cards: [common.id, elite.id] }];
+    const [loaded] = loadOffers(old as unknown as UpgradeOffer[], mercs); // oxlint-disable-line typescript/no-unsafe-type-assertion
+    expect(loaded.cards.map((c) => c.rarity)).toEqual(['common', 'rare']);
   });
 
   it('offers the Vanguard’s own built commons', () => {
@@ -284,11 +323,11 @@ describe('upgrade offers', () => {
     });
 
     it('pays an Elite area’s gold as a Fight area’s', () => {
-      // The chest's gold pile is the second item
+      // The chest's gold pile is the first item
       const gold = (kind: string): number => {
         const g = { sim: new Sim(1), mercs: () => [], stage: { kind } };
         // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-        return spoilsOf(g as unknown as GameState, 'gold', new RNG(5), 6, false)[1].quantity;
+        return spoilsOf(g as unknown as GameState, 'gold', new RNG(5), 6, false)[0].quantity;
       };
       expect(gold('elite')).toBe(gold('combat'));
     });

@@ -1,5 +1,5 @@
 import { SimEvents } from '../events';
-import { EQUIP_SLOTS, type EquipSlot } from '../item';
+import { type ItemSlot, SLOT_INDEXES } from '../item';
 import type Sim from '../sim';
 import { claim, isStripped, strip } from '../strip';
 import { DamageFlags, DamagePriority, Side } from '../types';
@@ -9,9 +9,9 @@ import type Unit from '../unit';
 const STRIPPERS = new WeakMap<Sim, WeakSet<Unit>>();
 const WATCHED = new WeakSet<Sim>();
 
-/** The slot a stripper takes: the weapon, then armor, then the rest. */
-export function pickSlot(target: Unit): EquipSlot | null {
-  for (const slot of EQUIP_SLOTS) {
+/** The slot a stripper takes: the first worn item that still works. */
+export function pickSlot(target: Unit): ItemSlot | null {
+  for (const slot of SLOT_INDEXES) {
     if (target.equipment.has(slot) && !isStripped(target, slot)) {
       return slot;
     }
@@ -36,7 +36,7 @@ function strike(sim: Sim, source: Unit, target: Unit, flags: number): void {
     return;
   }
   strip(target, slot);
-  sim.pocket?.say?.(`${source.name} strips ${target.name} of ${item.name ?? item.base.name}.`);
+  sim.pocket?.say?.(`${source.name} strips ${target.name} of ${item.base.name}.`);
 }
 
 /** Makes a unit a stripper: each basic attack that lands may strip one item. */

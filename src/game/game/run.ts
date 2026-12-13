@@ -5,14 +5,13 @@ import RNG from '../../core/rng';
 import Sim from '../../sim/sim';
 import { Effects } from '../../render/effects';
 import { Views } from '../../render/view';
-import { generateGuild, generateStage, withFightsAhead } from '../../gen/stage';
-import { AREAS_PER_LAYER, PHASES } from '../../gen/layers';
+import type { Stage } from '../../gen/stage';
+import { AREAS_PER_LAYER, PHASES, phaseOf } from '../../gen/layers';
 import { EVENT_BY_ID } from '../../content/events';
 import { BASE_BY_ID, STARTER_PACK } from '../../content/items';
 import { potionStack } from '../../gen/loot';
-import { rollStartingOffers } from '../../content/recruits';
+import { FIGHTERS, rollStartingOffers } from '../../content/recruits';
 import { Pack } from '../inventory';
-import { Payroll } from '../wages';
 import { type RunSave, loadMerc, loadPack } from '../save';
 import { START_LEVEL, carryParty, spawnParty } from '../stage';
 import MutatorRun from '../mutators';
@@ -20,9 +19,9 @@ import Director from '../director';
 import { loadOffers } from '../offers';
 import { DEFAULT_RATING, savedRating, setRating } from '../rating';
 import type GameState from './state';
-import { START_GOLD } from './state';
-import { aheadOf, buildStage, columnAt, fightsAhead, goTo, rollMap, sidesAhead } from './route';
-import { GUILD_STREAM, buildTomb, buildWaystation, enter } from './areas';
+import { PARTY_SIZE, START_GOLD } from './state';
+import { buildStage, columnAt, goTo, rollMap } from './route';
+import { buildGuild, buildTomb, enter } from './areas';
 import watchSim from './listeners';
 import { startLives } from '../lives';
 
@@ -30,6 +29,23 @@ import { startLives } from '../lives';
 const TOMB_INDEX = PHASES.length * AREAS_PER_LAYER - 1;
 
 // Lays out the saved area again, as it stood when the party entered it.
+// A save from before the Town was removed may hold a Town stage, or an exit
+// whose road leads to one. The Town becomes a Camp without a fire.
+function dropTown(stage: Stage): void {
+  // The kinds below are gone from the types, so compare as strings
+  const kind: string = stage.kind;
+  if (kind === 'town') {
+    stage.kind = 'camp';
+    delete stage.town;
+  }
+  for (const exit of stage.exits) {
+    const ahead: string = exit.ahead;
+    if (ahead === 'town') {
+      exit.ahead = 'camp';
+    }
+  }
+}
+
 function resumeArea(g: GameState, save: RunSave): void {
   g.node = save.node && { ...save.node };
   // A save from the old fourth layer holds a column past the last phase's
@@ -40,6 +56,20 @@ function resumeArea(g: GameState, save: RunSave): void {
   }
   g.path = save.path.map((p) => ({ ...p }));
   g.stage = structuredClone(save.stage);
+  dropTown(g.stage);
+  // The Guild House is laid out again as the hub. A save at an old Waystation
+  // (the kind is gone from the types) stands in the Guild House between
+  // phases, with the keys the finished phases gave.
+  const kind: string = g.stage.kind;
+  if (kind === 'waystation') {
+    g.stageIndex = phaseOf(g.stageIndex) * AREAS_PER_LAYER;
+    g.regionKeys = Math.max(g.regionKeys, phaseOf(g.stageIndex));
+    g.node = null;
+    g.path = [];
+  }
+  if (kind === 'waystation' || kind === 'guild') {
+    g.stage = buildGuild(g);
+  }
   for (const id of save.eventsSeen) {
     g.eventsSeen.add(id);
   }
@@ -48,7 +78,6 @@ function resumeArea(g: GameState, save: RunSave): void {
     save.event && def ? { def, rng: new RNG(save.event.state), state: save.event.state } : null;
   g.rested = false;
   if (g.stage.station) {
-    g.payroll = new Payroll();
     g.stationMet = false;
   }
 }
@@ -83,12 +112,14 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   }
   g.mutators = new MutatorRun(g.sim);
   g.stageIndex = save?.stageIndex ?? Math.max(0, (g.options.area ?? 1) - 1);
-  g.payroll = null;
   g.mapOpen = false;
   g.souls = 0;
   g.finale = null;
   g.eventsSeen.clear();
   g.eventOpen = false;
+  g.owed = null;
+  g.regionKeys = save?.keys ?? 0;
+  g.resolutionOpen = false;
   rollMap(g);
   if (save) {
     resumeArea(g, save);
@@ -96,12 +127,6 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
     g.stageIndex = TOMB_INDEX;
     g.node = null;
     g.stage = buildTomb(g);
-  } else if (g.options.town) {
-    goTo(g, columnAt(g), 0);
-    g.stage = generateStage(g.streams.area(1, Stream.Layout, g.stageIndex), g.stageIndex, {
-      kind: 'town',
-      ahead: ['combat'],
-    });
   } else if (g.options.event) {
     goTo(g, columnAt(g), 0);
     // The party stands in the Event after the area, so its exits are the area's
@@ -110,26 +135,31 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   } else if (g.options.station) {
     g.stageIndex -= g.stageIndex % AREAS_PER_LAYER;
     g.node = null;
-    g.stage = buildWaystation(g);
+    // The phases before this one are finished, and gave a key each
+    g.regionKeys = Math.max(g.regionKeys, phaseOf(g.stageIndex));
+    g.stage = buildGuild(g);
   } else if (g.startsAtGuild) {
     g.node = null;
-    g.stage = generateGuild(
-      g.streams.area(1, Stream.Layout, GUILD_STREAM),
-      aheadOf(g, null),
-      sidesAhead(g),
-    );
-    withFightsAhead(g.stage, fightsAhead(g, null));
+    g.stage = buildGuild(g);
   } else {
     goTo(g, columnAt(g), 0);
     g.stage = buildStage(g);
   }
   g.views = new Views();
   g.effects = new Effects(g.sim, g.views);
+  // A Guild House save whose party is not a full one with a fighter (made
+  // before the pick screen, or before the pick was confirmed) picks again: no
+  // area was entered, so the partial party is dropped.
+  const repick =
+    !!save &&
+    g.stage.kind === 'guild' &&
+    save.stageIndex === 0 &&
+    (save.mercs.length < PARTY_SIZE || !save.mercs.some((m) => FIGHTERS.includes(m.kind)));
   g.bearer = spawnParty(g.sim, g.stage, g.options.party ?? [], g.options.level);
   if (save) {
     g.bearer.hp = save.bearer.hp;
     g.bearer.mana = save.bearer.mana;
-    for (const m of save.mercs) {
+    for (const m of repick ? [] : save.mercs) {
       loadMerc(g.sim, m, g.stage.entrance.x, g.stage.entrance.z, startLives(g.sim));
     }
     carryParty(g.sim, g.stage);
@@ -139,10 +169,13 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
     g.stage.kind === 'guild'
       ? rollStartingOffers(g.streams.get(1, Stream.Recruits), START_LEVEL)
       : [];
-  g.title = !save && g.stage.kind === 'guild';
-  g.recruiting = null;
+  // Only a new run opens on the title: a run placed at the Guild House
+  // (`station`, as tests do) starts in it.
+  g.title = !save && g.startsAtGuild;
+  // Any other save skips the pick screen.
+  g.picking = repick;
   g.hooks.onTitle?.(g.title, g.streams.seed);
-  g.hooks.onRecruit?.(null);
+  g.hooks.onPick?.(g.picking);
   enter(g);
   watchSim(g);
   g.slain = save?.slain ?? 0;
@@ -154,7 +187,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   g.stationOpen = false;
   g.notice = null;
   g.hooks.onStation?.(false);
-  // An offer open at the save opens again, and its Waystation draws no more.
+  // An offer open at the save opens again, and its fork room draws no more.
   g.offers = loadOffers(save?.offers ?? [], g.mercs());
   g.offeredAt = g.offers.length > 0 ? g.stageIndex : -1;
   g.spareLives = save?.spareLives ?? 0;

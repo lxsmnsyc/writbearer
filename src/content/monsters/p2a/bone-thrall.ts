@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { Race, Range } from '../../../sim/types';
 import monsterCard from '../defs/card';
 import type { MonsterDef } from '../defs/types';
@@ -26,7 +25,6 @@ const BONE_THRALL: MonsterDef = {
   ),
   threat: 2,
   card: monsterCard('boneThrall', 'Bone Thrall', 2, {
-    fits: [ItemType.Accessory],
     describe: '+4% max health.',
     modifiers: [{ stat: 'maxHp', percent: 4 }],
   }),

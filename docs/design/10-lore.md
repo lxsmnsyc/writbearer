@@ -19,6 +19,7 @@ The whole run builds the party that has to beat the player.
 - The old capital sank into a chasm called the Hollow generations ago.
 - A Blight rises out of the Hollow and spreads across the surface.
 - The Guild of Contracts says a sealed Writ must be carried down to the sunken capital to stop it.
+- The capital is sealed from the outside. Two keys open the way in, and the Guild sends the bearer on a contract for each. See [the way in](#the-way-in).
 - The bearer is a commoner chosen by lot. The bearer cannot fight, so the Guild pays for mercenaries.
 - Each run is a different bearer. The seed decides who.
 
@@ -28,6 +29,7 @@ The whole run builds the party that has to beat the player.
 - The Old King did not fail. He sank the capital on purpose to bury the Creditor's body under it.
 - The monsters are the Old King's soldiers and people. They are cursed, but they still stand guard. That is why many of them ignore the mercs and go for the citizen.
 - The Blight is the Hollow trying to keep the body down. It is not attacking the surface.
+- It all happened about 300 years ago. See [the fall of the kingdom](#the-fall-of-the-kingdom).
 - The monster compendium is a list of people who died trying to stop the player.
 
 ### Who the party fights
@@ -56,6 +58,60 @@ The Church did not stay pure. Centuries underground, beside the body, wore it do
 - The eye on their banners is the Church's: the faithful watching over the seal.
 - Their faith is Radiant. The party's own Cleric shares it, and Radiant attacks deal nothing to Penitents, who are Radiant themselves. The holy magic the party relies on refuses to hurt the Church.
 
+## The fall of the kingdom
+
+Settled by the maintainer on 2026-12-10. It answers what happened to the kingdom, why its people changed, and when.
+
+### The debt
+
+- The kingdom grew rich on credit. A subject who signed with the Creditor had good harvests, healing and fair pay for life, and owed the Creditor their soul at death.
+- The kingdom's coin was minted against those debts. The Creditor never sat on the throne. It kept the ledger.
+
+### The Collection
+
+- One day the Creditor called the whole debt at once. People died across the capital, and their souls went to it. The plague pits are from the Collection.
+- The Old King and the Church could not destroy the Creditor, so they split it:
+  - The Church sealed its soul into a newborn commoner. The Writ is that seal.
+  - They buried its body under the capital. The Church's rite sank the city into the earth.
+- The river broke through the chasm wall and drained into the city's cellars, cisterns and lower streets. It never filled the chasm. The drowned are those caught below ground when the water came. The chasm walls and the necropolis stayed dry, and the palace and the cathedral stand above the water.
+- The King's own army ringed the capital, facing its gates, so that no one who owed a soul got out while it sank. The siege lines of phase 2 are that ring. The King went down with his city.
+- The Creditor's bailiffs and clerks lived on the surface. They became the Guild of Contracts.
+
+### No soul leaves the Hollow
+
+The seal shuts the Creditor out, and it also shuts out death. A soul that left would be collected, so nothing inside the seal can die properly. Bodies go on after death and take the shape of what holds them.
+
+| Who | What holds them | What they became |
+|---|---|---|
+| Hollow soldiers | The King's binding to guard the tomb | Armor with the flesh rotted away inside: hollow under the helm. |
+| The drowned | The water | Bloated and pale. The drowned miller still turns his stone. |
+| Burned husks | The kilns | Black husks with embers still in their ribs. |
+| Blight creatures | The Hollow's own flesh, fed on the dead | Animals and trees near its seams swell and walk, such as the hound grown to the size of an ox. |
+| The Hollowed | The Creditor's whispers from its body | The only ones the Creditor shaped itself: mad, swollen and grasping. |
+| The Penitents | The seal, which keeps them alive past their time | Still living, centuries old, worn thin and kept going by blood rites. |
+
+The mercs are not held by the seal. They are held by the Guild's contracts. That is why a fallen merc stands up again, and why each fall feeds the Creditor. See [the Creditor's strength](#the-creditors-strength).
+
+### What keeps them in
+
+The seal reaches as far as the Hollow. Where the Blight has taken the land, the Hollow's rules hold.
+
+- **The dead:** they still owe their souls. Past the seal, the debt is collected at once. Staying is how they keep their souls. Even the mindless ones shy from the edge.
+- **The Hollow soldiers:** duty and the curse. They also keep everyone else in. The warden at the chasm's edge and the siege lines facing the gate still keep the King's last order: no one leaves.
+- **The Penitents:** they can leave, and they raid the surface for blood. Away from the seal their centuries catch up with them, so their raids are short and they always come back.
+- **The Hollowed:** the body pulls them down, not out.
+- **Blight creatures:** they spread only as far as the Hollow spreads.
+
+The surface has monsters only near the rim. Phase 1 meets the Blight creeping out, the drowned of the fens it has taken, and the Penitents' raiding parties.
+
+### When
+
+| When | What |
+|---|---|
+| About 300 years ago | The Collection, the sinking of the capital and the founding of the Guild. |
+| Every generation since | The soul is born again in a newborn, and the Writ comes with it. The Guild finds the bearer and sends them down. About a dozen bearers have died on the road. Their remains lie along the descent, each with the same Writ, word for word. |
+| Now | After 300 years the seal is wearing thin and the Penitents are few. The Blight spreads because the Hollow fights harder to keep the body down. The Guild sees its chance. |
+
 ## Why the citizen keeps going deeper
 
 The journey goes down, in three phases. Each phase has its own area themes. See [phases](17-phases.md).
@@ -68,12 +124,22 @@ The journey goes down, in three phases. Each phase has its own area themes. See 
 
 The four old layers (the Marches, the Rift Road, the Drowned Undercroft and the Sunken Crown) are no longer phases. Their monsters, bosses and looks are the material of the area themes.
 
+### The way in
+
+Settled in outline by the maintainer on 2026-12-11. The details are open.
+
+- The capital is sealed from the outside. The bearer is trying to get in.
+- The Guild House is the bearer's base. Every phase starts there, and the party returns after the bosses of phases 1 and 2.
+- Phases 1 and 2 are Guild contracts, each to a region outside the capital. The player picks the region at the fork room past the Guild House. A region need not belong to the Hollow, its factions or the four old layers.
+- The boss of each contract gives a key. The two keys open the way into the capital for phase 3.
+- Open: what the keys are, who made the seal on the capital and how it relates to the Church's seal on the Creditor, and which regions exist.
+
 Reasons to go deeper:
 
 1. **The pull.** The citizen feels drawn downward. Their dreams grow clearer with each layer.
 2. **The Blight.** The Guild says it rises every day and the surface will fall if the Writ does not arrive.
-3. **No way back.** Paths collapse behind the party. Turning back voids the contract, and the mercs leave.
-4. **The Guild's pay.** Wages are paid only at Waystations, the Guild posts at the top of phases 2 to 4. The vault is the Guild's strongbox there.
+3. **No way back.** Inside a contract, paths collapse behind the party. Turning back voids the contract, and the mercs leave.
+4. **The Guild House.** The bearer starts every phase at the Guild House and returns there after each key. The vault is the Guild's strongbox there.
 5. **A promised reward.** The Guild promises each background something: a pardon, a fortune, a title, a cure. Every promise is a lie.
 6. **Earlier bearers.** The party finds their remains on the way down, each holding the same Writ.
 
@@ -174,7 +240,7 @@ His regalia lies scattered across the Hollow:
 
 - On the first run the twist is a surprise. The player has prepared for the wrong fight.
 - On later runs the player knows. The compendium shows the Creditor once it has been beaten or has risen.
-- A player who knows will prepare on purpose: spend lives with care, cleanse corruption, bring Radiant damage, and pay wages so morale holds.
+- A player who knows will prepare on purpose: spend lives with care, cleanse corruption, and bring Radiant damage.
 
 ## Open choices
 
@@ -189,3 +255,4 @@ Decided:
 - The Creditor grows from souls fed by the player's choices.
 - The Old King's ghost appears only if the party carries his regalia.
 - Characters and groups go by titles, not names.
+- The fall of the kingdom, why its people changed and its timeline (2026-12-10). See [the fall of the kingdom](#the-fall-of-the-kingdom).

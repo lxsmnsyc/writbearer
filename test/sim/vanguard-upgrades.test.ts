@@ -13,7 +13,7 @@ import { PETRIFY, SHIELD_WALL, STUN, SUNDERED, TAUNTED } from '../../src/sim/sta
 import { DamageKind, DamagePriority, Range, ValuePriority } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 
-// The Vanguard's spells, its 12 legendaries and its common and elite lines.
+// The Vanguard's spells, its 12 covenants and its common and elite lines.
 
 const SPELLS = ['intercept', 'challenge', 'shieldWall', 'crush'];
 
@@ -149,19 +149,19 @@ describe('the Vanguard spells', () => {
   });
 });
 
-describe('the 12 legendaries', () => {
-  it('has 12 built legendaries, 3 for each spell, and the damage ones flagged', () => {
+describe('the 12 covenants', () => {
+  it('has 12 built covenants, 3 for each spell, and the damage ones flagged', () => {
     expect(JOBS.vanguard.upgrades).toBe(VANGUARD_UPGRADES);
-    const legendaries = VANGUARD_UPGRADES.filter((u) => u.tier === 'legendary');
-    expect(legendaries).toHaveLength(12);
+    const covenants = VANGUARD_UPGRADES.filter((u) => u.tier === 'covenant');
+    expect(covenants).toHaveLength(12);
     for (const spellId of SPELLS) {
-      expect(legendaries.filter((u) => u.spell === spellId)).toHaveLength(3);
+      expect(covenants.filter((u) => u.spell === spellId)).toHaveLength(3);
     }
     for (const u of VANGUARD_UPGRADES) {
       expect(isBuilt(u), u.id).toBe(true);
       expect(u.describe(5, 2), u.id).not.toBe('');
     }
-    const damage = legendaries.filter((u) => u.damage).map((u) => u.id);
+    const damage = covenants.filter((u) => u.damage).map((u) => u.id);
     expect(damage).toEqual(['bulldoze', 'brokenRanks', 'shieldReflect']);
   });
 
@@ -334,7 +334,7 @@ describe('the 12 legendaries', () => {
     expect(mana - vanguard.mana).toBeLessThanOrEqual(10);
   });
 
-  it('holds all 3 legendaries of a spell at once', () => {
+  it('holds all 3 covenants of a spell at once', () => {
     const { vanguard } = vanguardWith(['oathbound', 'bulldoze', 'holdTheLine']);
     expect(countOf(vanguard, 'bulldoze')).toBe(1);
     expect(cannotPick(vanguard, upgrade('vgRam'))).toBeNull();
@@ -436,7 +436,7 @@ describe('the common and elite lines', () => {
     expect(crushRatio(1)).toBe(150);
   });
 
-  it('keeps the damage lines and the legendary-only lines out until their legendary', () => {
+  it('keeps the damage lines and the covenant-only lines out until their covenant', () => {
     const { vanguard } = vanguardWith(null);
     expect(cannotPick(vanguard, upgrade('vgRam'))).toBe('Needs Bulldoze first.');
     expect(cannotPick(vanguard, upgrade('vgWatchful'))).toBe('Needs Oathbound first.');
@@ -456,7 +456,7 @@ describe('the common and elite lines', () => {
     }
   });
 
-  it('the lines that grow a legendary number do: Ram, Deep Rift', () => {
+  it('the lines that grow a covenant number do: Ram, Deep Rift', () => {
     const bulldozed = (ids: string[]): number => {
       const { sim, vanguard, bearer } = vanguardWith(['bulldoze', ...ids]);
       threat(sim, bearer);

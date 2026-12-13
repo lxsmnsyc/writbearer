@@ -16,7 +16,7 @@ import { DamageKind, DamagePriority, Race, Rank, ValuePriority } from '../../src
 import type Unit from '../../src/sim/unit';
 import { setRank } from '../support/build';
 
-// The Cleric's spells, innate, 12 legendaries and its common and elite lines.
+// The Cleric's spells, innate, 12 covenants and its common and elite lines.
 
 const SPELLS = ['ward', 'heal', 'sacredGround', 'smite'];
 
@@ -107,11 +107,11 @@ const breakWard = (from: Unit, to: Unit): void => {
 };
 
 describe('the Cleric upgrades', () => {
-  it('has 12 legendaries, 3 for each spell, all built, and lines that start with cl', () => {
+  it('has 12 covenants, 3 for each spell, all built, and lines that start with cl', () => {
     const { upgrades, spells } = JOBS.cleric;
     expect(upgrades).toBe(CLERIC_UPGRADES);
-    const legendaries = upgrades.filter((u) => tierOf(u) === 'legendary');
-    expect(legendaries).toHaveLength(12);
+    const covenants = upgrades.filter((u) => tierOf(u) === 'covenant');
+    expect(covenants).toHaveLength(12);
     for (const u of upgrades) {
       expect(isBuilt(u), u.id).toBe(true);
       expect(u.id.startsWith('cl'), u.id).toBe(true);
@@ -119,11 +119,11 @@ describe('the Cleric upgrades', () => {
       expect(u.describe(5), u.id).not.toBe('');
     }
     for (const s of spells) {
-      expect(legendaries.filter((u) => u.spell === s.id)).toHaveLength(3);
+      expect(covenants.filter((u) => u.spell === s.id)).toHaveLength(3);
     }
   });
 
-  it('flags the damage legendary of Ward, Heal and Sacred Ground, and their damage lines', () => {
+  it('flags the damage covenant of Ward, Heal and Sacred Ground, and their damage lines', () => {
     const damaging = CLERIC_UPGRADES.filter((u) => u.damage).map((u) => u.id);
     expect(damaging.sort()).toEqual(
       [
@@ -140,7 +140,7 @@ describe('the Cleric upgrades', () => {
     );
   });
 
-  it('gates a line on its legendary', () => {
+  it('gates a line on its covenant', () => {
     const { cleric } = clericWith(null);
     expect(cannotPick(cleric, upgrade('clWideHost'))).not.toBeNull();
     expect(cannotPick(cleric, upgrade('clBrightBurst'))).not.toBeNull();
@@ -203,7 +203,7 @@ describe('the Cleric', () => {
   });
 });
 
-describe('Ward legendaries', () => {
+describe('Ward covenants', () => {
   it('Host Ward wards the whole party at half the pool each', () => {
     const { sim, cleric, bearer } = clericWith('clHostWard');
     const vanguard = spawnMerc(sim, 'vanguard', 10, 0, 1);
@@ -348,7 +348,7 @@ describe('Ward lines', () => {
   });
 });
 
-describe('Heal legendaries', () => {
+describe('Heal covenants', () => {
   it('Wrath strikes the nearest enemy of the healed ally for the healed amount', () => {
     const { sim, cleric, bearer } = clericWith('clWrath');
     const near = foe(sim, 2, 0);
@@ -454,7 +454,7 @@ describe('Heal legendaries', () => {
     expect(cleric.skillCooldowns.get('heal')).toBe(2.5);
   });
 
-  it('the 3 legendaries act on the whole Heal in all 6 pick orders', () => {
+  it('the 3 covenants act on the whole Heal in all 6 pick orders', () => {
     const ids = ['clWrath', 'clChainMend', 'clTriage'];
     const orders: string[][] = [];
     for (const a of ids) {
@@ -489,7 +489,7 @@ describe('Heal legendaries', () => {
     }
   });
 
-  it('no Heal legendary raises a merc or gives a life', () => {
+  it('no Heal covenant raises a merc or gives a life', () => {
     const { sim, cleric, bearer } = clericWith(['clWrath', 'clChainMend', 'clTriage']);
     const ally = spawnMerc(sim, 'vanguard', 10, 1, 1);
     const lives = [cleric.lives, bearer.lives, ally.lives];
@@ -541,7 +541,7 @@ describe('Heal lines', () => {
   });
 });
 
-describe('Sacred Ground legendaries', () => {
+describe('Sacred Ground covenants', () => {
   it('Hallowed Field covers the whole area, heals every ally and burns every enemy', () => {
     const { sim, cleric, bearer } = clericWith('clHallowedField');
     const far = spawnMerc(sim, 'vanguard', 10, 25, 25);
@@ -660,7 +660,7 @@ describe('Sacred Ground lines', () => {
   });
 });
 
-describe('Smite legendaries', () => {
+describe('Smite covenants', () => {
   it('Exorcism destroys a non-boss Undead below 30% and explodes on its kind, sparing a boss', () => {
     const { sim, cleric } = clericWith('clExorcism');
     const target = foe(sim, 3, 1);

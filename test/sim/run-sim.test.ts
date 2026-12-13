@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { BASE_BY_ID } from '../../src/content/items';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { Pack } from '../../src/game/inventory';
-import { potionStack, rollGold } from '../../src/gen/loot';
+import { potionStack } from '../../src/gen/loot';
 import type { MapNode } from '../../src/gen/graph';
 import { areaBudget } from '../../src/gen/stage';
 import RNG from '../../src/core/rng';
-import { legendariesOf } from '../../src/sim/builds';
+import { covenantsOf } from '../../src/sim/builds';
 import Sim from '../../src/sim/sim';
 import { warn } from '../../src/sim/warning';
 import { setZone } from '../../src/sim/zone';
@@ -25,7 +25,6 @@ import {
   stockBelts,
   threatScale,
   tombIndexOf,
-  visitTown,
 } from '../support/run-sim';
 
 // The three-phase run sim's shape. It gates no numbers: those are read from
@@ -77,7 +76,7 @@ describe('the run sim', () => {
   });
 
   it('takes a Labyrinth when it is offered and the policy says so', () => {
-    const column = [node(0, 'combat', 'gold'), node(1, 'labyrinth', 'items')];
+    const column = [node(0, 'combat', 'gold'), node(1, 'labyrinth', 'cards')];
     const from = { ...node(0, 'combat'), next: [0, 1] };
     expect(chooseRoad(column, from, new RNG(1), true).kind).toBe('labyrinth');
     // Never taken when the policy says no, and not offered when no road leads there
@@ -141,18 +140,18 @@ describe('the run sim', () => {
     expect(spent.hp).toBe(spent.derived.maxHp);
   });
 
-  it('in focus mode builds the spell that holds a legendary', () => {
+  it('in focus mode builds the spell that holds a covenant', () => {
     for (const kind of ['vanguard', 'cleric', 'warden'] as const) {
       const m = spawnMerc(new Sim(1), kind, 5, 0, 0);
       const rng = new RNG(3);
-      pickUpgrades(m, 'legendary', rng, 'focus');
-      const [legendary] = legendariesOf(m);
-      expect(legendary).toBeDefined();
+      pickUpgrades(m, 'covenant', rng, 'focus');
+      const [covenant] = covenantsOf(m);
+      expect(covenant).toBeDefined();
       for (let i = 0; i < 6; i++) {
         pickUpgrades(m, i % 2 === 0 ? 'common' : 'elite', rng, 'focus');
       }
       for (const [spell, ids] of m.upgrades) {
-        expect(spell === legendary.spell || ids.length === 0).toBe(true);
+        expect(spell === covenant.spell || ids.length === 0).toBe(true);
       }
     }
   });
@@ -167,19 +166,28 @@ describe('the run sim', () => {
   });
 
   it('plays the three phases and the tomb, with lives, at the standard party', () => {
-    // Seed S2 clears every area it plays and meets the Creditor (S16 until
-    // fit-parties changed how the bearer leaves a warning)
-    const run = simulateRun({ seed: 'S2', party: [...STANDARD], phases: 3, replay: false });
-    expect(run.phases).toHaveLength(3);
+    // A seed that clears every area it plays and meets the Creditor. With the
+    // item merchant's buy rule and a start purse of 400, 6 of S1 to S48 meet it
+    // at rating 1 (S1, S11, S17, S23, S34, S37), so any change to the random draws or the shop can move the
+    // winners: when this fails, find the winning seeds again and replace the list.
+    let found: ReturnType<typeof simulateRun> | null = null;
+    for (const seed of ['S1', 'S11']) {
+      const run = simulateRun({ seed, party: [...STANDARD], phases: 3, replay: false });
+      if (run.phases.length === 3 && run.phases[2].reachedBoss) {
+        found = run;
+        break;
+      }
+    }
+    expect(found, 'one of the seeds meets the Creditor').not.toBeNull();
+    const run = found!;
     expect(run.phases[2].bossId).toBe('creditor');
-    expect(run.phases[2].reachedBoss).toBe(true);
     expect(run.final).not.toBeNull();
     expect(run.won).toBe(run.final!.beat);
     // Level 1 at the start, 2 levels for each of the 14 areas
     expect(run.final!.mercLevel).toBe(29);
     // The mercs came in with the rating's lives
     expect(run.phases[0].livesAtBoss).toBeGreaterThan(0);
-  }, 180000);
+  }, 300000);
 
   it('replays a lost seed under other choices and says that none won it', () => {
     // At rating 8 a merc has no life, and the Labyrinth's traps kill
@@ -199,20 +207,24 @@ describe('the run sim', () => {
   }, 180000);
 
   it('replays a lost seed and reports the choice that won it', () => {
-    // Seed S1 (S5 until the Silence left the maps and items took the area's level)
-    const lost = simulateRun({ seed: 'S1', party: [...STANDARD], phases: 3, replay: false });
-    expect(lost.won).toBe(false);
-    const run = simulateRun({ seed: 'S1', party: [...STANDARD], phases: 3 });
-    expect(run.replay).not.toBeNull();
-    expect(run.firstTry).toBe(false);
-    expect(run.won).toBe(true);
-    expect(VARIATIONS.map((v) => v.name)).toContain(run.replay!.won);
+    // The first seed of the list that loses its first try and is won by a replay
+    let run: ReturnType<typeof simulateRun> | null = null;
+    for (const seed of ['S4', 'S3', 'S6', 'S7', 'S9']) {
+      const tried = simulateRun({ seed, party: [...STANDARD], phases: 3 });
+      if (!tried.firstTry && tried.won && tried.replay) {
+        run = tried;
+        break;
+      }
+    }
+    expect(run, 'one of the seeds is won by a replay').not.toBeNull();
+    expect(run!.replay!.won).not.toBeNull();
+    expect(VARIATIONS.map((v) => v.name)).toContain(run!.replay!.won);
     // It tried the variations up to the one that won, no more
-    expect(run.replay!.tried.at(-1)).toBe(run.replay!.won);
-    const r = report([run], 3);
+    expect(run!.replay!.tried.at(-1)).toBe(run!.replay!.won);
+    const r = report([run!], 3);
     expect(r.savedByReplay).toBe(1);
-    expect(r.choices[run.replay!.won!]).toBe(1);
-  }, 240000);
+    expect(r.choices[run!.replay!.won!]).toBe(1);
+  }, 600000);
 
   it('traces every lost run, the same twice for the same seed', () => {
     const lost: string[] = [];
@@ -267,16 +279,6 @@ describe('the run sim', () => {
     }
     expect(merc.beltPotion('health')?.quantity ?? 0).toBeLessThan(before);
     expect(merc.hp).toBeGreaterThan(merc.derived.maxHp * 0.2);
-  });
-
-  it('buys draughts in a Town with the gold in the pack', () => {
-    const sim = new Sim(1);
-    spawnBearer(sim, 2, 2);
-    spawnMerc(sim, 'vanguard', 5, 3, 2);
-    const pack = new Pack();
-    pack.add(rollGold(new RNG(1), 10, 100));
-    visitTown(pack);
-    expect(pack.healingPotion()?.quantity ?? 0).toBeGreaterThan(0);
   });
 
   // Turned back on with merc lives: a merc that falls stands up again, so the

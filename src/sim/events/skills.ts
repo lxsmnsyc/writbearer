@@ -43,10 +43,19 @@ export interface CheckProjectileEvent extends BaseEvent {
   projectile: Projectile;
 }
 
+/** An item ability fires: an active used, or a passive proc or trigger set off. */
+export interface UnitItemAbilityEvent extends BaseEvent {
+  source: Unit;
+  // The ability id
+  ability: string;
+  target: Unit | null;
+}
+
 export interface SkillEventMap {
   [SimEvents.CheckSkillCost]: [CheckSkillCostEvent, ValuePriority];
   [SimEvents.UnitSkillWindup]: [UnitSkillWindupEvent, EventPriority];
   [SimEvents.UnitSkillRelease]: [UnitSkillReleaseEvent, EventPriority];
   [SimEvents.CheckSkillRank]: [CheckSkillRankEvent, ValuePriority];
   [SimEvents.CheckProjectile]: [CheckProjectileEvent, EventPriority];
+  [SimEvents.UnitItemAbility]: [UnitItemAbilityEvent, EventPriority];
 }

@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { strike } from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import { DamageFlags, Element, Race, Range, Side } from '../../../sim/types';
@@ -104,7 +103,6 @@ const KENNEL_BEAST: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('kennelBeast', 'Kennel Beast', 3, {
-    fits: [ItemType.Body],
     describe: '+9% max health.',
     modifiers: [{ stat: 'maxHp', percent: 9 }],
   }),

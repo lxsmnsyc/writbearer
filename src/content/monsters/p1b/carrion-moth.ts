@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { addLight, removeLight } from '../../../sim/light';
 import type Sim from '../../../sim/sim';
 import type { StatusDef } from '../../../sim/status';
@@ -62,7 +61,6 @@ const CARRION_MOTH: MonsterDef = {
   ),
   threat: 2,
   card: monsterCard('carrionMoth', 'Carrion Moth', 1, {
-    fits: [ItemType.Accessory],
     describe: '+4% evasion.',
     modifiers: [{ stat: 'evasion', percent: 4 }],
   }),

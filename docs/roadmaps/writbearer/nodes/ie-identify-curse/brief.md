@@ -1,7 +1,7 @@
 ---
 id: ie-identify-curse
 title: Identification and cursed items
-status: todo
+status: dropped
 priority: should
 type: feature
 outline: true
@@ -12,6 +12,9 @@ depends_on:
     kind: hard
     why: adds fields to Item and ItemSave after the last item-model node changes them
 ---
+
+Dropped 2026-12-12: no rolled or cursed items in the item rework.
+
 
 # Identification and cursed items
 

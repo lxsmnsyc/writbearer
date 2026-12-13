@@ -1,6 +1,6 @@
 import type { Hunt, Toggles } from './ai';
 import type { UnitDamageEvent, UnitHealEvent } from './events';
-import type { EquipSlot, Item } from './item';
+import type { Item, ItemSlot } from './item';
 import { MORALE_START } from './morale';
 import type { Heard } from './shout';
 import type { Lifecycle } from '../core/lifecycle';
@@ -8,6 +8,7 @@ import type { Spot } from './nav';
 import type Sim from './sim';
 import type { Cast, Skill } from './skill';
 import type { ActiveStatus, StatusDef } from './status';
+import type { WeaponLevel } from './weapon';
 import type { BaseStats, Derived, Job, Modifier, StatResult, Weapon } from './stats';
 import { Element, Race, Rank, type Side } from './types';
 import { canCast, skillCost, skillRank, startAttack, startCast } from './unit/casting';
@@ -45,10 +46,12 @@ export default class Unit {
   readonly job: Job;
   level: number;
   base: BaseStats;
-  // The bare-handed weapon, used when nothing is in the weapon slot
+  // The bare-handed weapon, used when the unit has no job weapon
   weapon: Weapon;
-  // Worn items, by slot
-  readonly equipment = new Map<EquipSlot, Item>();
+  // The job weapon's tier, 1 to 3; null for a unit with no weapon line
+  weaponLevel: WeaponLevel | null = null;
+  // Worn items, by slot (0 to ITEM_SLOTS - 1)
+  readonly equipment = new Map<ItemSlot, Item>();
   // Potions on the belt, one stack per slot, drunk by the merc's own rules
   readonly belt: (Item | null)[] = Array.from({ length: BELT_SLOTS }, () => null);
   // Seconds before another potion can be drunk
@@ -93,7 +96,7 @@ export default class Unit {
   disciplineBonus = 0;
   // The bearer's last shout as this merc heard it
   heard: Heard | null = null;
-  // Effects of what it wears, uniques' and socketed cards', by item and socket
+  // Effects of socketed cards, by item and socket
   // internal: written only by src/sim/unit/*
   readonly cardEffects = new Map<string, Lifecycle>();
 
@@ -148,8 +151,6 @@ export default class Unit {
   phase: number | null = null;
   toggles: Toggles | undefined;
   hunt: Hunt | undefined;
-  // Move speed multiplier from what the unit carries, such as the bearer's pack
-  burden = 1;
   // Where the bearer was told to walk.
   order: { x: number; z: number } | null = null;
   // The path being followed around obstacles, and the goal it was found for
@@ -175,6 +176,8 @@ export default class Unit {
   statPoints = 0;
   // Seconds until each skill may be used again, by skill id
   readonly skillCooldowns = new Map<string, number>();
+  // Seconds until each item ability may fire again, by ability id: actives and internal cooldowns
+  readonly itemCooldowns = new Map<string, number>();
   // The skill being used, or null
   cast: Cast | null = null;
   // Timed effects, by status id
@@ -359,17 +362,17 @@ export default class Unit {
   /**
    * Puts an item on, and returns what it replaced. The stats follow at once.
    */
-  equip(slot: EquipSlot, item: Item): Item | null {
+  equip(slot: ItemSlot, item: Item): Item | null {
     return equip(this, slot, item);
   }
 
   /** Takes an item off, and returns it. */
-  unequip(slot: EquipSlot): Item | null {
+  unequip(slot: ItemSlot): Item | null {
     return unequip(this, slot);
   }
 
   /**
-   * Starts the effects of what the unit wears, a unique's or a socketed
+   * Starts the effects of what the unit wears, a socketed
    * card's, and stops those of what it no longer wears. Call it after gear
    * or sockets change.
    */
@@ -406,7 +409,7 @@ export default class Unit {
   }
 
   /**
-   * Stands a fallen merc up at full health, with its mana kept. Unlike
+   * Stands a fallen merc up at full health and mana. Unlike
    * `revive` it works on a torn or rested body. Returns whether it did.
    */
   standUp(): boolean {

@@ -14,7 +14,7 @@ import { BURN, FREEZE } from '../../src/sim/statuses';
 import { DamageKind, DamagePriority, Range, Rank, ValuePriority } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
 
-// The Arcanist's 12 legendaries and its common and elite lines.
+// The Arcanist's 12 covenants and its common and elite lines.
 
 const SPELLS = ['frostNova', 'fireball', 'frostShard', 'firebolt'];
 
@@ -52,6 +52,10 @@ function arcanistWith(ids: string | string[] | null = null): { sim: Sim; arcanis
   // No basic attacks and no walking, so only the spells act
   arcanist.kit.interval = 0;
   arcanist.kit.moveSpeed = 0;
+  // Bare-handed, as these numbers were set: the tier-1 staff's magic attack would
+  // freeze the foe at once and hide the lines' buildup.
+  arcanist.weaponLevel = null;
+  arcanist.recalc();
   arcanist.mana = arcanist.derived.maxMana;
   const list = typeof ids === 'string' ? [ids] : (ids ?? []);
   for (const id of list) {
@@ -115,7 +119,7 @@ function damageBy(sim: Sim, by: Unit): Map<Unit, number[]> {
 const total = (list: number[] | undefined): number => (list ?? []).reduce((a, b) => a + b, 0);
 
 describe('the Arcanist upgrades', () => {
-  it('has 12 legendaries, three per spell, and lines tied to real legendaries', () => {
+  it('has 12 covenants, three per spell, and lines tied to real covenants', () => {
     const { upgrades, spells } = JOBS.arcanist;
     expect(upgrades).toBe(ARCANIST_UPGRADES);
     const ids = new Set<string>();
@@ -125,30 +129,30 @@ describe('the Arcanist upgrades', () => {
       expect(u.id.startsWith('ar'), u.id).toBe(true);
       expect(isBuilt(u), u.id).toBe(true);
       expect(u.describe(5, 2).length).toBeGreaterThan(5);
-      // Every spell here deals damage, so no legendary stands in for it
+      // Every spell here deals damage, so no covenant stands in for it
       expect(u.damage, u.id).toBeUndefined();
       if (u.requires) {
         const legend = upgrades.find((o) => o.id === u.requires);
         expect(legend?.spell).toBe(u.spell);
-        expect(tierOf(legend!)).toBe('legendary');
+        expect(tierOf(legend!)).toBe('covenant');
       }
     }
     for (const s of spells) {
       const mine = upgrades.filter((u) => u.spell === s.id);
-      expect(mine.filter((u) => tierOf(u) === 'legendary')).toHaveLength(3);
+      expect(mine.filter((u) => tierOf(u) === 'covenant')).toHaveLength(3);
       expect(mine.filter((u) => tierOf(u) === 'common').length).toBeGreaterThanOrEqual(3);
       expect(mine.filter((u) => tierOf(u) === 'elite').length).toBeGreaterThanOrEqual(2);
     }
   });
 
-  it('keeps Elemental Sense innate, and a spell holds three legendaries', () => {
+  it('keeps Elemental Sense innate, and a spell holds three covenants', () => {
     expect(JOBS.arcanist.innate.name).toBe('Elemental Sense');
     const { arcanist } = arcanistWith(['arGlacier', 'arFrostArmor', 'arShardRing']);
     expect(cannotPick(arcanist, upgrade('arGlacier'))).not.toBeNull();
   });
 });
 
-describe('Frost Nova legendaries', () => {
+describe('Frost Nova covenants', () => {
   it('Glacier freezes the ground: enemies are slowed and Freeze lasts twice as long', () => {
     const { sim, arcanist } = arcanistWith('arGlacier');
     const enemy = foe(sim, 2.5, 0);
@@ -196,7 +200,7 @@ describe('Frost Nova legendaries', () => {
   });
 });
 
-describe('Fireball legendaries', () => {
+describe('Fireball covenants', () => {
   it('Meteor hits a 5-tile area for 300%, sets the ground alight and burns friends under 60 Discipline', () => {
     const { sim, arcanist } = arcanistWith('arMeteor');
     const target = foe(sim, 5, 0);
@@ -249,7 +253,7 @@ describe('Fireball legendaries', () => {
   });
 });
 
-describe('Frost Shard legendaries', () => {
+describe('Frost Shard covenants', () => {
   it('Shatter kills a Frozen non-boss it hits and sends 6 shards at the rest', () => {
     const { sim, arcanist } = arcanistWith('arShatter');
     const victim = foe(sim, 4, 0);
@@ -299,7 +303,7 @@ describe('Frost Shard legendaries', () => {
   });
 });
 
-describe('Firebolt legendaries', () => {
+describe('Firebolt covenants', () => {
   it('Contagion spreads Burn every second and burning enemies explode when they die', () => {
     const { sim, arcanist } = arcanistWith('arContagion');
     const a = foe(sim, 4, 0);
@@ -359,7 +363,7 @@ describe('Firebolt legendaries', () => {
 // Every pick order that matters: as listed, and reversed
 const orders = (ids: string[]): string[][] => [ids, [...ids].reverse()];
 
-describe('the three legendaries of one spell together', () => {
+describe('the three covenants of one spell together', () => {
   it('Frost Nova: Glacier, Frost Armor and Shard Ring all still act', () => {
     for (const order of orders(['arGlacier', 'arFrostArmor', 'arShardRing'])) {
       const { sim, arcanist } = arcanistWith(order);
@@ -525,7 +529,7 @@ describe('lines', () => {
     );
   });
 
-  it('lines tied to a legendary wait for it and grow its number', () => {
+  it('lines tied to a covenant wait for it and grow its number', () => {
     for (const [line, legend] of [
       ['arLongWinter', 'arGlacier'],
       ['arReadyArmor', 'arFrostArmor'],

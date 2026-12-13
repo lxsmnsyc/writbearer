@@ -15,8 +15,8 @@ const AHEAD_NAME: Record<Exclude<Ahead, 'down'>, string> = {
   combat: 'Fight',
   elite: 'Elite: a strong pack, better spoils',
   labyrinth: 'Labyrinth: traps, no monsters, an elite upgrade',
+  fork: 'The fork: a safe room, then the roads',
   camp: 'Camp: rest by a fire',
-  town: 'Town: smith, bench, market',
   event: 'Event: someone on the road',
   boss: 'The walled ring',
 };
@@ -34,7 +34,7 @@ const OBJECTIVE_SIGN: Record<Objective, string> = {
 // What a signpost says the fight ahead pays.
 const REWARD_SIGN: Record<Reward, string> = {
   gold: 'pays gold',
-  items: 'pays items',
+  cards: 'pays cards',
   lives: 'pays 4 lives',
 };
 
@@ -47,7 +47,7 @@ export function drawExits(s: Scene, f: Frame, fog: Fogs): void {
     if (!fog.known(e.x, e.z) || e.closed === true || e.taken === true) {
       return;
     }
-    const shut = f.exitsShut || (e.ahead === 'down' && (f.boss?.alive ?? false));
+    const shut = f.exitsShut || (f.boss?.alive ?? false);
     const hot = !shut && (f.hoverExit === i || f.leaving === i);
     // A square on the floor, a diamond on screen, that breathes when idle.
     const r = EXIT_PLATE * (hot ? 1 : 0.92 + 0.08 * Math.sin(f.time * 3 + i));

@@ -18,7 +18,7 @@ test('the compendium records a merc taken, and keeps it after a reload', async (
   await page.keyboard.press('k');
   await expect(book).toBeHidden();
 
-  await picker.getByRole('button', { name: 'Enter the Guild House' }).click();
+  await picker.getByRole('button', { name: 'Pick the party' }).click();
   const first = (await recruits(page))[0];
   const name = first.name;
   await hire(page, first);

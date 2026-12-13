@@ -15,11 +15,11 @@ import listen from '../../passives';
 import { ROD_RADIUS, around, chargedRatio, rodRatio, rodTime, snareTime, trap } from '../../ranger';
 import { PIERCE_WIDTH, isElite, rankOf } from '../../skills';
 
-// The Ranger's 12 legendaries and its common and elite lines, from
+// The Ranger's 12 covenants and its common and elite lines, from
 // docs/design/16-builds.md. Numbers are first guesses.
 //
 // Each spell has one release that reads what the unit holds with `countOf`,
-// so the legendaries and lines of a spell stack and none replaces another.
+// so the covenants and lines of a spell stack and none replaces another.
 // With nothing held, a release does what the base spell does.
 
 const count = countOf;
@@ -168,7 +168,8 @@ const snareRelease: Skill['release'] = (u, _target, sim) => {
         sim.traps.splice(i, 1);
       }
     }
-    const n = MINEFIELD_TRAPS + count(u, 'spareJaws');
+    // A part of Spare Jaws (a half-size card) adds no trap until it is whole
+    const n = MINEFIELD_TRAPS + Math.floor(count(u, 'spareJaws'));
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
       const at = {
@@ -715,13 +716,13 @@ const CHARGED_LINES: Upgrade[] = [
   ),
 ];
 
-// ---------- The legendaries ----------
+// ---------- The covenants ----------
 
-const LEGENDARIES: Upgrade[] = [
+const COVENANTS: Upgrade[] = [
   {
     id: 'minefield',
     spell: 'snare',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Minefield',
     damage: true,
     describe: (rank) =>
@@ -732,7 +733,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'lure',
     spell: 'snare',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Lure',
     describe: (rank) =>
       `Also drops a decoy for ${baitTime(rank)} seconds that draws every non-boss within ${LURE_REACH} tiles, and roots them all when it ends.`,
@@ -742,7 +743,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'liveWire',
     spell: 'snare',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Live Wire',
     describe: () => 'A snared enemy is struck by a free Lightning Rod.',
     // The snare release notes each snare it lays, which the effect watches
@@ -752,7 +753,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'thunderstorm',
     spell: 'lightningRod',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Thunderstorm',
     describe: () =>
       `The field covers the whole area and strikes a random enemy every ${STORM_EVERY} seconds.`,
@@ -762,7 +763,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'conductor',
     spell: 'lightningRod',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Conductor',
     describe: () =>
       `An ally's Storm hit on an enemy inside the field arcs to every other enemy in it for the rod's strike damage.`,
@@ -771,7 +772,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'grounding',
     spell: 'lightningRod',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Grounding',
     describe: () => 'An enemy that dies in the field leaves a free Snare.',
     effect: GROUNDING,
@@ -779,7 +780,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'railshot',
     spell: 'aimedShot',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Railshot',
     describe: () => 'The arrow pierces everything in a line to the edge of the screen.',
     patch: AIMED_PATCH,
@@ -787,7 +788,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'openingVolley',
     spell: 'aimedShot',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Opening Volley',
     describe: () => 'Before the party is noticed, also fires at every elite and captain in sight.',
     patch: AIMED_PATCH,
@@ -795,7 +796,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'rodBolt',
     spell: 'aimedShot',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Rod Bolt',
     describe: () => 'Plants a free Lightning Rod where the shot lands.',
     patch: AIMED_PATCH,
@@ -803,7 +804,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'chainLightning',
     spell: 'chargedArrow',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Chain Lightning',
     describe: () => `The chain keeps jumping while a new target is within ${CHAINING_REACH} tiles.`,
     patch: CHARGED_PATCH,
@@ -811,7 +812,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'stormOfArrows',
     spell: 'chargedArrow',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Storm of Arrows',
     describe: () => 'Fires one arrow at every enemy in reach.',
     patch: CHARGED_PATCH,
@@ -819,7 +820,7 @@ const LEGENDARIES: Upgrade[] = [
   {
     id: 'overload',
     spell: 'chargedArrow',
-    tier: 'legendary',
+    tier: 'covenant',
     name: 'Overload',
     describe: () =>
       `A Shocked target explodes for ${BLAST_RATIO}% damage and ${BLAST_BUILDUP} Shock buildup within ${BLAST_RADIUS} tiles, which can set off the next Shocked enemy.`,
@@ -828,7 +829,7 @@ const LEGENDARIES: Upgrade[] = [
 ];
 
 const RANGER_UPGRADES: Upgrade[] = [
-  ...LEGENDARIES,
+  ...COVENANTS,
   ...SNARE_LINES,
   ...ROD_LINES,
   ...AIMED_LINES,
