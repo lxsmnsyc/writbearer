@@ -452,7 +452,8 @@ export default function App(): JSX.Element {
       <Show when={game()} keyed>
         {(g) => <Resolution game={g} version={items()} />}
       </Show>
-      <Show when={title() && game()} keyed>
+      {/* The Compendium replaces the title and the pick while it is open */}
+      <Show when={title() && !compendium() && game()} keyed>
         {(g) => (
           <StartPicker
             seed={runSeed()}
@@ -493,7 +494,7 @@ export default function App(): JSX.Element {
         )}
       </Show>
 
-      <Show when={picking() && game()} keyed>
+      <Show when={picking() && !compendium() && game()} keyed>
         {(g) => (
           <PickScreen
             offers={g.recruits}

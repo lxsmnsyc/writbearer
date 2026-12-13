@@ -7,6 +7,8 @@ test('the compendium records a merc taken, and keeps it after a reload', async (
   await picker.getByRole('button', { name: 'The Compendium (K)' }).click();
   const book = page.getByRole('complementary', { name: 'Compendium' });
   await expect(book).toBeVisible();
+  // The book replaces the title, so no run can start behind it.
+  await expect(picker).toBeHidden();
   // The total is the number of monsters the book lists, none of them seen yet.
   const monsters = book.getByRole('tab', { name: /Monsters/ });
   await monsters.click();
@@ -17,6 +19,7 @@ test('the compendium records a merc taken, and keeps it after a reload', async (
   await expect(book.getByRole('list', { name: 'Mercs' })).toContainText('Nothing yet');
   await page.keyboard.press('k');
   await expect(book).toBeHidden();
+  await expect(picker).toBeVisible();
 
   await picker.getByRole('button', { name: 'Pick the party' }).click();
   const first = (await recruits(page))[0];
