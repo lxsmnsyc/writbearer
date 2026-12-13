@@ -76,6 +76,31 @@ function RecruitCard(props: CardProps): JSX.Element {
           <Icon name="check" class="size-3.5" />
         </span>
       </Show>
+      {/* The innate is no spell to rank, so it sits apart: a badge on the art */}
+      <span class="absolute top-2 left-2">
+        <Tooltip
+          content={() => (
+            <SpellTip
+              name={job().innate.name}
+              text={job().innate.describe()}
+              rows={job().innate.rows}
+              ranks={1}
+            />
+          )}
+        >
+          {(anchor) => (
+            <span
+              {...anchor}
+              tabIndex={0}
+              role="img"
+              aria-label={job().innate.name}
+              class="grid size-7 place-items-center rounded-full bg-neutral-900/90 text-neutral-300 ring-1 ring-white/15 transition outline-none hover:text-accent hover:ring-accent/60 focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <SkillIcon kind={props.offer.kind} skill={job().innate.effect.id} class="size-4" />
+            </span>
+          )}
+        </Tooltip>
+      </span>
       <ul class="mt-3 flex gap-1.5" aria-label="Spells">
         <For each={job().spells}>
           {(spell) => (
@@ -107,30 +132,6 @@ function RecruitCard(props: CardProps): JSX.Element {
             </li>
           )}
         </For>
-        <li>
-          <Tooltip
-            content={() => (
-              <SpellTip
-                name={job().innate.name}
-                text={job().innate.describe()}
-                rows={job().innate.rows}
-                ranks={1}
-              />
-            )}
-          >
-            {(anchor) => (
-              <span
-                {...anchor}
-                tabIndex={0}
-                role="img"
-                aria-label={job().innate.name}
-                class="grid size-8 place-items-center rounded-full text-neutral-400 ring-1 ring-white/15 transition outline-none hover:text-accent hover:ring-accent/60 focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                <SkillIcon kind={props.offer.kind} skill={job().innate.effect.id} class="size-4" />
-              </span>
-            )}
-          </Tooltip>
-        </li>
       </ul>
     </div>
   );
