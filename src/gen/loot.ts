@@ -120,17 +120,6 @@ export function makeSetPiece(piece: SetPiece): Item {
   };
 }
 
-// Names of item kinds, for what a card fits.
-export const TYPE_NAME: Partial<Record<ItemType, string>> = {
-  [ItemType.Weapon]: 'weapons',
-  [ItemType.Shield]: 'shields',
-  [ItemType.Head]: 'helms',
-  [ItemType.Body]: 'body armor',
-  [ItemType.Cloak]: 'cloaks',
-  [ItemType.Boots]: 'boots',
-  [ItemType.Accessory]: 'accessories',
-};
-
 /** An item's full name: its base's, or a unique's or set piece's own. */
 export function itemName(item: Item): string {
   if (item.base.type === ItemType.Gold) {
@@ -248,11 +237,6 @@ export function itemLines(item: Item): string[] {
   const socket = item.base.socket;
   if (socket) {
     lines.push(socket.describe);
-    lines.push(
-      socket.fits === 'any'
-        ? 'Fits any socket'
-        : `Fits: ${socket.fits.map((t) => TYPE_NAME[t]).join(', ')}`,
-    );
   }
   if (item.sockets > 0) {
     const filled = item.cards.map((c) => c.name);

@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import knockback from '../../../sim/knockback';
 import { strike } from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
@@ -94,7 +93,6 @@ const DROWNED_MILLER: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('drownedMiller', 'Drowned Miller', 1, {
-    fits: [ItemType.Shield],
     describe: '+10 resistance.',
     modifiers: [{ stat: 'resistance', add: 10 }],
   }),

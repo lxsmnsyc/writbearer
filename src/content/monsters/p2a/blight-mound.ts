@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { type Skill, Targeting } from '../../../sim/skill';
 import { Element, Race, Range } from '../../../sim/types';
 import type Unit from '../../../sim/unit';
@@ -84,7 +83,6 @@ const BLIGHT_MOUND: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('blightMound', 'Blight Mound', 2, {
-    fits: [ItemType.Body],
     describe: '+8% max health.',
     modifiers: [{ stat: 'maxHp', percent: 8 }],
   }),

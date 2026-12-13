@@ -62,7 +62,7 @@ describe('sockets', () => {
     expect(merc.stats.amplify.get(key)).toBe(20);
   });
 
-  it('refuse a card with no fitting item or no free socket; a gem fits anything', () => {
+  it('refuse a card when no worn item has a free socket; every card fits any item', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 0, 0);
     const merc = spawnMerc(sim, 'vanguard', 5, 1, 0);
@@ -70,14 +70,12 @@ describe('sockets', () => {
     const pack = new Pack();
     const husk = plainItem(CARD_BY_MONSTER.husk);
     const gem = plainItem(GEMS[0]);
-    const second = plainItem(GEMS[1]);
-    for (const c of [husk, gem, second]) {
+    for (const c of [husk, gem]) {
       pack.add(c);
     }
-    // The starting hauberk has no socket.
-    expect(socketCard(sim, bearer, pack, merc, husk.uid)).toMatch(/free socket/);
-    expect(socketCard(sim, bearer, pack, merc, gem.uid)).toBeNull();
-    expect(socketCard(sim, bearer, pack, merc, second.uid)).toMatch(/free socket/);
+    // A body card fits the sword, and then the one socket is full.
+    expect(socketCard(sim, bearer, pack, merc, husk.uid)).toBeNull();
+    expect(socketCard(sim, bearer, pack, merc, gem.uid)).toMatch(/free socket/);
   });
 });
 

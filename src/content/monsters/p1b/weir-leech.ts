@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import type Sim from '../../../sim/sim';
 import type { StatusDef } from '../../../sim/status';
 import { Element, Race, Range } from '../../../sim/types';
@@ -52,7 +51,6 @@ const WEIR_LEECH: MonsterDef = {
   ),
   threat: 2,
   card: monsterCard('weirLeech', 'Weir Leech', 1, {
-    fits: [ItemType.Accessory],
     describe: '+4% max health.',
     modifiers: [{ stat: 'maxHp', percent: 4 }],
   }),

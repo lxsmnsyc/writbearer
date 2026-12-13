@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { Element, Race, Range } from '../../../sim/types';
 import monsterCard from '../defs/card';
 import type { MonsterDef } from '../defs/types';
@@ -29,7 +28,6 @@ const DROWNED_WAILER: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('drownedWailer', 'Drowned Wailer', 1, {
-    fits: [ItemType.Accessory],
     describe: '+4 WIL.',
     modifiers: [{ base: 'wil', add: 4 }],
   }),

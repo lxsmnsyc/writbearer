@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { Element, Race, Range } from '../../../sim/types';
 import monsterCard from '../defs/card';
 import type { MonsterDef } from '../defs/types';
@@ -27,7 +26,6 @@ const SEAL_ZEALOT: MonsterDef = {
   ),
   threat: 2,
   card: monsterCard('sealZealot', 'Seal Zealot', 3, {
-    fits: [ItemType.Shield],
     describe: '+8 resistance.',
     modifiers: [{ stat: 'resistance', add: 8 }],
   }),

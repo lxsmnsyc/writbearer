@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { strike } from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import { DamageFlags, Race, Range, Side } from '../../../sim/types';
@@ -91,7 +90,6 @@ const HOLLOW_CROSSBOWMAN: MonsterDef = {
   ),
   threat: 3,
   card: monsterCard('hollowCrossbowman', 'Hollow Crossbowman', 3, {
-    fits: [ItemType.Weapon],
     describe: '+6 DEX.',
     modifiers: [{ base: 'dex', add: 6 }],
   }),

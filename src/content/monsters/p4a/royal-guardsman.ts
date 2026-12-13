@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { Race, Range } from '../../../sim/types';
 import monsterCard from '../defs/card';
 import type { MonsterDef } from '../defs/types';
@@ -25,7 +24,6 @@ const ROYAL_GUARDSMAN: MonsterDef = {
   ),
   threat: 3,
   card: monsterCard('royalGuardsman', 'Royal Guardsman', 3, {
-    fits: [ItemType.Body],
     describe: '+6% max health.',
     modifiers: [{ stat: 'maxHp', percent: 6 }],
   }),

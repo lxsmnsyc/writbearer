@@ -1,6 +1,5 @@
 import { Hunt } from '../../../sim/ai';
 import { SimEvents } from '../../../sim/events';
-import { ItemType } from '../../../sim/item';
 import type Sim from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import type { StatusDef } from '../../../sim/status';
@@ -109,7 +108,6 @@ const INQUISITOR: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('inquisitor', 'Inquisitor', 3, {
-    fits: [ItemType.Weapon],
     describe: '+5 DEX.',
     modifiers: [{ base: 'dex', add: 5 }],
   }),

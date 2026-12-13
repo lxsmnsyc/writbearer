@@ -147,8 +147,8 @@ export function socketFor(merc: Unit, card: Item): Item | null {
 }
 
 /**
- * Sets a card or gem from the pack into the first item the merc wears that
- * fits it and has a free socket. It stays there for good. Returns why it
+ * Sets a card or gem from the pack into the first item the merc wears that has a
+ * free socket. It stays there for good. Returns why it
  * could not, or null.
  */
 export function socketCard(

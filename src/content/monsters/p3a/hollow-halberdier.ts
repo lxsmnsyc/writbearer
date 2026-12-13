@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import knockback from '../../../sim/knockback';
 import { strike } from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
@@ -88,7 +87,6 @@ const HOLLOW_HALBERDIER: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('hollowHalberdier', 'Hollow Halberdier', 3, {
-    fits: [ItemType.Weapon],
     describe: '+6 STR.',
     modifiers: [{ base: 'str', add: 6 }],
   }),

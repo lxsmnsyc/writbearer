@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { type Skill, Targeting } from '../../../sim/skill';
 import { Element, Race, Range, Side } from '../../../sim/types';
 import type Unit from '../../../sim/unit';
@@ -78,7 +77,6 @@ const CHORISTER: MonsterDef = {
   ),
   threat: 2,
   card: monsterCard('chorister', 'Chorister', 3, {
-    fits: [ItemType.Accessory],
     describe: '+5 WIL.',
     modifiers: [{ base: 'wil', add: 5 }],
   }),

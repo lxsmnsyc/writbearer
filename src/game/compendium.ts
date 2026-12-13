@@ -7,7 +7,6 @@ import { MONSTERS, type MonsterKind, isBuilt, templateOf } from '../content/rost
 import { TRAIT_BY_ID } from '../content/traits';
 import { SETS, type SetDef, type SetPiece } from '../content/sets';
 import { UNIQUES, type UniqueDef } from '../content/uniques';
-import { TYPE_NAME } from '../gen/loot';
 import { type Item, ItemType } from '../sim/item';
 import { Element, Race } from '../sim/types';
 import { Store, readRecord, writeRecord } from './store';
@@ -393,14 +392,10 @@ function cardEntry(d: CompendiumData, id: string): Entry {
   if (!d.cards.includes(id)) {
     return { name: card.name, known: false, lines: [`Effect: ${HIDDEN}`] };
   }
-  const { fits } = card.socket;
   return {
     name: card.name,
     known: true,
-    lines: [
-      card.socket.describe,
-      fits === 'any' ? 'Fits any socket.' : `Fits ${fits.map((t) => TYPE_NAME[t]).join(', ')}.`,
-    ],
+    lines: [card.socket.describe, 'Fits any item with a free socket.'],
   };
 }
 

@@ -1,7 +1,6 @@
 import { EventPriority } from '../../../core/event-emitter';
 import { Hunt } from '../../../sim/ai';
 import { SimEvents } from '../../../sim/events';
-import { ItemType } from '../../../sim/item';
 import type Sim from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import { DamagePriority, Race, Range, Side } from '../../../sim/types';
@@ -135,7 +134,6 @@ const SIEGE_CAPTAIN: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('siegeCaptain', 'Siege Captain', 2, {
-    fits: [ItemType.Body],
     describe: '+8% max health.',
     modifiers: [{ stat: 'maxHp', percent: 8 }],
   }),

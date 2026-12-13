@@ -1,7 +1,6 @@
 import { EventPriority } from '../../../core/event-emitter';
 import { Hunt } from '../../../sim/ai';
 import { SimEvents } from '../../../sim/events';
-import { ItemType } from '../../../sim/item';
 import type Sim from '../../../sim/sim';
 import type { StatusDef } from '../../../sim/status';
 import { DamagePriority, Element, Race, Range, Side } from '../../../sim/types';
@@ -95,7 +94,6 @@ const RELIQUARY_BEARER: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('reliquaryBearer', 'Reliquary Bearer', 3, {
-    fits: [ItemType.Accessory],
     describe: '+10 resistance.',
     modifiers: [{ stat: 'resistance', add: 10 }],
   }),

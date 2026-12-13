@@ -1,7 +1,6 @@
 import { EventPriority } from '../../../core/event-emitter';
 import { Hunt } from '../../../sim/ai';
 import { SimEvents } from '../../../sim/events';
-import { ItemType } from '../../../sim/item';
 import type Sim from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import type { StatusDef } from '../../../sim/status';
@@ -127,7 +126,6 @@ const TITHE_BAILIFF: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('titheBailiff', 'Tithe Bailiff', 1, {
-    fits: [ItemType.Weapon],
     describe: '+4 DEX.',
     modifiers: [{ base: 'dex', add: 4 }],
   }),

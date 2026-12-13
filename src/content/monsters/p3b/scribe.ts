@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import type Sim from '../../../sim/sim';
 import { BLIND } from '../../../sim/statuses';
 import { Race, Range } from '../../../sim/types';
@@ -40,7 +39,6 @@ const SCRIBE: MonsterDef = {
   ),
   threat: 2,
   card: monsterCard('scribe', 'Scribe', 3, {
-    fits: [ItemType.Accessory],
     describe: '+5% accuracy.',
     modifiers: [{ stat: 'accuracy', percent: 5 }],
   }),

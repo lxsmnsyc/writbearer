@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { strike } from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import { ROOTED } from '../../../sim/statuses';
@@ -128,7 +127,6 @@ const CHAIN_WARDEN: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('chainWarden', 'Chain Warden', 1, {
-    fits: [ItemType.Shield],
     describe: '+12 resistance.',
     modifiers: [{ stat: 'resistance', add: 12 }],
   }),

@@ -1,7 +1,6 @@
 import { EventPriority } from '../../../core/event-emitter';
 import { Hunt } from '../../../sim/ai';
 import { SimEvents } from '../../../sim/events';
-import { ItemType } from '../../../sim/item';
 import type Sim from '../../../sim/sim';
 import { Element, Race, Range, Side, ValuePriority } from '../../../sim/types';
 import type Unit from '../../../sim/unit';
@@ -111,7 +110,6 @@ const CENSER_BEARER: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('censerBearer', 'Censer-Bearer', 3, {
-    fits: [ItemType.Shield],
     describe: '+12 resistance.',
     modifiers: [{ stat: 'resistance', add: 12 }],
   }),

@@ -1,5 +1,4 @@
 import { Hunt } from '../../../sim/ai';
-import { ItemType } from '../../../sim/item';
 import { Element, Race, Range } from '../../../sim/types';
 import monsterCard from '../defs/card';
 import type { MonsterDef } from '../defs/types';
@@ -26,7 +25,6 @@ const CHAIN_ACOLYTE: MonsterDef = {
   ),
   threat: 2,
   card: monsterCard('chainAcolyte', 'Chain Acolyte', 3, {
-    fits: [ItemType.Shield],
     describe: '+10 resistance.',
     modifiers: [{ stat: 'resistance', add: 10 }],
   }),

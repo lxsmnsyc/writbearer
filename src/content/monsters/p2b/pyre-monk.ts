@@ -1,6 +1,5 @@
 import { Hunt } from '../../../sim/ai';
 import { corpsesNear, isCorpse } from '../../../sim/corpse';
-import { ItemType } from '../../../sim/item';
 import type Sim from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
 import { Element, Race, Range, Side } from '../../../sim/types';
@@ -109,7 +108,6 @@ const PYRE_MONK: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('pyreMonk', 'Pyre Monk', 2, {
-    fits: [ItemType.Body],
     describe: '+8% max health.',
     modifiers: [{ stat: 'maxHp', percent: 8 }],
   }),

@@ -29,8 +29,6 @@ export const enum ItemType {
 
 /** What a card or a gem does once set into a socket. */
 export interface Socketable {
-  // The kinds of item it fits. Gems fit any.
-  fits: readonly ItemType[] | 'any';
   // One line on what it does
   describe: string;
   modifiers: readonly Modifier[];
@@ -154,14 +152,9 @@ export const stacks = (a: Item, b: Item): boolean =>
 /** Whether an item is a card or a gem, for sockets. */
 export const isCard = (item: Item): boolean => item.base.type === ItemType.Card;
 
-/** Whether a card or gem fits an item, and the item has a free socket. */
+/** Whether a card or gem can go into an item: every card fits any item with a free socket. */
 export function canSocket(card: Item, into: Item): boolean {
-  const fits = card.base.socket?.fits;
-  return (
-    fits !== undefined &&
-    into.cards.length < into.sockets &&
-    (fits === 'any' || fits.includes(into.base.type))
-  );
+  return card.base.socket !== undefined && into.cards.length < into.sockets;
 }
 
 /** Every stat bonus an item gives its wearer, base values and a unique's or set piece's bonuses. */

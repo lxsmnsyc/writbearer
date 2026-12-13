@@ -1,7 +1,6 @@
 import { EventPriority } from '../../../core/event-emitter';
 import { Hunt } from '../../../sim/ai';
 import { SimEvents } from '../../../sim/events';
-import { ItemType } from '../../../sim/item';
 import type Sim from '../../../sim/sim';
 import { strike } from '../../../sim/sim';
 import { type Skill, Targeting } from '../../../sim/skill';
@@ -113,7 +112,6 @@ const HOLLOWED_BUTCHER: MonsterDef = {
   ),
   threat: 8,
   card: monsterCard('hollowedButcher', 'Hollowed Butcher', 3, {
-    fits: [ItemType.Weapon],
     describe: '+6 STR.',
     modifiers: [{ base: 'str', add: 6 }],
   }),
