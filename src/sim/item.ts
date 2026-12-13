@@ -28,6 +28,30 @@ export const enum ItemType {
   Potion = 8,
   // A monster card or a gem, set into a socket for good.
   Card = 9,
+  // A component, pair or finished item of the shop's pool (items-v2)
+  Gear = 10,
+}
+
+/** The tier an item sits on. Lower tiers have more sockets. */
+export const enum ItemTier {
+  Component = 1,
+  Pair = 2,
+  Finished = 3,
+}
+
+/** Sockets an item of each tier has. */
+export const SOCKETS: Record<ItemTier, number> = { 1: 3, 2: 2, 3: 1 };
+
+/** Share of the full price an item sells for, after the visit it was bought in. */
+export const SELL_SHARE = 0.5;
+
+/** A role an item serves. For the shop's grouping only. */
+export type ItemRole = 'tank' | 'support' | 'damage' | 'caster' | 'control';
+
+/** A recipe: exact part ids and the fee. Nothing stands in for a part. */
+export interface Recipe {
+  parts: readonly string[];
+  fee: number;
 }
 
 /** What a card or a gem does once set into a socket. */
@@ -62,6 +86,13 @@ export interface ItemBase {
   weapon?: WeaponKind;
   // The level a potion kind comes at. Not a drop level: nothing rolls gear.
   level: number;
+  // The shop's pool only: the tier, the plain price (tier 1), the recipe
+  // (tiers 2 and 3), the roles it serves and its fixed stats
+  tier?: ItemTier;
+  price?: number;
+  recipe?: Recipe;
+  roles?: readonly ItemRole[];
+  modifiers?: readonly Modifier[];
   maxSockets: number;
   // Absent means none
   requirements?: Requirements;
@@ -104,6 +135,8 @@ export interface Item {
   name?: string;
   // Gold only
   quantity: number;
+  // The Guild House visit it was bought or built in, for the full refund
+  visit?: number;
 }
 
 /** A unique, a set piece or neither: what an item is beyond its base. */
@@ -162,9 +195,12 @@ export function canSocket(card: Item, into: Item): boolean {
   return card.base.socket !== undefined && into.cards.length < into.sockets;
 }
 
+/** Whether an item can go into a recipe: false once it holds a card. */
+export const canBuildFrom = (item: Item): boolean => item.cards.length === 0;
+
 /** Every stat bonus an item gives its wearer, base values and a unique's or set piece's bonuses. */
 export function itemModifiers(item: Item): Modifier[] {
-  const out: Modifier[] = [];
+  const out: Modifier[] = [...(item.base.modifiers ?? [])];
   if (item.rolls.armor) {
     out.push({ stat: 'armor', add: item.rolls.armor });
   }

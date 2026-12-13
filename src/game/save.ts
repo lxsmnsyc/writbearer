@@ -50,6 +50,8 @@ export interface ItemSave {
   piece?: string;
   name?: string;
   quantity: number;
+  // The Guild House visit a merchant's item was bought or built in
+  visit?: number;
 }
 
 export interface MercSave {
@@ -142,6 +144,7 @@ export function saveItem(item: Item): ItemSave {
     piece: item.piece,
     name: item.name,
     quantity: item.quantity,
+    visit: item.visit,
   };
 }
 
@@ -164,6 +167,7 @@ export function loadItem(s: ItemSave): Item | null {
     .filter((c) => c !== undefined)
     .slice(0, item.sockets);
   item.quantity = s.quantity;
+  item.visit = s.visit;
   if (def && s.uniqueValues) {
     item.unique = s.unique;
     item.uniqueValues = s.uniqueValues;

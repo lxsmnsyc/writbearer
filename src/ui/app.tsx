@@ -9,6 +9,7 @@ import type Unit from '../sim/unit';
 import Inventory from './inventory';
 import MercPanel from './merc-panel';
 import Station from './station';
+import Merchant from './merchant';
 import UpgradeOffer from './upgrade-offer';
 import Lives from './lives';
 import Resolution from './resolution';
@@ -84,6 +85,7 @@ export default function App(): JSX.Element {
   const [station, setStation] = createSignal(false);
   const [map, setMap] = createSignal(false);
   const [town, setTown] = createSignal(false);
+  const [merchant, setMerchant] = createSignal(false);
   const [event, setEvent] = createSignal<EventView | null>(null);
   // The suspended run, offered at the start of a new one
   const [saved, setSaved] = createSignal<RunSave | null>(null);
@@ -124,6 +126,9 @@ export default function App(): JSX.Element {
         },
         onTown: (open) => {
           setTown(open);
+        },
+        onMerchant: (open) => {
+          setMerchant(open);
         },
         onEvent: (e) => {
           setEvent(e);
@@ -384,6 +389,17 @@ export default function App(): JSX.Element {
             version={items()}
             onClose={() => {
               g.closeTown();
+            }}
+          />
+        )}
+      </Show>
+      <Show when={merchant() && game()} keyed>
+        {(g) => (
+          <Merchant
+            game={g}
+            version={items()}
+            onClose={() => {
+              g.closeMerchant();
             }}
           />
         )}

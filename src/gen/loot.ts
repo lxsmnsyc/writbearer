@@ -6,7 +6,7 @@ import type RNG from '../core/rng';
 import { type Item, type ItemBase, ItemType, type Span, requirementText } from '../sim/item';
 import type { Modifier } from '../sim/stats';
 import { Category } from '../sim/stats';
-import { Range, Rank } from '../sim/types';
+import { DamageKind, Range, Rank } from '../sim/types';
 
 // Indexed by `Element`
 const ELEMENT_NAMES = [
@@ -141,7 +141,26 @@ const STAT_NAMES: Partial<Record<string, string>> = {
   blockChance: 'block chance',
   atkMin: 'attack',
   crit: 'critical rate',
+  matkMin: 'magic attack',
+  manaRegen: 'mana per second',
+  hpRegen: 'health per second',
+  attackSpeed: 'attack speed',
+  hpRegenAmp: 'health regeneration',
+  lifesteal: 'lifesteal',
+  critDamage: 'critical damage',
+  cooldownCut: 'shorter cooldowns',
+  manaCostCut: 'less mana cost',
 };
+
+// Stats whose `add` is already a percent
+const PERCENT_STATS = new Set([
+  'attackSpeed',
+  'hpRegenAmp',
+  'lifesteal',
+  'critDamage',
+  'cooldownCut',
+  'manaCostCut',
+]);
 
 // 'sacredGround' reads as 'Sacred Ground'
 function spellName(id: string): string {
@@ -168,15 +187,29 @@ function describe(m: Modifier): string | null {
   }
   if ('stat' in m) {
     // Attack bonuses come as a min and max pair. Only the min is shown.
-    if (m.stat === 'atkMax') {
+    if (m.stat === 'atkMax' || m.stat === 'matkMax') {
       return null;
     }
     const name = STAT_NAMES[m.stat] ?? m.stat;
-    return m.percent ? `+${m.percent}% ${name}` : `+${m.add ?? 0} ${name}`;
+    if (m.percent || PERCENT_STATS.has(m.stat)) {
+      return `+${m.percent ?? m.add ?? 0}% ${name}`;
+    }
+    return `+${m.add ?? 0} ${name}`;
+  }
+  if ('heal' in m) {
+    return m.heal === 'dealt' ? `Heals cast +${m.percent}%` : `Heals received +${m.percent}%`;
+  }
+  if ('reduce' in m && m.reduce === Category.Kind) {
+    const magical: number = DamageKind.Magical;
+    return `Takes ${m.percent}% less ${m.key === magical ? 'magical' : 'physical'} damage`;
   }
   if ('amplify' in m) {
     if (m.amplify === Category.Race) {
       return `+${m.percent}% damage to ${RACE_NAMES[m.key] ?? 'them'}`;
+    }
+    if (m.amplify === Category.Kind) {
+      const magical: number = DamageKind.Magical;
+      return `+${m.percent}% ${m.key === magical ? 'magical' : 'physical'} damage`;
     }
     if (m.amplify === Category.AttackRange) {
       const ranged: number = Range.Ranged;
@@ -210,6 +243,12 @@ export function itemLines(item: Item): string[] {
   }
   if (item.rolls.armor) {
     lines.push(`Armor ${item.rolls.armor}`);
+  }
+  for (const m of item.base.modifiers ?? []) {
+    const line = describe(m);
+    if (line) {
+      lines.push(line);
+    }
   }
   if (item.base.block) {
     lines.push(

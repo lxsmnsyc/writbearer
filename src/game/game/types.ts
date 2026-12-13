@@ -37,6 +37,8 @@ export interface GameHooks {
   onMap?: (open: boolean) => void;
   // Called when the bearer reaches the Guild's market stall, and when its panel closes.
   onTown?: (open: boolean) => void;
+  // Called when the bearer reaches the Guild House's item merchant, and when its panel closes.
+  onMerchant?: (open: boolean) => void;
   // Called when the bearer walks up to an Event, as it changes, and with
   // null when it closes.
   onEvent?: (event: EventView | null) => void;

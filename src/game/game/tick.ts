@@ -7,6 +7,7 @@ import { steer } from './input';
 import { loot } from './pickups';
 import { rest, visitStation, visitTown } from './station';
 import { visitEvent } from './encounter';
+import { visitMerchant } from './merchant';
 import { workWalkUps } from './walkups';
 import { checkBoss, checkObjective, exitsOpen, noteMonsters, relieve, soundAlarms } from './fight';
 import { leave, moveOn, visitPortal, workGround } from './areas';
@@ -53,6 +54,7 @@ function step(g: GameState): void {
   loot(g);
   visitStation(g);
   visitTown(g);
+  visitMerchant(g);
   visitEvent(g);
   workWalkUps(g);
   noteMonsters(g);

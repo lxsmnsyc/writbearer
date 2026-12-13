@@ -21,6 +21,7 @@ const TYPE_ICON: Record<ItemType, IconName> = {
   [ItemType.Gold]: 'gold',
   [ItemType.Potion]: 'healingDraught',
   [ItemType.Card]: 'card',
+  [ItemType.Gear]: 'amulet',
 };
 
 const TYPE_NAME: Record<ItemType, string> = {
@@ -34,6 +35,7 @@ const TYPE_NAME: Record<ItemType, string> = {
   [ItemType.Gold]: 'Gold',
   [ItemType.Potion]: 'Potion',
   [ItemType.Card]: 'Card',
+  [ItemType.Gear]: 'Item',
 };
 
 /** The icon for a kind of item. */

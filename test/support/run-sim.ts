@@ -21,8 +21,11 @@
 //   full health bar, else a Lives road, else at random.
 // - Event: the first choice the party can afford. A Camp heals the rating's
 //   share of missing health and mana.
-// - Phase start: the Guild House market sells healing draughts, bought for all
-//   the gold the party has.
+// - Phase start: at the Guild House the item merchant first sells by the
+//   buy rule of items-v2 "Gauging start gold" (`visitShop`): each merc aims
+//   at one finished item by its job, then weapon tier 2, buying the cheapest
+//   missing part, merc by merc. Then the market sells healing draughts for
+//   the gold left.
 // - Lives chest: each life to the merc with the fewest.
 //
 // A lost seed is replayed from the area it failed in, with the party as it
@@ -58,8 +61,25 @@ import { LIVES_CHEST } from '../../src/game/game/rewards';
 import { workWalkUps } from '../../src/game/game/walkups';
 import type GameState from '../../src/game/game/state';
 import { buy } from '../../src/game/town';
-import { potionStack, rollCardDrop, rollGold, rollGoldDrop, rollPotion } from '../../src/gen/loot';
-import { type JobKind, isJobKind } from '../../src/content/jobs';
+import {
+  buildItem,
+  buyComponent,
+  buyWeaponTier,
+  nextWeapon,
+  partsOf,
+  poolItem,
+  priceOf,
+} from '../../src/game/recipes';
+import { type ItemBase, ItemType } from '../../src/sim/item';
+import {
+  plainItem,
+  potionStack,
+  rollCardDrop,
+  rollGold,
+  rollGoldDrop,
+  rollPotion,
+} from '../../src/gen/loot';
+import { JOBS, type JobKind, isJobKind } from '../../src/content/jobs';
 import { type MiniBossId, miniBossesOf } from '../../src/content/minibosses';
 import { spawnBearer, spawnMerc } from '../../src/content/roster';
 import ObjectiveRun from '../../src/game/objective';
@@ -127,6 +147,11 @@ export interface RunOptions {
   hits?: (kind: string, damage: number, nearest: number | null) => void;
   // Sim-only overrides, none of them a game number
   levers?: Levers;
+  // Gold at the run's start in place of START_GOLD, to gauge it
+  startGold?: number;
+  // `v1`: the start before the item rework, to gauge START_GOLD against:
+  // each merc wears its job's old starter body armor, and no item is bought
+  startKit?: 'v1';
 }
 
 /**
@@ -308,6 +333,9 @@ export interface RunResult {
   // Fight areas that hit the cap with the objective not done. These are sim
   // faults: the party could not finish the area.
   capped: { phase: number; area: number; objective: RunKind }[];
+  // Gold in the pack when the run ended, which a next phase's Guild House
+  // would open with
+  goldLeft: number;
 }
 
 // How long a fight area or a boss fight may last before the sim gives up
@@ -923,6 +951,110 @@ export function stockBelts(sim: Sim, bearer: Unit, pack: Pack, mercs: readonly U
   pack.tidy();
 }
 
+// The finished item each job's merc aims at (items-v2 "Gauging start gold")
+export const AIMS: Record<JobKind, string> = {
+  vanguard: 'briarPlate',
+  warden: 'briarPlate',
+  sellsword: 'reaversFang',
+  ranger: 'executionersEdge',
+  duelist: 'executionersEdge',
+  arcanist: 'sorcerersCrown',
+  cleric: 'hymnal',
+};
+
+// How many copies of `base` the merc wears
+function wornCount(merc: Unit, base: ItemBase): number {
+  let n = 0;
+  for (const item of merc.equipment.values()) {
+    if (item.base === base) {
+      n++;
+    }
+  }
+  return n;
+}
+
+// The next purchase toward `target`: build it when every part is worn, else
+// the next step toward its cheapest missing part. Null when it is worn.
+function stepToward(
+  merc: Unit,
+  target: ItemBase,
+  have = new Map<ItemBase, number>(),
+): { build: boolean; base: ItemBase } | null {
+  const spare = (b: ItemBase): number => wornCount(merc, b) - (have.get(b) ?? 0);
+  if (spare(target) > 0) {
+    have.set(target, (have.get(target) ?? 0) + 1);
+    return null;
+  }
+  if (!target.recipe) {
+    return { build: false, base: target };
+  }
+  const missing: ItemBase[] = [];
+  for (const part of partsOf(target)) {
+    if (spare(part) > 0) {
+      have.set(part, (have.get(part) ?? 0) + 1);
+    } else {
+      missing.push(part);
+    }
+  }
+  if (missing.length === 0) {
+    return { build: true, base: target };
+  }
+  let cheapest = missing[0];
+  for (const part of missing) {
+    if (priceOf(part) < priceOf(cheapest)) {
+      cheapest = part;
+    }
+  }
+  return stepToward(merc, cheapest, have);
+}
+
+/**
+ * The item merchant at a Guild House visit, by the buy rule: merc by merc,
+ * each takes its next step toward its aim (a part, a build fee), then weapon
+ * tier 2, one step a turn, until no merc can pay for its next step. Parts go
+ * on the merc's free slots. Returns the gold spent.
+ */
+export function visitShop(pack: Pack, mercs: readonly Unit[], visit: number): number {
+  const before = pack.gold;
+  let bought = true;
+  while (bought) {
+    bought = false;
+    for (const merc of mercs) {
+      if (!isJobKind(merc.kind)) {
+        continue;
+      }
+      const aim = poolItem(AIMS[merc.kind]);
+      const step = aim ? stepToward(merc, aim) : null;
+      const h = { pack, merc };
+      let why: string | null;
+      if (step) {
+        why = step.build ? buildItem(h, step.base, visit) : buyComponent(h, step.base, visit);
+      } else if (merc.weaponLevel === 1 && nextWeapon(merc)) {
+        why = buyWeaponTier(pack, merc);
+      } else {
+        continue;
+      }
+      bought ||= why === null;
+    }
+  }
+  return before - pack.gold;
+}
+
+// The v1 start: each merc wears its job's old starter body armor
+function wearV1Kit(mercs: readonly Unit[]): void {
+  for (const merc of mercs) {
+    if (!isJobKind(merc.kind)) {
+      continue;
+    }
+    for (const id of JOBS[merc.kind].starterGear) {
+      const base = BASE_BY_ID.get(id);
+      if (base?.type === ItemType.Body) {
+        merc.equip(0, plainItem(base));
+      }
+    }
+  }
+}
+
 // A phase start at the Guild House: the stall's market sells potions. The
 // sim buys healing draughts for all its gold, until the pack refuses.
 export function visitMarket(pack: Pack): void {
@@ -1128,7 +1260,10 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
   // The starter pack's potions: one healing potion stays for the bearer and
   // the rest go on the mercs' belts
   const pack = new Pack();
-  pack.gold = START_GOLD;
+  pack.gold = options.startGold ?? START_GOLD;
+  if (options.startKit === 'v1') {
+    wearV1Kit(mercs);
+  }
   for (const [id, n] of STARTER_PACK) {
     pack.add(potionStack(BASE_BY_ID.get(id)!, n));
   }
@@ -1522,6 +1657,9 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
     if (phase === 0) {
       offer('covenant');
     }
+    if (options.startKit !== 'v1') {
+      visitShop(pack, mercs, phase + 1);
+    }
     visitMarket(pack);
     stockBelts(sim, bearer, pack, mercs);
     // The Event the party owes on leaving an area
@@ -1695,6 +1833,7 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
     loss,
     replay: null,
     capped,
+    goldLeft: pack.gold,
   };
 }
 

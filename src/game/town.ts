@@ -2,6 +2,7 @@ import { BASE_BY_ID } from '../content/items';
 import { potionStack } from '../gen/loot';
 import { type Item, ItemType } from '../sim/item';
 import type { Pack } from './inventory';
+import { isPoolItem, sellPrice } from './recipes';
 
 // The Guild stall's market: it sells potions and buys items for gold.
 
@@ -42,6 +43,10 @@ export function sellValue(item: Item): number {
   }
   if (item.base.type === ItemType.Card) {
     return 30;
+  }
+  // The merchant's items sell for half here; only the merchant refunds in full
+  if (isPoolItem(item.base)) {
+    return sellPrice(item, 0);
   }
   return 8 * Math.max(1, item.base.level);
 }

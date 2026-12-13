@@ -18,6 +18,7 @@ import * as fight from './game/fight';
 import * as recruits from './game/recruits';
 import * as encounter from './game/encounter';
 import * as station from './game/station';
+import * as merchant from './game/merchant';
 import * as shouts from './game/shouts';
 import * as input from './game/input';
 import * as pickups from './game/pickups';
@@ -279,6 +280,36 @@ export default class Game {
   /** The Market buys a pack item. */
   sell(uid: number): string | null {
     return station.sell(this.s, uid);
+  }
+
+  /** Closes the item merchant's panel. Walking back to it opens it again. */
+  closeMerchant(): void {
+    merchant.closeMerchant(this.s);
+  }
+
+  /** The Guild House visit the party is in, from 1; 0 away from it. */
+  get merchantVisit(): number {
+    return merchant.visitOf(this.s);
+  }
+
+  /** The merchant sells a component, onto `merc`'s free slot or into the pack. */
+  buyItem(id: string, merc: Unit | null): string | null {
+    return merchant.buy(this.s, id, merc);
+  }
+
+  /** The merchant builds an item from its parts and fee. */
+  buildItem(id: string, merc: Unit | null): string | null {
+    return merchant.build(this.s, id, merc);
+  }
+
+  /** The merchant buys one of its items back, from the pack or a slot of `merc`. */
+  sellItem(from: { uid: number } | { slot: ItemSlot }, merc: Unit | null): string | null {
+    return merchant.sell(this.s, from, merc);
+  }
+
+  /** The merchant raises a merc's weapon one tier. */
+  raiseWeapon(merc: Unit): string | null {
+    return merchant.raiseWeapon(this.s, merc);
   }
 
   /** The upgrade offer open now, which pauses the game until a card is taken. */

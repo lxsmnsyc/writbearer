@@ -23,6 +23,9 @@ export function keyDown(game: Game, g: GameState, e: KeyboardEvent): void {
     if (g.townOpen) {
       game.closeTown();
     }
+    if (g.merchantOpen) {
+      game.closeMerchant();
+    }
     if (g.eventOpen) {
       game.closeEvent();
     }

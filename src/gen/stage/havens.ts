@@ -4,7 +4,7 @@ import type { Spot } from '../../sim/nav';
 import { coverOf, phaseLook } from './looks';
 import { type Ahead, type ExitSide, beyond, onRoads, placeExits } from './exits';
 import type { EncounterLook } from '../encounters/types';
-import { type Add, type PropKind, adder, tallFor } from './props';
+import { type Add, type PropKind, SOLID, adder, tallFor } from './props';
 import type { AreaPlan, Stage } from './types';
 
 // A small safe field: the entrance on the west, the exits on the east and
@@ -67,8 +67,8 @@ export function edgeTrees(
  * stall, the vault's post and strongbox, and three roads east, one per phase.
  * `open` says which roads can be taken; the others are shut.
  *
- * Spots left in it: the item merchant's goes at (mid.x - 4.5, mid.z + 2.4),
- * west of the stall (recipes-shop). The stall is `stage.town`.
+ * The item merchant's stall stands west of the market stall (`stage.merchant`).
+ * The market stall is `stage.town`.
  */
 export function generateGuild(rng: RNG, ahead: Ahead[], open: readonly boolean[] = []): Stage {
   const { stage, add } = smallField(rng, 0, 'guild', ahead, 0);
@@ -100,6 +100,10 @@ export function generateGuild(rng: RNG, ahead: Ahead[], open: readonly boolean[]
       }
     }
   });
+  // The item merchant's stall, west of the market. Laid last with a fixed
+  // seed, so the draws above are as they were.
+  stage.props.push({ kind: 'stall', x: mid.x - 4.5, z: mid.z + 4, r: SOLID.stall, seed: 0.5 });
+  stage.merchant = { x: mid.x - 4.5, z: mid.z + 2.4 };
   return stage;
 }
 

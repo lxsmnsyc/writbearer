@@ -99,6 +99,8 @@ export interface Stage {
   tomb?: Spot;
   // The Guild House's market stall, where potions are bought and items sold
   town?: Spot;
+  // The Guild House's item merchant, where items are bought, built and sold
+  merchant?: Spot;
   // The Guild's portal in a boss reward room: using it ends the phase
   portal?: Spot;
   // Where an Event happens: the bearer walks up to it to see what waits
