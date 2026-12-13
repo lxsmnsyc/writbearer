@@ -32,9 +32,15 @@ export async function recruits(page: Page): Promise<Recruit[]> {
 export const pickScreen = (page: Page): ReturnType<Page['getByRole']> =>
   page.getByRole('complementary', { name: 'Pick the party' });
 
-/** A recruit's card on the pick screen. */
+/** A recruit's card on the pick screen, named for its job: "The Duelist". */
 export const card = (page: Page, recruit: Recruit): ReturnType<Page['getByRole']> =>
-  pickScreen(page).getByRole('button', { name: new RegExp(`^${recruit.name},`) });
+  pickScreen(page).getByRole('button', { name: new RegExp(`^The ${recruit.kind}$`, 'i') });
+
+/** Why the party cannot be confirmed yet, from the tooltip on the confirm button. */
+export async function pickProblem(page: Page): Promise<Locator> {
+  await pickScreen(page).getByRole('button', { name: 'Confirm the party' }).locator('..').hover();
+  return page.getByRole('tooltip');
+}
 
 /** Opens a run at a seed and goes on to the pick screen. */
 export async function enterGuild(page: Page, url = '/?seed=ASHEN'): Promise<void> {

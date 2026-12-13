@@ -50,6 +50,7 @@ import GiKnapsack from '~icons/game-icons/knapsack';
 import GiKnightBanner from '~icons/game-icons/knight-banner';
 import GiLaurelCrown from '~icons/game-icons/laurel-crown';
 import GiLinkedRings from '~icons/game-icons/linked-rings';
+import GiCheckMark from '~icons/game-icons/check-mark';
 import GiLockedChest from '~icons/game-icons/locked-chest';
 import GiMagicPotion from '~icons/game-icons/magic-potion';
 import GiMaze from '~icons/game-icons/maze';
@@ -207,6 +208,8 @@ export const ICONS = {
   drop: GiTrashCan,
   map: GiTreasureMap,
   seed: GiScrollQuill,
+  link: GiLinkedRings,
+  check: GiCheckMark,
   str: GiBiceps,
   agi: GiFeather,
   vit: GiHeartPlus,

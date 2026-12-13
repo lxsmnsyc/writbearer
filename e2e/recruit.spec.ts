@@ -5,6 +5,7 @@ import {
   enterGuild,
   kinds,
   pick,
+  pickProblem,
   pickScreen,
   recruits,
   titlePanel,
@@ -48,7 +49,7 @@ test('confirm waits for four picks and a fighter, and says why', async ({ page }
   const fighters = waiting.filter((r) => FIGHTERS.includes(r.kind));
   const others = waiting.filter((r) => !FIGHTERS.includes(r.kind));
   await expect(confirm(page)).toBeDisabled();
-  await expect(pickScreen(page)).toContainText('4 more');
+  await expect(await pickProblem(page)).toContainText('4 more');
   // Unpicking puts a recruit back
   await pick(page, waiting[0]);
   await card(page, waiting[0]).click();
@@ -61,7 +62,7 @@ test('confirm waits for four picks and a fighter, and says why', async ({ page }
       await pick(page, r);
     }
     await expect(confirm(page)).toBeDisabled();
-    await expect(pickScreen(page)).toContainText('fighter');
+    await expect(await pickProblem(page)).toContainText('fighter');
     for (const r of noSword) {
       await card(page, r).click();
     }
@@ -72,6 +73,9 @@ test('confirm waits for four picks and a fighter, and says why', async ({ page }
     await pick(page, r);
   }
   await expect(confirm(page)).toBeEnabled();
+  // A party that can set out has no problem to show
+  await confirm(page).hover();
+  await expect(page.getByRole('tooltip')).toBeHidden();
   // A fifth cannot be added
   const left = waiting.find((r) => !party.includes(r))!;
   await card(page, left).click();

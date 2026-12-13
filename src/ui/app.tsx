@@ -2,7 +2,6 @@ import DirectorOverlay, { type DirectorStatus } from './director';
 import { Index, type JSX, Show, createSignal, onCleanup, onMount } from 'solid-js';
 import Game, { type EventView, type GameOptions } from '../game/game';
 import { type RunSave, describeSave, readSave } from '../game/save';
-import { randomSeed } from '../core/seed';
 import { OBJECTIVES } from '../gen/graph';
 import { MORALE_NAME, Morale, moraleOf } from '../sim/morale';
 import type Unit from '../sim/unit';
@@ -195,7 +194,7 @@ export default function App(): JSX.Element {
         class="max-h-full max-w-full cursor-crosshair [image-rendering:pixelated]"
       />
 
-      <Show when={!title() && game()} keyed>
+      <Show when={!title() && !picking() && game()} keyed>
         {(g) => (
           <ShoutBar
             shouts={shouts()}
@@ -275,77 +274,82 @@ export default function App(): JSX.Element {
           </section>
         )}
       </Show>
-      <nav class="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-2" aria-label="Party">
-        <Index each={party()}>
-          {(entry, i) => (
-            <button
-              type="button"
-              aria-pressed={selected() === entry().unit}
-              class="flex w-52 items-center gap-2.5 rounded-2xl bg-surface/80 p-2 text-left ring-1 backdrop-blur-md transition"
-              classList={{
-                'ring-accent': selected() === entry().unit,
-                'ring-line hover:ring-white/25': selected() !== entry().unit,
-                'opacity-50 grayscale': !entry().alive,
-              }}
-              disabled={!entry().alive}
-              onClick={() => game()?.select(entry().unit)}
-            >
-              <span class="relative grid size-11 shrink-0 place-items-center rounded-xl bg-white/5 text-neutral-200 ring-1 ring-white/10">
-                <Icon name={iconOr(entry().unit.kind, 'vanguard')} class="size-7" />
-                <span class="absolute -bottom-1 -left-1 kbd">{i + 1}</span>
-                <Show when={entry().points > 0}>
-                  <span
-                    class="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-accent text-[10px] font-bold text-neutral-950"
-                    title="Points to spend"
-                  >
-                    +
-                  </span>
-                </Show>
-              </span>
-              <span class="min-w-0 flex-1">
-                <span class="flex items-baseline justify-between gap-1 text-xs">
-                  <span class="truncate font-semibold text-neutral-100">{entry().unit.name}</span>
-                  <span
-                    class="flex shrink-0 items-center gap-0.5 text-[10px] text-neutral-400"
-                    title="Lives left"
-                  >
-                    <Icon name="life" class="size-3" />
-                    {entry().lives}
-                  </span>
-                  <span class="shrink-0 text-[10px] text-neutral-500">
-                    {entry().unit.name === entry().unit.job.name ? '' : `${entry().unit.job.name} `}
-                    Lv {entry().level}
-                  </span>
+      {/* The bars at the foot of the screen wait until the party is in play. */}
+      <Show when={!title() && !picking()}>
+        <nav class="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-2" aria-label="Party">
+          <Index each={party()}>
+            {(entry, i) => (
+              <button
+                type="button"
+                aria-pressed={selected() === entry().unit}
+                class="flex w-52 items-center gap-2.5 rounded-2xl bg-surface/80 p-2 text-left ring-1 backdrop-blur-md transition"
+                classList={{
+                  'ring-accent': selected() === entry().unit,
+                  'ring-line hover:ring-white/25': selected() !== entry().unit,
+                  'opacity-50 grayscale': !entry().alive,
+                }}
+                disabled={!entry().alive}
+                onClick={() => game()?.select(entry().unit)}
+              >
+                <span class="relative grid size-11 shrink-0 place-items-center rounded-xl bg-white/5 text-neutral-200 ring-1 ring-white/10">
+                  <Icon name={iconOr(entry().unit.kind, 'vanguard')} class="size-7" />
+                  <span class="absolute -bottom-1 -left-1 kbd">{i + 1}</span>
+                  <Show when={entry().points > 0}>
+                    <span
+                      class="absolute -top-1 -right-1 grid size-4 place-items-center rounded-full bg-accent text-[10px] font-bold text-neutral-950"
+                      title="Points to spend"
+                    >
+                      +
+                    </span>
+                  </Show>
                 </span>
-                <Meter
-                  class="mt-1 h-1.5"
-                  value={entry().hp}
-                  max={entry().maxHp}
-                  color="var(--color-health)"
-                />
-                <Meter
-                  class="mt-0.5 h-1"
-                  value={entry().mana}
-                  max={entry().maxMana}
-                  color="var(--color-mana)"
-                />
-                <Show when={!entry().alive}>
-                  <span class="mt-0.5 block text-[10px] font-semibold text-red-400">
-                    {entry().standIn >= 0
-                      ? `Down, up in ${Math.ceil(entry().standIn)}s`
-                      : 'Down until the area is cleared'}
+                <span class="min-w-0 flex-1">
+                  <span class="flex items-baseline justify-between gap-1 text-xs">
+                    <span class="truncate font-semibold text-neutral-100">{entry().unit.name}</span>
+                    <span
+                      class="flex shrink-0 items-center gap-0.5 text-[10px] text-neutral-400"
+                      title="Lives left"
+                    >
+                      <Icon name="life" class="size-3" />
+                      {entry().lives}
+                    </span>
+                    <span class="shrink-0 text-[10px] text-neutral-500">
+                      {entry().unit.name === entry().unit.job.name
+                        ? ''
+                        : `${entry().unit.job.name} `}
+                      Lv {entry().level}
+                    </span>
                   </span>
-                </Show>
-                <Show when={entry().alive && entry().morale <= Morale.Low}>
-                  <span class="mt-0.5 block text-[10px] font-semibold text-red-400">
-                    {MORALE_NAME[entry().morale]} morale
-                  </span>
-                </Show>
-              </span>
-            </button>
-          )}
-        </Index>
-      </nav>
+                  <Meter
+                    class="mt-1 h-1.5"
+                    value={entry().hp}
+                    max={entry().maxHp}
+                    color="var(--color-health)"
+                  />
+                  <Meter
+                    class="mt-0.5 h-1"
+                    value={entry().mana}
+                    max={entry().maxMana}
+                    color="var(--color-mana)"
+                  />
+                  <Show when={!entry().alive}>
+                    <span class="mt-0.5 block text-[10px] font-semibold text-red-400">
+                      {entry().standIn >= 0
+                        ? `Down, up in ${Math.ceil(entry().standIn)}s`
+                        : 'Down until the area is cleared'}
+                    </span>
+                  </Show>
+                  <Show when={entry().alive && entry().morale <= Morale.Low}>
+                    <span class="mt-0.5 block text-[10px] font-semibold text-red-400">
+                      {MORALE_NAME[entry().morale]} morale
+                    </span>
+                  </Show>
+                </span>
+              </button>
+            )}
+          </Index>
+        </nav>
+      </Show>
 
       <Show when={game() && selected()} keyed>
         {(unit) => {
@@ -452,7 +456,6 @@ export default function App(): JSX.Element {
         {(g) => (
           <StartPicker
             seed={runSeed()}
-            gold={g.pack.gold}
             onSetOut={() => {
               g.setOut();
               setSaved(null);
@@ -462,7 +465,9 @@ export default function App(): JSX.Element {
               g.openCompendium(true);
             }}
             onSeed={(seed) => {
-              g.setSeed(seed ?? randomSeed());
+              g.setSeed(seed);
+              g.setOut();
+              setSaved(null);
             }}
             shareLink={() => g.shareLink()}
             onResume={() => {
