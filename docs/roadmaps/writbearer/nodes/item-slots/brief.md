@@ -1,7 +1,7 @@
 ---
 id: item-slots
 title: Four generic item slots
-status: active
+status: done
 priority: must
 type: feature
 milestone: hub-items
@@ -31,6 +31,7 @@ depends_on:
     kind: hard
     why: both rewrite the Item type and the inventory panel
 added: 2026-12-12
+spent: 330000
 ---
 
 # Four generic item slots
