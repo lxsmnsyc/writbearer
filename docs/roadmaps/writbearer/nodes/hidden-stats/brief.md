@@ -1,7 +1,7 @@
 ---
 id: hidden-stats
 title: New item stats and hidden stats
-status: active
+status: done
 priority: must
 type: feature
 milestone: hub-items
@@ -28,6 +28,7 @@ depends_on:
     kind: contract
     via: items-v2
 added: 2026-12-13
+spent: 300000
 ---
 
 # New item stats and hidden stats
