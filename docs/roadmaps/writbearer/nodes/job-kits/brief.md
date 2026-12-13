@@ -20,6 +20,9 @@ depends_on:
   - on: item-abilities
     kind: hard
     why: the 3 auras and 3 abilities need its types and runner
+  - on: item-ability-scripts
+    kind: hard
+    why: each finished item holds one of its 12 ability values by id
 added: 2026-12-12
 ---
 
