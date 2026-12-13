@@ -169,7 +169,9 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
     g.stage.kind === 'guild'
       ? rollStartingOffers(g.streams.get(1, Stream.Recruits), START_LEVEL)
       : [];
-  g.title = !save && g.stage.kind === 'guild';
+  // Only a new run opens on the title: a run placed at the Guild House
+  // (`station`, as tests do) starts in it.
+  g.title = !save && g.startsAtGuild;
   // Any other save skips the pick screen.
   g.picking = repick;
   g.hooks.onTitle?.(g.title, g.streams.seed);
