@@ -1,7 +1,7 @@
 ---
 id: hidden-stats
 title: New item stats and hidden stats
-status: todo
+status: active
 priority: must
 type: feature
 milestone: hub-items
