@@ -42,7 +42,7 @@ In order. Only starting-jobs is broken into briefs; the rest are outline nodes, 
 ## Constraints
 
 - The simulation stays plain TypeScript with no DOM (`src/sim`, `src/content`). Rendering stays in `src/render`, UI in `src/ui`.
-- Saved runs from before a change must still load (`src/game/save.ts`).
+- Saved runs from before a change must still load (`src/game/save.ts`). One exception: saves from before the item rework (items-v2, item-slots) are no longer valid; item-slots bumps `SAVE_VERSION` once (maintainer, 2026-12-13).
 - Numbers are first guesses; balance only has to pass the tests until cc-tuning.
 - Figures follow the minimalist rule: one large signature shape per unit, readable at 384×216.
 

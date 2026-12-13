@@ -1,6 +1,6 @@
 ---
 name: items-v2
-version: 5
+version: 6
 status: draft
 audience: public
 approved:
@@ -226,7 +226,7 @@ Full survey. "Now" means built in this milestone.
 | Offense | Spell amp | Exists, extend | `amplify` by `Category.Kind` (magical). Needs one row `[Category.Kind, event.kind]` in the amplify step of `src/sim/mechanics/damage.ts`; Kind is reduce only today. |
 | Offense | Damage vs race, element, range, rank | Exists | `amplify` by `Category.Race`, `TargetElement`, `AttackElement`, `AttackRange`, `Rank`. |
 | Offense | Crit damage | **New now** | `Derived.critDamage` (percent, highest source only). The Critical step multiplies by `CRITICAL_MULTIPLIER + critDamage / 100`. |
-| Offense | Cooldown reduction | **New now** | `Derived.cooldownCut` (percent, cap 40). `setupSkillMechanics` sets the cooldown to `skill.cooldown * (1 - cooldownCut / 100)`. |
+| Offense | Cooldown reduction | **New now** | `Derived.cooldownCut` (percent, no cap; sources multiply, so it never reaches 100). `setupSkillMechanics` sets the cooldown to `skill.cooldown * (1 - cooldownCut / 100)`. |
 | Offense | Mana cost reduction | **New now** | `Derived.manaCostCut` (percent, cap 50). Applied in `skillCost` after `CheckSkillCost`. |
 | Offense | Armor or resistance ignore, attack range, cast range, cast time | Later | |
 | Sustain | Heals cast and received | Exists, extend | `UnitHeal` at `HealPriority.Amplify`. New `{ heal: 'dealt' \| 'taken' }` modifier. |
@@ -302,7 +302,7 @@ How two sources of the same stat combine, on one merc or across allies. Items, c
 | Crit chance | Independent rolls: each source rolls apart, chance 1 - (1 - a)(1 - b) | Crit sources roll independently. |
 | Crit damage | Highest only | The highest crit multiplier applies. |
 | Lifesteal | Additive | Lifesteal adds. |
-| Cooldown reduction | Multiplicative: 1 - (1 - a)(1 - b), cap 40% | Cooldown reduction multiplies. |
+| Cooldown reduction | Multiplicative: 1 - (1 - a)(1 - b), no cap | Cooldown reduction multiplies. |
 | Mana cost reduction | Multiplicative: 1 - (1 - a)(1 - b), cap 50% | Mana cost reduction multiplies. |
 | Spell amp (magical damage) | Additive within `Category.Kind`; categories multiply | Spell amplification adds. |
 | Other damage amps (race, element, range, rank) | Additive within a category; categories multiply | rAthena cardfix, already in `damage.ts`. |
@@ -375,10 +375,9 @@ Same job, same weapon. Each path keeps its parts worn in a slot while saving, so
 | `src/content/uniques.ts` (8 Uniques) | Removed. |
 | `src/content/sets.ts` | Removed. |
 | `BASES` gear in `src/content/items.ts` | Removed. Weapon bases fold into the job weapon tiers; potions, cards and gems stay. |
-| Old gear in a save (worn or in the pack or vault) | Becomes 50 gold per item. Cards set in it go to the pack as loose cards. |
-| Old weapon in a save | Dropped; the merc has its tier-1 weapon. |
+| A save made before the item rework | No longer valid. `SAVE_VERSION` bumps once; the title screen offers a new run in its place. |
 
-Why gold and not the nearest new item (Q1): old items have rolled stats, slot kinds and job limits that no new item matches one to one. A nearest-item table (about 40 rows) would hand out pairs and finished items for free and be tested for one release only. Gold is one rule, and 50 gold (half a component) keeps old saves from gaining an edge.
+Why (maintainer, 2026-12-13): old saves are no longer valid after the item rework. This is the one exception to GOAL.md's rule that old saves load.
 
 ### Cards
 
@@ -473,7 +472,7 @@ Maintainer, 2026-12-13, four rounds. This list replaces the earlier rounds where
 | D7 | No slot kinds. 4 generic item slots per merc. Any item goes anywhere. Components and pairs are worn while saving. Body, Head, Trinket kinds, armor bases and weight classes go. | Slots |
 | D8 | The job weapon is not an item and takes no slot. Part of the merc (its one signature shape and basic attack). Upgraded at the Guild House for gold only, 3 tiers, no role effect, no parts. | Job weapons |
 | D9 | Exact parts as DotA 2: one recipe of exact listed items plus a fee. | Item tiers and recipes |
-| D10 | Old Uniques and sets removed. Old saves load old items as gold or the nearest new item. | Existing items: gold, 50 an item |
+| D10 | Old Uniques and sets removed. Saves from before the item rework are no longer valid (`SAVE_VERSION` bump). | Existing items and old saves |
 | D11 | Sell-back 50%, 100% in the visit of purchase. | Prices |
 | D12 | Base stat cards flat; card and buildup rules of v2/v3 kept. Cards fit any item. | Cards |
 | D13 | Sockets by tier, fewer at higher tiers. A socketed item cannot go into a recipe. | Tiers: 3, 2, 1 |
@@ -487,14 +486,15 @@ Maintainer, 2026-12-13, four rounds. This list replaces the earlier rounds where
 | D21 | Duplicates stack by the stat: additive, multiplicative, independent, highest only or unique, as DotA 2. | Stacking |
 | D22 | Health regen base 0 for every unit; only items and auras give it. | Tier 1 |
 | D23 | Phase 3 area rewards offer Cards or Lives only. | Gold per visit |
+| D24 | Sellsword: two-handed sword, no buckler. | Job weapons |
+| D25 | Evasion stacks as added points (it is a rating against accuracy). | Stacking |
+| D26 | Cooldown reduction has no cap; sources multiply. | Stacking |
 
-Derived by items-design from the decisions: every finished item costs 600 and every pair 300; a finished item's hidden stat replaces its pair's light one; the 6 new hidden stats are `Derived` numbers, not new `Modifier` members. Two choices wait for the maintainer: Q1 and Q2.
+Derived by items-design from the decisions: every finished item costs 600 and every pair 300; a finished item's hidden stat replaces its pair's light one; the 6 new hidden stats are `Derived` numbers, not new `Modifier` members.
 
 ### Open questions
 
-1. **Old gear in a save.** (a) 50 gold an item; cards set in it go to the pack. (b) The nearest new item by stat (a table of about 40 rows). (c) 100 gold an item. Recommended: (a). Old items have rolled stats, slot kinds and job limits that no new item matches; (b) hands out pairs and finished items for free and is tested for one release; (c) pays an old save a component per item.
-2. **Sellsword weapon.** (a) Two-handed greatsword, no buckler, about 25% more damage. (b) Keep the sword and buckler with block. Recommended: (a). One signature shape (the sword longer than the figure), and no Sellsword spell reads block.
-3. **Evasion stacking.** (a) Additive points: evasion is a rating against accuracy (`80 + accuracy - evasion`), so points already fall in value against high accuracy. (b) Multiplicative, as DotA 2 evasion. Recommended: (a). (b) needs evasion turned into a dodge chance first, which is the Later "perfect dodge" stat.
+None.
 
 ## Interface
 
@@ -606,8 +606,6 @@ export const SOCKETS: Record<ItemTier, number> = { 1: 3, 2: 2, 3: 1 };
 export const SELL_SHARE = 0.5;
 /** Gold at the run's start. Set by the run-sim measurement in recipes-shop. */
 export const START_GOLD: number;
-/** Gold an old-save gear item turns into on load. */
-export const OLD_ITEM_GOLD = 50;
 
 /** One copy in the pack or a slot. */
 export interface Item {
@@ -660,7 +658,7 @@ export function weaponOf(job: string, level: WeaponLevel): WeaponTier;
 export function nextWeaponCost(job: string, level: WeaponLevel): number | null;
 ```
 
-Saves: `MercSave.weapon: WeaponLevel` (default 1) and `MercSave.items: (ItemSave | null)[]` of length 4 replace `equipment`. The loader turns old gear into `OLD_ITEM_GOLD` each and moves its cards to the pack. One `SAVE_VERSION` bump, by item-slots.
+Saves: `MercSave.weapon: WeaponLevel` (default 1) and `MercSave.items: (ItemSave | null)[]` of length 4 replace `equipment`. One `SAVE_VERSION` bump, by item-slots; saves of the old version are refused and the title screen offers a new run.
 
 `Derived` gains (all base 0, not floored by `deriveStats`, raised by `{ stat, add }`):
 
@@ -672,7 +670,7 @@ export interface Derived {
   hpRegenAmp: number; // percent on hpRegen
   lifesteal: number; // percent of basic attack damage dealt, healed
   critDamage: number; // percent added to CRITICAL_MULTIPLIER
-  cooldownCut: number; // percent, cap 40
+  cooldownCut: number; // percent, no cap (sources multiply)
   manaCostCut: number; // percent, cap 50
   thorns: number; // percent of melee basic attack damage taken, dealt back
 }
@@ -703,7 +701,7 @@ export type Modifier =
 
 - Status keys are `StatusDef` ids; items pass `CONTROL_STATUSES`.
 - `amplify` with `Category.Kind` needs one row in the amplify step of `src/sim/mechanics/damage.ts`.
-- Tests: every recipe's parts exist; tier-2 stats equal the sum of their parts plus one hidden modifier; tier-3 stats equal the sum of their parts' stats; every tier-2 and tier-3 item has `roles`; every tier-3 item has exactly one ability; each role has at least 3 tier-3 items; every card fits any item; an old save's gear loads as gold.
+- Tests: every recipe's parts exist; tier-2 stats equal the sum of their parts plus one hidden modifier; tier-3 stats equal the sum of their parts' stats; every tier-2 and tier-3 item has `roles`; every tier-3 item has exactly one ability; each role has at least 3 tier-3 items; every card fits any item; a save of the old version is refused without a crash.
 
 ## Changes
 
@@ -711,4 +709,5 @@ export type Modifier =
 - v2: maintainer answers of 2026-12-13. Recipe graph with shared intermediates and a composition rule replaces fixed lines; start kit is the weapon base only; phase 3 drops no gold; per-kind card and buildup rules; start gold gauged by the run sim.
 - v3: shared role-grouped item pool, job weapons grow in tier, exact parts (2026-12-13)
 - v4: one component per stat, tier-2 pairs with a light hidden stat, tier-3 effects, 4 generic slots, job weapon outside slots (2026-12-13)
+- v6: old saves no longer valid (one SAVE_VERSION bump); Sellsword two-handed; evasion adds; cooldown reduction uncapped (2026-12-13).
 - v5: every finished item has an active or passive ability; stacking rules per stat (2026-12-13)

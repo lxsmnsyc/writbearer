@@ -37,7 +37,7 @@ added: 2026-12-12
 
 ## Goal
 
-The 8 equipment slots become the 4 generic item slots of `contracts/items-v2.md`: any item goes in any slot, no slot kinds. The job weapon leaves the slots and becomes a tier (1 to 3) on the merc, saved as `MercSave.weapon`. A new merc starts with its tier-1 weapon and 4 empty slots. Old gear in a save becomes `OLD_ITEM_GOLD` each, and its cards go to the pack.
+The 8 equipment slots become the 4 generic item slots of `contracts/items-v2.md`: any item goes in any slot, no slot kinds. The job weapon leaves the slots and becomes a tier (1 to 3) on the merc, saved as `MercSave.weapon`. A new merc starts with its tier-1 weapon and 4 empty slots. Saves from before this change are no longer valid: bump `SAVE_VERSION` once, refuse the old version without a crash, and let the title screen offer a new run (maintainer, 2026-12-13).
 
 ## Context
 
