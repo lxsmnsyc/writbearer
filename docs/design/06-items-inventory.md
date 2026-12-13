@@ -28,7 +28,8 @@ Items are built as in DotA 2: a recipe is a list of exact parts plus a gold fee,
 - **Exact parts:** every item has exactly one recipe. No item stands in for another.
 - **Roles come from builds.** A merc's role comes from its upgrade path; items amplify it. A Cleric can go Support or Caster and build items for either. Each role (Support, Damage, Tank, Caster, Control) has 3 pairs and 3 finished items.
 - **Hidden stats:** existing hooks (amplify, reduce, heal amp, status buildup and duration) plus 6 new ones: lifesteal, cooldown reduction, mana cost reduction, crit damage, health regen amp, thorns.
-- **Item abilities:** an instant effect with a cooldown on some finished items. The player sets Auto, Elites or Off per ability, as for spells; the AI fires it by a simple rule.
+- **Item abilities:** every finished item has one named ability, as in DotA 2: an active (the player sets Auto, Elites or Off, as for spells; the AI fires it by a simple rule), a passive proc or trigger (Bash, Cleave, a lightning arc; with a chance, an internal cooldown and a condition), or an aura (the same aura counts once per ally).
+- **Stacking:** each stat combines its sources by its own rule, as in DotA 2: additive, multiplicative, independent rolls, highest only, or once per name.
 - **Sockets trade against tier,** as in Ragnarok Online: the lower the tier, the more sockets.
 - **No quality tiers, affixes or refining.** Every copy of an item is the same.
 - **No named Uniques, no sets.** The shop shows the whole pool from the run's start.

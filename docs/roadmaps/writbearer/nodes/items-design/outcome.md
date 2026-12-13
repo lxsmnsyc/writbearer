@@ -80,3 +80,16 @@ The maintainer set the item structure. `contracts/items-v2.md` is now version 4,
 - 4 open questions: manual ability fire, aura stacking, duplicate items, health regen base.
 
 For the orchestrator: two new outline nodes, `hidden-stats` (the 6 stats, attack speed, the 5 modifiers) and `item-abilities` (abilities and auras). job-kits now depends on both. item-slots, recipes-shop and card-percent goals follow the 4 generic slots.
+
+## Revision 5 (2026-12-13)
+
+The maintainer answered v4's questions and asked for abilities on every finished item. `contracts/items-v2.md` is now version 5, still draft.
+
+- Every finished item has stats, a hidden stat (a number) and one named ability: 3 actives (Toll, Stand Fast, Snare), 9 passive procs or triggers (Echo, Cleave, Bash, Counter Spikes, Last Oath, Arc, Rewind, Maim, Hex Mark), 3 auras (Lantern Light, War Cadence, Wellspring). Each passive has a trigger, a chance and an internal cooldown or condition.
+- Code: 3 runners (active, proc, aura) and 12 ability scripts; auras are data. One new status, `hexed`.
+- Actives: toggle only (Auto, Elites, Off) and the AI rule. The same aura counts once per ally. Health regen base 0.
+- New Stacking table, per stat, after DotA 2: additive for most; crit chance as independent rolls; crit damage and block highest only; cooldown and mana cost cuts and buildup taken multiplicative; named passives once per merc per name. Card chance stacking now follows it.
+- Decisions D18 to D23 added, phase 3 rewards Cards or Lives only among them.
+- 3 open questions: old gear as 50 gold (a), Sellsword two-handed with no buckler (a), evasion additive as a rating (a).
+
+For the orchestrator: item-abilities now covers passive procs as well as actives and auras.

@@ -24,3 +24,4 @@
 - Cooldowns are set in `setupSkillMechanics` from `skill.cooldown` with no hook; mana cost goes through `CheckSkillCost`. Crit is `CRITICAL_MULTIPLIER` 1.4 in `damage.ts`. Ward absorbs magical damage only.
 - No merc casts by hand: the player sets `SkillMode` per spell. Potions fire in `think` before the busy check, so item abilities follow that path.
 - Sellsword spells never read block, so its buckler can go.
+- Revision 5. Evasion is a rating (`80 + accuracy - evasion` in `src/sim/mechanics/hit.ts`), not a dodge chance, so DotA's multiplicative evasion does not fit; kept additive and asked (Q3). Resistance goes through `hardDefense`, which already falls off. Proc triggers mapped to existing events: `UnitDamage` Post, `UnitHeal` Post, `UnitSkillWindup`, status start.

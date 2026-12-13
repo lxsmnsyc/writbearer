@@ -1,6 +1,6 @@
 ---
 name: items-v2
-version: 4
+version: 5
 status: draft
 audience: public
 approved:
@@ -40,7 +40,7 @@ The weapon is part of the merc: its one signature shape (GOAL.md minimalist rule
 
 - **Upgrade:** at the Guild House, for gold only. No parts, no recipe. 3 tiers. One tier step per visit at most is the expected pace, not a rule.
 - **No role effect.** A tier adds damage or magic attack, and armor and block for the Vanguard. A tier only makes the shape larger.
-- **Block** stays on the Vanguard's weapon only. The Sellsword loses its buckler and its sword becomes two-handed, so it keeps one shape; no Sellsword spell reads block.
+- **Block** stays on the Vanguard's weapon only. The Sellsword loses its buckler and its sword becomes two-handed, so it keeps one shape; no Sellsword spell reads block (Q2).
 - **Two-handed** is a figure rule and a damage rule: about 25% more damage than a one-handed weapon, no block.
 - **Cost:** tier 2 is 200 gold, tier 3 is 400 more (600 over tier 1). Not refunded.
 
@@ -62,11 +62,11 @@ Tier 2 is about +25% over tier 1, tier 3 about +60%. Staff damage stays at tier 
 |---|---|---|---|---|---|
 | 1 Component | One stat aspect | Bought plain | 1 stat | 3 | 100 |
 | 2 Pair | Two components | 2 exact components + 100 fee | Both stats + 1 light hidden stat | 2 | 300 |
-| 3 Finished | A pair and a component | 1 exact pair + 1 exact component + 200 fee | All 3 stats + 1 effect (passive, aura or ability) | 1 | 600 |
+| 3 Finished | A pair and a component | 1 exact pair + 1 exact component + 200 fee | All 3 stats + a hidden stat + 1 ability (active, passive proc or trigger, or aura) | 1 | 600 |
 
 - **Exact parts, as DotA 2.** Each built item has one recipe of exact listed item ids plus a fee. No item stands in for another.
 - **Order is free.** Parts are bought in any order and worn while saving.
-- **A tier-3 item's effect replaces its pair's light hidden stat.** Its stats are the sum of its parts.
+- **A tier-3 item's hidden stat replaces its pair's light one.** Its stats are the sum of its parts. Its ability is new.
 - **An item with a card in it cannot go into a recipe** (doc 06).
 - **Flat price per tier,** so roles compete on effect, not price.
 - The shop lists the whole pool from the run's start, grouped by role, and each party merc's next weapon tier.
@@ -128,25 +128,63 @@ Scale check: a level 5 Cleric has about 300 health, 110 mana, 0.6 mana per secon
 
 ### Tier 3: finished items
 
-15 finished items, 600 gold each (1 pair + 1 component + 200), 3 per role. Each role has one item of each effect kind where it fits, and every pair feeds at least one finished item.
+15 finished items, 600 gold each (1 pair + 1 component + 200), 3 per role. Each has three layers:
 
-| Role | Item | Recipe | Stats | Effect | Kind |
-|---|---|---|---|---|---|
-| Support | Hymnal | Chapel Bell + Mending Moss + 200 | +4 health/s, +0.4 mana/s | Heals the wearer casts restore 25% more. | Passive |
-| Support | Pilgrim's Lantern | Vital Charm + Sage's Pearl + 200 | +80 health, +2 health/s, +0.4 mana/s | Allies within 4 tiles gain +3 health per second. | Aura |
-| Support | Sanctuary Bell | Prayer Locket + Bloodstone + 200 | +40 mana, +0.4 mana/s, +80 health | Heals every ally within 4 tiles for 15% of its max health. Cooldown 30 s. Rule: allies hurt. | Ability |
-| Damage | Reaver's Fang | Blade Ring + Whetstone + 200 | +20 attack, +15% attack speed | Lifesteal 15%. | Passive |
-| Damage | Executioner's Edge | Killer's Edge + Lucky Coin + 200 | +10 attack, +10 crit | Crit damage +40% (critical hits deal x1.8 in place of x1.4). | Passive |
-| Damage | War Horn | Marksman's Lens + Quick Gloves + 200 | +10 accuracy, +5 crit, +15% attack speed | Allies within 5 tiles gain +15% attack speed. | Aura |
-| Tank | Briar Plate | Spiked Plate + Iron Plate + 200 | +30 armor, +80 health | Thorns 25%. | Passive |
-| Tank | Oath Ring | Vital Charm + Bloodstone + 200 | +160 health, +2 health/s | Health regeneration +200%. | Passive |
-| Tank | Bastion Shield | Ward Mantle + Iron Plate + 200 | +30 armor, +15 resistance | Taunts foes within 3 tiles onto the wearer for 3 s; the wearer takes 25% less damage for 5 s. Cooldown 30 s. Rule: foes near. | Ability |
-| Caster | Sorcerer's Crown | Scholar's Locket + Ink Stone + 200 | +20 matk, +0.4 mana/s | Magical damage +15% (spell amp). | Passive |
-| Caster | Hourglass | Focus Stone + Mana Crystal + 200 | +10 matk, +80 mana | Cooldowns 20% shorter. | Passive |
-| Caster | Mana Font | Prayer Locket + Sage's Pearl + 200 | +40 mana, +0.8 mana/s | Allies within 5 tiles cast spells for 15% less mana. | Aura |
-| Control | Binder's Chain | Snare Cord + Hawk Lens + 200 | +20 accuracy, +15% attack speed | Control statuses from the wearer last 1.5 s longer. | Passive |
-| Control | Hexing Lens | Seer's Lens + Ink Stone + 200 | +10 accuracy, +20 matk | Control statuses from the wearer build up 30% faster. | Passive |
-| Control | Binding Bolas | Shadow Veil + Hawk Lens + 200 | +10 evasion, +15 resistance, +10 accuracy | Fills the `rooted` bar of the wearer's target and every foe within 2.5 tiles of it. Cooldown 25 s. Rule: target pack. | Ability |
+| Layer | What | Example |
+|---|---|---|
+| Stats | The sum of its parts' stats. | Reaver's Fang: +20 attack, +15% attack speed |
+| Hidden stat | A number on `Derived` or a `Modifier`, stronger than the pair's, which it replaces. Optional. | Lifesteal 15% |
+| Ability | One named ability, as in DotA 2: an active, a passive proc or trigger, or an aura (a passive ability). | Cleave |
+
+A hidden stat is a number and stacks by the [stacking rules](#stacking). An ability has a name, its own rules (chance, cooldown or internal cooldown, condition) and counts once per merc per name.
+
+| Role | Item | Recipe | Stats | Hidden stat |
+|---|---|---|---|---|
+| Support | Hymnal | Chapel Bell + Mending Moss + 200 | +4 health/s, +0.4 mana/s | Heals the wearer casts +25% |
+| Support | Pilgrim's Lantern | Vital Charm + Sage's Pearl + 200 | +80 health, +2 health/s, +0.4 mana/s | Heals received +10% |
+| Support | Sanctuary Bell | Prayer Locket + Bloodstone + 200 | +40 mana, +0.4 mana/s, +80 health | Spells cost 5% less mana |
+| Damage | Reaver's Fang | Blade Ring + Whetstone + 200 | +20 attack, +15% attack speed | Lifesteal 15% |
+| Damage | Executioner's Edge | Killer's Edge + Lucky Coin + 200 | +10 attack, +10 crit | Crit damage +40% (x1.8 in place of x1.4) |
+| Damage | War Horn | Marksman's Lens + Quick Gloves + 200 | +10 accuracy, +5 crit, +15% attack speed | Ranged damage +8% |
+| Tank | Briar Plate | Spiked Plate + Iron Plate + 200 | +30 armor, +80 health | Thorns 25% |
+| Tank | Oath Ring | Vital Charm + Bloodstone + 200 | +160 health, +2 health/s | Health regeneration +200% |
+| Tank | Bastion Shield | Ward Mantle + Iron Plate + 200 | +30 armor, +15 resistance | Control statuses build up on the wearer at 0.8 times the rate |
+| Caster | Sorcerer's Crown | Scholar's Locket + Ink Stone + 200 | +20 matk, +0.4 mana/s | Magical damage +15% (spell amp) |
+| Caster | Hourglass | Focus Stone + Mana Crystal + 200 | +10 matk, +80 mana | Cooldowns 20% shorter |
+| Caster | Mana Font | Prayer Locket + Sage's Pearl + 200 | +40 mana, +0.8 mana/s | none |
+| Control | Binder's Chain | Snare Cord + Hawk Lens + 200 | +20 accuracy, +15% attack speed | Control statuses from the wearer last 1.5 s longer |
+| Control | Hexing Lens | Seer's Lens + Ink Stone + 200 | +10 accuracy, +20 matk | Control statuses from the wearer build up 30% faster |
+| Control | Binding Bolas | Shadow Veil + Hawk Lens + 200 | +10 evasion, +15 resistance, +10 accuracy | Takes 5% less magical damage |
+
+#### Abilities
+
+"ICD" is an internal cooldown: after the ability fires, it cannot fire again for that long. A buildup "fill" adds that share of the target's threshold for the status, so immunities and status resistance still apply.
+
+| Item | Ability | Kind | Trigger and condition | Chance | Cooldown | Effect |
+|---|---|---|---|---|---|---|
+| Hymnal | Echo | Passive trigger | The wearer's heal spell (`mends`) lands | Always | ICD 4 s | The most hurt other ally within 4 tiles is healed for 30% of that heal. |
+| Pilgrim's Lantern | Lantern Light | Aura | Allies within 4 tiles | Always | none | +3 health per second. |
+| Sanctuary Bell | Toll | Active | Rule: allies hurt (radius 4) | n/a | 30 s | Heals every ally within 4 tiles for 15% of its max health. |
+| Reaver's Fang | Cleave | Passive proc | The wearer's melee basic attack hits | Always | none | Foes within 1.5 tiles of the target take 30% of the hit as physical damage. No effect on ranged attacks. |
+| Executioner's Edge | Bash | Passive proc | The wearer's basic attack hits | 15% | ICD 2 s | Fills 100% of the target's `stun` bar. |
+| War Horn | War Cadence | Aura | Allies within 5 tiles | Always | none | +15% attack speed. |
+| Briar Plate | Counter Spikes | Passive trigger | A basic attack hits the wearer | 20% | ICD 1 s | Foes within 2 tiles take 40 + 50% of the wearer's armor as physical damage. |
+| Oath Ring | Last Oath | Passive trigger | The wearer's health falls below 30% | Always | 60 s | Heals the wearer for 25% of its max health. |
+| Bastion Shield | Stand Fast | Active | Rule: foes near (radius 3) | n/a | 30 s | Taunts foes within 3 tiles onto the wearer for 3 s; the wearer takes 25% less damage for 5 s. |
+| Sorcerer's Crown | Arc | Passive proc | The wearer's spell deals damage | 25% | ICD 2 s | Lightning jumps to 2 other foes within 4 tiles of the target for 30% of the hit as magical damage. |
+| Hourglass | Rewind | Passive trigger | The wearer starts a spell's windup | 15% | ICD 8 s | That spell's cooldown resets to 0. |
+| Mana Font | Wellspring | Aura | Allies within 5 tiles | Always | none | Spells cost 15% less mana. |
+| Binder's Chain | Maim | Passive proc | The wearer's basic attack hits | 25% | none | Fills 50% of the target's `slowed` bar. |
+| Hexing Lens | Hex Mark | Passive trigger | A control status from the wearer starts on a foe | Always | ICD 4 s per target | The foe takes 15% more damage from every source for 4 s (new status `hexed`). |
+| Binding Bolas | Snare | Active | Rule: target pack (radius 2.5) | n/a | 25 s | Fills 100% of the `rooted` bar of the wearer's target and every foe within 2.5 tiles of it. |
+
+| Role | Active | Passive proc or trigger | Aura |
+|---|---|---|---|
+| Support | Toll | Echo | Lantern Light |
+| Damage | | Cleave, Bash | War Cadence |
+| Tank | Stand Fast | Counter Spikes, Last Oath | |
+| Caster | | Arc, Rewind | Wellspring |
+| Control | Snare | Maim, Hex Mark | |
 
 Counts, and why:
 
@@ -155,9 +193,29 @@ Counts, and why:
 | 1 | 12 | One per stat aspect, as decided. |
 | 2 | 13 | 3 per role; every component feeds at least one pair. |
 | 3 | 15 | 3 per role, the floor the maintainer set. Each pair feeds one finished item (Vital Charm and Prayer Locket feed two). |
-| Effects | 9 passive, 3 aura, 3 ability | One ability and one aura per role costs 5 + 5 new effect scripts; 3 of each keeps the new mechanic small while every ability rule gets used. |
+| Abilities | 3 active, 9 passive procs or triggers, 3 auras | One ability per finished item. |
 
-Pool: 40 items. Plus 21 weapon tiers (7 jobs x 3), which are not items.
+**Effect code.** 3 shared runners plus 12 ability scripts:
+
+| Code | Count | Covers |
+|---|---|---|
+| Aura runner | 1 runner | Lantern Light, War Cadence, Wellspring are data only (radius + modifiers). |
+| Active runner | 1 runner | Mode toggle, the 3 rules, cooldowns. |
+| Proc runner | 1 runner | Trigger listener, chance roll on the sim's stream, ICD, once per name per merc. |
+| Active scripts | 3 | Toll (heal in radius), Stand Fast (taunt + damage cut status), Snare (rooted fill in radius). |
+| Passive scripts | 9 | Echo, Cleave, Bash, Counter Spikes, Last Oath, Arc, Rewind, Maim, Hex Mark. |
+
+| Trigger | Hook today |
+|---|---|
+| Basic attack hits (Cleave, Bash, Maim) | `UnitDamage` at `DamagePriority.Post`, basic attack, not `Reflected` |
+| Basic attack hits the wearer (Counter Spikes) | same, target is the wearer |
+| Spell deals damage (Arc) | `UnitDamage` Post from a spell release |
+| Heal lands (Echo) | `UnitHeal` at `HealPriority.Post` |
+| Health falls below 30% (Last Oath) | `UnitDamage` Post, health before and after |
+| Windup starts (Rewind) | `UnitSkillWindup` after `EventPriority.Exact` |
+| Control status starts (Hex Mark) | the status start event in `src/sim/unit/statuses.ts` |
+
+New status: `hexed` (Hex Mark). Stand Fast reuses `taunted` and adds a short damage-cut status. Bash, Maim and Snare reuse `stun`, `slowed` and `rooted` through buildup.
 
 ### Hidden stats
 
@@ -167,7 +225,7 @@ Full survey. "Now" means built in this milestone.
 |---|---|---|---|
 | Offense | Spell amp | Exists, extend | `amplify` by `Category.Kind` (magical). Needs one row `[Category.Kind, event.kind]` in the amplify step of `src/sim/mechanics/damage.ts`; Kind is reduce only today. |
 | Offense | Damage vs race, element, range, rank | Exists | `amplify` by `Category.Race`, `TargetElement`, `AttackElement`, `AttackRange`, `Rank`. |
-| Offense | Crit damage | **New now** | `Derived.critDamage` (percent). The Critical step multiplies by `CRITICAL_MULTIPLIER + critDamage / 100`. |
+| Offense | Crit damage | **New now** | `Derived.critDamage` (percent, highest source only). The Critical step multiplies by `CRITICAL_MULTIPLIER + critDamage / 100`. |
 | Offense | Cooldown reduction | **New now** | `Derived.cooldownCut` (percent, cap 40). `setupSkillMechanics` sets the cooldown to `skill.cooldown * (1 - cooldownCut / 100)`. |
 | Offense | Mana cost reduction | **New now** | `Derived.manaCostCut` (percent, cap 50). Applied in `skillCost` after `CheckSkillCost`. |
 | Offense | Armor or resistance ignore, attack range, cast range, cast time | Later | |
@@ -185,13 +243,13 @@ Full survey. "Now" means built in this milestone.
 
 The 6 new hidden stats: lifesteal, cooldown reduction, mana cost reduction, crit damage, health regen amp (with the new tier-1 stat health regen), thorns. Each is one number on `Derived`, written with the existing `{ stat, add }` modifier, so the 6 need no new `Modifier` member.
 
-### Item abilities
+### Item abilities: actives
 
-A tier-3 item may have one ability: an instant effect with a cooldown. No mana, no windup, no cast. Built as potions are drunk today (`drinkFromBelt` in `src/sim/ai/think.ts`): checked every think, even mid-swing or mid-cast.
+An active is instant with a cooldown. No mana, no windup, no cast. Built as potions are drunk today (`drinkFromBelt` in `src/sim/ai/think.ts`): checked every think, even mid-swing or mid-cast.
 
-**Player trigger.** No merc casts by hand today: the player sets a mode per spell (`SkillMode`: Auto, Elites, Off). An item ability gets the same 3-way toggle in the merc panel, beside the spells, with its cooldown shown. Default Auto.
+**Player trigger (maintainer: toggle only).** No merc casts by hand: the player sets a mode per spell (`SkillMode`: Auto, Elites, Off). An active gets the same toggle in the merc panel, beside the spells, with its cooldown shown. Default Auto. No fire button.
 
-**AI rule.** An ability fires when all hold:
+**AI rule.** An active fires when all hold:
 
 1. The merc is alive, on the party side, not the bearer, and not `disabled` (the potion check).
 2. Its mode is not Off, and its cooldown is 0.
@@ -199,28 +257,67 @@ A tier-3 item may have one ability: an instant effect with a cooldown. No mana, 
 
 | Rule | Holds when | Used by |
 |---|---|---|
-| Allies hurt | 2 or more allies within the radius are below 60% health, or 1 is below 35%. | Sanctuary Bell |
-| Foes near | 3 or more aware foes are within the radius of the wearer, or 1 elite or boss is. | Bastion Shield |
-| Target pack | The wearer's target is within 6 tiles and is an elite or boss, or has 2 or more other foes within the radius of it. | Binding Bolas |
+| Allies hurt | 2 or more allies within the radius are below 60% health, or 1 is below 35%. | Toll |
+| Foes near | 3 or more aware foes are within the radius of the wearer, or 1 elite or boss is. | Stand Fast |
+| Target pack | The wearer's target is within 6 tiles and is an elite or boss, or has 2 or more other foes within the radius of it. | Snare |
 
 4. In Elites mode, an aware elite or boss is within 8 tiles of the wearer.
 
-At most one item ability fires per merc per think. Cooldowns tick in `Sim.tick` like spell cooldowns and reset when spell cooldowns do.
+At most one active fires per merc per think. Cooldowns tick in `Sim.tick` like spell cooldowns and reset when spell cooldowns do.
 
-**Auras.** Allies within the radius, the wearer included, hold the aura's modifiers. Rechecked every 0.5 s. One copy of an aura counts per ally: two War Horns in the party give +15% attack speed, not +30% (see Q2).
+**Passives** need no toggle. Their chance rolls use the sim's seeded stream, so a replay matches.
+
+**Auras.** Allies within the radius, the wearer included, hold the aura's modifiers. Rechecked every 0.5 s. The same aura counts once per ally (maintainer); different auras add.
 
 **Code it needs** (node item-abilities):
 
 | Piece | Where |
 |---|---|
-| `ItemAbility`, `AbilityRule`, `Aura` types | `src/sim/item.ts` |
-| `unit.itemCooldowns: Map<string, number>`, ticked in `Sim.tick` | `src/sim/unit.ts`, `src/sim/sim.ts` |
-| `useItemAbilities(unit)`, called beside `drinkFromBelt` | new `src/sim/ai/item-abilities.ts`, `src/sim/ai/think.ts` |
-| The 3 rule checks | same file |
-| Mode per ability in `Toggles.skills`, keyed by ability id | `src/sim/ai/orders.ts` (no change in shape) |
+| `ItemAbility` union, `AbilityRule`, `ProcTrigger` types | `src/sim/item.ts` |
+| `unit.itemCooldowns: Map<string, number>`, ticked in `Sim.tick`, for actives and ICDs | `src/sim/unit.ts`, `src/sim/sim.ts` |
+| `useItemAbilities(unit)`, called beside `drinkFromBelt`, and the 3 rule checks | new `src/sim/ai/item-abilities.ts`, `src/sim/ai/think.ts` |
+| Proc runner: listens on the trigger's event, rolls the chance, keeps the ICD, one listener per ability name per merc | new `src/sim/item-procs.ts` |
+| Mode per active in `Toggles.skills`, keyed by ability id | `src/sim/ai/orders.ts` (no change in shape) |
 | Event `UnitItemAbility` for the log and effects | `src/sim/events/skills.ts` |
-| Aura sync every 0.5 s through a short status per aura item | new `src/sim/auras.ts` |
+| Aura sync every 0.5 s through a short status per aura | new `src/sim/auras.ts` |
+| Status `hexed` | `src/sim/statuses.ts` |
 | Toggle row and cooldown in the merc panel | `src/ui/merc-panel.tsx` |
+
+### Stacking
+
+How two sources of the same stat combine, on one merc or across allies. Items, cards, auras and upgrades follow the same rule. Two copies of one item on a merc give both copies' stats and hidden stats by this table; the ability counts once.
+
+| Stat | Rule | DotA 2 rule it follows |
+|---|---|---|
+| Base stats (STR, AGI, VIT, INT, DEX, WIL) | Additive | Attributes add. |
+| Attack, magic attack | Additive | Bonus damage adds. |
+| Attack speed | Additive, cap +100% | Attack speed adds, capped. |
+| Max health, max mana | Additive | Health and mana bonuses add. |
+| Health regen, mana regen | Additive | Flat regen adds. |
+| Health regen amp | Additive | HP regen amplification adds. |
+| Armor | Additive | Armor adds. |
+| Resistance | Additive points; the damage curve (`hardDefense`) gives diminishing returns | Magic resistance multiplies; the curve gives the same falling return. |
+| Accuracy | Additive | A rating against evasion (`80 + accuracy - evasion`), so points add. |
+| Evasion | Additive points | Here evasion is a rating, not a dodge chance. DotA's multiplicative evasion applies to dodge chances (perfect dodge, Later). See Q3. |
+| Crit chance | Independent rolls: each source rolls apart, chance 1 - (1 - a)(1 - b) | Crit sources roll independently. |
+| Crit damage | Highest only | The highest crit multiplier applies. |
+| Lifesteal | Additive | Lifesteal adds. |
+| Cooldown reduction | Multiplicative: 1 - (1 - a)(1 - b), cap 40% | Cooldown reduction multiplies. |
+| Mana cost reduction | Multiplicative: 1 - (1 - a)(1 - b), cap 50% | Mana cost reduction multiplies. |
+| Spell amp (magical damage) | Additive within `Category.Kind`; categories multiply | Spell amplification adds. |
+| Other damage amps (race, element, range, rank) | Additive within a category; categories multiply | rAthena cardfix, already in `damage.ts`. |
+| Heals cast, heals received | Additive each; the two multiply | Heal amplification adds. |
+| Thorns | Additive | Damage return adds. |
+| Status buildup dealt | Additive | |
+| Status buildup taken | Multiplicative (factors multiply) | Status resistance multiplies. |
+| Status duration dealt | Additive seconds | |
+| Damage reduction (`reduce`) | Additive within a category; categories multiply | Damage reduction from different sources multiplies. |
+| Block | Highest only (one source: the Vanguard weapon) | Damage block: highest only. |
+| Spell ranks | Additive, up to `MAX_RANK` | |
+| Defense element | Highest level | |
+| Auras | Same aura once per ally; different auras add | Same aura does not stack. |
+| Named passives (Bash, Cleave, Arc...) | Once per merc per name; different names roll independently | Bash and Cleave are unique per name. |
+| Actives | Same name shares one cooldown per merc | Same-name actives share a cooldown. |
 
 ### Prices
 
@@ -281,7 +378,7 @@ Same job, same weapon. Each path keeps its parts worn in a slot while saving, so
 | Old gear in a save (worn or in the pack or vault) | Becomes 50 gold per item. Cards set in it go to the pack as loose cards. |
 | Old weapon in a save | Dropped; the merc has its tier-1 weapon. |
 
-Why gold and not the nearest new item: old items have rolled stats, slot kinds and job limits that no new item matches one to one. A nearest-item table (about 40 rows) would hand out pairs and finished items for free and be tested for one release only. Gold is one rule, and 50 gold (half a component) keeps old saves from gaining an edge.
+Why gold and not the nearest new item (Q1): old items have rolled stats, slot kinds and job limits that no new item matches one to one. A nearest-item table (about 40 rows) would hand out pairs and finished items for free and be tested for one release only. Gold is one rule, and 50 gold (half a component) keeps old saves from gaining an edge.
 
 ### Cards
 
@@ -301,13 +398,13 @@ Prior art:
 | Armor | Percent of the wearer's total | Add | Armor rises over the run with items. |
 | Resistance | Flat points | Add | Most wearers have little; a percent of it is worth nothing. |
 | Accuracy, evasion | Percent of the wearer's total | Add | Both grow every level. |
-| Chances (crit, block chance, Riposte) | Points | Same stat adds. Two chances for the same outcome roll apart: 1 - (1 - a)(1 - b). | Already a percent of an outcome. |
+| Chances (crit, Riposte) | Points | Each source rolls apart: 1 - (1 - a)(1 - b), as [Stacking](#stacking). | Already a percent of an outcome. DotA 2 crit, D2 chance stacking. |
 | Damage vs race, element or rank | Percent of the hit's damage | Same category adds, different categories multiply | RO cardfix, as `amplify` and `reduce` work today. |
 | Speeds (mana and health regeneration, attack speed, cooldowns, move speed) | Percent of the wearer's value | Add | D2's speed bonuses are percents. |
 | Spell ranks | Flat ranks | Add, up to `MAX_RANK` | D2's +skills are flat. |
 | Defense element | Level | Highest wins, as today | Unchanged. |
 
-Item stats (tier 1 to 3) are flat, as in DotA 2; the table above is for cards only.
+Item stats (tier 1 to 3) are flat, as in DotA 2; the table above is for cards only. Once on the merc, a card's bonus combines with every other source by [Stacking](#stacking); the two tables agree.
 
 Buildup and status cards, per value:
 
@@ -356,6 +453,7 @@ Buildup and status cards, per value:
 - Weapon parts, weapon recipes, weapon sockets, weapon effects.
 - Named Uniques and sets.
 - The v3 hidden stats `wardGiven`, `overhealWard`, `vsStatus`, `pierce`, `statusDamage`: no item uses them now.
+- Other DotA 2 named passives (Spell Shield, Mana Break, evasion procs): later items.
 - Hidden stats marked Later in the survey.
 - Taking a card out, the Card collector, card fusion, the Smith and durability.
 - Gold and items in phase 3.
@@ -383,15 +481,20 @@ Maintainer, 2026-12-13, four rounds. This list replaces the earlier rounds where
 | D15 | `START_GOLD` gauged by the run sim, with the gauging plan. | Gauging start gold |
 | D16 | Phase 3 drops no gold and no items. Phase 3 area rewards offer Cards or Lives only. | Gold per visit |
 | D17 | Lean counts: each role has at least 3 finished choices. | Tier 3 counts |
+| D18 | Every finished item has an ability, as DotA 2: an active, a passive proc or trigger with its own rules (chance, cooldown or ICD, condition), or an aura. Hidden stats may stay as numbers beside it. | Tier 3, Abilities |
+| D19 | Actives: toggle only (Auto, Elites, Off) and the AI rule; no fire button. | Item abilities: actives |
+| D20 | The same aura counts once per ally. | Item abilities: actives |
+| D21 | Duplicates stack by the stat: additive, multiplicative, independent, highest only or unique, as DotA 2. | Stacking |
+| D22 | Health regen base 0 for every unit; only items and auras give it. | Tier 1 |
+| D23 | Phase 3 area rewards offer Cards or Lives only. | Gold per visit |
 
-Derived by items-design from the decisions: the Sellsword loses its buckler (one shape, D8); every finished item costs 600 and every pair 300; a finished item's effect replaces its pair's light hidden stat; the 6 new hidden stats are `Derived` numbers, not new `Modifier` members.
+Derived by items-design from the decisions: every finished item costs 600 and every pair 300; a finished item's hidden stat replaces its pair's light one; the 6 new hidden stats are `Derived` numbers, not new `Modifier` members. Two choices wait for the maintainer: Q1 and Q2.
 
 ### Open questions
 
-1. **Manual fire for item abilities.** (a) Mode toggle only (Auto, Elites, Off), as spells. (b) Also a button per ability in the merc panel that fires it now, if its cooldown is 0. Recommended: (a). No merc casts by hand today; one rule path to test. (b) can follow without changing the data.
-2. **Aura stacking.** (a) One copy of an aura counts per ally, by item id. (b) Copies stack. Recommended: (a), as DotA 2. Stacking makes 4 War Horns the best party build.
-3. **Duplicate finished items on one merc.** (a) Stats stack, the effect counts once per merc. (b) Both stack. Recommended: (a), as DotA 2's unique passives. Two Reaver's Fangs giving 30% lifesteal would crowd out the other choices.
-4. **Health regeneration base.** (a) Base 0 for every unit; only items and auras give it. (b) A base from VIT for every unit. Recommended: (a). It changes no fight that has no regen item, so balance outside items holds.
+1. **Old gear in a save.** (a) 50 gold an item; cards set in it go to the pack. (b) The nearest new item by stat (a table of about 40 rows). (c) 100 gold an item. Recommended: (a). Old items have rolled stats, slot kinds and job limits that no new item matches; (b) hands out pairs and finished items for free and is tested for one release; (c) pays an old save a component per item.
+2. **Sellsword weapon.** (a) Two-handed greatsword, no buckler, about 25% more damage. (b) Keep the sword and buckler with block. Recommended: (a). One signature shape (the sword longer than the figure), and no Sellsword spell reads block.
+3. **Evasion stacking.** (a) Additive points: evasion is a rating against accuracy (`80 + accuracy - evasion`), so points already fall in value against high accuracy. (b) Multiplicative, as DotA 2 evasion. Recommended: (a). (b) needs evasion turned into a dodge chance first, which is the Later "perfect dodge" stat.
 
 ## Interface
 
@@ -429,25 +532,54 @@ export interface Recipe {
   fee: number;
 }
 
-/** When the AI fires an item ability. */
+/** When the AI fires an active. */
 export type AbilityRule = 'alliesHurt' | 'foesNear' | 'targetPack';
 
-/** An instant effect on a tier-3 item: no mana, no windup. */
-export interface ItemAbility {
-  id: string;
-  name: string;
-  describe: string;
-  cooldown: number; // seconds
-  radius: number; // tiles, read by the rule and the effect
-  rule: AbilityRule;
-  use: (unit: Unit, sim: Sim) => void;
-}
+/** What sets off a passive proc or trigger. */
+export type ProcTrigger =
+  | 'attackHit' // the wearer's basic attack deals damage
+  | 'attacked' // a basic attack deals damage to the wearer
+  | 'spellHit' // the wearer's spell deals damage
+  | 'healCast' // the wearer's heal lands
+  | 'lowHealth' // the wearer's health falls below `below`
+  | 'windup' // the wearer starts a spell's windup
+  | 'controlApplied'; // a control status from the wearer starts on a foe
 
-/** Modifiers held by allies within `radius` tiles, the wearer included. */
-export interface Aura {
-  radius: number;
-  modifiers: readonly Modifier[];
-}
+/** The one named ability of a tier-3 item. Counts once per merc per `id`. */
+export type ItemAbility =
+  // Instant, cooldown only, fired by the AI rule under the player's mode
+  | {
+      kind: 'active';
+      id: string;
+      name: string;
+      describe: string;
+      cooldown: number; // seconds; same id shares one cooldown per merc
+      radius: number; // tiles, read by the rule and the effect
+      rule: AbilityRule;
+      use: (unit: Unit, sim: Sim) => void;
+    }
+  // A proc or trigger with its own rules
+  | {
+      kind: 'passive';
+      id: string;
+      name: string;
+      describe: string;
+      trigger: ProcTrigger;
+      chance: number; // 0 to 1; 1 is always
+      cooldown: number; // internal cooldown in seconds; 0 for none
+      melee?: boolean; // attackHit only: melee basic attacks only (Cleave)
+      below?: number; // lowHealth only: share of max health
+      fire: (unit: Unit, event: SimEvent, sim: Sim) => void;
+    }
+  // Modifiers held by allies within `radius` tiles, the wearer included; data only
+  | {
+      kind: 'aura';
+      id: string;
+      name: string;
+      describe: string;
+      radius: number;
+      modifiers: readonly Modifier[];
+    };
 
 /** One item as the shop sells it. Every copy is the same. */
 export interface ItemDef {
@@ -463,10 +595,9 @@ export interface ItemDef {
   recipe?: Recipe;
   // Tier 2 and 3: the roles it serves
   roles?: readonly ItemRole[];
-  // Stats, the light hidden stat (tier 2) or the passive effect (tier 3)
+  // Stats and the hidden stat (tier 2 light, tier 3 strong)
   modifiers: readonly Modifier[];
-  // Tier 3, at most one of the two
-  aura?: Aura;
+  // Tier 3 only, required there
   ability?: ItemAbility;
 }
 
@@ -572,7 +703,7 @@ export type Modifier =
 
 - Status keys are `StatusDef` ids; items pass `CONTROL_STATUSES`.
 - `amplify` with `Category.Kind` needs one row in the amplify step of `src/sim/mechanics/damage.ts`.
-- Tests: every recipe's parts exist; tier-2 stats equal the sum of their parts plus one hidden modifier; tier-3 stats equal the sum of their parts' stats; every tier-2 and tier-3 item has `roles`; each role has at least 3 tier-3 items; every card fits any item; an old save's gear loads as gold.
+- Tests: every recipe's parts exist; tier-2 stats equal the sum of their parts plus one hidden modifier; tier-3 stats equal the sum of their parts' stats; every tier-2 and tier-3 item has `roles`; every tier-3 item has exactly one ability; each role has at least 3 tier-3 items; every card fits any item; an old save's gear loads as gold.
 
 ## Changes
 
@@ -580,3 +711,4 @@ export type Modifier =
 - v2: maintainer answers of 2026-12-13. Recipe graph with shared intermediates and a composition rule replaces fixed lines; start kit is the weapon base only; phase 3 drops no gold; per-kind card and buildup rules; start gold gauged by the run sim.
 - v3: shared role-grouped item pool, job weapons grow in tier, exact parts (2026-12-13)
 - v4: one component per stat, tier-2 pairs with a light hidden stat, tier-3 effects, 4 generic slots, job weapon outside slots (2026-12-13)
+- v5: every finished item has an active or passive ability; stacking rules per stat (2026-12-13)

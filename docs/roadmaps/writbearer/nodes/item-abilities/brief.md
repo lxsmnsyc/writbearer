@@ -1,6 +1,6 @@
 ---
 id: item-abilities
-title: Item abilities and auras
+title: Item abilities: actives, passive procs and auras
 status: todo
 priority: must
 type: feature
@@ -17,8 +17,8 @@ depends_on:
 added: 2026-12-13
 ---
 
-# Item abilities and auras
+# Item abilities: actives, passive procs and auras
 
 ## Goal
 
-Build the item ability and aura mechanics of `contracts/items-v2.md` "Item abilities": instant effects with a cooldown, no mana or windup, checked beside `drinkFromBelt`; a per-ability Auto, Elites or Off toggle in the merc panel; the 3 AI rules (allies hurt, foes near, target pack); auras that give allies in range their modifiers, rechecked every 0.5 s. Refine once items-design is approved.
+Build the 3 runners and 12 ability scripts of `contracts/items-v2.md` "Abilities", one ability per finished item. Actives: instant, cooldown only, checked beside `drinkFromBelt`, with a per-ability Auto, Elites or Off toggle and the 3 AI rules (allies hurt, foes near, target pack). Passive procs and triggers: one listener per ability name per merc, with chance, internal cooldown and condition (Bash, Cleave, Arc, Echo and the rest), plus the `hexed` status. Auras: data only, the same aura once per ally, rechecked every 0.5 s. Refine once items-design is approved.
