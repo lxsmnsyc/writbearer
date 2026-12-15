@@ -87,7 +87,8 @@ describe('light radius', () => {
 describe('standing still', () => {
   it('grows while idle and resets on movement', () => {
     const sim = floor();
-    spawnBearer(sim, 5, 20);
+    // The bearer stands past the merc's leash, so the merc has to walk.
+    spawnBearer(sim, 9, 20);
     const merc = spawnMerc(sim, 'vanguard', 5, 3, 20);
     const mite = spawnMonster(sim, 'mite', 3 + 4, 20);
     mite.aware = true;
@@ -100,7 +101,7 @@ describe('standing still', () => {
     expect(stillFor(merc)).toBeGreaterThan(1.8);
     // Fighting in place does not reset it; walking does.
     merc.kit.moveSpeed = 3;
-    sim.run(0.2);
+    sim.run(0.4);
     expect(stillFor(merc)).toBeLessThan(0.1);
   });
 
