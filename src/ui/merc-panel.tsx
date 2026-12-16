@@ -25,6 +25,8 @@ import { Button, CloseMark, Icon, Meter, Segmented, Tabs, Tip, Tooltip } from '.
 import SpellPanel, { SkillIcon } from './spell-panel';
 import SpellTip from './spell-tip';
 import StatSheet from './stat-sheet';
+import { nextWeapon } from '../game/recipes';
+import { type WeaponTier, weaponOf } from '../sim/weapon';
 
 // How many target priorities a merc follows. Discipline will set this later.
 const MAX_PRIORITIES = 3;
@@ -83,6 +85,99 @@ interface Props {
   onLives: () => void;
   // Called after a skill or stat point is spent
   onChange: () => void;
+  // Whether the party stands in the Guild House, where the weapon is raised
+  atGuild: boolean;
+  gold: number;
+  // Raises the weapon a tier; returns why it could not, or null
+  onRaiseWeapon: () => string | null;
+}
+
+// A weapon tier's numbers, as one line
+function describeWeapon(t: WeaponTier): string {
+  const parts: string[] = [];
+  if (t.matk > 0) {
+    parts.push(`magic attack ${t.matk}`);
+  } else {
+    parts.push(`damage ${t.damage.min}-${t.damage.max}`);
+  }
+  if (t.armor !== undefined) {
+    parts.push(`armor ${t.armor}`);
+  }
+  if (t.block) {
+    parts.push(`block ${t.block.chance}%`);
+  }
+  return parts.join(', ');
+}
+
+/**
+ * The merc's job weapon: its tier, and at the Guild House the gold that
+ * raises it to the next one. Not an item: it is never sold or refunded.
+ */
+function WeaponRow(props: {
+  unit: Unit;
+  atGuild: boolean;
+  gold: number;
+  onRaise: () => string | null;
+}): JSX.Element {
+  const [why, setWhy] = createSignal<string | null>(null);
+  // Read through gold, which a raise changes, so the tier shown follows it
+  const level = (): 1 | 2 | 3 | null => (props.gold >= 0 ? props.unit.weaponLevel : null);
+  const next = (): ReturnType<typeof nextWeapon> =>
+    props.gold >= 0 ? nextWeapon(props.unit) : null;
+  return (
+    <Show when={level()}>
+      {(lv) => (
+        <section class="well mb-3 flex items-center gap-3 px-3 py-2" aria-label="Weapon">
+          <div class="min-w-0 flex-1">
+            <p class="text-sm text-neutral-100">
+              {weaponOf(props.unit.kind, lv()).name}
+              <span class="ml-1.5 text-xs whitespace-nowrap text-neutral-500">
+                Tier {lv()} of 3
+              </span>
+            </p>
+            <p class="text-[11px] text-neutral-400">
+              {describeWeapon(weaponOf(props.unit.kind, lv()))}
+            </p>
+            <Show when={next()}>
+              {(n) => (
+                <p class="text-[11px] text-neutral-500">
+                  Next, {n().name}: {describeWeapon(weaponOf(props.unit.kind, n().level))}
+                </p>
+              )}
+            </Show>
+            <Show when={why()}>
+              <p class="text-[11px] text-red-400" role="alert">
+                {why()}
+              </p>
+            </Show>
+          </div>
+          <Show when={next()}>
+            {(n) => (
+              <Tip text={props.atGuild ? undefined : 'Weapons are raised at the Guild House.'}>
+                {(anchor) => (
+                  <span {...anchor}>
+                    <Button
+                      size="sm"
+                      tone="primary"
+                      aria-label={`Raise weapon to ${n().name}`}
+                      disabled={!props.atGuild || props.gold < n().cost}
+                      onClick={() => {
+                        setWhy(props.onRaise());
+                      }}
+                    >
+                      Raise
+                      <Icon name="gold" class="size-3.5" />
+                      {n().cost}
+                    </Button>
+                  </span>
+                )}
+              </Tip>
+            )}
+          </Show>
+        </section>
+      )}
+    </Show>
+  );
 }
 
 /**
@@ -238,6 +333,12 @@ export default function MercPanel(props: Props): JSX.Element {
           </button>
         </div>
       </header>
+      <WeaponRow
+        unit={props.unit}
+        atGuild={props.atGuild}
+        gold={props.gold}
+        onRaise={() => props.onRaiseWeapon()}
+      />
       <div class="mb-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-neutral-400">
         <div>
           <div class="flex justify-between">

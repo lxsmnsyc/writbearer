@@ -35,6 +35,16 @@ export function keyDown(game: Game, g: GameState, e: KeyboardEvent): void {
     }
     return;
   }
+  // Typing in a field, such as the shop's search, is not a command
+  const target: unknown = e.target;
+  if (
+    typeof target === 'object' &&
+    target !== null &&
+    'tagName' in target &&
+    (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')
+  ) {
+    return;
+  }
   // Once the seal breaks, the player can only look at the mercs, or start
   // another run.
   if (g.finale && !FINALE_KEYS.has(key)) {

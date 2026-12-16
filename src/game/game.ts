@@ -298,6 +298,11 @@ export default class Game {
     return merchant.buy(this.s, id, merc);
   }
 
+  /** The merchant sells any item in one step: missing parts are bought, then it is built. */
+  purchaseItem(id: string, merc: Unit | null): string | null {
+    return merchant.buyWhole(this.s, id, merc);
+  }
+
   /** The merchant builds an item from its parts and fee. */
   buildItem(id: string, merc: Unit | null): string | null {
     return merchant.build(this.s, id, merc);

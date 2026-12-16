@@ -61,6 +61,40 @@ import GiMusicSpell from '~icons/game-icons/music-spell';
 import GiOpenBook from '~icons/game-icons/open-book';
 import GiOverlordHelm from '~icons/game-icons/overlord-helm';
 import GiPadlock from '~icons/game-icons/padlock';
+import GiMagnifyingGlass from '~icons/game-icons/magnifying-glass';
+import GiItemStoneSphere from '~icons/game-icons/stone-sphere';
+import GiItemGloves from '~icons/game-icons/gloves';
+import GiItemInkSwirl from '~icons/game-icons/ink-swirl';
+import GiItemFireGem from '~icons/game-icons/fire-gem';
+import GiItemLeafSwirl from '~icons/game-icons/leaf-swirl';
+import GiItemCrystalGrowth from '~icons/game-icons/crystal-growth';
+import GiItemPearlNecklace from '~icons/game-icons/pearl-necklace';
+import GiItemBreastplate from '~icons/game-icons/breastplate';
+import GiItemCloak from '~icons/game-icons/cloak';
+import GiItemSpyglass from '~icons/game-icons/spyglass';
+import GiItemBookCover from '~icons/game-icons/book-cover';
+import GiItemOldLantern from '~icons/game-icons/old-lantern';
+import GiItemFangs from '~icons/game-icons/fangs';
+import GiItemBattleAxe from '~icons/game-icons/battle-axe';
+import GiItemSpikedArmor from '~icons/game-icons/spiked-armor';
+import GiItemRing from '~icons/game-icons/ring';
+import GiItemCheckedShield from '~icons/game-icons/checked-shield';
+import GiItemCrown from '~icons/game-icons/crown';
+import GiItemHourglass from '~icons/game-icons/hourglass';
+import GiItemFountain from '~icons/game-icons/fountain';
+import GiItemCrossedChains from '~icons/game-icons/crossed-chains';
+import GiItemEvilEyes from '~icons/game-icons/evil-eyes';
+import GiItemBolas from '~icons/game-icons/bolas';
+import GiItemHeartNecklace from '~icons/game-icons/heart-necklace';
+import GiItemChurch from '~icons/game-icons/church';
+import GiItemPrayerBeads from '~icons/game-icons/prayer-beads';
+import GiItemSpikedShell from '~icons/game-icons/spiked-shell';
+import GiItemRobe from '~icons/game-icons/robe';
+import GiItemHood from '~icons/game-icons/hood';
+import GiItemSpinningBlades from '~icons/game-icons/spinning-blades';
+import GiItemCurvyKnife from '~icons/game-icons/curvy-knife';
+import GiItemCrystalBall from '~icons/game-icons/crystal-ball';
+import GiItemRopeCoil from '~icons/game-icons/rope-coil';
 import GiPerspectiveDiceSixFacesRandom from '~icons/game-icons/perspective-dice-six-faces-random';
 import GiPentagramRose from '~icons/game-icons/pentagram-rose';
 import GiPopeCrown from '~icons/game-icons/pope-crown';
@@ -195,6 +229,48 @@ export const ICONS = {
   close: GiCrossMark,
   locked: GiPadlock,
   dice: GiPerspectiveDiceSixFacesRandom,
+  search: GiMagnifyingGlass,
+  // Shop items by id, until the painted icons are chosen
+  whetstone: GiItemStoneSphere,
+  quickGloves: GiItemGloves,
+  inkStone: GiItemInkSwirl,
+  bloodstone: GiItemFireGem,
+  mendingMoss: GiItemLeafSwirl,
+  manaCrystal: GiItemCrystalGrowth,
+  sagesPearl: GiItemPearlNecklace,
+  ironPlate: GiItemBreastplate,
+  wardingCloth: GiItemCloak,
+  hawkLens: GiItemSpyglass,
+  featherBand: GiFeather,
+  luckyCoin: GiTwoCoins,
+  hymnal: GiItemBookCover,
+  pilgrimsLantern: GiItemOldLantern,
+  sanctuaryBell: GiRingingBell,
+  reaversFang: GiItemFangs,
+  executionersEdge: GiItemBattleAxe,
+  warHorn: GiHuntingHorn,
+  briarPlate: GiItemSpikedArmor,
+  oathRing: GiItemRing,
+  bastionShield: GiItemCheckedShield,
+  sorcerersCrown: GiItemCrown,
+  hourglass: GiItemHourglass,
+  manaFont: GiItemFountain,
+  bindersChain: GiItemCrossedChains,
+  hexingLens: GiItemEvilEyes,
+  bindingBolas: GiItemBolas,
+  vitalCharm: GiItemHeartNecklace,
+  chapelBell: GiItemChurch,
+  prayerLocket: GiItemPrayerBeads,
+  spikedPlate: GiItemSpikedShell,
+  wardMantle: GiItemRobe,
+  shadowVeil: GiItemHood,
+  bladeRing: GiItemSpinningBlades,
+  killersEdge: GiItemCurvyKnife,
+  marksmansLens: GiTargeting,
+  focusStone: GiGemPendant,
+  scholarsLocket: GiScrollQuill,
+  seersLens: GiItemCrystalBall,
+  snareCord: GiItemRopeCoil,
   back: GiReturnArrow,
   pack: GiKnapsack,
   rally: GiFlyingFlag,

@@ -9,6 +9,7 @@ import {
   buyComponent,
   buyWeaponTier,
   poolItem,
+  purchase,
   sellItem,
 } from '../recipes';
 import type GameState from './state';
@@ -44,6 +45,14 @@ export function buy(g: GameState, id: string, merc: Unit | null): string | null 
   const base = poolItem(id);
   return trade(g, (visit) =>
     base ? buyComponent(holdings(g, merc), base, visit) : 'That is not for sale.',
+  );
+}
+
+/** Buys an item in one step: its missing parts, then the build. */
+export function buyWhole(g: GameState, id: string, merc: Unit | null): string | null {
+  const base = poolItem(id);
+  return trade(g, (visit) =>
+    base ? purchase(holdings(g, merc), base, visit) : 'That is not for sale.',
   );
 }
 

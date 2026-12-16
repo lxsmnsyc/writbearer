@@ -167,12 +167,53 @@ function findParts(
   return { found, missing, carded };
 }
 
-/** Gold still owed to build `target`: the fee plus the full price of each part not held. */
+// What buying `target` whole takes: the components to buy and the items to
+// build, parts before what they go into. Held card-free copies are claimed
+// top down, so a part the target lists itself is not spent on a sub-recipe.
+interface Plan {
+  buys: ItemBase[];
+  builds: ItemBase[];
+}
+
+function planBuild(target: ItemBase, pool: Item[], plan: Plan): void {
+  const needed: ItemBase[] = [];
+  for (const part of partsOf(target)) {
+    const at = pool.findIndex((i) => i.base === part && canBuildFrom(i));
+    if (at >= 0) {
+      pool.splice(at, 1);
+    } else {
+      needed.push(part);
+    }
+  }
+  for (const part of needed) {
+    if (part.recipe) {
+      planBuild(part, pool, plan);
+      plan.builds.push(part);
+    } else {
+      plan.buys.push(part);
+    }
+  }
+}
+
+function getPlan(target: ItemBase, h: Holdings): Plan {
+  const pool: Item[] = [];
+  for (const held of heldItems(h)) {
+    pool.push(held.item);
+  }
+  const plan: Plan = { buys: [], builds: [] };
+  planBuild(target, pool, plan);
+  return plan;
+}
+
+/** Gold still owed to build `target`: its fee, and every missing part bought or built. */
 export function costToBuild(target: ItemBase, h: Holdings): number {
-  const { missing, carded } = findParts(target, h);
+  const plan = getPlan(target, h);
   let total = target.recipe?.fee ?? priceOf(target);
-  for (const part of [...missing, ...carded]) {
+  for (const part of plan.buys) {
     total += priceOf(part);
+  }
+  for (const part of plan.builds) {
+    total += part.recipe?.fee ?? 0;
   }
   return total;
 }
@@ -248,6 +289,37 @@ export function buildItem(h: Holdings, target: ItemBase, visit: number): string 
   // The parts left room behind them, so it always fits
   place(makeItem(target, visit), h, slot);
   return null;
+}
+
+/**
+ * Buys an item in one step, as DotA 2's shop does: a component plain, a built
+ * item by buying each missing part (and its parts) then building it, for the
+ * gold `costToBuild` names. Returns why it could not, or null. A pack that
+ * fills midway keeps the parts bought so far, which sell back in full.
+ */
+export function purchase(h: Holdings, base: ItemBase, visit: number): string | null {
+  if (!base.recipe) {
+    return buyComponent(h, base, visit);
+  }
+  const owed = costToBuild(base, h);
+  if (h.pack.gold < owed) {
+    return `The ${base.name} costs ${owed} gold more. You have ${h.pack.gold}.`;
+  }
+  // Every missing component first, then each build from the bottom up
+  const plan = getPlan(base, h);
+  for (const part of plan.buys) {
+    const why = buyComponent(h, part, visit);
+    if (why) {
+      return why;
+    }
+  }
+  for (const part of plan.builds) {
+    const why = buildItem(h, part, visit);
+    if (why) {
+      return why;
+    }
+  }
+  return buildItem(h, base, visit);
 }
 
 /**

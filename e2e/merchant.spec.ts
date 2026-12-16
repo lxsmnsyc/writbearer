@@ -1,54 +1,71 @@
 import { expect, test } from '@playwright/test';
 import { clickPost, hoverPost } from './support/guild';
 
-test('the Guild House merchant buys, builds and sells back', async ({ page }) => {
+test('the Guild House merchant: search, item tree, right-click to buy and sell', async ({
+  page,
+}) => {
   // `station` starts at the Guild House before area 1's phase
   await page.goto('/?party=vanguard,ranger&area=1&station');
   const canvas = page.locator('canvas');
   await expect(canvas).toHaveAttribute('data-bearer', /\d/);
 
-  // The merchant stands west of the market stall
+  // Clicking the merchant opens the panel, from wherever the bearer stands
   const panel = page.getByRole('complementary', { name: 'Merchant' });
-  // Clicking it opens the panel, from wherever the bearer stands
   await expect(panel).toHaveCount(0);
   await hoverPost(page, 'merchant');
   await clickPost(page, 'merchant');
   await expect(panel).toBeVisible();
 
-  // The pool is grouped: components first, then roles
-  await expect(panel.getByRole('region', { name: 'Components' })).toBeVisible();
+  // The pool is grouped as icons: components first, then roles
+  const components = panel.getByRole('region', { name: 'Components' });
+  await expect(components).toBeVisible();
   await expect(panel.getByRole('region', { name: 'Damage' })).toBeVisible();
+
+  // The search takes the typing at once, and hides what does not match
+  await page.keyboard.type('plate');
+  await expect(components.getByRole('button', { name: 'Iron Plate' })).toBeVisible();
+  await expect(components.getByRole('button', { name: 'Whetstone' })).toHaveCount(0);
 
   const gold = async (): Promise<number> =>
     Number((await panel.locator('[aria-label="Gold"]').innerText()).trim());
 
-  // Buy: two components for the first merc
-  await panel.getByRole('button', { name: 'Buy Iron Plate' }).click();
+  // Right-click buys a component
+  const start = await gold();
+  await components.getByRole('button', { name: 'Iron Plate' }).click({ button: 'right' });
   await expect(panel.getByText('Bought the Iron Plate.')).toBeVisible();
-  await panel.getByRole('button', { name: 'Buy Bloodstone' }).click();
-  await expect(panel.getByText('Bought the Bloodstone.')).toBeVisible();
+  expect(start - (await gold())).toBe(100);
 
-  // Build: the pair from those parts and its fee (or the reason it cannot)
-  await panel.getByRole('button', { name: 'Build Spiked Plate' }).click();
-  const sell = panel.getByRole('list', { name: 'Sell back' });
-  const built = panel.getByText('Built the Spiked Plate.');
-  const poor = panel.getByText(/fee is 100 gold/);
+  // A click shows the item's tree: what it builds from, the held part marked
+  const tank = panel.getByRole('region', { name: 'Tank' });
+  await tank.getByRole('button', { name: 'Spiked Plate' }).first().click();
+  const tree = panel.getByRole('complementary', { name: 'Item tree' });
+  await expect(
+    tree.getByLabel('Builds from').getByRole('button', { name: 'Iron Plate' }),
+  ).toBeVisible();
+  await expect(tree.getByLabel('Builds into')).toBeVisible();
+  await expect(tree.getByTitle('Held')).toHaveCount(1);
+
+  // Right-click buys a built item whole: the missing part, then the build
+  const before = await gold();
+  await tank.getByRole('button', { name: 'Spiked Plate' }).first().click({ button: 'right' });
+  const built = panel.getByText('Bought the Spiked Plate.');
+  const poor = panel.getByText(/Spiked Plate costs 200 gold more/);
   await expect(built.or(poor)).toBeVisible();
+  const held = panel.getByRole('list', { name: 'Held items' });
   if (await built.isVisible()) {
-    await expect(sell.getByRole('button', { name: /^Sell worn Spiked Plate/ })).toBeVisible();
-    // Sell back in the same visit: the full price returns
-    const before = await gold();
-    await sell.getByRole('button', { name: /^Sell worn Spiked Plate/ }).click();
+    expect(before - (await gold())).toBe(200);
+    // Right-click sells back, in full in the same visit
+    const sold = await gold();
+    await held.getByRole('button', { name: 'Worn Spiked Plate' }).click({ button: 'right' });
     await expect(panel.getByText('Sold the Spiked Plate.')).toBeVisible();
-    expect((await gold()) - before).toBe(300);
+    expect((await gold()) - sold).toBe(300);
   } else {
-    await sell.getByRole('button', { name: /^Sell worn Iron Plate/ }).click();
+    await held.getByRole('button', { name: 'Worn Iron Plate' }).click({ button: 'right' });
     await expect(panel.getByText('Sold the Iron Plate.')).toBeVisible();
   }
 
-  // A built item cannot be bought plain, and a missing part is named
-  await panel.getByRole('button', { name: "Build Reaver's Fang" }).click();
-  await expect(panel.getByText(/Reaver's Fang needs/)).toBeVisible();
+  // The weapon tier is not in the shop: it is raised from the merc's panel
+  await expect(panel.getByRole('region', { name: 'Weapon' })).toHaveCount(0);
 
   await panel.getByRole('button', { name: 'Close' }).click();
   await expect(panel).toHaveCount(0);

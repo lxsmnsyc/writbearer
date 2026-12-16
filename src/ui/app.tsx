@@ -379,6 +379,9 @@ export default function App(): JSX.Element {
               onChange={() => {
                 g.changed();
               }}
+              atGuild={items() >= 0 && g.merchantVisit > 0}
+              gold={items() >= 0 ? g.pack.gold : 0}
+              onRaiseWeapon={() => g.raiseWeapon(unit)}
             />
           ) : null;
         }}

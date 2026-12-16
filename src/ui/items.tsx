@@ -102,10 +102,13 @@ type SlotProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> &
   // Below the card, such as what a click does
   extra?: JSX.Element;
   placement?: Placement;
-  size?: 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
   // Bumped when items change in place, such as a stack drunk from
   version?: number;
 };
+
+const SLOT_SIZE = { sm: 'size-11', md: 'size-14', lg: 'size-16' };
+const FACE_SIZE = { sm: 'size-7', md: 'size-8', lg: 'size-10' };
 
 /** An item in a square slot. Hover for its card. */
 export function ItemSlot(props: SlotProps): JSX.Element {
@@ -130,18 +133,14 @@ export function ItemSlot(props: SlotProps): JSX.Element {
           aria-label={name()}
           {...rest}
           {...anchor}
-          class={`relative grid place-items-center rounded-lg ring-1 transition outline-none hover:brightness-125 focus-visible:ring-2 focus-visible:ring-accent ${own.size === 'lg' ? 'size-16' : 'size-14'} ${own.class ?? ''}`}
+          class={`relative grid place-items-center rounded-lg ring-1 transition outline-none hover:brightness-125 focus-visible:ring-2 focus-visible:ring-accent ${SLOT_SIZE[own.size ?? 'md']} ${own.class ?? ''}`}
           classList={{ 'opacity-40 grayscale': own.dim === true }}
           style={{
             background: `radial-gradient(circle at 50% 40%, ${labelColor(own.item)}22, #00000066 75%)`,
             '--tw-ring-color': `${labelColor(own.item)}55`,
           }}
         >
-          <ItemFace
-            item={own.item}
-            version={own.version}
-            class={own.size === 'lg' ? 'size-10' : 'size-8'}
-          />
+          <ItemFace item={own.item} version={own.version} class={FACE_SIZE[own.size ?? 'md']} />
         </button>
       )}
     </Tooltip>

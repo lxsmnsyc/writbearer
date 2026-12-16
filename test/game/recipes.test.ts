@@ -22,6 +22,7 @@ import {
   costToBuild,
   makeItem,
   priceOf,
+  purchase,
   sellItem,
   sellPrice,
   shopGroups,
@@ -146,6 +147,26 @@ describe('buying and building', () => {
     expect(plate[0].sockets).toBe(1);
     expect(merc.derived.armor).toBeGreaterThan(armor + 25);
     expect(BRIAR_PLATE.modifiers!.filter((m) => 'reduce' in m)).toHaveLength(1);
+  });
+
+  it('buys a finished item in one step: missing parts, the pair, then the build', () => {
+    const { pack, merc } = shop(1000);
+    // One component already held lowers what is owed
+    buyComponent({ pack, merc }, WHETSTONE, 1);
+    expect(costToBuild(REAVERS_FANG, { pack, merc })).toBe(500);
+    expect(purchase({ pack, merc }, REAVERS_FANG, 1)).toBeNull();
+    expect(pack.gold).toBe(1000 - 600);
+    expect([...merc.equipment.values()].map((i) => i.base)).toEqual([REAVERS_FANG]);
+    expect(pack.items).toHaveLength(0);
+  });
+
+  it('buys nothing when the whole price is short', () => {
+    const { pack, merc } = shop(250);
+    expect(purchase({ pack, merc }, BLADE_RING, 1)).toBe(
+      'The Blade Ring costs 300 gold more. You have 250.',
+    );
+    expect(pack.gold).toBe(250);
+    expect(merc.equipment.size).toBe(0);
   });
 
   it('refuses a build with a part missing and says which', () => {
