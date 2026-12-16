@@ -25,7 +25,8 @@ test('the setup takes a seed and a rating, and Escape goes back', async ({ page,
   await openSetup(page);
   const setup = runSetup(page);
   const box = setup.getByRole('textbox', { name: 'Seed' });
-  await expect(box).toHaveAttribute('placeholder', 'Random');
+  // The seed stays folded away until asked for
+  await expect(box).toHaveCount(0);
   // Only ratings 0 and 1 are open on a fresh profile
   await expect(setup.getByRole('radio', { name: 'Rating 1' })).toHaveAttribute(
     'aria-checked',
@@ -36,6 +37,8 @@ test('the setup takes a seed and a rating, and Escape goes back', async ({ page,
   await expect(titlePanel(page)).toBeVisible();
 
   await openSetup(page);
+  await setup.getByRole('button', { name: 'Play a set seed' }).click();
+  await expect(box).toBeFocused();
   await box.fill(' writ ');
   await setup.getByRole('button', { name: 'Copy link' }).click();
   const link = await page.evaluate(async () => navigator.clipboard.readText());

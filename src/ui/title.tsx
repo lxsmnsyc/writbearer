@@ -215,6 +215,8 @@ export function RunSetup(props: SetupProps): JSX.Element {
   const [rating, setRating] = createSignal<Rating>(props.rating);
   const [seed, setSeed] = createSignal(props.seed);
   const [copied, setCopied] = createSignal(false);
+  // The seed field stays folded away unless asked for, or a link gave a seed
+  const [seeding, setSeeding] = createSignal(props.seed !== '');
 
   onMount(() => {
     const onKeyDown = (e: KeyboardEvent): void => {
@@ -245,7 +247,7 @@ export function RunSetup(props: SetupProps): JSX.Element {
         aria-label="Run setup"
         onSubmit={(e) => {
           e.preventDefault();
-          props.onBegin(seed(), rating());
+          props.onBegin(seeding() ? seed() : '', rating());
         }}
       >
         <h1 class="font-display text-5xl font-bold tracking-[0.06em] text-neutral-50">New run</h1>
@@ -294,48 +296,83 @@ export function RunSetup(props: SetupProps): JSX.Element {
           </p>
         </Show>
 
-        <h2 class="mt-8 mb-3 text-xs font-semibold tracking-[0.3em] text-neutral-400 uppercase">
-          Seed
-        </h2>
-        <div class="flex gap-2">
-          <input
-            type="text"
-            aria-label="Seed"
-            placeholder="Random"
-            maxLength={32}
-            class="h-12 min-w-0 flex-1 rounded-lg bg-black/50 px-4 font-mono text-base tracking-widest text-neutral-100 uppercase ring-1 ring-white/10 outline-none placeholder:tracking-normal placeholder:text-neutral-600 placeholder:normal-case focus:ring-accent/60"
-            value={seed()}
-            onInput={(e) => {
-              setSeed(e.currentTarget.value);
-              setCopied(false);
-            }}
-          />
-          <button
-            type="button"
-            aria-label="Roll a seed"
-            title="Roll a seed"
-            class="grid size-12 shrink-0 place-items-center rounded-lg bg-white/5 text-neutral-300 ring-1 ring-white/10 transition hover:bg-white/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none active:scale-95 active:rotate-12"
-            onClick={() => {
-              setSeed(randomSeed());
-              setCopied(false);
-            }}
-          >
-            <Icon name="dice" class="size-6" />
-          </button>
-          <button
-            type="button"
-            aria-label="Copy link"
-            title={copied() ? 'Link copied' : 'Copy a link to this seed'}
-            disabled={seed().trim() === ''}
-            class="grid size-12 shrink-0 place-items-center rounded-lg bg-white/5 ring-1 ring-white/10 transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none active:scale-95 disabled:opacity-40"
-            classList={{ 'text-accent': copied(), 'text-neutral-300': !copied() }}
-            onClick={() => {
-              copyLink().catch(() => null);
-            }}
-          >
-            <Icon name={copied() ? 'check' : 'link'} class="size-5" />
-          </button>
-        </div>
+        <Show
+          when={seeding()}
+          fallback={
+            <button
+              type="button"
+              class="mt-6 flex items-center gap-2 rounded text-sm text-neutral-500 transition hover:text-neutral-200 focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none"
+              onClick={() => {
+                setSeeding(true);
+              }}
+            >
+              <Icon name="seed" class="size-4" />
+              Play a set seed
+            </button>
+          }
+        >
+          <div class="mt-6 flex items-center justify-between">
+            <h2 class="text-xs font-semibold tracking-[0.3em] text-neutral-400 uppercase">Seed</h2>
+            <button
+              type="button"
+              class="rounded text-xs text-neutral-500 transition hover:text-neutral-200 focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none"
+              onClick={() => {
+                setSeeding(false);
+                setSeed('');
+                setCopied(false);
+              }}
+            >
+              Use a random seed
+            </button>
+          </div>
+          <div class="mt-3 flex gap-2">
+            <input
+              type="text"
+              aria-label="Seed"
+              placeholder="Type or roll a seed"
+              ref={(el) => {
+                // Opened by a click, so the typing goes straight in
+                if (props.seed === '') {
+                  requestAnimationFrame(() => {
+                    el.focus();
+                  });
+                }
+              }}
+              maxLength={32}
+              class="h-12 min-w-0 flex-1 rounded-lg bg-black/50 px-4 font-mono text-base tracking-widest text-neutral-100 uppercase ring-1 ring-white/10 outline-none placeholder:tracking-normal placeholder:text-neutral-600 placeholder:normal-case focus:ring-accent/60"
+              value={seed()}
+              onInput={(e) => {
+                setSeed(e.currentTarget.value);
+                setCopied(false);
+              }}
+            />
+            <button
+              type="button"
+              aria-label="Roll a seed"
+              title="Roll a seed"
+              class="grid size-12 shrink-0 place-items-center rounded-lg bg-white/5 text-neutral-300 ring-1 ring-white/10 transition hover:bg-white/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none active:scale-95 active:rotate-12"
+              onClick={() => {
+                setSeed(randomSeed());
+                setCopied(false);
+              }}
+            >
+              <Icon name="dice" class="size-6" />
+            </button>
+            <button
+              type="button"
+              aria-label="Copy link"
+              title={copied() ? 'Link copied' : 'Copy a link to this seed'}
+              disabled={seed().trim() === ''}
+              class="grid size-12 shrink-0 place-items-center rounded-lg bg-white/5 ring-1 ring-white/10 transition hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none active:scale-95 disabled:opacity-40"
+              classList={{ 'text-accent': copied(), 'text-neutral-300': !copied() }}
+              onClick={() => {
+                copyLink().catch(() => null);
+              }}
+            >
+              <Icon name={copied() ? 'check' : 'link'} class="size-5" />
+            </button>
+          </div>
+        </Show>
 
         <div class="mt-12 flex items-center gap-3">
           <button
