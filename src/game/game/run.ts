@@ -17,7 +17,7 @@ import { START_LEVEL, carryParty, spawnParty } from '../stage';
 import MutatorRun from '../mutators';
 import Director from '../director';
 import { loadOffers } from '../offers';
-import { DEFAULT_RATING, savedRating, setRating } from '../rating';
+import { DEFAULT_RATING, type Rating, savedRating, setRating } from '../rating';
 import type GameState from './state';
 import { PARTY_SIZE, START_GOLD } from './state';
 import { buildStage, columnAt, goTo, rollMap } from './route';
@@ -80,7 +80,12 @@ function resumeArea(g: GameState, save: RunSave): void {
 }
 
 /** Starts a new run, or resumes a saved one at its area's entrance. */
-export function reset(g: GameState, save: RunSave | null, seed: string | undefined): void {
+export function reset(
+  g: GameState,
+  save: RunSave | null,
+  seed: string | undefined,
+  rating?: Rating,
+): void {
   g.streams = save
     ? RunStreams.load(save.seed, save.streams)
     : new RunStreams(seed ?? randomSeed());
@@ -98,7 +103,7 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
       }
     }
   }
-  g.rating = save ? savedRating(save) : (g.options.rating ?? DEFAULT_RATING);
+  g.rating = save ? savedRating(save) : (rating ?? g.options.rating ?? DEFAULT_RATING);
   g.sim = new Sim(g.streams.get(1, Stream.Combat));
   setRating(g.sim, g.rating);
   g.director = new Director(g.sim, g.streams.get(1, Stream.Director));
@@ -196,13 +201,31 @@ export function reset(g: GameState, save: RunSave | null, seed: string | undefin
   g.itemsChanged();
 }
 
-/** Starts the run about to begin on another seed, as typed or shared. */
-export function setSeed(g: GameState, seed: string): void {
-  const clean = normalizeSeed(seed);
-  if (!g.title || clean === '' || clean === g.streams.seed) {
+/**
+ * Rolls the run the setup screen chose, on a seed (a random one when blank)
+ * and a rating, and opens the pick screen.
+ */
+export function begin(g: GameState, seed: string, rating: Rating): void {
+  if (!g.title) {
     return;
   }
-  reset(g, null, clean);
+  const clean = normalizeSeed(seed);
+  reset(g, null, clean === '' ? randomSeed() : clean, rating);
+  g.title = false;
+  g.picking = true;
+  g.hooks.onTitle?.(false, g.streams.seed);
+  g.hooks.onPick?.(true);
+}
+
+/** Leaves the pick screen for the title, before the party is confirmed. */
+export function backToTitle(g: GameState): void {
+  if (!g.picking) {
+    return;
+  }
+  g.picking = false;
+  g.title = true;
+  g.hooks.onPick?.(false);
+  g.hooks.onTitle?.(true, g.streams.seed);
 }
 
 /** A link that starts this run's seed, for another player. */

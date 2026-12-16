@@ -48,5 +48,5 @@ export function endRun(g: GameState, ending: Ending): void {
   if (g.saving) {
     deleteSave();
   }
-  g.compendium.end(ending);
+  g.compendium.end(ending, g.rating);
 }

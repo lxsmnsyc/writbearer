@@ -1,4 +1,4 @@
-import { For, type JSX, Show, createMemo, createSignal } from 'solid-js';
+import { For, type JSX, Show, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
 import type { Offer } from '../content/recruits';
 import { JOBS } from '../content/jobs';
 import { TRAIT_BY_ID } from '../content/traits';
@@ -142,6 +142,8 @@ interface PickProps {
   // Why these picks cannot be confirmed yet, or null
   problem: (chosen: readonly number[]) => string | null;
   onConfirm: (chosen: readonly number[]) => void;
+  // Back to the run setup, before the party is confirmed
+  onBack: () => void;
 }
 
 /**
@@ -151,6 +153,18 @@ interface PickProps {
 export default function PickScreen(props: PickProps): JSX.Element {
   const [chosen, setChosen] = createSignal<readonly number[]>([]);
   const problem = createMemo(() => props.problem(chosen()));
+
+  onMount(() => {
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') {
+        props.onBack();
+      }
+    };
+    addEventListener('keydown', onKeyDown);
+    onCleanup(() => {
+      removeEventListener('keydown', onKeyDown);
+    });
+  });
 
   // Picks a recruit, or puts one back; a full party takes no more.
   function toggle(i: number): void {
@@ -190,7 +204,17 @@ export default function PickScreen(props: PickProps): JSX.Element {
           )}
         </For>
       </div>
-      <div class="mt-6 flex items-center justify-center gap-4">
+      <div class="relative mt-6 flex items-center justify-center gap-4">
+        <Button
+          tone="ghost"
+          class="absolute left-0"
+          onClick={() => {
+            props.onBack();
+          }}
+        >
+          <Icon name="back" class="size-4" />
+          Back <span class="kbd">Esc</span>
+        </Button>
         <span class="text-sm font-semibold text-accent tabular-nums" role="status">
           {chosen().length} of {PARTY_SIZE}
         </span>

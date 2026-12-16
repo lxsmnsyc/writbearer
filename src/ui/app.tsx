@@ -17,12 +17,12 @@ import LayerMapPanel from './map';
 import Town from './town';
 import EventPanel from './event';
 import CompendiumPanel from './compendium';
-import StartPicker from './offer';
+import { MainMenu, RunSetup, TitleBackdrop } from './title';
 import PickScreen from './pick-screen';
 import SettingsPanel from './settings';
 import { HIREABLE } from '../content/recruits';
 import type { Offer } from '../content/recruits';
-import { parseRating } from '../game/rating';
+import { type Rating, parseRating } from '../game/rating';
 import { iconOr } from './icons';
 import { Icon, Meter } from './kit';
 
@@ -91,8 +91,8 @@ export default function App(): JSX.Element {
   const [saved, setSaved] = createSignal<RunSave | null>(null);
   const [compendium, setCompendium] = createSignal(false);
   const [settings, setSettings] = createSignal(false);
-  // The seed of the run about to begin
-  const [runSeed, setRunSeed] = createSignal('');
+  // Which title screen is up: the main menu, or the run setup Start opens
+  const [view, setView] = createSignal<'menu' | 'setup'>('menu');
   // Bumped whenever the pack or gear changes, so panels read it again.
   const [items, setItems] = createSignal(0);
 
@@ -112,9 +112,11 @@ export default function App(): JSX.Element {
         onChange: () => {
           setItems((v) => v + 1);
         },
-        onTitle: (open, seed) => {
+        onTitle: (open) => {
           setTitle(open);
-          setRunSeed(seed);
+          if (open) {
+            setView('menu');
+          }
         },
         onPick: (open) => {
           setPicking(open);
@@ -193,12 +195,17 @@ export default function App(): JSX.Element {
 
   return (
     <main class="relative grid h-full place-items-center bg-black">
+      {/* The world is drawn only once the party is confirmed */}
       <canvas
         ref={(el) => {
           canvas = el;
         }}
         class="max-h-full max-w-full cursor-crosshair [image-rendering:pixelated]"
+        classList={{ invisible: title() || picking() }}
       />
+      <Show when={title() || picking()}>
+        <TitleBackdrop />
+      </Show>
 
       <Show when={!title() && !picking() && game()} keyed>
         {(g) => (
@@ -454,27 +461,10 @@ export default function App(): JSX.Element {
         {(g) => <Resolution game={g} version={items()} />}
       </Show>
       {/* The Compendium and Settings replace the title and the pick while open */}
-      <Show when={title() && !compendium() && !settings() && game()} keyed>
+      <Show when={title() && view() === 'menu' && !compendium() && !settings() && game()} keyed>
         {(g) => (
-          <StartPicker
-            seed={runSeed()}
-            onSetOut={() => {
-              g.setOut();
-              setSaved(null);
-            }}
+          <MainMenu
             saved={saved() && { seed: saved()!.seed, place: describeSave(saved()!) }}
-            onCompendium={() => {
-              g.openCompendium(true);
-            }}
-            onSettings={() => {
-              setSettings(true);
-            }}
-            onSeed={(seed) => {
-              g.setSeed(seed);
-              g.setOut();
-              setSaved(null);
-            }}
-            shareLink={() => g.shareLink()}
             onResume={() => {
               const save = saved();
               setSaved(null);
@@ -482,8 +472,39 @@ export default function App(): JSX.Element {
                 g.resume(save);
               }
             }}
+            onStart={() => {
+              setView('setup');
+            }}
+            onCompendium={() => {
+              g.openCompendium(true);
+            }}
+            onSettings={() => {
+              setSettings(true);
+            }}
           />
         )}
+      </Show>
+      <Show when={title() && view() === 'setup' && !compendium() && !settings() && game()} keyed>
+        {(g) => {
+          const open = (): Rating => (items() >= 0 ? g.compendium.openRating : 1);
+          const asked = runOptions();
+          const wanted = asked.rating ?? g.rating;
+          return (
+            <RunSetup
+              seed={asked.seed ?? ''}
+              rating={wanted > open() ? open() : wanted}
+              open={open()}
+              closed={wanted > open() ? wanted : null}
+              onBack={() => {
+                setView('menu');
+              }}
+              onBegin={(seed, rating) => {
+                setSaved(null);
+                g.begin(seed, rating);
+              }}
+            />
+          );
+        }}
       </Show>
 
       <Show when={compendium() && game()} keyed>
@@ -510,6 +531,10 @@ export default function App(): JSX.Element {
         {(g) => (
           <PickScreen
             offers={g.recruits}
+            onBack={() => {
+              g.backToTitle();
+              setView('setup');
+            }}
             problem={(chosen) => g.pickProblem(chosen)}
             onConfirm={(chosen) => {
               g.confirmPick(chosen);

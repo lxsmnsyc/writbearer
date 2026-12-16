@@ -7,6 +7,7 @@ import { MONSTERS, type MonsterKind, isBuilt, templateOf } from '../content/rost
 import { TRAIT_BY_ID } from '../content/traits';
 import { type Item, ItemType } from '../sim/item';
 import { Element, Race } from '../sim/types';
+import { FIRST_OPEN, type Rating, getOpenedRating, parseRating } from './rating';
 import { Store, readRecord, writeRecord } from './store';
 
 // The compendium, from the overview: what the player has discovered over
@@ -40,6 +41,8 @@ export interface CompendiumData {
   cards: string[];
   cardsSeen: string[];
   endings: Record<Ending, number>;
+  // The highest difficulty rating open, from doc 18. Older records lack it.
+  opened?: number;
 }
 
 const VERSION = 1;
@@ -169,6 +172,12 @@ export class Compendium {
     for (const ending of ['fallen', 'sealed', 'risen'] as const) {
       d.endings[ending] += other.endings[ending];
     }
+    d.opened = Math.max(d.opened ?? FIRST_OPEN, other.opened ?? FIRST_OPEN);
+  }
+
+  /** The highest rating the player may pick. */
+  get openRating(): Rating {
+    return parseRating(String(this.data.opened ?? FIRST_OPEN)) ?? FIRST_OPEN;
   }
 
   // Writes the record now, or shortly for what only adds to a count.
@@ -256,8 +265,12 @@ export class Compendium {
   }
 
   /** How a run ended. */
-  end(ending: Ending): void {
+  end(ending: Ending, rating?: Rating): void {
     this.data.endings[ending]++;
+    // Beating the Creditor opens the rating above the one it was beaten at
+    if (ending === 'sealed' && rating !== undefined) {
+      this.data.opened = getOpenedRating(this.openRating, rating);
+    }
     if (ending === 'risen') {
       this.see('creditor');
     }

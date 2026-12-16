@@ -1,7 +1,7 @@
 import { type Locator, type Page, expect } from '@playwright/test';
 
-// The start of a run: the title panel, then the pick screen with its six
-// recruits, then the party in the Guild House.
+// The start of a run: the main menu, the run setup, then the pick screen
+// with its six recruits, then the party in the Guild House.
 
 export interface Recruit {
   kind: string;
@@ -9,9 +9,19 @@ export interface Recruit {
   y: number;
 }
 
-/** The title panel of a new run. */
+/** The main menu, before a run. */
 export const titlePanel = (page: Page): ReturnType<Page['getByRole']> =>
-  page.getByRole('complementary', { name: 'A new run' });
+  page.getByRole('region', { name: 'Main menu' });
+
+/** The run setup Start opens: the rating and the seed. */
+export const runSetup = (page: Page): ReturnType<Page['getByRole']> =>
+  page.getByRole('region', { name: 'New run' });
+
+/** Opens the run setup from the main menu. */
+export async function openSetup(page: Page): Promise<void> {
+  await titlePanel(page).getByRole('button', { name: 'Start' }).click();
+  await expect(runSetup(page)).toBeVisible();
+}
 
 /** The recruits on offer, as the canvas publishes them (jobs; the spot is unused). */
 export async function recruits(page: Page): Promise<Recruit[]> {
@@ -43,8 +53,9 @@ export async function pickProblem(page: Page): Promise<Locator> {
 /** Opens a run at a seed and goes on to the pick screen. */
 export async function enterGuild(page: Page, url = '/?seed=ASHEN'): Promise<void> {
   await page.goto(url);
-  await titlePanel(page).getByRole('button', { name: 'Pick the party' }).click();
-  await expect(titlePanel(page)).toBeHidden();
+  await openSetup(page);
+  await runSetup(page).getByRole('button', { name: 'Begin' }).click();
+  await expect(runSetup(page)).toBeHidden();
   await expect(pickScreen(page)).toBeVisible();
   await expect.poll(async () => (await recruits(page)).length).toBeGreaterThan(0);
 }

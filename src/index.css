@@ -72,3 +72,118 @@
 .animate-ready {
   animation: ready 1.6s ease-in-out infinite;
 }
+
+/* The title screens: a dark hall lit from below, with embers */
+.title-backdrop {
+  background:
+    radial-gradient(ellipse 70% 55% at 22% 110%, #e8b04a2e, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 0%, #3f5f8a1f, transparent 70%),
+    linear-gradient(180deg, #07080c 0%, #0d0f14 55%, #140f0a 100%);
+}
+
+.title-glow {
+  background: radial-gradient(ellipse 60% 70% at 20% 100%, #e8b04a24, transparent 70%);
+  animation: glow 5s ease-in-out infinite alternate;
+}
+
+.title-vignette {
+  background: radial-gradient(ellipse 120% 100% at 40% 50%, transparent 55%, #000000b3 100%);
+}
+
+.title-name {
+  text-shadow:
+    0 0 40px #e8b04a40,
+    0 2px 0 #00000080;
+}
+
+.ember {
+  opacity: 0;
+  box-shadow: 0 0 6px 1px var(--color-accent);
+  animation-name: ember;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.title-enter {
+  animation: rise 500ms ease-out both;
+}
+
+.menu-entry {
+  animation: rise 400ms ease-out both;
+}
+
+.menu-entry .menu-mark {
+  opacity: 0;
+  transform: translateX(-8px) rotate(-45deg);
+  transition:
+    opacity 150ms ease-out,
+    transform 200ms ease-out;
+}
+
+.menu-entry .menu-name {
+  color: var(--color-neutral-500);
+  transition:
+    color 150ms ease-out,
+    transform 200ms ease-out,
+    text-shadow 200ms ease-out;
+}
+
+.menu-entry[data-active='true'] .menu-mark {
+  opacity: 1;
+  transform: none;
+}
+
+.menu-entry[data-active='true'] .menu-name {
+  color: var(--color-neutral-50);
+  transform: translateX(4px);
+  text-shadow: 0 0 24px #e8b04a59;
+}
+
+.menu-entry:focus-visible .menu-name {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 6px;
+}
+
+.menu-entry:active .menu-name {
+  transform: translateX(4px) scale(0.97);
+}
+
+@keyframes ember {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  10% {
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift), -85vh) scale(0.4);
+  }
+}
+
+@keyframes glow {
+  to {
+    opacity: 0.6;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ember,
+  .title-glow,
+  .title-enter,
+  .menu-entry {
+    animation: none;
+  }
+}

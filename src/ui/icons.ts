@@ -61,6 +61,7 @@ import GiMusicSpell from '~icons/game-icons/music-spell';
 import GiOpenBook from '~icons/game-icons/open-book';
 import GiOverlordHelm from '~icons/game-icons/overlord-helm';
 import GiPadlock from '~icons/game-icons/padlock';
+import GiPerspectiveDiceSixFacesRandom from '~icons/game-icons/perspective-dice-six-faces-random';
 import GiPentagramRose from '~icons/game-icons/pentagram-rose';
 import GiPopeCrown from '~icons/game-icons/pope-crown';
 import GiReturnArrow from '~icons/game-icons/return-arrow';
@@ -193,6 +194,8 @@ export const ICONS = {
   // The interface
   close: GiCrossMark,
   locked: GiPadlock,
+  dice: GiPerspectiveDiceSixFacesRandom,
+  back: GiReturnArrow,
   pack: GiKnapsack,
   rally: GiFlyingFlag,
   focus: GiTargeting,

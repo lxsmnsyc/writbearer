@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { hire, recruits, titlePanel } from './support/guild';
+import { hire, openSetup, recruits, runSetup, titlePanel } from './support/guild';
 
 test('the compendium records a merc taken, and keeps it after a reload', async ({ page }) => {
   await page.goto('/?seed=ASHEN');
   const picker = titlePanel(page);
-  await picker.getByRole('button', { name: 'The Compendium (K)' }).click();
+  await picker.getByRole('button', { name: 'Compendium' }).click();
   const book = page.getByRole('complementary', { name: 'Compendium' });
   await expect(book).toBeVisible();
   // The book replaces the title, so no run can start behind it.
@@ -21,7 +21,8 @@ test('the compendium records a merc taken, and keeps it after a reload', async (
   await expect(book).toBeHidden();
   await expect(picker).toBeVisible();
 
-  await picker.getByRole('button', { name: 'Pick the party' }).click();
+  await openSetup(page);
+  await runSetup(page).getByRole('button', { name: 'Begin' }).click();
   const first = (await recruits(page))[0];
   const name = new RegExp(first.kind, 'i');
   await hire(page, first);

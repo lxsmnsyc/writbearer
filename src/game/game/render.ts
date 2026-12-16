@@ -8,6 +8,12 @@ import { postsOf } from './posts';
 import { region } from './route';
 
 export default function render(g: GameState, alpha: number): void {
+  // Nothing is drawn before the party is confirmed: the title and the pick
+  // stand on their own screens. Tests still read the recruits on offer.
+  if (g.title || g.picking) {
+    g.canvas.dataset.recruits = g.starting.map((o) => `${o.kind}:0,0`).join(';');
+    return;
+  }
   g.renderer.render({
     sim: g.sim,
     stage: g.stage,
@@ -48,9 +54,7 @@ export default function render(g: GameState, alpha: number): void {
   canvas.dataset.camera = `${cam.x},${cam.y}`;
   // How the final fight stands: not begun, under way, or how it ended.
   canvas.dataset.finale = g.finale ? (g.finale.ending ?? 'fighting') : 'none';
-  // The recruits on offer while the title or the pick screen is up, for browser tests.
-  canvas.dataset.recruits =
-    g.title || g.picking ? g.starting.map((o) => `${o.kind}:0,0`).join(';') : '';
+  canvas.dataset.recruits = '';
   // Each exit's plate, north first, as shares of the canvas, so tests can click them.
   canvas.dataset.exits = g.stage.exits
     .map((e) => {

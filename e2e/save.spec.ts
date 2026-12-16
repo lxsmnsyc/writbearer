@@ -5,9 +5,7 @@ test('a run is saved as it enters the first area, and can be continued after a r
   page,
 }) => {
   await page.goto('/?seed=WRIT');
-  await expect(titlePanel(page).getByRole('button', { name: /Continue the last run/ })).toHaveCount(
-    0,
-  );
+  await expect(titlePanel(page).getByRole('button', { name: /^Continue/ })).toHaveCount(0);
   // The seed's first room lies east of the Guild House, where this walk goes.
   await enterGuild(page, '/?seed=WRIT');
   // Only a fighter lets the Guild send the party out.
@@ -91,7 +89,7 @@ test('a run is saved as it enters the first area, and can be continued after a r
     .toBe('WRIT');
 
   await page.goto('/');
-  const resume = titlePanel(page).getByRole('button', { name: /Continue the last run/ });
+  const resume = titlePanel(page).getByRole('button', { name: /^Continue/ });
   await expect(resume).toContainText('Seed WRIT');
   await expect(resume).toContainText('The outskirts and the approach, area 1');
   await resume.click();

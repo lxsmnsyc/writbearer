@@ -78,3 +78,33 @@ export function setRating(sim: Sim, r: Rating): void {
 export function ratingOf(sim: Sim): Rating {
   return RATINGS.get(sim) ?? DEFAULT_RATING;
 }
+
+/** Every rating, lowest first. */
+export const ALL_RATINGS: readonly Rating[] = RATINGS_ALL;
+
+/** The highest rating open before any Creditor is beaten. */
+export const FIRST_OPEN: Rating = 1;
+
+/** What each rating adds, as the run setup screen shows it. From doc 18's table. */
+export const RATING_TEXT: Record<Rating, string> = {
+  0: 'Enemies have 25% less health and damage. Traps deal 25% of max health. Mercs start with 4 lives.',
+  1: 'The base game. Traps deal 40% of max health. Mercs start with 3 lives.',
+  2: 'Every fight area rolls 1 area effect.',
+  3: 'One more Elite area per phase. Traps deal 60% of max health. Mercs start with 2 lives.',
+  4: 'Fight areas roll 2 area effects.',
+  5: 'Offers show 2 cards instead of 3. Mercs start with 1 life.',
+  6: 'Fight areas roll 3 area effects, and Elite areas 1 more on top.',
+  7: 'Bosses get an area effect. Camps heal half. Traps deal 100% of max health.',
+  8: 'Fight areas roll 4 area effects. The director never eases a fight. Mercs start with no lives.',
+};
+
+/**
+ * The highest rating open after beating the Creditor at `beaten`: the one
+ * above it, from rating 1 up. Beating it at rating 0 opens nothing new.
+ */
+export function getOpenedRating(open: Rating, beaten: Rating): Rating {
+  if (beaten < FIRST_OPEN || beaten < open) {
+    return open;
+  }
+  return parseRating(String(Math.min(8, beaten + 1))) ?? open;
+}

@@ -9,6 +9,7 @@ import type { AreaScore, Phase } from './director';
 import type { RunSave } from './save';
 import type { UpgradeOffer } from './offers';
 import type { Offer } from '../content/recruits';
+import type { Rating } from './rating';
 import GameState from './game/state';
 import type { BonusStatus, ComingGroup, GameHooks, GameOptions } from './game/types';
 import * as run from './game/run';
@@ -81,9 +82,19 @@ export default class Game {
     return this.s.streams.seed;
   }
 
-  /** Closes the title panel and opens the pick screen. */
-  setOut(): void {
-    recruits.openPick(this.s);
+  /** Rolls a new run on a seed (random when blank) and a rating, and opens the pick screen. */
+  begin(seed: string, rating: Rating): void {
+    run.begin(this.s, seed, rating);
+  }
+
+  /** Goes back from the pick screen to the title. */
+  backToTitle(): void {
+    run.backToTitle(this.s);
+  }
+
+  /** The run's difficulty rating. */
+  get rating(): Rating {
+    return this.s.rating;
   }
 
   /** The six recruits on the pick screen. */
@@ -197,16 +208,6 @@ export default class Game {
   /** Tells the interface the party changed, after a skill or stat was spent. */
   changed(): void {
     this.s.hooks.onChange?.();
-  }
-
-  /** Starts the run about to begin on another seed, as typed or shared. */
-  setSeed(seed: string): void {
-    run.setSeed(this.s, seed);
-  }
-
-  /** A link that starts this run's seed, for another player. */
-  shareLink(): string {
-    return run.shareLink(this.s);
   }
 
   /** What this area asks of the party, and how far along it is, for the HUD. */
