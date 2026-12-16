@@ -62,6 +62,15 @@ import GiOpenBook from '~icons/game-icons/open-book';
 import GiOverlordHelm from '~icons/game-icons/overlord-helm';
 import GiPadlock from '~icons/game-icons/padlock';
 import GiMagnifyingGlass from '~icons/game-icons/magnifying-glass';
+import GiCycle from '~icons/game-icons/cycle';
+import GiCancel from '~icons/game-icons/cancel';
+import GiHeartWings from '~icons/game-icons/heart-wings';
+import GiRank3 from '~icons/game-icons/rank-3';
+import GiTargetArrows from '~icons/game-icons/target-arrows';
+import GiBrokenHeart from '~icons/game-icons/broken-heart';
+import GiMagicSwirl from '~icons/game-icons/magic-swirl';
+import GiStarsStack from '~icons/game-icons/stars-stack';
+import GiRunningNinja from '~icons/game-icons/running-ninja';
 import GiItemStoneSphere from '~icons/game-icons/stone-sphere';
 import GiItemGloves from '~icons/game-icons/gloves';
 import GiItemInkSwirl from '~icons/game-icons/ink-swirl';
@@ -230,6 +239,18 @@ export const ICONS = {
   locked: GiPadlock,
   dice: GiPerspectiveDiceSixFacesRandom,
   search: GiMagnifyingGlass,
+  // The merc sheet: spell orders, standing, targets
+  modeAuto: GiCycle,
+  modeElites: GiCrownedSkull,
+  modeOff: GiCancel,
+  morale: GiHeartWings,
+  discipline: GiRank3,
+  nearest: GiTargetArrows,
+  weakest: GiBrokenHeart,
+  casters: GiMagicSwirl,
+  trait: GiStarsStack,
+  chase: GiRunningNinja,
+  weapon: GiCrossedSwords,
   // Shop items by id, until the painted icons are chosen
   whetstone: GiItemStoneSphere,
   quickGloves: GiItemGloves,

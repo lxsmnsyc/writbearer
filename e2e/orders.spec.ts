@@ -31,7 +31,9 @@ test('orders stay with the merc after the panel closes', async ({ page }) => {
   const panel = page.getByRole('complementary', { name: 'Orders for Ranger' });
   await panel.getByRole('radio', { name: 'Hold' }).click();
   await expect(panel.getByRole('radio', { name: 'Hold' })).toHaveAttribute('aria-checked', 'true');
-  await expect(panel.getByText('Stands its ground')).toBeVisible();
+  // What a stance does is in its tooltip
+  await panel.getByRole('radio', { name: 'Hold' }).hover();
+  await expect(page.getByRole('tooltip')).toContainText('Stands its ground');
   await page.keyboard.press('Escape');
 
   await page
@@ -44,19 +46,24 @@ test('orders stay with the merc after the panel closes', async ({ page }) => {
 test('target priorities can be removed, added and reordered', async ({ page }) => {
   await page.keyboard.press('1');
   const list = page.getByRole('list', { name: 'Target priorities' });
-  await expect(list.getByRole('listitem')).toHaveText([
-    /Enemies going for the bearer/,
-    /Nearest enemy/,
-  ]);
+  const names = async (): Promise<(string | null)[]> => {
+    const out: (string | null)[] = [];
+    for (const b of await list.getByRole('button').all()) {
+      out.push(await b.getAttribute('aria-label'));
+    }
+    return out;
+  };
+  await expect.poll(names).toEqual(['Enemies going for the bearer', 'Nearest enemy']);
 
-  await list.getByRole('listitem').nth(0).getByRole('button', { name: 'Remove' }).click();
-  await expect(list.getByRole('listitem')).toHaveText([/Nearest enemy/]);
+  // A click removes a priority, and the pool adds one at the end
+  await list.getByRole('button', { name: 'Enemies going for the bearer' }).click();
+  await expect.poll(names).toEqual(['Nearest enemy']);
+  await page.getByRole('button', { name: 'Add Elites and bosses' }).click();
+  await expect.poll(names).toEqual(['Nearest enemy', 'Elites and bosses']);
 
-  await page.getByRole('button', { name: '+ Elites and bosses' }).click();
-  await expect(list.getByRole('listitem')).toHaveText([/Nearest enemy/, /Elites and bosses/]);
-
-  await list.getByRole('listitem').nth(1).getByRole('button', { name: 'Move up' }).click();
-  await expect(list.getByRole('listitem')).toHaveText([/Elites and bosses/, /Nearest enemy/]);
+  // Dragging a priority onto a slot moves it there
+  await list.getByRole('listitem').nth(1).dragTo(list.getByRole('listitem').nth(0));
+  await expect.poll(names).toEqual(['Elites and bosses', 'Nearest enemy']);
 });
 
 test('clicking a merc on the canvas does not open its orders', async ({ page }) => {
@@ -80,33 +87,27 @@ test('clicking a merc on the canvas does not open its orders', async ({ page }) 
   await expect(page.getByRole('complementary', { name: /Orders for/ })).toHaveCount(0);
 });
 
-test('each skill can be set to Auto, Elites or Off, and the setting stays', async ({ page }) => {
+test('a click steps a spell through Auto, Elites and Off, and the order stays', async ({
+  page,
+}) => {
   await page.keyboard.press('1');
   const panel = page.getByRole('complementary', { name: 'Orders for Vanguard' });
   // Recruits arrive knowing their 4 spells.
-  await panel.getByRole('tab', { name: 'Orders' }).click();
-  const challenge = panel.getByRole('radiogroup', { name: 'Use Challenge' });
-  await expect(challenge.getByRole('radio', { name: 'Auto' })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
-  await challenge.getByRole('radio', { name: 'Off' }).click();
+  const spells = panel.getByRole('region', { name: 'Spells' });
+  await spells.getByRole('button', { name: 'Challenge, Auto' }).click();
+  await spells.getByRole('button', { name: 'Challenge, Elites' }).click();
+  await expect(spells.getByRole('button', { name: 'Challenge, Off' })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.keyboard.press('1');
-  await expect(challenge.getByRole('radio', { name: 'Off' })).toHaveAttribute(
-    'aria-checked',
-    'true',
-  );
+  await expect(spells.getByRole('button', { name: 'Challenge, Off' })).toBeVisible();
 });
 
-test('a level 1 merc cannot raise a spell: the cap of its level is rank 1', async ({ page }) => {
+test('a level 1 merc has no shard: no spell can be raised', async ({ page }) => {
   await page.keyboard.press('1');
   const panel = page.getByRole('complementary', { name: 'Orders for Vanguard' });
-  await panel.getByRole('tab', { name: /Skills/ }).click();
   const spells = panel.getByRole('region', { name: 'Spells' });
-  // A level 1 recruit has no shard yet, and its spells stop at rank 1.
-  await spells.getByRole('button', { name: 'Raise Crush' }).click();
-  await expect(spells.getByRole('alert')).toContainText('Needs level 2');
+  await expect(spells.getByRole('button', { name: 'Challenge, Auto' })).toBeVisible();
+  await expect(spells.getByRole('button', { name: /^Raise / })).toHaveCount(0);
 });
 
 test('a shard raises a spell a rank, up to the cap of the merc level', async ({ page }) => {
@@ -115,11 +116,10 @@ test('a shard raises a spell a rank, up to the cap of the merc level', async ({ 
   await expect(page.locator('canvas')).toHaveAttribute('data-bearer', /\d/);
   await page.keyboard.press('1');
   const panel = page.getByRole('complementary', { name: 'Orders for Vanguard' });
-  await panel.getByRole('tab', { name: /Skills/ }).click();
   const spells = panel.getByRole('region', { name: 'Spells' });
   await spells.getByRole('button', { name: 'Raise Crush' }).click();
   await spells.getByRole('button', { name: 'Raise Crush' }).click();
-  await expect(spells.getByText('Rank 3/3')).toBeVisible();
+  await expect(spells.getByLabel('Rank 3 of 3')).toHaveCount(1);
   await spells.getByRole('button', { name: 'Raise Crush' }).click();
   await expect(spells.getByRole('alert')).toContainText('Needs level 6');
 });

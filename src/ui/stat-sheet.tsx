@@ -1,16 +1,16 @@
-import { For, type JSX } from 'solid-js';
-import { xpToNext } from '../sim/progress';
+import { For, type JSX, Show } from 'solid-js';
 import type { BaseStat } from '../sim/stats';
 import type Unit from '../sim/unit';
-import { Icon, Meter } from './kit';
+import type { IconName } from './icons';
+import { Icon, Tooltip } from './kit';
 
 const STATS: { stat: BaseStat; name: string; note: string }[] = [
-  { stat: 'str', name: 'STR', note: 'Melee attack.' },
-  { stat: 'agi', name: 'AGI', note: 'Evasion.' },
-  { stat: 'vit', name: 'VIT', note: 'Health. Resists stun.' },
-  { stat: 'int', name: 'INT', note: 'Mana. Magic.' },
-  { stat: 'dex', name: 'DEX', note: 'Accuracy. Ranged attack. Crits.' },
-  { stat: 'wil', name: 'WIL', note: 'Mana regeneration. Resists dread.' },
+  { stat: 'str', name: 'Strength', note: 'Melee attack.' },
+  { stat: 'agi', name: 'Agility', note: 'Evasion.' },
+  { stat: 'vit', name: 'Vitality', note: 'Health. Resists stun.' },
+  { stat: 'int', name: 'Intellect', note: 'Mana. Magic.' },
+  { stat: 'dex', name: 'Dexterity', note: 'Accuracy. Ranged attack. Crits.' },
+  { stat: 'wil', name: 'Will', note: 'Mana regeneration. Resists dread.' },
 ];
 
 interface Props {
@@ -19,81 +19,99 @@ interface Props {
   onSpend: () => void;
 }
 
-/** A merc's level, experience and stats, with stat points to spend. */
+/**
+ * A merc's six stats as tiles, each with a + while stat points are left,
+ * and what they make of it below. What each stat does is in its tooltip.
+ */
 export default function StatSheet(props: Props): JSX.Element {
   const u = (): Unit | null => (props.version >= 0 ? props.unit : null);
   const points = (): number => u()?.statPoints ?? 0;
-  const derived = (): { name: string; value: string }[] => {
+  const derived = (): { name: string; icon: IconName; value: string }[] => {
     const d = u()?.derived;
     if (!d) {
       return [];
     }
     return [
-      { name: 'Attack', value: `${d.atkMin}–${d.atkMax}` },
-      { name: 'Armor', value: `${d.armor}` },
-      { name: 'Accuracy', value: `${d.accuracy}` },
-      { name: 'Evasion', value: `${d.evasion}` },
-      { name: 'Health', value: `${d.maxHp}` },
-      { name: 'Mana', value: `${d.maxMana}` },
+      { name: 'Attack', icon: 'combat', value: `${d.atkMin}–${d.atkMax}` },
+      { name: 'Armor', icon: 'guard', value: `${d.armor}` },
+      { name: 'Accuracy', icon: 'focus', value: `${d.accuracy}` },
+      { name: 'Evasion', icon: 'agi', value: `${d.evasion}` },
+      { name: 'Health', icon: 'life', value: `${d.maxHp}` },
+      { name: 'Mana', icon: 'manaTincture', value: `${d.maxMana}` },
     ];
   };
 
   return (
     <section aria-label="Stats">
-      <div class="mb-1 flex justify-between text-xs text-neutral-400">
-        <span>Level {u()?.level}</span>
-        <span>
-          {Math.floor(u()?.xp ?? 0)} / {xpToNext(u()?.level ?? 1)} experience
-        </span>
-      </div>
-      <Meter
-        class="mb-4 h-1.5"
-        value={u()?.xp ?? 0}
-        max={xpToNext(u()?.level ?? 1)}
-        color="var(--color-xp)"
-      />
-      <p
-        class="mb-2 text-xs"
-        classList={{ 'text-accent': points() > 0, 'text-neutral-500': points() === 0 }}
-      >
-        {points()} stat {points() === 1 ? 'point' : 'points'}
-      </p>
-      <ul class="space-y-1">
+      <Show when={points() > 0}>
+        <p class="mb-2 flex items-center gap-1.5 text-xs font-semibold text-accent">
+          <Icon name="points" class="size-4" />
+          {points()} to spend
+        </p>
+      </Show>
+      <ul class="grid grid-cols-3 gap-2">
         <For each={STATS}>
           {(s) => (
-            <li class="well flex h-10 items-center gap-3 px-2">
-              <Icon name={s.stat} class="size-5 text-neutral-400" />
-              <span class="w-9 text-xs font-semibold text-neutral-300">{s.name}</span>
-              <span class="w-8 text-right text-base font-semibold text-neutral-50">
-                {u()?.base[s.stat]}
-              </span>
-              <span class="flex-1 text-xs text-neutral-500">{s.note}</span>
-              <button
-                type="button"
-                aria-label={`Raise ${s.name}`}
-                class="grid size-7 place-items-center rounded-md bg-accent-soft text-accent ring-1 ring-accent/40 transition hover:bg-accent hover:text-neutral-950 disabled:bg-transparent disabled:text-neutral-700 disabled:ring-white/10"
-                disabled={points() <= 0}
-                onClick={() => {
-                  props.unit.raiseStat(s.stat);
-                  props.onSpend();
-                }}
+            <li class="relative">
+              <Tooltip
+                content={() => (
+                  <p>
+                    <span class="font-semibold text-neutral-50">{s.name}.</span> {s.note}
+                  </p>
+                )}
               >
-                +
-              </button>
+                {(anchor) => (
+                  <div
+                    {...anchor}
+                    tabIndex={0}
+                    aria-label={`${s.name} ${u()?.base[s.stat]}`}
+                    class="well flex items-center gap-2 px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <Icon name={s.stat} class="size-6 text-neutral-400" />
+                    <span class="font-display text-2xl font-bold text-neutral-50 tabular-nums">
+                      {u()?.base[s.stat]}
+                    </span>
+                  </div>
+                )}
+              </Tooltip>
+              <Show when={points() > 0}>
+                <button
+                  type="button"
+                  aria-label={`Raise ${s.name}`}
+                  class="animate-ready absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-accent text-neutral-950 ring-2 ring-surface transition hover:brightness-110 active:scale-90"
+                  onClick={() => {
+                    props.unit.raiseStat(s.stat);
+                    props.onSpend();
+                  }}
+                >
+                  <Icon name="points" class="size-3.5" />
+                </button>
+              </Show>
             </li>
           )}
         </For>
       </ul>
-      <dl class="mt-4 grid grid-cols-3 gap-2">
+      <ul class="mt-3 grid grid-cols-3 gap-x-3 gap-y-1.5">
         <For each={derived()}>
           {(d) => (
-            <div class="well px-2 py-1.5">
-              <dt class="text-[10px] text-neutral-500 uppercase">{d.name}</dt>
-              <dd class="text-sm font-semibold text-neutral-100">{d.value}</dd>
-            </div>
+            <li>
+              <Tooltip content={() => <p>{d.name}</p>}>
+                {(anchor) => (
+                  <span
+                    {...anchor}
+                    tabIndex={0}
+                    aria-label={`${d.name} ${d.value}`}
+                    class="flex items-center gap-1.5 rounded text-sm text-neutral-200 tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <Icon name={d.icon} class="size-4 text-neutral-500" />
+                    {d.value}
+                  </span>
+                )}
+              </Tooltip>
+            </li>
           )}
         </For>
-      </dl>
+      </ul>
     </section>
   );
 }

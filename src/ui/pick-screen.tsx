@@ -5,7 +5,7 @@ import { TRAIT_BY_ID } from '../content/traits';
 import { PARTY_SIZE } from '../game/game';
 import { MAX_RANK } from '../sim/builds';
 import { Button, Icon, Tip, Tooltip } from './kit';
-import { SkillIcon } from './spell-panel';
+import SkillIcon from './skill-icon';
 import SpellTip from './spell-tip';
 
 /** A recruit's name on the pick screen: its job, such as "The Duelist". */
