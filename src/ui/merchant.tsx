@@ -35,6 +35,17 @@ for (const group of GROUPS) {
   }
 }
 
+// The group each item shows in first. An item of two roles shows in both,
+// and only one copy is marked as the one viewed.
+const FIRST_GROUP = new Map<ItemBase, string>();
+for (const group of GROUPS) {
+  for (const base of group.items) {
+    if (!FIRST_GROUP.has(base)) {
+      FIRST_GROUP.set(base, group.title);
+    }
+  }
+}
+
 // A held copy the shop can sell back: where it is, and the item
 interface Owned {
   from: { uid: number } | { slot: Slot };
@@ -52,6 +63,20 @@ export default function Merchant(props: Props): JSX.Element {
   const [message, setMessage] = createSignal<string | null>(null);
   const [query, setQuery] = createSignal('');
   const [viewed, setViewed] = createSignal<ItemBase | null>(null);
+  // The group of the tile clicked, or null when the item was opened from the
+  // tree or the sell row, which marks its first tile
+  const [viewedIn, setViewedIn] = createSignal<string | null>(null);
+
+  // Views an item's tree, from the grid's group `group` or from elsewhere
+  function view(base: ItemBase, group: string | null): void {
+    setViewed(base);
+    setViewedIn(group);
+  }
+
+  // Whether this tile is the one copy marked as viewed
+  function isViewed(base: ItemBase, group: string): boolean {
+    return viewed() === base && (viewedIn() ?? FIRST_GROUP.get(base)) === group;
+  }
   const mercs = (): Unit[] => props.game.mercsOf();
   const [chosen, setChosen] = createSignal<Unit | null>(mercs().at(0) ?? null);
   const v = (): boolean => props.version >= 0;
@@ -135,18 +160,18 @@ export default function Merchant(props: Props): JSX.Element {
   }
 
   // A shop item: hover for its card, click for its tree, right-click to buy
-  function Tile(tile: { base: ItemBase; size?: 'sm' | 'md' }): JSX.Element {
+  function Tile(tile: { base: ItemBase; group: string; size?: 'sm' | 'md' }): JSX.Element {
     return (
       <ItemSlot
         version={props.version}
         item={makeItem(tile.base, 0)}
         size={tile.size ?? 'sm'}
         aria-label={tile.base.name}
-        aria-pressed={viewed() === tile.base}
+        aria-pressed={isViewed(tile.base, tile.group)}
         dim={getCost(tile.base) > gold()}
-        class={viewed() === tile.base ? 'ring-2 ring-accent!' : ''}
+        class={isViewed(tile.base, tile.group) ? 'ring-2 ring-accent!' : ''}
         onClick={() => {
-          setViewed(tile.base);
+          view(tile.base, tile.group);
         }}
         onContextMenu={(e) => {
           e.preventDefault();
@@ -230,7 +255,7 @@ export default function Merchant(props: Props): JSX.Element {
                   <For each={group.items}>
                     {(base) => (
                       <li>
-                        <Tile base={base} />
+                        <Tile base={base} group={group.title} />
                       </li>
                     )}
                   </For>
@@ -247,7 +272,7 @@ export default function Merchant(props: Props): JSX.Element {
           cost={(b) => getCost(b)}
           gold={gold()}
           onView={(b) => {
-            setViewed(b);
+            view(b, null);
           }}
           onBuy={(b) => {
             buy(b);
@@ -271,7 +296,7 @@ export default function Merchant(props: Props): JSX.Element {
                   placement="top"
                   aria-label={`${'slot' in o.from ? 'Worn' : 'Packed'} ${itemName(o.item)}`}
                   onClick={() => {
-                    setViewed(o.item.base);
+                    view(o.item.base, null);
                   }}
                   onContextMenu={(e) => {
                     e.preventDefault();
@@ -308,9 +333,9 @@ interface TreeProps {
 }
 
 /**
- * The chosen item's tree, as DotA 2 shows it: what it builds into above, the
- * item, then its parts and fee below, each part with its own parts. Parts
- * already held are marked.
+ * The chosen item's tree, as DotA 2 draws it: what it builds into above,
+ * joined down to the item, then branches to its parts and fee, each part
+ * branching to its own. Parts already held are marked.
  */
 function ItemTree(props: TreeProps): JSX.Element {
   // Which parts a held copy covers, by path ("1" for the second part, "0.1"
@@ -383,11 +408,11 @@ function ItemTree(props: TreeProps): JSX.Element {
     );
   }
 
-  // The recipe's fee, as DotA's recipe scroll
+  // The recipe's fee, as DotA's recipe scroll: a leaf of the tree
   function Fee(fee: { gold: number }): JSX.Element {
     return (
       <span
-        class="grid size-11 place-items-center rounded-lg bg-black/30 text-[11px] font-semibold text-accent ring-1 ring-white/10"
+        class="grid size-11 place-items-center rounded-lg bg-black/30 text-[11px] leading-none font-semibold text-accent ring-1 ring-white/10"
         title={`Recipe fee: ${fee.gold} gold`}
         aria-label={`Recipe fee ${fee.gold} gold`}
       >
@@ -397,71 +422,85 @@ function ItemTree(props: TreeProps): JSX.Element {
     );
   }
 
+  // An item and, under it, the branches to its parts and fee, each part with
+  // its own branches. `path` names it for the held marks.
+  function Subtree(tree: { base: ItemBase; path: string; size?: 'sm' | 'md' }): JSX.Element {
+    const leaves = (): Leaf[] => {
+      const out: Leaf[] = [];
+      for (const [i, part] of partsOf(tree.base).entries()) {
+        out.push({ base: part, path: tree.path === '' ? String(i) : `${tree.path}.${i}` });
+      }
+      const fee = tree.base.recipe?.fee;
+      if (fee !== undefined) {
+        out.push({ fee });
+      }
+      return out;
+    };
+    return (
+      <div class="flex flex-col items-center">
+        <Node base={tree.base} size={tree.size} path={tree.path === '' ? undefined : tree.path} />
+        <Show when={tree.base.recipe}>
+          <span class="h-3 w-px bg-white/25" />
+          <Branches down count={leaves().length}>
+            {(i) => {
+              const leaf = leaves()[i];
+              return 'fee' in leaf ? (
+                <Fee gold={leaf.fee} />
+              ) : (
+                <Subtree base={leaf.base} path={leaf.path} />
+              );
+            }}
+          </Branches>
+        </Show>
+      </div>
+    );
+  }
+
   return (
-    <aside class="well flex w-72 shrink-0 flex-col p-3" aria-label="Item tree">
+    <aside class="well flex w-80 shrink-0 flex-col p-3" aria-label="Item tree">
       <Show
         when={props.base}
         keyed
         fallback={
           <p class="m-auto px-4 text-center text-xs text-neutral-500">
-            Click an item to see what it builds from and into.
+            Click an item to see its tree.
           </p>
         }
       >
         {(base) => (
           <div class="flex min-h-0 flex-1 flex-col">
-            <Show when={buildsInto(base).length > 0}>
-              <h4 class="eyebrow mb-1.5">Builds into</h4>
-              <div class="mb-3 flex flex-wrap gap-1.5" aria-label="Builds into">
-                <For each={buildsInto(base)}>{(b) => <Node base={b} />}</For>
-              </div>
-            </Show>
+            <div class="mb-3 text-center">
+              <p
+                class="truncate text-sm font-semibold"
+                style={{ color: labelColor(makeItem(base, 0)) }}
+              >
+                {base.name}
+              </p>
+              <p class="flex items-center justify-center gap-1 text-xs text-accent tabular-nums">
+                <Icon name="gold" class="size-3.5" />
+                {props.cost(base)}
+                <Show when={props.cost(base) !== priceOf(base)}>
+                  <span class="text-neutral-500">of {priceOf(base)}</span>
+                </Show>
+              </p>
+            </div>
 
-            <div class="flex items-center gap-3">
-              <Node base={base} size="md" />
-              <div class="min-w-0">
-                <p
-                  class="truncate text-sm font-semibold"
-                  style={{ color: labelColor(makeItem(base, 0)) }}
-                >
-                  {base.name}
-                </p>
-                <p class="flex items-center gap-1 text-xs text-accent tabular-nums">
-                  <Icon name="gold" class="size-3.5" />
-                  {props.cost(base)}
-                  <Show when={props.cost(base) !== priceOf(base)}>
-                    <span class="text-neutral-500">of {priceOf(base)}</span>
-                  </Show>
-                </p>
+            <div class="flex flex-col items-center">
+              {/* What it builds into, branching down into it */}
+              <Show when={buildsInto(base).length > 0}>
+                <div class="flex flex-col items-center" aria-label="Builds into">
+                  <Branches count={buildsInto(base).length}>
+                    {(i) => <Node base={buildsInto(base)[i]} />}
+                  </Branches>
+                  <span class="h-3 w-px bg-white/25" />
+                </div>
+              </Show>
+              <div aria-label="Builds from" class="flex flex-col items-center">
+                <Subtree base={base} path="" size="md" />
               </div>
             </div>
 
-            <Show when={base.recipe}>
-              {(recipe) => (
-                <div class="mt-3" aria-label="Builds from">
-                  <h4 class="eyebrow mb-1.5">Builds from</h4>
-                  <div class="flex items-start gap-2">
-                    <For each={partsOf(base)}>
-                      {(part, i) => (
-                        <div class="flex flex-col items-center gap-1.5">
-                          <Node base={part} path={String(i())} />
-                          <Show when={part.recipe}>
-                            <div class="flex gap-1 rounded-lg bg-black/20 p-1">
-                              <For each={partsOf(part)}>
-                                {(sub, j) => <Node base={sub} path={`${i()}.${j()}`} />}
-                              </For>
-                            </div>
-                          </Show>
-                        </div>
-                      )}
-                    </For>
-                    <Fee gold={recipe().fee} />
-                  </div>
-                </div>
-              )}
-            </Show>
-
-            <ul class="mt-3 min-h-0 flex-1 space-y-0.5 overflow-y-auto text-xs text-neutral-300">
+            <ul class="mt-4 min-h-0 flex-1 space-y-0.5 overflow-y-auto text-xs text-neutral-300">
               <For each={itemLines(makeItem(base, 0))}>
                 {(line) => (
                   <li classList={{ 'pl-3 text-neutral-400': line.startsWith('  ') }}>
@@ -488,5 +527,60 @@ function ItemTree(props: TreeProps): JSX.Element {
         )}
       </Show>
     </aside>
+  );
+}
+
+// A leaf under an item in its tree: a part, or the recipe's fee
+type Leaf = { base: ItemBase; path: string } | { fee: number };
+
+/**
+ * A row of tree cells joined by connector lines: a bar across their middles
+ * and a short stem to each cell, on top (`down`, the row hangs from a parent
+ * above) or at the bottom (the row joins into a child below).
+ */
+function Branches(props: {
+  count: number;
+  down?: boolean;
+  children: (i: number) => JSX.Element;
+}): JSX.Element {
+  const cells = (): number[] => {
+    const out: number[] = [];
+    for (let i = 0; i < props.count; i++) {
+      out.push(i);
+    }
+    return out;
+  };
+  return (
+    <div class="flex items-start justify-center">
+      <For each={cells()}>
+        {(i) => (
+          <div
+            class="relative flex flex-col items-center px-1"
+            classList={{
+              'pt-3': props.down === true,
+              'pb-3 justify-end self-stretch': props.down !== true,
+            }}
+          >
+            <Show when={i > 0}>
+              <span
+                class="absolute right-1/2 left-0 h-px bg-white/25"
+                classList={{ 'top-0': props.down === true, 'bottom-0': props.down !== true }}
+              />
+            </Show>
+            <Show when={i < props.count - 1}>
+              <span
+                class="absolute right-0 left-1/2 h-px bg-white/25"
+                classList={{ 'top-0': props.down === true, 'bottom-0': props.down !== true }}
+              />
+            </Show>
+            <span
+              class="absolute left-1/2 h-3 w-px bg-white/25"
+              classList={{ 'top-0': props.down === true, 'bottom-0': props.down !== true }}
+            />
+            {props.children(i)}
+          </div>
+        )}
+      </For>
+    </div>
   );
 }

@@ -35,8 +35,16 @@ test('the Guild House merchant: search, item tree, right-click to buy and sell',
   await expect(panel.getByText('Bought the Iron Plate.')).toBeVisible();
   expect(start - (await gold())).toBe(100);
 
+  await panel.getByRole('searchbox').fill('');
+
   // A click shows the item's tree: what it builds from, the held part marked
   const tank = panel.getByRole('region', { name: 'Tank' });
+  await tank.getByRole('button', { name: 'Spiked Plate' }).first().click();
+  // An item of two roles shows in both, but only the copy clicked is marked
+  const support = panel.getByRole('region', { name: 'Support' });
+  await support.getByRole('button', { name: 'Vital Charm' }).click();
+  await expect(tank.getByRole('button', { name: 'Vital Charm' })).toBeVisible();
+  await expect(panel.getByRole('button', { pressed: true })).toHaveCount(1);
   await tank.getByRole('button', { name: 'Spiked Plate' }).first().click();
   const tree = panel.getByRole('complementary', { name: 'Item tree' });
   await expect(

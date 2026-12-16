@@ -12,7 +12,7 @@ import {
   useInteractions,
   useRole,
 } from 'solid-floating-ui';
-import { For, type JSX, Show, createSignal, splitProps } from 'solid-js';
+import { For, type JSX, Show, createSignal, onCleanup, splitProps } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { RadioGroup, RadioGroupOption, Tab, TabGroup, TabList } from 'terracotta';
 import { ICONS, type IconName } from './icons';
@@ -286,9 +286,16 @@ const TOOLTIP_WIDTH = 320;
 /** A card that floats beside its anchor while it is hovered or focused. */
 export function Tooltip(props: TooltipProps): JSX.Element {
   const [open, setOpen] = createSignal(false);
+  // The anchor, so a card whose anchor left the page (a shop item hidden by
+  // a search, a tree drawn again) stays shut instead of measuring nothing
+  let anchor: Element | null = null;
+  const shown = (): boolean => open() && props.disabled !== true && anchor?.isConnected === true;
+  onCleanup(() => {
+    setOpen(false);
+  });
   const floating = useFloating({
     get open() {
-      return open() && props.disabled !== true;
+      return shown();
     },
     onOpenChange: (value) => {
       setOpen(value);
@@ -314,7 +321,12 @@ export function Tooltip(props: TooltipProps): JSX.Element {
     ],
     // Fixed to the screen, so it never stretches the page and scrolls the game
     strategy: 'fixed',
-    whileElementsMounted: autoUpdate,
+    // Only while the anchor is on the page: an anchor removed as its card
+    // opens (a shop list redrawn after a buy) has nothing to measure
+    whileElementsMounted: (reference, card, update) =>
+      reference instanceof Element && reference.isConnected
+        ? autoUpdate(reference, card, update)
+        : () => undefined,
   });
   const interactions = useInteractions([
     useHover(floating.context, { delay: { open: 80, close: 0 } }),
@@ -326,10 +338,11 @@ export function Tooltip(props: TooltipProps): JSX.Element {
       {props.children({
         ...interactions.getReferenceProps(),
         ref: (el: Element) => {
+          anchor = el;
           floating.refs.setReference(el);
         },
       })}
-      <Show when={open() && props.disabled !== true}>
+      <Show when={shown()}>
         <FloatingPortal>
           <div
             {...interactions.getFloatingProps()}
