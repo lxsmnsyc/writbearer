@@ -2,15 +2,6 @@ import type Unit from '../unit';
 import { SkillMode } from '../skill';
 import { honoursElites, prioritiesFollowed } from '../morale';
 
-export const enum Stance {
-  // Stays near the bearer when there is nothing to fight
-  Guard = 0,
-  // Walks ahead of the bearer
-  Advance = 1,
-  // Stays where it stands and only fights what comes close
-  Hold = 2,
-}
-
 /** Target priorities, checked in order. The first that matches anyone wins. */
 export const enum Priority {
   AttackingBearer = 0,
@@ -27,7 +18,6 @@ export const enum Priority {
 
 /** The player's settings for one merc. */
 export interface Toggles {
-  stance: Stance;
   priorities: Priority[];
   // How far from the bearer the merc may chase, in tiles
   chase: number;
@@ -43,7 +33,6 @@ export const DRINK_AT = { half: 0.5, low: 0.3, emergency: 0.15 } as const;
 export const MANA_AT = 0.25;
 
 export const DEFAULT_TOGGLES: Toggles = {
-  stance: Stance.Guard,
   priorities: [Priority.AttackingBearer, Priority.Nearest],
   chase: 7,
   skills: {},

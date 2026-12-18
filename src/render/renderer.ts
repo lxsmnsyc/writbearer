@@ -63,8 +63,10 @@ export interface Frame {
   boss: Unit | null;
   // A line shown under the hint for a while, such as who left unpaid
   notice: string | null;
-  // The bearer's shout, shown over its head for a moment
+  // The last order's word, shown over the bearer's head for a moment
   callout: string | null;
+  // Where the last Move or Attack-move was given, and how much of its time is left, 1 to 0
+  marker: { x: number; z: number; attack: boolean; left: number } | null;
   // Where the party is: the layer
   region: string;
   // The exit under the mouse, and the one the bearer was sent to, if any

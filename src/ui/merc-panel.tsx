@@ -4,7 +4,6 @@ import {
   DEFAULT_TOGGLES,
   DRINK_AT,
   Priority,
-  Stance,
   type Toggles,
   setToggles as applyToggles,
   copyToggles,
@@ -36,22 +35,6 @@ import { type WeaponTier, weaponOf } from '../sim/weapon';
 const MAX_PRIORITIES = 3;
 const MIN_CHASE = 3;
 const MAX_CHASE = 12;
-
-const STANCES: { value: Stance; name: string; note: string; icon: IconName }[] = [
-  { value: Stance.Guard, name: 'Guard', note: 'Stays beside the bearer.', icon: 'guard' },
-  {
-    value: Stance.Advance,
-    name: 'Advance',
-    note: 'Walks ahead and clears the way.',
-    icon: 'advance',
-  },
-  {
-    value: Stance.Hold,
-    name: 'Hold',
-    note: 'Stands its ground. Fights only what comes close.',
-    icon: 'hold',
-  },
-];
 
 const PRIORITIES: { value: Priority; name: string; icon: IconName }[] = [
   { value: Priority.AttackingBearer, name: 'Enemies going for the bearer', icon: 'bearer' },
@@ -629,43 +612,6 @@ export default function MercPanel(props: Props): JSX.Element {
       <div class="min-h-0 flex-1 overflow-y-auto pr-1">
         <Show when={tab() === 'orders'}>
           <div class="space-y-3">
-            <OrderRow icon="guard" name="Stance">
-              <div class="flex gap-1.5" role="radiogroup" aria-label="Stance">
-                <For each={STANCES}>
-                  {(st) => (
-                    <Tooltip
-                      content={() => (
-                        <p>
-                          <span class="font-semibold text-neutral-50">{st.name}.</span> {st.note}
-                        </p>
-                      )}
-                    >
-                      {(anchor) => (
-                        <button
-                          type="button"
-                          {...anchor}
-                          role="radio"
-                          aria-checked={toggles().stance === st.value}
-                          aria-label={st.name}
-                          class="grid size-11 place-items-center rounded-lg ring-1 transition outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-95"
-                          classList={{
-                            'bg-accent text-neutral-950 ring-accent': toggles().stance === st.value,
-                            'bg-white/5 text-neutral-400 ring-white/10 hover:text-neutral-100':
-                              toggles().stance !== st.value,
-                          }}
-                          onClick={() => {
-                            update({ ...toggles(), stance: st.value });
-                          }}
-                        >
-                          <Icon name={st.icon} class="size-6" />
-                        </button>
-                      )}
-                    </Tooltip>
-                  )}
-                </For>
-              </div>
-            </OrderRow>
-
             <OrderRow icon="focus" name="Targets, in order: drag to reorder, click to remove">
               <div class="flex flex-wrap items-center gap-1.5">
                 <ol class="flex gap-1.5 select-none" aria-label="Target priorities">

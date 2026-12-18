@@ -72,6 +72,7 @@ export function dropStage(
       u.x = to.x + Math.cos(a) * 0.8;
       u.z = to.z + Math.sin(a) * 0.8;
       u.order = null;
+      u.command = null;
     } else {
       sim.units.delete(u);
     }
@@ -151,6 +152,7 @@ export function carryParty(sim: Sim, stage: Stage): void {
     u.x = x + 0.5 + Math.cos(a) * r;
     u.z = z + Math.sin(a) * r;
     u.order = null;
+    u.command = null;
     u.target = null;
     u.swing = -1;
     u.cast = null;

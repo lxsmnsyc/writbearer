@@ -15,32 +15,34 @@ test('1 opens the first merc orders and pauses the game', async ({ page }) => {
   const panel = page.getByRole('complementary', { name: 'Orders for Vanguard' });
   await expect(panel).toBeVisible();
 
-  // Walking does nothing while paused.
+  // Orders do nothing while paused.
   const before = await bearerAt(canvas);
-  await page.keyboard.down('d');
+  await page.keyboard.press('h');
+  await expect(
+    page.getByRole('navigation', { name: 'Orders' }).getByRole('button', { name: 'Hold (H)' }),
+  ).toHaveAttribute('aria-pressed', 'false');
   await page.waitForTimeout(800);
-  await page.keyboard.up('d');
   expect(await bearerAt(canvas)).toBe(before);
 
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
 });
 
-test('orders stay with the merc after the panel closes', async ({ page }) => {
-  await page.keyboard.press('2');
-  const panel = page.getByRole('complementary', { name: 'Orders for Ranger' });
-  await panel.getByRole('radio', { name: 'Hold' }).click();
-  await expect(panel.getByRole('radio', { name: 'Hold' })).toHaveAttribute('aria-checked', 'true');
-  // What a stance does is in its tooltip
-  await panel.getByRole('radio', { name: 'Hold' }).hover();
-  await expect(page.getByRole('tooltip')).toContainText('Stands its ground');
+test('the order bar shows the party order: Attack waits for a click, Hold, then Stop', async ({
+  page,
+}) => {
+  const bar = page.getByRole('navigation', { name: 'Orders' });
+  await expect(bar.getByRole('button')).toHaveCount(3);
+  const attack = bar.getByRole('button', { name: 'Attack (A)' });
+  const hold = bar.getByRole('button', { name: 'Hold (H)' });
+  await page.keyboard.press('a');
+  await expect(attack).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
-
-  await page
-    .getByRole('navigation', { name: 'Party' })
-    .getByRole('button', { name: /Ranger/ })
-    .click();
-  await expect(panel.getByRole('radio', { name: 'Hold' })).toHaveAttribute('aria-checked', 'true');
+  await expect(attack).toHaveAttribute('aria-pressed', 'false');
+  await hold.click();
+  await expect(hold).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('s');
+  await expect(hold).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('target priorities can be removed, added and reordered', async ({ page }) => {

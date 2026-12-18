@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { walk } from './support/walk';
 
 test('at the tomb the seal breaks, the player loses control, and the run ends', async ({
   page,
@@ -9,19 +10,20 @@ test('at the tomb the seal breaks, the player loses control, and the run ends', 
   const canvas = page.locator('canvas');
   await expect(canvas).toHaveAttribute('data-finale', 'none');
 
-  // D and S together walk east, to the sarcophagus.
-  await page.keyboard.down('d');
-  await page.keyboard.down('s');
+  // Down and right on screen walks east, to the sarcophagus.
+  await walk(
+    page,
+    'downRight',
+    async () => (await canvas.getAttribute('data-finale')) === 'fighting',
+  );
   await expect(canvas).toHaveAttribute('data-finale', 'fighting', { timeout: 15000 });
-  await page.keyboard.up('d');
-  await page.keyboard.up('s');
 
-  // Shouts no longer reach anyone.
-  const rally = page.getByRole('navigation', { name: 'Shouts' }).getByRole('button', {
-    name: 'Rally (Z)',
+  // Orders no longer reach anyone.
+  const hold = page.getByRole('navigation', { name: 'Orders' }).getByRole('button', {
+    name: 'Hold (H)',
   });
-  await page.keyboard.press('z');
-  await expect(rally).toBeEnabled();
+  await page.keyboard.press('h');
+  await expect(hold).toHaveAttribute('aria-pressed', 'false');
 
   // Mercs can still be looked at.
   await page.keyboard.press('1');

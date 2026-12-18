@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { HYMN } from '../../src/content/monster-skills';
 import { SHIELD_BASH } from '../../src/content/vanguard';
-import { DEFAULT_TOGGLES, Priority, Stance } from '../../src/sim/ai';
+import { DEFAULT_TOGGLES, Priority } from '../../src/sim/ai';
+import { OrderKind, command } from '../../src/sim/command';
 import { SimEvents } from '../../src/sim/events';
 import Sim from '../../src/sim/sim';
 import { SkillMode } from '../../src/sim/skill';
@@ -45,7 +46,8 @@ describe('Penitent Cantor', () => {
   it('keeps back from the party behind the other Penitents', () => {
     const sim = new Sim(2);
     const bearer = spawnBearer(sim, 0, 0);
-    spawnMerc(sim, 'vanguard', 5, 1, 0, { ...DEFAULT_TOGGLES, stance: Stance.Hold });
+    spawnMerc(sim, 'vanguard', 5, 1, 0);
+    command(sim, { kind: OrderKind.Hold });
     const cantor = spawnMonster(sim, 'cantor', 5, 0);
     const penitent = spawnMonster(sim, 'penitent', 5, 1);
     cantor.aware = true;
@@ -76,9 +78,9 @@ describe('the Hollowed', () => {
     const bearer = spawnBearer(sim, 0, 0);
     spawnMerc(sim, 'vanguard', 5, 1.2, 0, {
       ...DEFAULT_TOGGLES,
-      stance: Stance.Hold,
       skills: { challenge: SkillMode.Off, shieldBash: SkillMode.Off },
     });
+    command(sim, { kind: OrderKind.Hold });
     const hollowed = spawnMonster(sim, 'hollowed', 3, 0);
     hollowed.aware = true;
     let first: unknown = null;
@@ -129,10 +131,8 @@ describe('noticing the party', () => {
   it('sees the lantern-bearer from further than an unlit merc', () => {
     const sim = new Sim(7);
     const bearer = spawnBearer(sim, 0, 0);
-    spawnMerc(sim, 'ranger', 5, 20, 0, {
-      ...DEFAULT_TOGGLES,
-      stance: Stance.Hold,
-    });
+    spawnMerc(sim, 'ranger', 5, 20, 0);
+    command(sim, { kind: OrderKind.Hold });
     // Crawlers notice at 5: the bearer at 4.5, but a merc only at 3.75.
     const byBearer = spawnMonster(sim, 'crawler', 4.5, 0);
     const byMerc = spawnMonster(sim, 'crawler', 24.5, 0);

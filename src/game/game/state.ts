@@ -174,13 +174,17 @@ export default class GameState {
   mapOpen = false;
   // Whether the party has rested at this area's Camp
   rested = false;
-  // Where the mouse is over the canvas, for Focus, and the bearer's last
-  // shout as it shows over its head
+  // Where the mouse is over the canvas
   pointer: { x: number; y: number } | null = null;
+  // Whether Attack waits for its left-click, and where the last Move or
+  // Attack-move was given, shown on the ground for a moment
+  aiming = false;
+  marker: { x: number; z: number; attack: boolean; until: number } | null = null;
   // Mercs that died over the run: souls fed to the Creditor
   souls = 0;
   // The end of the run: the Creditor, once the seal breaks, and how it ended
   finale: { creditor: Unit; ending: 'sealed' | 'risen' | null } | null = null;
+  // The last order's word over the bearer's head
   callout: { text: string; until: number } | null = null;
   // Impact: a short freeze on heavy hits, and screen shake in pixels.
   hitStop = 0;

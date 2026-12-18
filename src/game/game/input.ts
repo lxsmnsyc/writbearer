@@ -1,11 +1,11 @@
-// The player's keys and mouse: what each key does, what a click walks the
-// bearer to, and WASD steering.
+// The player's keys and mouse, laid out as in DotA 2: a right-click moves
+// the party or walks the bearer to what it clicks, A then a left-click
+// attacks, H holds and S stops.
 import { EXIT_PLATE } from '../../render/renderer';
 import { OBJECTIVE_NAME } from '../../gen/graph';
-import { ALL_SHOUTS } from '../../sim/shout';
 import type Game from '../game';
 import type GameState from './state';
-import { SHOUT_KEY } from './shouts';
+import { ORDERS, ORDER_KEY, aimAt, cancelAim, giveOrder, moveTo } from './orders';
 import { FINALE_KEYS } from './tomb';
 import { chestAt, pickItem } from './pickups';
 import { clickPost, postAt } from './posts';
@@ -13,6 +13,10 @@ import { clickPost, postAt } from './posts';
 export function keyDown(game: Game, g: GameState, e: KeyboardEvent): void {
   const key = e.key.toLowerCase();
   if (key === 'escape') {
+    if (g.aiming) {
+      cancelAim(g);
+      return;
+    }
     game.select(null);
     game.openInventory(false);
     if (g.stationOpen) {
@@ -54,9 +58,9 @@ export function keyDown(game: Game, g: GameState, e: KeyboardEvent): void {
     game.drinkHealing();
     return;
   }
-  const shout = ALL_SHOUTS.find((s) => SHOUT_KEY[s] === key);
-  if (shout !== undefined) {
-    game.shout(shout);
+  const order = ORDERS.find((id) => ORDER_KEY[id] === key);
+  if (order !== undefined) {
+    giveOrder(g, order);
     return;
   }
   if (key === 'm' && !g.over && !g.title) {
@@ -99,7 +103,11 @@ export function mouseMove(g: GameState, e: MouseEvent): void {
       g.hoverPost !== null ||
       chestAt(g, e.clientX, e.clientY) !== null ||
       g.renderer.labelAt(e.clientX, e.clientY) !== null);
-  g.canvas.style.cursor = clickable ? 'pointer' : '';
+  if (g.aiming) {
+    g.canvas.style.cursor = 'crosshair';
+  } else {
+    g.canvas.style.cursor = clickable ? 'pointer' : '';
+  }
 }
 
 // The exit whose plate is under a point on the screen, if any.
@@ -119,7 +127,7 @@ export function mouseDown(g: GameState, e: MouseEvent): void {
     return;
   }
   // A merc's orders open from its plate or its number key, never from a
-  // click on the field, which only closes them or walks the bearer.
+  // click on the field, which only closes them or orders the party.
   if (g.finale) {
     g.select(null);
     return;
@@ -127,11 +135,34 @@ export function mouseDown(g: GameState, e: MouseEvent): void {
   if (g.inventory) {
     return;
   }
+  if (e.button === 2) {
+    rightClick(g, e);
+  } else if (e.button === 0) {
+    leftClick(g, e);
+  }
+}
+
+// A left-click finishes a waiting Attack, or closes a merc's orders.
+function leftClick(g: GameState, e: MouseEvent): void {
+  if (g.aiming && !g.paused) {
+    aimAt(g, e.clientX, e.clientY);
+    return;
+  }
+  g.select(null);
+}
+
+// A right-click moves the party, or walks the bearer to what it clicks: an
+// item, a Guild House post, an exit or a chest. It drops a waiting Attack.
+function rightClick(g: GameState, e: MouseEvent): void {
+  if (g.aiming) {
+    cancelAim(g);
+    return;
+  }
   // An item's label comes first.
   const labelled = g.paused ? null : g.renderer.labelAt(e.clientX, e.clientY);
   if (labelled) {
     g.goFor({ fetching: labelled });
-    g.bearer.order = { x: labelled.x, z: labelled.z };
+    moveTo(g, labelled.x, labelled.z, false);
     return;
   }
   if (g.paused) {
@@ -146,7 +177,7 @@ export function mouseDown(g: GameState, e: MouseEvent): void {
   const item = pickItem(g, e.clientX, e.clientY);
   if (item) {
     g.goFor({ fetching: item });
-    g.bearer.order = { x: item.x, z: item.z };
+    moveTo(g, item.x, item.z, false);
     return;
   }
   // Clicking an exit's plate walks the bearer to it, to leave by it.
@@ -167,47 +198,17 @@ export function mouseDown(g: GameState, e: MouseEvent): void {
       return;
     }
     g.goFor({ leaving: exit });
-    g.bearer.order = { x: e2.x, z: e2.z };
+    moveTo(g, e2.x, e2.z, false);
     return;
   }
   // Clicking a chest walks the bearer to it, to open it.
   const chest = chestAt(g, e.clientX, e.clientY);
   if (chest) {
     g.goFor({ opening: chest });
-    g.bearer.order = { x: chest.x - 0.6, z: chest.z };
+    moveTo(g, chest.x - 0.6, chest.z, false);
     return;
   }
   g.goFor({});
-  const spot = g.renderer.unproject(e.clientX, e.clientY);
-  g.bearer.order = g.sim.clamp(spot);
-}
-
-// WASD moves along the screen: right is +x -z, down is +x +z.
-export function steer(g: GameState): void {
-  // Once the seal breaks, the player no longer moves anyone.
-  if (g.finale) {
-    return;
-  }
-  let mx = 0;
-  let my = 0;
-  if (g.keys.has('w') || g.keys.has('arrowup')) {
-    my -= 1;
-  }
-  if (g.keys.has('s') || g.keys.has('arrowdown')) {
-    my += 1;
-  }
-  if (g.keys.has('a') || g.keys.has('arrowleft')) {
-    mx -= 1;
-  }
-  if (g.keys.has('d') || g.keys.has('arrowright')) {
-    mx += 1;
-  }
-  if (mx === 0 && my === 0) {
-    return;
-  }
-  g.goFor();
-  const wx = mx + my;
-  const wz = my - mx;
-  const l = Math.hypot(wx, wz);
-  g.bearer.order = { x: g.bearer.x + (wx / l) * 0.6, z: g.bearer.z + (wz / l) * 0.6 };
+  const spot = g.sim.clamp(g.renderer.unproject(e.clientX, e.clientY));
+  moveTo(g, spot.x, spot.z);
 }

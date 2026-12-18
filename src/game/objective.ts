@@ -281,6 +281,7 @@ export default class ObjectiveRun {
       u.x = to.x;
       u.z = to.z;
       u.order = null;
+      u.command = null;
     }
   }
 

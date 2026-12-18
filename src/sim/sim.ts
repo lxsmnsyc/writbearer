@@ -285,9 +285,6 @@ export default class Sim extends EventEngine<SimEventMap> {
   purse: { gold: number } | null = null;
   // The pack, for thieves (src/sim/theft.ts). The run sets it.
   pocket: Pocket | null = null;
-  // When each of the bearer's shouts can be given again, by shout
-  readonly shoutReady: Partial<Record<number, number>> = {};
-
   // Solid round props, such as pillars. Units cannot stand inside them.
   readonly obstacles: { x: number; z: number; r: number }[] = [];
   // Ground no body can stand on, such as a chasm. Unlike obstacles, it does

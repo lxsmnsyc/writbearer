@@ -1,4 +1,5 @@
 import { type Locator, type Page, expect } from '@playwright/test';
+import { rightClickAt } from './walk';
 
 // The start of a run: the main menu, the run setup, then the pick screen
 // with its six recruits, then the party in the Guild House.
@@ -123,8 +124,9 @@ async function bearerAt(canvas: Locator): Promise<{ x: number; z: number }> {
   return { x, z };
 }
 
-// Steers the bearer toward a floor spot with WASD until `done` shows.
-// Stops on arrival too. D walks (+x, -z) and S walks (+x, +z); A and W the other ways.
+// Steers the bearer toward a floor spot with right-clicks until `done`
+// shows. Stops on arrival too. Right on screen is (+x, -z) and down is
+// (+x, +z).
 export async function walkTo(
   page: Page,
   to: { x: number; z: number },
@@ -135,23 +137,14 @@ export async function walkTo(
     const at = await bearerAt(canvas);
     const right = to.x - at.x - (to.z - at.z);
     const down = to.x - at.x + (to.z - at.z);
-    const keys: string[] = [];
     if (Math.abs(right) <= 0.3 && Math.abs(down) <= 0.3) {
       return;
     }
-    if (Math.abs(right) > 0.3) {
-      keys.push(right > 0 ? 'd' : 'a');
-    }
-    if (Math.abs(down) > 0.3) {
-      keys.push(down > 0 ? 's' : 'w');
-    }
-    for (const k of keys) {
-      await page.keyboard.down(k);
-    }
+    // A short step from the middle of the screen, where the bearer is
+    const fx = 0.5 + Math.sign(right) * Math.min(0.15, Math.abs(right) * 0.03);
+    const fy = 0.5 + Math.sign(down) * Math.min(0.15, Math.abs(down) * 0.03);
+    await rightClickAt(page, fx, fy);
     await page.waitForTimeout(250);
-    for (const k of keys) {
-      await page.keyboard.up(k);
-    }
   }
 }
 
@@ -180,5 +173,5 @@ export async function hoverPost(page: Page, post: Post): Promise<void> {
 /** Clicks a post, from wherever the bearer stands. */
 export async function clickPost(page: Page, post: Post): Promise<void> {
   const at = await postSpot(page, post);
-  await page.mouse.click(at.x, at.y);
+  await page.mouse.click(at.x, at.y, { button: 'right' });
 }

@@ -3,7 +3,7 @@ import { forbids } from '../targeting';
 import { Side } from '../types';
 import type Unit from '../unit';
 import { flee } from './common';
-import sidestep from './dodge';
+import { OrderKind, partyFighting } from '../command';
 import { useItemAbilities } from './item-abilities';
 import { drinkFromBelt, thinkMerc } from './merc';
 import { thinkMonster } from './monster';
@@ -30,8 +30,13 @@ export default function think(sim: Sim, u: Unit, dt: number): void {
     u.target = null;
   }
   if (u === sim.bearer) {
+    // On an Attack-move the bearer waits while the mercs fight.
+    if (u.command?.kind === OrderKind.AttackMove && partyFighting(sim)) {
+      return;
+    }
     if (u.order && u.travel(u.order.x, u.order.z, dt, 0.01)) {
       u.order = null;
+      u.command = null;
     }
     return;
   }
@@ -41,9 +46,7 @@ export default function think(sim: Sim, u: Unit, dt: number): void {
     // A monster that fights for the party for a while
     thinkTurned(sim, u, dt);
   } else if (u.side === Side.Party) {
-    if (!sidestep(sim, u, dt)) {
-      thinkMerc(sim, u, dt);
-    }
+    thinkMerc(sim, u, dt);
   } else {
     thinkMonster(sim, u, dt);
   }

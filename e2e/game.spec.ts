@@ -1,4 +1,5 @@
 import { type Locator, expect, test } from '@playwright/test';
+import { rightClickAt } from './support/walk';
 
 async function bearerAt(canvas: Locator): Promise<{ x: number; z: number }> {
   const value = (await canvas.getAttribute('data-bearer')) ?? '';
@@ -6,7 +7,7 @@ async function bearerAt(canvas: Locator): Promise<{ x: number; z: number }> {
   return { x, z };
 }
 
-test('the stage draws without errors, and WASD walks the bearer', async ({ page }) => {
+test('the stage draws without errors, and a right-click walks the party', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => {
@@ -19,10 +20,9 @@ test('the stage draws without errors, and WASD walks the bearer', async ({ page 
   await expect(canvas).toHaveAttribute('data-bearer', /\d/);
   const start = await bearerAt(canvas);
 
-  // D walks right on screen, which is +x and -z on the floor.
-  await page.keyboard.down('d');
+  // A right-click right of the middle walks right on screen, which is +x and -z on the floor.
+  await rightClickAt(page, 0.85, 0.5);
   await page.waitForTimeout(1500);
-  await page.keyboard.up('d');
   const end = await bearerAt(canvas);
 
   expect(end.x - start.x).toBeGreaterThan(1);
@@ -30,7 +30,7 @@ test('the stage draws without errors, and WASD walks the bearer', async ({ page 
   expect(errors).toEqual([]);
 });
 
-test('a click on the floor walks the bearer toward it', async ({ page }) => {
+test('a right-click on the floor walks the bearer toward it', async ({ page }) => {
   await page.goto('/?party=vanguard,ranger');
   const canvas = page.locator('canvas');
   await expect(canvas).toHaveAttribute('data-bearer', /\d/);
@@ -40,7 +40,7 @@ test('a click on the floor walks the bearer toward it', async ({ page }) => {
     throw new Error('No canvas');
   }
   // Down from the center of the screen is +x and +z on the floor.
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.85);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.85, { button: 'right' });
   await page.waitForTimeout(1500);
   const end = await bearerAt(canvas);
   expect(end.x - start.x).toBeGreaterThan(0.5);

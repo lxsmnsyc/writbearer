@@ -1,5 +1,6 @@
 // Draws the run as it stands, and exposes what browser tests need on the
 // canvas.
+import { MARKER_TIME } from './orders';
 import type GameState from './state';
 import { COLLAPSE_FADE } from './areas';
 import { figures } from './encounter';
@@ -46,6 +47,10 @@ export default function render(g: GameState, alpha: number): void {
     boss: g.boss,
     notice: g.notice && g.notice.until > g.time ? g.notice.text : null,
     callout: g.callout && g.callout.until > g.time ? g.callout.text : null,
+    marker:
+      g.marker && g.marker.until > g.time
+        ? { ...g.marker, left: (g.marker.until - g.time) / MARKER_TIME }
+        : null,
   });
   const canvas = g.canvas;
   // Exposed for browser tests, which cannot see inside the canvas.

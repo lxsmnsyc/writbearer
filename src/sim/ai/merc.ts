@@ -1,7 +1,6 @@
 import { affinity } from '../elements';
 import { SimEvents } from '../events';
 import { lightOf } from '../light';
-import { Shout, acting } from '../shout';
 import type Sim from '../sim';
 import { SkillMode, Targeting } from '../skill';
 import { canShoot } from '../line';
@@ -9,12 +8,12 @@ import { allowed, forbids, refusesRange } from '../targeting';
 import { Range, Rank, Side } from '../types';
 import type Unit from '../unit';
 import { MENDING, REFRESHING } from '../statuses';
+import { OrderKind, type PartyOrder, formationSpot, orderedMercs } from '../command';
 import { engage, flee, nearest } from './common';
 import {
   DEFAULT_TOGGLES,
   MANA_AT,
   Priority,
-  Stance,
   type Toggles,
   obeyed,
   skillMode,
@@ -24,12 +23,8 @@ import {
 const COWARD_AT = 0.25;
 // Mana a merc that heals keeps back for its healing skills.
 const HEAL_RESERVE = 25;
-// How close Hold mercs let enemies come before fighting.
-const HOLD_RADIUS = 2;
-// How far from the bearer rallied mercs fight, and how far behind it they
-// fall back, in tiles.
-const RALLY_CHASE = 2;
-const FALL_BACK = 1.6;
+// How close past its reach a holding merc lets enemies come before fighting
+const HOLD_SLACK = 0.5;
 
 // The enemies that take the most damage from the merc's attack elements, if
 // any takes more than normal. CheckAttackElements lets a job add elements.
@@ -127,44 +122,134 @@ function useSkill(sim: Sim, u: Unit, toggles: Toggles, target: Unit | null): boo
   return false;
 }
 
-// Runs to the bearer's far side from the nearest threat, out of the fight.
-function fallBack(sim: Sim, u: Unit, bearer: Unit, dt: number): void {
+// The enemies a merc may pick from: those it or the bearer sees, within its
+// chase distance of the bearer. A holding merc takes only those in its reach.
+function candidatesFor(
+  sim: Sim,
+  u: Unit,
+  toggles: Toggles,
+  bearer: Unit | null,
+  holding: boolean,
+): Unit[] {
+  // How far the merc may chase, after its orders and traits
+  const chaseCheck = { id: 'CheckChase', disabled: false, source: u, value: toggles.chase };
+  sim.emit(SimEvents.CheckChase, chaseCheck);
+  const chase = chaseCheck.value;
+  const out: Unit[] = [];
+  for (const e of sim.living(Side.Monster)) {
+    if (holding) {
+      if (u.distanceTo(e) <= u.kit.reach + HOLD_SLACK && sim.sees(u, e)) {
+        out.push(e);
+      }
+      continue;
+    }
+    if (bearer && e.distanceTo(bearer) > chase) {
+      continue;
+    }
+    // With no bearer left to keep to, a merc goes after every enemy that is
+    // up, as at the end, in the Creditor's tomb.
+    if (!bearer) {
+      if (e.aware) {
+        out.push(e);
+      }
+      continue;
+    }
+    // Only what the merc or the bearer can see: nothing behind a wall.
+    if (
+      (u.distanceTo(e) <= lightOf(u) && sim.sees(u, e)) ||
+      (e.distanceTo(bearer) <= lightOf(u) && sim.sees(bearer, e))
+    ) {
+      out.push(e);
+    }
+  }
+  return out;
+}
+
+// Fights the enemy its priorities pick, with a skill or its weapon. A holding
+// merc never steps toward it. Returns whether it found one to fight.
+function fight(
+  sim: Sim,
+  u: Unit,
+  toggles: Toggles,
+  bearer: Unit | null,
+  candidates: Unit[],
+  holding: boolean,
+  dt: number,
+): boolean {
+  const target = pick(u, toggles, bearer, allowed(u, candidates));
+  if (useSkill(sim, u, toggles, target)) {
+    u.target = target;
+    return true;
+  }
+  if (!target) {
+    u.target = null;
+    return false;
+  }
+  if (!holding) {
+    engage(u, target, dt);
+    return true;
+  }
+  u.target = target;
+  if (
+    u.distanceTo(target) <= u.kit.reach &&
+    (u.job.range !== Range.Ranged || canShoot(u, target))
+  ) {
+    u.face(target);
+    u.startAttack(target);
+  }
+  return true;
+}
+
+// The merc's spot round a point, by its place among the mercs that take orders
+function spotOf(sim: Sim, u: Unit, x: number, z: number, angle: number): { x: number; z: number } {
+  const slot = Math.max(0, orderedMercs(sim).indexOf(u));
+  return formationSpot(x, z, angle, slot, u.traits.includes('loyal'));
+}
+
+// Carries out the party's order. Returns false once there is none left to
+// follow this tick, so the merc acts on its toggles.
+function obey(
+  sim: Sim,
+  u: Unit,
+  order: PartyOrder,
+  toggles: Toggles,
+  bearer: Unit | null,
+  dt: number,
+): boolean {
+  if (order.kind === OrderKind.Hold) {
+    fight(sim, u, toggles, bearer, candidatesFor(sim, u, toggles, bearer, true), true, dt);
+    return true;
+  }
+  if (order.kind === OrderKind.Attack) {
+    const target = order.target;
+    if (!target.alive || forbids(u, target)) {
+      u.command = null;
+      return false;
+    }
+    if (useSkill(sim, u, toggles, target)) {
+      u.target = target;
+    } else {
+      engage(u, target, dt);
+    }
+    return true;
+  }
+  // Move and Attack-move: an Attack-move fights what it meets on the way
+  if (
+    order.kind === OrderKind.AttackMove &&
+    fight(sim, u, toggles, bearer, candidatesFor(sim, u, toggles, bearer, false), false, dt)
+  ) {
+    return true;
+  }
   u.target = null;
-  const threat = nearest(
-    bearer,
-    sim.living(Side.Monster).filter((e) => e.aware),
-  );
-  const mercs = sim.living(Side.Party).filter((m) => m !== bearer);
-  const spread = (mercs.indexOf(u) - (mercs.length - 1) / 2) * 0.9;
-  let dx = -Math.cos(bearer.angle);
-  let dz = -Math.sin(bearer.angle);
-  if (threat) {
-    const d = bearer.distanceTo(threat) || 1;
-    dx = (bearer.x - threat.x) / d;
-    dz = (bearer.z - threat.z) / d;
+  const spot = sim.clamp(spotOf(sim, u, order.x, order.z, order.angle));
+  if (u.travel(spot.x, spot.z, dt, 0.3)) {
+    u.command = null;
   }
-  // A merc still on the threat's side goes round the bearer, not through it.
-  const behind = (u.x - bearer.x) * dx + (u.z - bearer.z) * dz;
-  if (behind < FALL_BACK / 2) {
-    const side = spread >= 0 ? 1 : -1;
-    u.travel(
-      bearer.x + (dx - dz * side) * FALL_BACK,
-      bearer.z + (dz + dx * side) * FALL_BACK,
-      dt,
-      0.3,
-    );
-    return;
-  }
-  u.travel(
-    bearer.x + dx * FALL_BACK - dz * spread,
-    bearer.z + dz * FALL_BACK + dx * spread,
-    dt,
-    0.3,
-  );
+  return true;
 }
 
 export function thinkMerc(sim: Sim, u: Unit, dt: number): void {
-  let toggles = withTraits(u, obeyed(u, u.toggles ?? DEFAULT_TOGGLES));
+  const toggles = withTraits(u, obeyed(u, u.toggles ?? DEFAULT_TOGGLES));
   const bearer = sim.bearer?.alive ? sim.bearer : null;
   // A coward near death runs from the nearest enemy.
   if (u.traits.includes('cowardly') && u.hp < u.derived.maxHp * COWARD_AT) {
@@ -177,60 +262,18 @@ export function thinkMerc(sim: Sim, u: Unit, dt: number): void {
       return;
     }
   }
-  // The bearer's shout overrides the merc's orders while it lasts.
-  const heard = acting(sim, u);
-  if (heard?.shout === Shout.FallBack && bearer) {
-    fallBack(sim, u, bearer, dt);
+  // The party's order comes before the merc's own toggles.
+  const order = u.command;
+  if (order && obey(sim, u, order, toggles, bearer, dt)) {
     return;
   }
-  if (heard?.shout === Shout.Focus && heard.target && !forbids(u, heard.target)) {
-    if (useSkill(sim, u, toggles, heard.target)) {
-      u.target = heard.target;
-    } else {
-      engage(u, heard.target, dt);
-    }
+  // Idle: the merc fights by its toggles, or keeps its spot by the bearer.
+  const candidates = candidatesFor(sim, u, toggles, bearer, false);
+  if (fight(sim, u, toggles, bearer, candidates, false, dt)) {
     return;
   }
-  if (heard?.shout === Shout.Rally) {
-    toggles = { ...toggles, stance: Stance.Guard, chase: Math.min(toggles.chase, RALLY_CHASE) };
-  } else if (heard?.shout === Shout.Hold) {
-    toggles = { ...toggles, stance: Stance.Hold };
-  }
-  // How far the merc may chase, after its orders, traits and shouts
-  const chaseCheck = { id: 'CheckChase', disabled: false, source: u, value: toggles.chase };
-  sim.emit(SimEvents.CheckChase, chaseCheck);
-  const chase = chaseCheck.value;
-  const candidates = sim.living(Side.Monster).filter((e) => {
-    if (bearer && e.distanceTo(bearer) > chase) {
-      return false;
-    }
-    if (toggles.stance === Stance.Hold) {
-      return u.distanceTo(e) <= HOLD_RADIUS + u.kit.reach && sim.sees(u, e);
-    }
-    // With no bearer left to keep to, a merc goes after every enemy that is
-    // up, as at the end, in the Creditor's tomb.
-    if (!bearer) {
-      return e.aware;
-    }
-    // Only what the merc or the bearer can see: nothing behind a wall.
-    return (
-      (u.distanceTo(e) <= lightOf(u) && sim.sees(u, e)) ||
-      (e.distanceTo(bearer) <= lightOf(u) && sim.sees(bearer, e))
-    );
-  });
-  const enemies = allowed(u, candidates);
-  const target = pick(u, toggles, bearer, enemies);
-  if (useSkill(sim, u, toggles, target)) {
-    u.target = target;
-    return;
-  }
-  if (target) {
-    engage(u, target, dt);
-    return;
-  }
-  u.target = null;
   // A ranged merc whose enemies are refused by a rule that asks it to close in does so.
-  if (u.job.range === Range.Ranged && toggles.stance !== Stance.Hold) {
+  if (u.job.range === Range.Ranged) {
     const open: Unit[] = [];
     for (const e of candidates) {
       if (!e.hidden && refusesRange(u, e)) {
@@ -243,23 +286,11 @@ export function thinkMerc(sim: Sim, u: Unit, dt: number): void {
       return;
     }
   }
-  if (!bearer || toggles.stance === Stance.Hold) {
+  if (!bearer) {
     return;
   }
-  // Guard spots sit to each side of the bearer. Advance spots sit ahead.
-  const mercs = sim.living(Side.Party).filter((m) => m !== bearer);
-  const slot = mercs.indexOf(u);
-  // Up to four mercs: the first two at the bearer's sides, the next two
-  // further back or further out.
-  const side = slot % 2 === 0 ? 1 : -1;
-  const row = Math.floor(slot / 2);
-  const advance = toggles.stance === Stance.Advance;
-  const ahead = advance ? 2.5 - row * 0.8 : 0.6 - row * 1.2;
-  const spread = (advance ? 0.8 : 1.1) * (u.traits.includes('loyal') ? 0.75 : 1) + row * 0.6;
-  const a = bearer.angle;
-  const gx = bearer.x + Math.cos(a) * ahead - Math.sin(a) * spread * side;
-  const gz = bearer.z + Math.sin(a) * ahead + Math.cos(a) * spread * side;
-  u.travel(gx, gz, dt, 0.3);
+  const spot = spotOf(sim, u, bearer.x, bearer.z, bearer.angle);
+  u.travel(spot.x, spot.z, dt, 0.3);
 }
 
 // Drinks from the belt by the merc's rules. Drinking takes no time.

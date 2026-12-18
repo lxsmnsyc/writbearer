@@ -3,7 +3,6 @@
 import { TICK } from '../../sim/sim';
 import { wakeBoss } from '../stage';
 import type GameState from './state';
-import { steer } from './input';
 import { loot } from './pickups';
 import { rest } from './station';
 import { visitEvent } from './encounter';
@@ -47,7 +46,6 @@ export function advance(g: GameState, dt: number): number {
 
 // One tick of the simulation, and what the run does after it.
 function step(g: GameState): void {
-  steer(g);
   g.sim.tick(TICK);
   g.views.afterTick(g.sim);
   loot(g);

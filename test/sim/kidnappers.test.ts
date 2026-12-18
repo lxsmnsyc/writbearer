@@ -3,7 +3,7 @@ import { spawnBearer, spawnMerc, spawnMonster, spawnRefugee } from '../../src/co
 import RNG from '../../src/core/rng';
 import ObjectiveRun from '../../src/game/objective';
 import { generateStage } from '../../src/gen/stage';
-import { DEFAULT_TOGGLES, Stance } from '../../src/sim/ai';
+import { DEFAULT_TOGGLES } from '../../src/sim/ai';
 import { markKidnapper } from '../../src/sim/ai/kidnapper';
 import { SimEvents } from '../../src/sim/events';
 import { heldBy, isHeld } from '../../src/sim/grab';
@@ -133,7 +133,6 @@ describe('kidnappers', () => {
     runUntil(r.sim, () => heldBy(r.kidnapper) !== null);
     const merc = spawnMerc(r.sim, 'vanguard', 1, r.kidnapper.x + 0.8, r.kidnapper.z, {
       ...DEFAULT_TOGGLES,
-      stance: Stance.Guard,
     });
     const before = merc.hp;
     // The merc holds its ground

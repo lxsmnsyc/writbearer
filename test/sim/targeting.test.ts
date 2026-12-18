@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { HEAL } from '../../src/content/cleric';
-import { Shout } from '../../src/sim/shout';
+import { OrderKind, command } from '../../src/sim/command';
 import { type Skill, Targeting } from '../../src/sim/skill';
 import { setZone } from '../../src/sim/zone';
 import { SimEvents } from '../../src/sim/events';
@@ -186,7 +186,7 @@ describe('CheckTarget', () => {
     expect(released).toBe(0);
   });
 
-  it('keeps a Focus shout off a forbidden unit', () => {
+  it('keeps an Attack order off a forbidden unit', () => {
     const sim = field();
     spawnBearer(sim, 10, 10);
     const merc = spawnMerc(sim, 'vanguard', 5, 12, 10);
@@ -194,7 +194,7 @@ describe('CheckTarget', () => {
     const b = spawnMonster(sim, 'hollowArcher', 18, 10);
     a.aware = true;
     b.aware = true;
-    merc.heard = { shout: Shout.Focus, from: 0, until: 99, target: b };
+    command(sim, { kind: OrderKind.Attack, target: b });
     forbid(sim, b);
     sim.tick(DT);
     expect(merc.target).toBe(a);

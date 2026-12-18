@@ -2,7 +2,7 @@ import type { Hunt, Toggles } from './ai';
 import type { UnitDamageEvent, UnitHealEvent } from './events';
 import type { Item, ItemSlot } from './item';
 import { MORALE_START } from './morale';
-import type { Heard } from './shout';
+import type { PartyOrder } from './command';
 import type { Lifecycle } from '../core/lifecycle';
 import type { Spot } from './nav';
 import type Sim from './sim';
@@ -94,8 +94,6 @@ export default class Unit {
   discipline = 0;
   // Discipline from what the party wears, such as a squad set's, on top
   disciplineBonus = 0;
-  // The bearer's last shout as this merc heard it
-  heard: Heard | null = null;
   // Effects of socketed cards, by item and socket
   // internal: written only by src/sim/unit/*
   readonly cardEffects = new Map<string, Lifecycle>();
@@ -153,6 +151,8 @@ export default class Unit {
   hunt: Hunt | undefined;
   // Where the bearer was told to walk.
   order: { x: number; z: number } | null = null;
+  // The party's order this unit is carrying out, if any
+  command: PartyOrder | null = null;
   // The path being followed around obstacles, and the goal it was found for
   // internal: written only by src/sim/unit/*
   route: { x: number; z: number; at: number; points: Spot[] } | null = null;

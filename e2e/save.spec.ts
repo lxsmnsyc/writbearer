@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { enterGuild, hire, kinds, recruits, titlePanel } from './support/guild';
+import { walk } from './support/walk';
 
 test('a run is saved as it enters the first area, and can be continued after a reload', async ({
   page,
@@ -17,30 +18,16 @@ test('a run is saved as it enters the first area, and can be continued after a r
   // The road out of the Guild House: north first, clear of the recruits, then
   // east, then click its plate.
   const canvas = page.locator('canvas');
-  await page.keyboard.down('w');
-  await page.keyboard.down('d');
-  await expect
-    .poll(async () => Number((await canvas.getAttribute('data-bearer'))?.split(',')[1]), {
-      timeout: 15000,
-    })
-    .toBeLessThan(11);
-  await page.keyboard.up('w');
-  await page.keyboard.up('d');
-  await page.keyboard.down('d');
-  await page.keyboard.down('s');
-  await expect
-    .poll(async () => Number((await canvas.getAttribute('data-bearer'))?.split(',')[0]), {
-      timeout: 15000,
-    })
-    .toBeGreaterThan(20);
-  await page.keyboard.up('d');
-  await page.keyboard.up('s');
+  const at = async (i: number): Promise<number> =>
+    Number((await canvas.getAttribute('data-bearer'))?.split(',')[i]);
+  await walk(page, 'upRight', async () => (await at(1)) < 11);
+  await walk(page, 'downRight', async () => (await at(0)) > 20);
   const box = (await canvas.boundingBox())!;
   // One click sends the bearer to the plate. A second would send it back to
   // the plate after it set out on the area beyond.
   const exits = ((await canvas.getAttribute('data-exits')) ?? '').split(';');
   const [sx, sy] = exits[0].split(',').map(Number);
-  await page.mouse.click(box.x + sx * box.width, box.y + sy * box.height);
+  await page.mouse.click(box.x + sx * box.width, box.y + sy * box.height, { button: 'right' });
   // The run start offers each merc a covenant, if its job has any. The game
   // waits for each offer. Take the first card of each that appears.
   const offer = page.getByRole('complementary', { name: 'Covenant upgrade' });

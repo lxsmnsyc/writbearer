@@ -1,10 +1,11 @@
 import type Sim from '../sim';
 import type Unit from '../unit';
-import { responseDelay } from '../shout';
 import { type Warning, inside } from '../warning';
 
-// How far past a warning's edge a merc steps to be clear of it
+// How far past a warning's edge a ward steps to be clear of it, and how long
+// a warning shows before it moves
 const CLEAR = 0.8;
+const REACT = 0.6;
 
 // Where to step to be out of a warning: away from its middle, or to the
 // near side of a line.
@@ -35,14 +36,12 @@ function outOf(w: Warning, u: Unit): { x: number; z: number } {
 }
 
 /**
- * A merc in a warning meant for its side steps out of it, once it reacts:
- * as late as it would answer a shout, so a disciplined merc gets clear
- * where an unruly one is still swinging. Returns whether it is stepping.
+ * A ward, such as an Escort's refugee, in a warning meant for its side steps
+ * out of it once the warning has shown for a moment. Mercs never do: the
+ * player moves them out with an order. Returns whether it is stepping.
  */
 export default function sidestep(sim: Sim, u: Unit, dt: number): boolean {
-  const w = sim.warnings.find(
-    (x) => x.spare !== u.side && x.t >= responseDelay(u) && inside(x, u.x, u.z),
-  );
+  const w = sim.warnings.find((x) => x.spare !== u.side && x.t >= REACT && inside(x, u.x, u.z));
   if (!w) {
     return false;
   }

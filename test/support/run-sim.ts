@@ -97,8 +97,8 @@ import {
   offerTier,
   raise,
 } from '../../src/sim/builds';
-import { Shout, cry } from '../../src/sim/shout';
-import { DEFAULT_TOGGLES, Priority, Stance, setToggles } from '../../src/sim/ai/orders';
+import { OrderKind, command, orderedMercs } from '../../src/sim/command';
+import { DEFAULT_TOGGLES, Priority, setToggles } from '../../src/sim/ai/orders';
 import { SimEvents } from '../../src/sim/events';
 import { gainShare, topUp } from '../../src/sim/progress';
 import { areaDrained, closeArea, takeKillShare } from '../../src/game/spawn-steps/xp';
@@ -163,9 +163,8 @@ export interface Levers {
  */
 export interface Choice {
   name: string;
-  // The mercs' target priorities and stance
+  // The mercs' target priorities
   priorities: Priority[];
-  stance: Stance;
   // How far behind the mercs the bearer stands, and how far from them it may stray
   behind: number;
   stray: number;
@@ -191,7 +190,6 @@ const LABYRINTH_BELOW = 0.5;
 const BASE: Choice = {
   name: 'base',
   priorities: DEFAULT_TOGGLES.priorities,
-  stance: Stance.Advance,
   behind: BEHIND,
   stray: STRAY,
   pick: null,
@@ -211,7 +209,7 @@ const CASTERS: Priority[] = [
 export const VARIATIONS: readonly Choice[] = [
   { ...BASE, name: 'target the lowest health', priorities: LOWEST },
   { ...BASE, name: 'target casters, then the lowest health', priorities: CASTERS },
-  { ...BASE, name: 'tight guard around the bearer', stance: Stance.Guard, behind: 2, stray: 3 },
+  { ...BASE, name: 'tight guard around the bearer', behind: 2, stray: 3 },
   { ...BASE, name: 'near spacing behind the mercs', behind: 4, stray: 6 },
   { ...BASE, name: 'other upgrade picks', pick: 'focus', stream: 1 },
   { ...BASE, name: 'always take the Labyrinth', labyrinth: 'always' },
@@ -220,7 +218,6 @@ export const VARIATIONS: readonly Choice[] = [
     ...BASE,
     name: 'lowest health, tight guard, other picks',
     priorities: LOWEST,
-    stance: Stance.Guard,
     behind: 2,
     stray: 3,
     pick: 'focus',
@@ -568,16 +565,19 @@ function nearestBlossom(stage: Stage, bearer: Unit): { x: number; z: number } | 
   return best;
 }
 
-// A monster this close to the bearer, going for it, makes the bearer call
-// the mercs: Focus on the one nearest it, or Rally when they stand far off
+// A monster this close to the bearer, going for it, makes the bearer order
+// the mercs to attack it
 const SHOUT_RANGE = 9;
-const RALLY_FAR = 6;
 
-// The bearer's shouts, as a player gives them: it marks the monster on it
-// that is nearest, and gathers the mercs when none is near the bearer.
+// The bearer's Attack orders, as a player gives them: the monster going for
+// it that is nearest, unless the mercs are already on an Attack.
 function shoutOrders(sim: Sim): void {
   const bearer = sim.bearer;
   if (!bearer?.alive) {
+    return;
+  }
+  const mercs = orderedMercs(sim);
+  if (mercs.some((m) => m.command?.kind === OrderKind.Attack)) {
     return;
   }
   const on = sim
@@ -587,19 +587,11 @@ function shoutOrders(sim: Sim): void {
   if (on.length === 0) {
     return;
   }
-  // Step 1: mark the nearest monster that goes for the bearer
-  if (cry(sim, Shout.Focus, on[0]) === null) {
-    return;
-  }
-  // Step 2: with Focus spent, gather the mercs if they stand far from the bearer
-  let far = 0;
-  const mercs = sim.living(Side.Party).filter((m) => m !== bearer);
-  for (const m of mercs) {
-    far += m.distanceTo(bearer) > RALLY_FAR ? 1 : 0;
-  }
-  if (far > 0) {
-    cry(sim, Shout.Rally);
-  }
+  // The bearer keeps walking by its own orders below; only the mercs attack.
+  const walk = bearer.order;
+  command(sim, { kind: OrderKind.Attack, target: on[0] });
+  bearer.command = null;
+  bearer.order = walk;
 }
 
 // The bearer leaves a warning by the shortest open way, and leaves a
@@ -1422,7 +1414,7 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
     const now = active();
     standAll();
     for (const m of mercs) {
-      setToggles(m, { ...DEFAULT_TOGGLES, stance: now.stance, priorities: now.priorities });
+      setToggles(m, { ...DEFAULT_TOGGLES, priorities: now.priorities });
     }
     stockBelts(sim, bearer, pack, mercs);
     trimPotions(pack, POTION_KEEP);
@@ -1502,7 +1494,6 @@ function playRun(options: RunOptions, choice: Choice, from: number): RunResult {
           for (const m of mercs) {
             setToggles(m, {
               ...DEFAULT_TOGGLES,
-              stance: active().stance,
               priorities: active().priorities,
               chase: PUSH_CHASE,
             });

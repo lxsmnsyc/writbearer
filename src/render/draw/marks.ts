@@ -1,6 +1,7 @@
 import type { KeyPoint } from '../../gen/stage';
-import { Shout } from '../../sim/shout';
+import { OrderKind } from '../../sim/command';
 import { Element, Side } from '../../sim/types';
+import type Unit from '../../sim/unit';
 import { type Pt, fillPoly } from '../draw';
 import { C } from '../palette';
 import type { Frame } from '../renderer';
@@ -127,27 +128,40 @@ export function drawTraps(s: Scene, f: Frame): void {
   }
 }
 
-// A red ring marks the enemy the bearer told the party to focus on, and a
-// gold ring the merc whose orders are open.
+// A red ring marks the enemy the party was ordered to attack, and a gold
+// ring the merc whose orders are open.
 export function drawRings(s: Scene, f: Frame): void {
   const { ctx } = s;
   const z = look.zoom;
-  const focused = new Set(
-    f.sim
-      .living(Side.Party)
-      .map((m) => (m.heard?.shout === Shout.Focus ? m.heard.target : null))
-      .filter((t) => t?.alive),
-  );
-  for (const t of focused) {
-    if (t) {
-      const r = f.views.rig(t, f.alpha);
-      const b = s.body(r.x, r.z);
-      ctx.strokeStyle = C.blood;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.ellipse(b.x, b.y, 12 * z, 5 * z, 0, 0, Math.PI * 2);
-      ctx.stroke();
+  const focused = new Set<Unit>();
+  for (const m of f.sim.living(Side.Party)) {
+    if (m.command?.kind === OrderKind.Attack && m.command.target.alive) {
+      focused.add(m.command.target);
     }
+  }
+  for (const t of focused) {
+    const r = f.views.rig(t, f.alpha);
+    const b = s.body(r.x, r.z);
+    ctx.strokeStyle = C.blood;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(b.x, b.y, 12 * z, 5 * z, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // The spot of the last Move, pale, or Attack-move, red: a ring that
+  // shrinks onto it as its time runs out
+  if (f.marker) {
+    const m = f.marker;
+    const b = s.iso(m.x, m.z);
+    const grow = 0.5 + m.left * 0.8;
+    ctx.globalAlpha = Math.min(1, m.left * 2);
+    ctx.strokeStyle = m.attack ? C.blood : C.bone;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.ellipse(b.x, b.y, 9 * z * grow, 4 * z * grow, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
   }
 
   if (f.selected?.alive) {

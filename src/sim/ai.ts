@@ -2,7 +2,6 @@ export {
   DEFAULT_TOGGLES,
   DRINK_AT,
   Priority,
-  Stance,
   type Toggles,
   copyToggles,
   setToggles,

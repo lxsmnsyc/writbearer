@@ -12,7 +12,8 @@ import Merchant from './merchant';
 import UpgradeOffer from './upgrade-offer';
 import Lives from './lives';
 import Resolution from './resolution';
-import ShoutBar, { type ShoutEntry } from './shouts';
+import type { OrderEntry } from '../game/game/orders';
+import OrderBar from './orders';
 import LayerMapPanel from './map';
 import Town from './town';
 import EventPanel from './event';
@@ -76,7 +77,7 @@ export default function App(): JSX.Element {
   const [game, setGame] = createSignal<Game | null>(null);
   const [selected, setSelected] = createSignal<Unit | null>(null);
   const [party, setParty] = createSignal<PartyEntry[]>([]);
-  const [shouts, setShouts] = createSignal<ShoutEntry[]>([]);
+  const [orders, setOrders] = createSignal<OrderEntry[]>([]);
   const [objective, setObjective] = createSignal<ReturnType<Game['objectiveStatus']>>(null);
   const [director, setDirector] = createSignal<DirectorStatus | null>(null);
   const [inventory, setInventory] = createSignal(false);
@@ -180,7 +181,7 @@ export default function App(): JSX.Element {
           morale: moraleOf(unit),
         })),
       );
-      setShouts(g.shoutBar());
+      setOrders(g.orderBar());
       setObjective(g.objectiveStatus());
       if (SHOW_DIRECTOR) {
         setDirector(g.directorStatus());
@@ -200,7 +201,7 @@ export default function App(): JSX.Element {
         ref={(el) => {
           canvas = el;
         }}
-        class="max-h-full max-w-full cursor-crosshair [image-rendering:pixelated]"
+        class="max-h-full max-w-full [image-rendering:pixelated]"
         classList={{ invisible: title() || picking() }}
       />
       <Show when={title() || picking()}>
@@ -209,10 +210,10 @@ export default function App(): JSX.Element {
 
       <Show when={!title() && !picking() && game()} keyed>
         {(g) => (
-          <ShoutBar
-            shouts={shouts()}
-            onShout={(shout) => {
-              g.shout(shout);
+          <OrderBar
+            orders={orders()}
+            onOrder={(id) => {
+              g.order(id);
             }}
           />
         )}

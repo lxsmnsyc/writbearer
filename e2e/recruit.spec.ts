@@ -10,6 +10,7 @@ import {
   recruits,
   titlePanel,
 } from './support/guild';
+import { walk } from './support/walk';
 
 // The pick screen offers six recruits, drawn by slot; the player takes four.
 const OFFERS = 6;
@@ -103,20 +104,12 @@ test('after confirm the party stands in the Guild House, with no recruit and an 
   // The road east is open: walk to it and click its plate.
   const at = async (i: number): Promise<number> =>
     Number((await canvas.getAttribute('data-bearer'))?.split(',')[i]);
-  await page.keyboard.down('w');
-  await page.keyboard.down('d');
-  await expect.poll(async () => at(1), { timeout: 15000 }).toBeLessThan(11);
-  await page.keyboard.up('w');
-  await page.keyboard.up('d');
-  await page.keyboard.down('d');
-  await page.keyboard.down('s');
-  await expect.poll(async () => at(0), { timeout: 15000 }).toBeGreaterThan(20);
-  await page.keyboard.up('d');
-  await page.keyboard.up('s');
+  await walk(page, 'upRight', async () => (await at(1)) < 11);
+  await walk(page, 'downRight', async () => (await at(0)) > 20);
   const before = await canvas.getAttribute('data-exits');
   const box = (await canvas.boundingBox())!;
   const [sx, sy] = (before ?? '').split(';')[0].split(',').map(Number);
-  await page.mouse.click(box.x + sx * box.width, box.y + sy * box.height);
+  await page.mouse.click(box.x + sx * box.width, box.y + sy * box.height, { button: 'right' });
   // The party leaves: the next area has other exits.
   await expect
     .poll(async () => canvas.getAttribute('data-exits'), { timeout: 30000 })

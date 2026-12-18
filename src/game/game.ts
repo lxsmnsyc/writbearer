@@ -1,6 +1,5 @@
 import type Unit from '../sim/unit';
 import { type ItemSlot, isCard, isPotion } from '../sim/item';
-import type { Shout } from '../sim/shout';
 import type { LayerMap, RunKind } from '../gen/graph';
 import { beltToPack, equipFromPack, packToBelt, socketCard, unequipToPack } from './inventory';
 import type { Pack, Vault } from './inventory';
@@ -20,7 +19,7 @@ import * as recruits from './game/recruits';
 import * as encounter from './game/encounter';
 import * as station from './game/station';
 import * as merchant from './game/merchant';
-import * as shouts from './game/shouts';
+import * as orders from './game/orders';
 import * as input from './game/input';
 import * as pickups from './game/pickups';
 import * as rewards from './game/rewards';
@@ -40,6 +39,11 @@ export { sidesToward } from './game/route';
  * One playable stage: the simulation at a fixed 20 ticks per second, drawn
  * every frame between ticks.
  */
+// A right-click on the field is an order, never the browser's menu.
+function blockMenu(e: MouseEvent): void {
+  e.preventDefault();
+}
+
 export default class Game {
   // Everything the run holds, which the feature modules read and change
   private readonly s: GameState;
@@ -383,17 +387,14 @@ export default class Game {
     return station.takeOut(this.s, uid);
   }
 
-  /**
-   * The bearer shouts. Focus marks the enemy under the mouse. Returns why it
-   * could not, or null.
-   */
-  shout(shout: Shout): string | null {
-    return shouts.shout(this.s, shout);
+  /** Gives the party an order. Attack waits for a left-click on the field. */
+  order(id: orders.OrderId): void {
+    orders.giveOrder(this.s, id);
   }
 
-  /** Each shout's key, name and seconds until it is ready again. */
-  shoutBar(): { shout: Shout; key: string; name: string; left: number; cooldown: number }[] {
-    return shouts.shoutBar(this.s);
+  /** Each order's key and name, and whether the party is on it now. */
+  orderBar(): orders.OrderEntry[] {
+    return orders.orderBar(this.s);
   }
 
   start(): void {
@@ -401,6 +402,7 @@ export default class Game {
     addEventListener('keyup', this.onKeyUp);
     this.canvas.addEventListener('mousedown', this.onMouseDown);
     this.canvas.addEventListener('mousemove', this.onMouseMove);
+    this.canvas.addEventListener('contextmenu', blockMenu);
     this.s.last = performance.now();
     this.s.frameId = requestAnimationFrame(this.frame);
   }
@@ -410,6 +412,7 @@ export default class Game {
     removeEventListener('keyup', this.onKeyUp);
     this.canvas.removeEventListener('mousedown', this.onMouseDown);
     this.canvas.removeEventListener('mousemove', this.onMouseMove);
+    this.canvas.removeEventListener('contextmenu', blockMenu);
     cancelAnimationFrame(this.s.frameId);
   }
 
