@@ -47,7 +47,11 @@ export function aimedArrow(
   });
 }
 
-/** Ranger, Hawkeye tier 1. A long, still draw for one heavy arrow. */
+/**
+ * Ranger, Hawkeye tier 1. A long, still draw for one heavy arrow.
+ *
+ * Rework (docs/design/21-spell-audit.md#ranger): make it a missile skill shot that grows with distance flown, aimed at targets that cannot dodge.
+ */
 export const AIMED_SHOT: Skill = {
   id: 'aimedShot',
   name: 'Aimed Shot',
@@ -93,6 +97,8 @@ export function comingForBearer(u: Unit): Unit | null {
 /**
  * Ranger, Trapper tier 1. Throws a snare into the path of an enemy coming
  * for the bearer. The first enemy to step in is held fast.
+ *
+ * Rework (docs/design/21-spell-audit.md#ranger): hold 2 charges instead of one cooldown.
  */
 export const SNARE: Skill = {
   id: 'snare',

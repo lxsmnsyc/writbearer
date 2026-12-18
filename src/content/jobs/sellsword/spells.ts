@@ -173,6 +173,8 @@ export const POCKET_SAND: Skill = {
 
 /**
  * Sellsword spell 3. A cut at the tendons: a hit that slows the target.
+ *
+ * Rework (docs/design/21-spell-audit.md#sellsword): replace with Caltrops, a thrown ground zone that slows and bleeds.
  */
 export const HAMSTRING: Skill = {
   id: 'hamstring',

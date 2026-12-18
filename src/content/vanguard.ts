@@ -77,6 +77,8 @@ export const crushEarth = (rank: number): number => 30 + rank * 5;
 /**
  * Vanguard, Breaker tier 2. A heavy overhead blow that builds up Earth,
  * toward Petrify.
+ *
+ * Rework (docs/design/21-spell-audit.md#vanguard): give it a terrain effect: knock the target back 1 tile, and stun it against a wall or a Stone Coffin.
  */
 export const CRUSH: Skill = {
   id: 'crush',
@@ -320,6 +322,8 @@ export const wallTime = (rank: number): number => 2 + rank * 0.25;
 /**
  * Bulwark tier 2. Plants its feet behind its shield: every physical blow
  * from the front is stopped, and magic halved, while it cannot move.
+ *
+ * Rework (docs/design/21-spell-audit.md#vanguard): make it a toggle that costs mana a second.
  */
 export const SHIELD_WALL_SKILL: Skill = {
   id: 'shieldWall',

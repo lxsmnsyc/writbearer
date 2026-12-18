@@ -267,6 +267,8 @@ export const SHADOWSTEP: Skill = {
 /**
  * Duelist spell 3. A thrust that closes the gap: the Duelist crosses it and
  * strikes.
+ *
+ * Rework (docs/design/21-spell-audit.md#duelist): make it a vector dash through a line, as the Cut Through Covenant does today.
  */
 export const LUNGE: Skill = {
   id: 'lunge',
@@ -304,6 +306,8 @@ export const LUNGE: Skill = {
 /**
  * Duelist spell 4, the filler. Four quick hits, each through the full damage
  * pipeline.
+ *
+ * Rework (docs/design/21-spell-audit.md#duelist): consider Blade Storm as a channel.
  */
 export const FLURRY: Skill = {
   id: 'flurry',

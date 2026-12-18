@@ -31,6 +31,12 @@ A projectile can launch from any cast target. A missile that moves by an angle t
 - **Skill shot.** Keeps the same collision size for its whole flight. Meat Hook, Sacred Arrow.
 - **Wave.** Its collision widens as it flies, so it covers a cone by the end. Dragon Slave, Breathe Fire.
 
+A projectile also has a motion:
+
+- **Straight.** Flies along a line to its point or its unit. The default.
+- **Revolve.** Circles a unit at a fixed distance and hits what it touches. The unit can be the caster or any other unit, ally or enemy, and the projectile moves with it. Io's Spirits.
+- **Out and back.** Flies to the target point, then returns. It returns either to the point it left from or to the unit that launched it, following the unit if it moved. It can hit on both ways. Phoenix's Icarus Dive (the caster as the body, along an arc), Troll Warlord's Whirling Axes.
+
 ### Hit kinds
 
 - **Hit once.** Stops at the first unit it hits.
@@ -145,7 +151,7 @@ A shape can also pick targets instead of hitting all of them. The spell looks in
 |---|---|---|
 | Circle | The default. | Most area spells |
 | Ring | Hits the edge, not the inside. Can be a wall that blocks movement. | Disruptor's Kinetic Field, Mars's Arena of Blood |
-| Cone | Widens away from the caster. | Dragon Knight's Breathe Fire |
+| Conic | A circular sector: a radius and an angle, widening away from the caster. Also called a cone. | Dragon Knight's Breathe Fire, Pocket Sand, Cleave |
 | Line | A thin rectangle. | Earthshaker's Fissure |
 | Wall | A line that stays and blocks or burns. | Fire Wall (D2), Dark Seer's Wall of Replica |
 | Expanding wave | A circle that grows from the caster and hits each unit once as it passes. | Frost Nova (D2), Tidehunter's Ravage |
@@ -167,7 +173,7 @@ How the effect gets to its targets. Projectile is one of these.
 | Trap or mine | A placed object that waits for a unit to come near. | Assassin traps (D2), Techies |
 | Summon | A unit with its own AI. | Necromancer skeletons, Valkyrie (D2), Lone Druid's Spirit Bear |
 | Tether | A link between two units. It acts while both stay in range, and breaks past a distance. | Io's Tether, Razor's Static Link, Lion's Mana Drain |
-| Orbit | Objects circle the caster and hit what they touch. | Blessed Hammer (D2, a spiral), Ember Spirit's Flame Guard as a shell |
+| Orbit | Objects circle a unit and hit what they touch. See the revolve motion. | Blessed Hammer (D2, a spiral), Io's Spirits |
 | Sky | Falls on a spot after a delay. A delayed point area with a warning. | Meteor (D2), Mirana's Starstorm |
 
 ### More projectile behaviors
@@ -175,7 +181,7 @@ How the effect gets to its targets. Projectile is one of these.
 - **Seeker.** Flies as a missile, then homes on the first unit that passes the filter. Bone Spirit (D2).
 - **Carrier.** Spawns other projectiles while it flies, then bursts at the end. Frozen Orb (D2) throws ice bolts in a nova as it goes.
 - **Split on hit.** Breaks into smaller projectiles when it hits. Fire Explosion Arrow, Charged Strike (D2).
-- **Returning.** Flies out, then back to the caster, and hits on both ways. Pudge's Meat Hook returns with its target.
+- **Returning.** The out and back motion. Pudge's Meat Hook returns with its target.
 - **Hook.** Grabs the first unit it hits and pulls it to the caster. Meat Hook.
 - **Pierce count.** Passes through N units, then stops. Pierce chance on D2 arrows is a random form of it.
 - **Grows as it flies.** Gets stronger with distance. Mirana's Sacred Arrow stuns longer the farther it flew. A wave (see the base axes) also gets wider.
@@ -215,7 +221,7 @@ The caster as the projectile has its own forms:
 - **Health threshold:** under N% health, for executes. Axe's Culling Blade.
 - **Distance band:** farther than a minimum range, or closer than a maximum.
 - **Line of sight:** only units the caster can see.
-- **Facing:** only units that face away from the caster. Riki's Backstab.
+- **Facing:** only units that face away from the caster (Riki's Backstab), or only units that face the caster. Medusa's Stone Gaze picks every enemy within a radius that faces Medusa, so its pickup is a circle with a facing filter, not a conic area.
 - **Not yet hit:** skips units this cast already hit. Bounces need it most.
 - **Corpse:** the dead, for raise and explode spells.
 

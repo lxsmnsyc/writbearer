@@ -46,6 +46,8 @@ export const blast = (
 /**
  * Arcanist spell 1. A ring of Frost around the Arcanist that answers whatever
  * reaches it, and builds toward Freeze.
+ *
+ * Rework (docs/design/21-spell-audit.md#arcanist): centers on a ranged caster; make it a forward wave (Cone of Cold), or make Frost Armor its base rule.
  */
 export const FROST_NOVA: Skill = {
   id: 'frostNova',
@@ -143,7 +145,11 @@ export function senseElement(target: Unit): Element.Fire | Element.Frost {
 // Whether a bolt is the one Elemental Sense picks for the target
 const sensed = (target: Unit, element: Element): boolean => senseElement(target) === element;
 
-/** Arcanist spell 3. A Frost bolt. Cast at what takes more from Frost than Fire. */
+/**
+ * Arcanist spell 3. A Frost bolt. Cast at what takes more from Frost than Fire.
+ *
+ * Rework (docs/design/21-spell-audit.md#arcanist): merge with Firebolt into one Bolt whose element Elemental Sense picks; the freed slot gets a channel (Blizzard).
+ */
 export const FROST_SHARD: Skill = {
   id: 'frostShard',
   name: 'Frost Shard',
@@ -178,6 +184,8 @@ export const FROST_SHARD: Skill = {
 /**
  * Arcanist spell 4, the filler. A Fire bolt that builds Burn. Cast at
  * everything that does not take more from Frost.
+ *
+ * Rework (docs/design/21-spell-audit.md#arcanist): merge with Frost Shard into one Bolt whose element Elemental Sense picks.
  */
 export const FIREBOLT: Skill = {
   id: 'firebolt',

@@ -69,7 +69,11 @@ export const smiteRatio = (rank: number): number => 110 + rank * 10;
 // Smite burns the Undead and the Occult harder.
 export const SMITE_BANE = 1.5;
 
-/** Cleric, Inquisition tier 1. Holy fire called down on an enemy. */
+/**
+ * Cleric, Inquisition tier 1. Holy fire called down on an enemy.
+ *
+ * Rework (docs/design/21-spell-audit.md#cleric): make it a delayed circle that lands after a short warning, aimed at held enemies.
+ */
 export const SMITE: Skill = {
   id: 'smite',
   name: 'Smite',
@@ -132,6 +136,8 @@ export const wardAmount = (u: Unit, rank: number): number => wardBase(rank) + u.
 /**
  * Sanctuary tier 1. A Ward on an ally or the bearer: a pool that takes
  * magical damage before its health does.
+ *
+ * Rework (docs/design/21-spell-audit.md#cleric): absorbs only magic; absorb both kinds, or give it a clear magic identity.
  */
 export const WARD: Skill = {
   id: 'ward',

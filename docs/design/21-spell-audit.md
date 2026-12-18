@@ -83,6 +83,8 @@ Conductor (Lightning Rod) arcs an ally's Storm hit through the field. Only the R
 
 Each job lists its weakest base spell and Covenants, with a proposal. The proposals use the archetype vocabulary and keep each job's signature shape.
 
+Each base spell marked for rework carries a `Rework` line in its doc comment that links back here: Crush, Shield Wall, Aimed Shot, Snare, Smite, Ward, Lunge, Flurry, Hamstring, Frost Nova, Frost Shard and Firebolt.
+
 ### Vanguard
 
 Strong kit. Stone Coffin (the target becomes a wall), Rift, Bulldoze, Standard and Reflect are the roster's best Covenants: they change shape and use terrain.
