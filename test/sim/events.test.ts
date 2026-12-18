@@ -133,19 +133,11 @@ describe('the Events', () => {
     expect(poor.play.choices[0].why?.()).toMatch(/costs 70 gold/);
   });
 
-  it('a dead bearer can be searched for gold, which the mercs mind, or buried', () => {
+  it('a dead bearer can be searched for gold, buried or read', () => {
     const searched = begin('deadBearer');
-    const before = searched.mercs.map((m) => m.morale);
     choose(searched.play, 'Search');
     expect(searched.given).toHaveLength(1);
-    searched.mercs.forEach((m, i) => {
-      expect(m.morale).toBeLessThan(before[i]);
-    });
-    const buried = begin('deadBearer');
-    choose(buried.play, 'Bury');
-    buried.mercs.forEach((m, i) => {
-      expect(m.morale).toBeGreaterThan(before[i]);
-    });
+    expect(choose(begin('deadBearer').play, 'Bury')).toMatch(/dig/);
     expect(choose(begin('deadBearer').play, 'Read')).toMatch(/word for word/);
   });
 
@@ -171,34 +163,19 @@ describe('the Events', () => {
     expect(assassins).toBeLessThan(35);
   });
 
-  it('the sergeant drills Discipline into the mercs for gold', () => {
-    const s = begin('sergeant');
-    const before = s.mercs.map((m) => m.discipline);
-    choose(s.play, 'Pay');
-    s.mercs.forEach((m, i) => {
-      expect(m.discipline).toBe(before[i] + 5);
-    });
-    expect(s.pack.gold).toBe(10000 - 75);
-  });
-
-  it('the Penitents’ blessing heals the party, and only the Devout like it', () => {
+  it('the Penitents’ blessing heals the party, and alms cost gold', () => {
     const s = begin('penitents');
     for (const u of s.sim.living(Side.Party)) {
       u.hp = 1;
     }
-    s.mercs[0].traits = ['devout'];
-    s.mercs[1].traits = [];
-    const before = s.mercs.map((m) => m.morale);
     choose(s.play, 'Take');
     for (const u of s.sim.living(Side.Party)) {
       expect(u.hp).toBe(u.derived.maxHp);
     }
-    expect(s.mercs[0].morale).toBeGreaterThan(before[0]);
-    expect(s.mercs[1].morale).toBeLessThan(before[1]);
     const alms = begin('penitents');
-    const calm = alms.mercs.map((m) => m.morale);
+    const gold = alms.pack.gold;
     choose(alms.play, 'Leave alms');
-    expect(alms.mercs[1].morale).toBeGreaterThan(calm[1]);
+    expect(alms.pack.gold).toBeLessThan(gold);
   });
 
   it('the dice win or lose the stake, by the seed', () => {

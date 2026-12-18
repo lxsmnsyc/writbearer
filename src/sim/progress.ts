@@ -1,4 +1,3 @@
-import { shiftDiscipline } from './morale';
 import type Unit from './unit';
 
 // First numbers for leveling. A run starts at level 1 and ends near level 29.
@@ -115,8 +114,6 @@ export function gainXp(unit: Unit, xp: number): number {
       unit.skillPoints++;
     }
     unit.statPoints += STAT_POINTS;
-    // Each level makes a merc a little more disciplined.
-    shiftDiscipline(unit, 1);
     gained++;
   }
   if (gained > 0) {

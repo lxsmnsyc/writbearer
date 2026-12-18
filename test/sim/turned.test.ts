@@ -82,11 +82,10 @@ describe('turned monsters', () => {
     expect(isTurned(mite)).toBe(false);
   });
 
-  it('is not a party member: no wipe delay, no morale shift, no kill credit', () => {
-    const { sim, bearer, merc, mite, other } = scene();
+  it('is not a party member: no wipe delay, no kill credit', () => {
+    const { sim, bearer, mite, other } = scene();
     turn(sim, mite, 5, bearer);
     expect(sim.living(Side.Party)).not.toContain(mite);
-    const morale = merc.morale;
     other.hit(mite, { kind: DamageKind.True, fixed: 99999 });
     bearer.hit(other, { kind: DamageKind.True, fixed: 99999 });
     expect(mite.alive).toBe(false);
@@ -94,7 +93,6 @@ describe('turned monsters', () => {
     expect(mite.side).toBe(Side.Monster);
     expect(fellTurned(mite)).toBe(true);
     expect(fellTurned(other)).toBe(false);
-    expect(merc.morale).toBe(morale);
   });
 
   it('ends when the one who turned it dies', () => {

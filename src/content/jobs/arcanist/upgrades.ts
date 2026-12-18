@@ -2,7 +2,6 @@ import { EventPriority } from '../../../core/event-emitter';
 import type { Upgrade } from '../../../sim/builds';
 import { SimEvents } from '../../../sim/events';
 import { castLinked, countOf } from '../../../sim/links';
-import { effectiveDiscipline } from '../../../sim/morale';
 import type Sim from '../../../sim/sim';
 import { ARROW_SPEED, strike } from '../../../sim/sim';
 import type { Passive, Skill } from '../../../sim/skill';
@@ -217,7 +216,6 @@ const shardRing = (spell: Skill): Partial<Skill> => ({
 
 const METEOR_RADIUS = 5;
 const METEOR_RATIO = 300;
-const METEOR_CONTROL = 60;
 const METEOR_TIME = 4;
 const METEOR_BURN = 15;
 const BARRAGE_SIGHT = 12;
@@ -329,10 +327,9 @@ function barrage(u: Unit, target: Unit, sim: Sim): void {
 
 const fireballLine: Partial<Skill> = { release: fireballCore };
 
-/** A 5-tile hit for 300% that sets the ground alight. It hurts the party unless Discipline is 60. */
+/** A 5-tile hit for 300% that sets the ground alight. It never hurts the party. */
 const meteor: Partial<Skill> = {
-  friendlyFire: (u) => effectiveDiscipline(u) < METEOR_CONTROL,
-  // Counts foes only, and holds the cast while a friend would stand in the blast
+  // Counts foes only
   wants(u, target) {
     if (!target || !inReach(u, target)) {
       return false;
@@ -342,7 +339,7 @@ const meteor: Partial<Skill> = {
     if (!isElite(target) && foes.length < 2) {
       return false;
     }
-    return !(effectiveDiscipline(u) < METEOR_CONTROL && friendsIn(u, target, radius));
+    return true;
   },
   elite: (u, target) =>
     target !== null && meteorFoes(u, target, fireballRadius(u)).some((e) => isElite(e)),
@@ -352,11 +349,6 @@ const meteor: Partial<Skill> = {
 // Foes in the blast of a Meteor at a unit, never the party
 function meteorFoes(u: Unit, at: Unit, radius: number): Unit[] {
   return hostiles(u).filter((e) => Math.hypot(e.x - at.x, e.z - at.z) <= radius);
-}
-
-// Whether any other member of the Arcanist's side stands in the blast
-function friendsIn(u: Unit, at: Unit, radius: number): boolean {
-  return u.sim.living(u.side).some((a) => a !== u && Math.hypot(a.x - at.x, a.z - at.z) <= radius);
 }
 
 // The enemy with the most others within a radius of it, among a list
@@ -785,7 +777,7 @@ const ARCANIST_UPGRADES: Upgrade[] = [
     tier: 'covenant',
     name: 'Meteor',
     describe: () =>
-      `A ${METEOR_RADIUS}-tile hit for ${METEOR_RATIO}% that sets the ground alight. It hurts the party unless the Arcanist's effective Discipline is ${METEOR_CONTROL} or more.`,
+      `A ${METEOR_RADIUS}-tile hit for ${METEOR_RATIO}% that sets the ground alight. It never hurts the party.`,
     patch: meteor,
   },
   {

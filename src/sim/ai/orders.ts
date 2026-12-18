@@ -1,6 +1,5 @@
 import type Unit from '../unit';
 import { SkillMode } from '../skill';
-import { honoursElites, prioritiesFollowed } from '../morale';
 
 /** Target priorities, checked in order. The first that matches anyone wins. */
 export const enum Priority {
@@ -73,19 +72,6 @@ export function withTraits(u: Unit, toggles: Toggles): Toggles {
   return { ...toggles, chase, priorities };
 }
 
-// A merc's orders as far as its Discipline keeps them: only its first few
-// target priorities, and skills saved for elites spent on anything once it
-// is too unruly to hold them.
-export function obeyed(u: Unit, toggles: Toggles): Toggles {
-  const priorities = toggles.priorities.slice(0, prioritiesFollowed(u));
-  if (honoursElites(u)) {
-    return { ...toggles, priorities };
-  }
-  const skills = Object.fromEntries(
-    Object.entries(toggles.skills).map(([id, mode]) => [
-      id,
-      mode === SkillMode.Elites ? SkillMode.Auto : mode,
-    ]),
-  );
-  return { ...toggles, priorities, skills };
-}
+// A merc's orders as it follows them: all of its target priorities and skill
+// modes.
+export const obeyed = (_u: Unit, toggles: Toggles): Toggles => toggles;

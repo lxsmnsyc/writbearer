@@ -7,7 +7,6 @@ import setupHitMechanics from './hit';
 import setupItemStatMechanics from './item-stats';
 import setupSkillMechanics from './skill';
 import setupZoneMechanics from './zones';
-import setupMorale from '../morale';
 import setupConcealment from '../concealment';
 import setupFlight from '../flight';
 
@@ -24,7 +23,6 @@ export default function setupMechanics(sim: Sim): void {
   setupDeathMechanics(sim);
   setupSkillMechanics(sim);
   setupZoneMechanics(sim);
-  setupMorale(sim);
   setupConcealment(sim);
   setupFlight(sim);
 }

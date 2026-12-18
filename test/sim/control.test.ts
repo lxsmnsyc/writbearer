@@ -75,7 +75,7 @@ describe('mind control', () => {
     expect(merc.side).toBe(Side.Party);
   });
 
-  it('does not count toward party wipe, morale, or kill credit', () => {
+  it('does not count toward party wipe or kill credit', () => {
     const { sim, bearer, merc, boss } = scene();
     const other = spawnMerc(sim, 'ranger', 10, 12, 12);
     bearer.alive = false;
@@ -84,14 +84,12 @@ describe('mind control', () => {
     expect(sim.living(Side.Party)).toEqual([]);
     bearer.alive = true;
     other.alive = true;
-    const morale = other.morale;
     const dead: Side[] = [];
     sim.on(SimEvents.UnitDies, 2, (e) => {
       dead.push(e.source.side);
     });
     boss.hit(merc, { kind: DamageKind.True, fixed: 99999 });
     expect(merc.alive).toBe(false);
-    expect(other.morale).toBe(morale);
     // The game's listeners saw a merc, not a monster, die
     expect(dead).toEqual([Side.Party]);
     expect(merc.side).toBe(Side.Party);

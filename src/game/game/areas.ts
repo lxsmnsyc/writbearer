@@ -122,8 +122,6 @@ export function enter(g: GameState, joined = false): void {
 // The party sets out by an exit. A road on joins the next area beyond it,
 // to walk into. The way down to the next layer is taken at once.
 export function leave(g: GameState, exit: number): void {
-  // A merc whose morale broke goes on with the party. Broken morale keeps
-  // half of its Discipline in a fight, and nothing more.
   if (g.stage.exits[exit]?.ahead === 'down') {
     descend(g, exit);
   } else {

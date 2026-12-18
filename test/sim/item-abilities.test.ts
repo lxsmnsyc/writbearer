@@ -231,7 +231,7 @@ describe('active runner', () => {
     expect(events).toEqual(['toll']);
   });
 
-  it('Elites waits for an aware elite or boss within 8; an unruly merc treats it as Auto', () => {
+  it('Elites waits for an aware elite or boss within 8', () => {
     const sim = mkSim(1);
     const uses: string[] = [];
     const a = unit(sim, 0);
@@ -239,7 +239,6 @@ describe('active runner', () => {
     wear(a, 0, active('toll', 'alliesHurt', uses));
     a.toggles = copyToggles(DEFAULT_TOGGLES);
     a.toggles.skills.toll = SkillMode.Elites;
-    a.discipline = 80;
     useItemAbilities(sim, a);
     expect(uses).toEqual([]);
     const elite = unit(sim, 9, { side: Side.Monster, rank: Rank.Elite });
@@ -247,14 +246,6 @@ describe('active runner', () => {
     useItemAbilities(sim, a);
     expect(uses).toEqual([]);
     elite.x = 8;
-    useItemAbilities(sim, a);
-    expect(uses).toEqual(['toll']);
-    // Too unruly to honour Elites: Auto, no elite needed
-    uses.length = 0;
-    elite.x = 30;
-    a.itemCooldowns.clear();
-    a.discipline = 0;
-    a.disciplineBonus = 0;
     useItemAbilities(sim, a);
     expect(uses).toEqual(['toll']);
   });

@@ -32,7 +32,6 @@ const WARDEN: JobDef = {
     weapon: { min: 6, max: 10, matk: 0 },
     kit: { reach: 1.1, interval: 1.1, hitAt: 0.55, moveSpeed: 2.7 },
   },
-  discipline: 40,
   role: 'guard',
   fighter: true,
   hireable: true,

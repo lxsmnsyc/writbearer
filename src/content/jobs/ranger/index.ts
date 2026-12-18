@@ -28,7 +28,6 @@ const RANGER: JobDef = {
     weapon: { min: 4, max: 8, matk: 0 },
     kit: { reach: 5.5, interval: 1.1, hitAt: 0.7, moveSpeed: 2.7 },
   },
-  discipline: 35,
   role: 'striker',
   fighter: true,
   hireable: true,

@@ -17,8 +17,7 @@ import {
 } from '../../vanguard';
 import VANGUARD_WEAPON from '../../weapons/vanguard';
 
-// The guard: holds the line with a tower shield and taunts. Soldiers drill,
-// so it starts well disciplined.
+// The guard: holds the line with a tower shield and taunts.
 const VANGUARD: JobDef = {
   kind: 'vanguard',
   template: {
@@ -28,7 +27,6 @@ const VANGUARD: JobDef = {
     weapon: { min: 6, max: 10, matk: 0 },
     kit: { reach: 1.1, interval: 1.0, hitAt: 0.55, moveSpeed: 2.6 },
   },
-  discipline: 40,
   role: 'guard',
   fighter: true,
   hireable: true,

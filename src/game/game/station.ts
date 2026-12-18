@@ -1,6 +1,5 @@
 // Places the party stops at: the Guild House's post (the vault), its market stall, and a Camp's fire.
 import { Side } from '../../sim/types';
-import { RESTED, shiftMorale } from '../../sim/morale';
 import { storeInVault, takeFromVault } from '../inventory';
 import { takeCard } from '../offers';
 import { buy as buyPotion, sell as sellItem } from '../town';
@@ -49,9 +48,6 @@ export function rest(g: GameState): void {
   for (const u of g.sim.living(Side.Party)) {
     u.hp += Math.ceil((u.derived.maxHp - u.hp) * share);
     u.mana += Math.ceil((u.derived.maxMana - u.mana) * share);
-    if (u !== g.bearer) {
-      shiftMorale(u, RESTED);
-    }
   }
   g.say(
     share < 1

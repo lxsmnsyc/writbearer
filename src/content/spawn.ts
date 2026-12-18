@@ -150,8 +150,6 @@ export function spawnMerc(
   const def = JOBS[kind];
   const unit = spawn(sim, kind, def.template, Side.Party, level, x, z, toggles);
   unit.name = mercName(sim, unit);
-  // Discipline starts from the job, one more per level, then the traits.
-  unit.discipline = def.discipline + level;
   applyTraits(unit, profile.traits ?? []);
   // It starts with its tier-1 weapon and 4 empty item slots.
   if (hasWeapon(kind)) {

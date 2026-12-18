@@ -59,8 +59,6 @@ export interface JobDef {
   // Job stats, base stats, bare weapon and kit. `template.job.name` is the
   // name item bases list in `jobs`.
   template: Template;
-  // Discipline before levels and traits
-  discipline: number;
   role: Role;
   // Can kill what attacks the bearer alone. The first recruit is a fighter.
   fighter: boolean;

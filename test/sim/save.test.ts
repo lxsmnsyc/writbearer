@@ -82,15 +82,13 @@ describe('the save', () => {
     expect(loadItem({ base: 'armingSword', sockets: 0, cards: [], quantity: 1 })).toBeNull();
   });
 
-  it('brings a merc back as it was: level, stats, skills, gear, belt and heart', () => {
+  it('brings a merc back as it was: level, stats, skills, gear and belt', () => {
     const sim = new Sim(1);
     const merc = spawnMerc(sim, 'vanguard', 8, 0, 0, undefined, {
       traits: ['loyal'],
     });
     expect(raise(merc, 'challenge')).toBeNull();
     merc.raiseStat('str');
-    merc.morale = 33;
-    merc.discipline = 61;
     merc.xp = 120;
     merc.hp = 50;
     const armor = plainItem(BASE_BY_ID.get('ironPlate')!);
@@ -103,8 +101,6 @@ describe('the save', () => {
     expect(back.level).toBe(8);
     expect(back.traits).toEqual(['loyal']);
     expect(back.base).toEqual(merc.base);
-    expect(back.morale).toBe(33);
-    expect(back.discipline).toBe(61);
     expect(back.xp).toBe(120);
     expect(back.skillPoints).toBe(merc.skillPoints);
     expect(back.statPoints).toBe(merc.statPoints);

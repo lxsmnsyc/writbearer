@@ -1,5 +1,6 @@
 import type { MiniBossId } from '../content/minibosses';
 import { CARDS } from '../content/cards';
+import { TRAIT_BY_ID } from '../content/traits';
 import { BASE_BY_ID } from '../content/items';
 import { isJobKind } from '../content/jobs';
 import { type MercKind, spawnMerc } from '../content/roster';
@@ -45,8 +46,7 @@ export interface MercSave {
   statPoints: number;
   base: BaseStats;
   traits: string[];
-  morale: number;
-  discipline: number;
+  // Older saves hold morale and discipline here. They are ignored.
   hp: number;
   mana: number;
   alive: boolean;
@@ -154,8 +154,6 @@ export function saveMerc(unit: Unit): MercSave {
     statPoints: unit.statPoints,
     base: { ...unit.base },
     traits: [...unit.traits],
-    morale: unit.morale,
-    discipline: unit.discipline,
     hp: unit.hp,
     mana: unit.mana,
     alive: unit.alive,
@@ -189,9 +187,14 @@ export function loadMerc(
   // The lives a save with no `lives` field gives: the rating's start lives
   startLives = 0,
 ): Unit {
-  const unit = spawnMerc(sim, s.kind, s.level, x, z, s.toggles ?? undefined, {
-    traits: s.traits,
-  });
+  // A trait the game no longer has is dropped.
+  const traits: string[] = [];
+  for (const id of s.traits) {
+    if (TRAIT_BY_ID.has(id)) {
+      traits.push(id);
+    }
+  }
+  const unit = spawnMerc(sim, s.kind, s.level, x, z, s.toggles ?? undefined, { traits });
   // What it arrived with gives way to what it had.
   for (const slot of unit.equipment.keys()) {
     unit.unequip(slot);
@@ -212,8 +215,6 @@ export function loadMerc(
   unit.lives = s.lives ?? startLives;
   unit.skillPoints = s.skillPoints;
   unit.statPoints = s.statPoints;
-  unit.morale = s.morale;
-  unit.discipline = s.discipline;
   loadSpells(unit, s);
   for (const [key, value] of s.tally ?? []) {
     unit.tally.set(key, value);

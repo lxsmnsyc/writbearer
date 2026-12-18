@@ -4,7 +4,6 @@ import { CARD_OF } from './cards';
 import { plainItem, rollGold } from '../gen/loot';
 import type { PropKind } from '../gen/stage';
 import type { Item } from '../sim/item';
-import { shiftDiscipline, shiftMorale } from '../sim/morale';
 import type Sim from '../sim/sim';
 import { Side } from '../sim/types';
 import type Unit from '../sim/unit';
@@ -125,20 +124,13 @@ export const EVENTS: readonly EventDef[] = [
           label: 'Search the body',
           pick: () => {
             scene.give([rollGold(scene.rng, scene.level + 4)]);
-            for (const m of mercsOf(scene.sim)) {
-              shiftMorale(m, -5);
-            }
-            return 'Its purse is full, and the mercs do not like how easily it came off.';
+            return 'Its purse is full, and it came off too easily.';
           },
         },
         {
           label: 'Bury it',
-          pick: () => {
-            for (const m of mercsOf(scene.sim)) {
-              shiftMorale(m, 6);
-            }
-            return 'The mercs dig without being told. Someone will do the same for them, they say.';
-          },
+          pick: () =>
+            'The mercs dig without being told. Someone will do the same for them, they say.',
         },
         {
           label: 'Read its Writ',
@@ -173,10 +165,7 @@ export const EVENTS: readonly EventDef[] = [
                 potion.quantity -= 2;
                 scene.pack.tidy();
               }
-              for (const m of mercsOf(scene.sim)) {
-                shiftMorale(m, 8);
-              }
-              return 'They weep, and bless the Writ. The mercs stand a little straighter.';
+              return 'They weep, and bless the Writ.';
             },
           },
           {
@@ -191,33 +180,6 @@ export const EVENTS: readonly EventDef[] = [
             },
           },
           goOn('The bearer walks on. Behind it, the fire gutters.'),
-        ],
-      };
-    },
-  },
-  {
-    id: 'sergeant',
-    title: 'The old sergeant',
-    layers: [0, 1, 2],
-    props: ['banner', 'pike'],
-    begin: (scene) => {
-      const fee = 15 * scene.level;
-      return {
-        figure: 'vanguard',
-        text: 'A grey sergeant of the Old King’s army sits on a shield by the road. For a price, he says, he can teach the bearer’s rabble to stand in a line.',
-        choices: [
-          {
-            label: `Pay him to drill the mercs (${fee} gold)`,
-            why: goldWhy(scene, fee),
-            pick: () => {
-              scene.pack.gold -= fee;
-              for (const m of mercsOf(scene.sim)) {
-                shiftDiscipline(m, 5);
-              }
-              return 'An hour of shouting. The mercs come back sore, and a little more obedient.';
-            },
-          },
-          goOn('He spits, and goes back to his shield.'),
         ],
       };
     },
@@ -239,11 +201,8 @@ export const EVENTS: readonly EventDef[] = [
               for (const u of scene.sim.living(Side.Party)) {
                 u.hp = u.derived.maxHp;
                 u.mana = u.derived.maxMana;
-                if (u !== scene.sim.bearer) {
-                  shiftMorale(u, u.traits.includes('devout') ? 10 : -6);
-                }
               }
-              return 'The party rises whole. The Penitents watch the bearer go, too closely, and the mercs notice.';
+              return 'The party rises whole. The Penitents watch the bearer go, too closely.';
             },
           },
           {
@@ -251,12 +210,7 @@ export const EVENTS: readonly EventDef[] = [
             why: goldWhy(scene, alms),
             pick: () => {
               scene.pack.gold -= alms;
-              for (const u of scene.sim.living(Side.Party)) {
-                if (u !== scene.sim.bearer) {
-                  shiftMorale(u, 5);
-                }
-              }
-              return 'The Cantor lays a hand on each of the party and murmurs. The mercs walk lighter.';
+              return 'The Cantor lays a hand on each of the party and murmurs.';
             },
           },
           goOn('The bearer passes by. The Penitents do not look up.'),

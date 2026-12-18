@@ -72,8 +72,8 @@ function hold(status: ActiveStatus): Lifecycle {
     },
     stop() {
       // Death clears statuses before the death is told. The merc stays on the
-      // monster side until then, so its fall moves no morale, and the game
-      // sees a merc's death after the side is back.
+      // monster side until then, so the game sees a merc's death after the side
+      // is back.
       if (unit.alive) {
         release(unit);
       } else {
@@ -85,7 +85,7 @@ function hold(status: ActiveStatus): Lifecycle {
 
 /**
  * Mind control. The merc fights for the monsters until it ends. It no longer
- * counts as a party member (party wipe, morale, wages, experience). Ends
+ * counts as a party member (party wipe, wages, experience). Ends
  * early if its source dies.
  */
 export const CONTROLLED: StatusDef = {
@@ -246,8 +246,7 @@ export default function setupControl(sim: Sim): void {
       event.disabled = true;
     }
   });
-  // Runs after morale, which saw the dead merc as no ally, and before the
-  // game's own listeners, which must see it on its old side.
+  // Runs before the game's own listeners, which must see it on its old side.
   sim.on(SimEvents.UnitDies, EventPriority.Post, (event) => {
     if (dying.delete(event.source)) {
       release(event.source);

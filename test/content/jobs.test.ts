@@ -122,7 +122,6 @@ describe('every job', () => {
       expect(m.passives.has(def.innate.effect.id), kind).toBe(true);
       expect(m.equipment.size, kind).toBe(0);
       expect(m.weaponLevel, kind).toBe(1);
-      expect(m.discipline).toBe(def.discipline + 5);
     }
   });
 

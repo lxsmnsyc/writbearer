@@ -7,7 +7,6 @@ import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { DEFAULT_TOGGLES, type Toggles } from '../../src/sim/ai';
 import { type Upgrade, cannotPick, isBuilt, pickUpgrade, tierOf } from '../../src/sim/builds';
 import { SimEvents } from '../../src/sim/events';
-import { effectiveDiscipline } from '../../src/sim/morale';
 import Sim from '../../src/sim/sim';
 import { type Skill, SkillMode } from '../../src/sim/skill';
 import { BURN, FREEZE } from '../../src/sim/statuses';
@@ -201,7 +200,7 @@ describe('Frost Nova covenants', () => {
 });
 
 describe('Fireball covenants', () => {
-  it('Meteor hits a 5-tile area for 300%, sets the ground alight and burns friends under 60 Discipline', () => {
+  it('Meteor hits a 5-tile area for 300%, sets the ground alight', () => {
     const { sim, arcanist } = arcanistWith('arMeteor');
     const target = foe(sim, 5, 0);
     const wide = foe(sim, 5, 4.5);
@@ -214,7 +213,7 @@ describe('Fireball covenants', () => {
     const baseHurt = damageBy(base.sim, base.arcanist);
     release(base.sim, base.arcanist, 'fireball', same);
     expect(total(hurt.get(target))).toBeGreaterThan(1.8 * total(baseHurt.get(same)));
-    expect(spell(arcanist, 'fireball').friendlyFire).toBeTypeOf('function');
+    expect(spell(arcanist, 'fireball').friendlyFire).toBeUndefined();
   });
 
   it('Barrage throws one ball at every pack in sight', () => {
@@ -615,7 +614,7 @@ describe('review fixes', () => {
     expect(lost(other)).toBeGreaterThan(0);
   });
 
-  it('Meteor counts foes only, and holds while a friend would stand in the blast', () => {
+  it('Meteor counts foes only, so a lone foe is not worth the cast', () => {
     const lone = arcanistWith('arMeteor');
     const target = foe(lone.sim, 5, 0);
     // The bearer stands beside the lone foe
@@ -628,29 +627,21 @@ describe('review fixes', () => {
     foe(pack.sim, 5, 1);
     pack.sim.bearer!.x = 5;
     pack.sim.bearer!.z = 2;
-    // Discipline 40: the friend would burn, so it holds
-    expect(effectiveDiscipline(pack.arcanist)).toBeLessThan(60);
-    expect(spell(pack.arcanist, 'fireball').wants(pack.arcanist, a, pack.sim)).toBe(false);
-    // At 60 or more it casts, and spares the friend
-    pack.arcanist.discipline = 100;
-    expect(effectiveDiscipline(pack.arcanist)).toBeGreaterThanOrEqual(60);
-    {
-      expect(spell(pack.arcanist, 'fireball').wants(pack.arcanist, a, pack.sim)).toBe(true);
-      const bearer = pack.sim.bearer!;
-      release(pack.sim, pack.arcanist, 'fireball', a);
-      expect(bearer.hp).toBe(bearer.derived.maxHp);
-    }
+    // The friend stands in the blast, but the cast never hurts it
+    expect(spell(pack.arcanist, 'fireball').wants(pack.arcanist, a, pack.sim)).toBe(true);
+    const bearer = pack.sim.bearer!;
+    release(pack.sim, pack.arcanist, 'fireball', a);
+    expect(bearer.hp).toBe(bearer.derived.maxHp);
   });
 
-  it('Meteor burns a friend in the blast under 60 Discipline', () => {
+  it('Meteor never burns a friend in the blast', () => {
     const { sim, arcanist } = arcanistWith('arMeteor');
     const target = foe(sim, 5, 0);
     const bearer = sim.bearer!;
     bearer.x = 5;
     bearer.z = 1;
-    expect(effectiveDiscipline(arcanist)).toBeLessThan(60);
     release(sim, arcanist, 'fireball', target);
-    expect(bearer.hp).toBeLessThan(bearer.derived.maxHp);
+    expect(bearer.hp).toBe(bearer.derived.maxHp);
   });
 
   it('Contagion explodes for the bolt damage the lines grow', () => {

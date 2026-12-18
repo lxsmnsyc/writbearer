@@ -10,7 +10,7 @@
 // merc, the Camp's rating share of healing, and the story Events' own choices.
 // The mercs go ahead of the bearer, which keeps behind them.
 //
-// What it leaves out: equipment from loot and morale (the gold the party
+// What it leaves out: equipment from loot (the gold the party
 // holds at each Guild House is reported), mutators'
 // effects, the level director (every fight at its usual threat, and no relief
 // blossoms), the bonus challenges and Horn-Bearers' alarms. A Vault's key is

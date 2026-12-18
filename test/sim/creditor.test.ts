@@ -4,7 +4,6 @@ import type { Offer } from '../../src/content/recruits';
 import { spawnBearer, spawnMerc, spawnMonster } from '../../src/content/roster';
 import { RunStreams, Stream } from '../../src/core/seed';
 import { generateTomb } from '../../src/gen/stage';
-import { Morale, moraleOf } from '../../src/sim/morale';
 import Sim from '../../src/sim/sim';
 import { DamageKind, Side } from '../../src/sim/types';
 import type Unit from '../../src/sim/unit';
@@ -52,7 +51,7 @@ describe('the seal breaking', () => {
     expect(fed.derived.maxHp).toBeGreaterThan(plain.derived.maxHp * (1 + soulShare(5) / 100) - 2);
   });
 
-  it('raises no fallen merc, and the cowardly at low heart run', () => {
+  it('raises no fallen merc, and the cowardly below half health run', () => {
     const sim = new Sim(1);
     const bearer = spawnBearer(sim, 10, 10);
     const living = spawnMerc(sim, 'vanguard', 10, 11, 10);
@@ -64,8 +63,7 @@ describe('the seal breaking', () => {
     killed(sim, torn, 100000);
     // A merc's body is never torn by a blow, so the test tears it by hand
     torn.torn = true;
-    coward.morale = 20;
-    expect(moraleOf(coward)).toBe(Morale.Low);
+    coward.hp = coward.derived.maxHp * 0.4;
     const r = reveal(sim, bearer, 0);
     // No fallen merc is raised or changes sides
     expect(dead.alive).toBe(false);

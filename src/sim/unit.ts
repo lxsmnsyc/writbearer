@@ -1,7 +1,6 @@
 import type { Hunt, Toggles } from './ai';
 import type { UnitDamageEvent, UnitHealEvent } from './events';
 import type { Item, ItemSlot } from './item';
-import { MORALE_START } from './morale';
 import type { PartyOrder } from './command';
 import type { Lifecycle } from '../core/lifecycle';
 import type { Spot } from './nav';
@@ -89,11 +88,6 @@ export default class Unit {
   standSooner = 0;
   // Personality traits, rolled when recruited. They never change.
   traits: string[] = [];
-  // How a merc feels about the job, and how well it follows orders, 0 to 100
-  morale = MORALE_START;
-  discipline = 0;
-  // Discipline from what the party wears, such as a squad set's, on top
-  disciplineBonus = 0;
   // Effects of socketed cards, by item and socket
   // internal: written only by src/sim/unit/*
   readonly cardEffects = new Map<string, Lifecycle>();

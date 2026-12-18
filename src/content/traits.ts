@@ -15,9 +15,6 @@ export interface Trait {
   description: string;
   // Traits that cannot come with this one
   excludes?: readonly string[];
-  // Discipline it adds or takes away, and morale it starts with above the rest
-  discipline?: number;
-  morale?: number;
   setup?: (unit: Unit) => Lifecycle;
 }
 
@@ -49,25 +46,13 @@ export const TRAITS: readonly Trait[] = [
   {
     id: 'cowardly',
     name: 'Cowardly',
-    description: 'Runs from the nearest enemy below 25% health. Less disciplined.',
+    description: 'Runs from the nearest enemy below 25% health.',
     excludes: ['brave', 'bloodthirsty'],
-    discipline: -10,
-  },
-  {
-    id: 'greedy',
-    name: 'Greedy',
-    description: 'Less disciplined.',
-    excludes: ['loyal'],
-    discipline: -5,
   },
   {
     id: 'loyal',
     name: 'Loyal',
-    description:
-      'Stays closer to the bearer and chases less far. Keeps heart: loses half the morale.',
-    excludes: ['greedy'],
-    discipline: 5,
-    morale: 15,
+    description: 'Stays closer to the bearer and chases less far.',
   },
   {
     id: 'gloryseeker',
@@ -75,23 +60,15 @@ export const TRAITS: readonly Trait[] = [
     description: 'Goes for elites first, whatever its orders say.',
   },
   {
-    id: 'veteran',
-    name: 'Veteran',
-    description: 'Follows one more target priority. More disciplined.',
-    discipline: 10,
-  },
-  {
     id: 'bloodthirsty',
     name: 'Bloodthirsty',
-    description: 'Chases three tiles further. Less disciplined.',
+    description: 'Chases three tiles further.',
     excludes: ['cowardly'],
-    discipline: -10,
   },
   {
     id: 'devout',
     name: 'Devout',
-    description: 'Dread builds up in it at half the rate. More disciplined.',
-    discipline: 5,
+    description: 'Dread builds up in it at half the rate.',
     setup: (unit) => {
       const listener = (event: CheckBuildupEvent): void => {
         if (event.target === unit && event.status === DREAD) {
@@ -130,9 +107,6 @@ export function rollTraits(rng: RNG): string[] {
 export function applyTraits(unit: Unit, traits: readonly string[]): void {
   unit.traits = [...traits];
   for (const id of traits) {
-    const trait = TRAIT_BY_ID.get(id);
-    unit.discipline += trait?.discipline ?? 0;
-    unit.morale += trait?.morale ?? 0;
     const life = TRAIT_BY_ID.get(id)?.setup?.(unit);
     if (life) {
       unit.passives.set(`trait:${id}`, life);

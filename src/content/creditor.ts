@@ -1,5 +1,4 @@
 import { type Skill, Targeting } from '../sim/skill';
-import { Morale, moraleOf } from '../sim/morale';
 import type Sim from '../sim/sim';
 import { strike } from '../sim/sim';
 import { DREAD } from '../sim/statuses';
@@ -72,7 +71,7 @@ export interface Reveal {
 /**
  * The seal breaks. The bearer becomes the Creditor, with its fixed stats
  * and a share more for the souls the run fed it. No fallen merc is raised; a
- * Cowardly merc with low or broken morale runs. The living
+ * Cowardly merc below half health runs. The living
  * fight on, with the orders and gear they were given; orders that guard the
  * bearer have nothing left to guard.
  */
@@ -96,7 +95,7 @@ export function reveal(sim: Sim, bearer: Unit, souls: number): Reveal {
 
   const mercs = [...sim.units].filter((u) => u.side === Side.Party);
   const fled = mercs.filter(
-    (m) => m.alive && m.traits.includes('cowardly') && moraleOf(m) <= Morale.Low,
+    (m) => m.alive && m.traits.includes('cowardly') && m.hp < m.derived.maxHp * 0.5,
   );
   for (const m of fled) {
     sim.units.delete(m);

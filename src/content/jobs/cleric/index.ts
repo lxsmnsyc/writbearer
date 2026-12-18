@@ -21,7 +21,6 @@ const CLERIC: JobDef = {
     weapon: { min: 4, max: 7, matk: 0 },
     kit: { reach: 1.0, interval: 1.2, hitAt: 0.55, moveSpeed: 2.6 },
   },
-  discipline: 45,
   role: 'support',
   // Alone it cannot kill what attacks the bearer.
   fighter: false,

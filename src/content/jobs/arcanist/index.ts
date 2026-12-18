@@ -29,7 +29,6 @@ const ARCANIST: JobDef = {
     weapon: { min: 3, max: 6, matk: 0 },
     kit: { reach: 5.5, interval: 1.2, hitAt: 0.55, moveSpeed: 2.6 },
   },
-  discipline: 40,
   role: 'striker',
   fighter: true,
   hireable: true,

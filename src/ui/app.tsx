@@ -3,7 +3,6 @@ import { Index, type JSX, Show, createSignal, onCleanup, onMount } from 'solid-j
 import Game, { type EventView, type GameOptions } from '../game/game';
 import { type RunSave, describeSave, readSave } from '../game/save';
 import { OBJECTIVES } from '../gen/graph';
-import { MORALE_NAME, Morale, moraleOf } from '../sim/morale';
 import type Unit from '../sim/unit';
 import Inventory from './inventory';
 import MercPanel from './merc-panel';
@@ -40,7 +39,6 @@ interface PartyEntry {
   level: number;
   // Skill and stat points not yet spent
   points: number;
-  morale: Morale;
 }
 
 // How often the party bar reads health and mana from the game, in milliseconds.
@@ -178,7 +176,6 @@ export default function App(): JSX.Element {
           standIn: unit.standIn,
           level: unit.level,
           points: unit.skillPoints + unit.shards + unit.statPoints,
-          morale: moraleOf(unit),
         })),
       );
       setOrders(g.orderBar());
@@ -346,11 +343,6 @@ export default function App(): JSX.Element {
                       {entry().standIn >= 0
                         ? `Down, up in ${Math.ceil(entry().standIn)}s`
                         : 'Down until the area is cleared'}
-                    </span>
-                  </Show>
-                  <Show when={entry().alive && entry().morale <= Morale.Low}>
-                    <span class="mt-0.5 block text-[10px] font-semibold text-red-400">
-                      {MORALE_NAME[entry().morale]} morale
                     </span>
                   </Show>
                 </span>

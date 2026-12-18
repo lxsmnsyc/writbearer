@@ -14,13 +14,6 @@ import { SimEvents } from '../sim/events';
 import type { SkillMode } from '../sim/skill';
 import { TRAIT_BY_ID } from '../content/traits';
 import { itemName } from '../gen/loot';
-import {
-  MORALE_NAME,
-  Morale,
-  effectiveDiscipline,
-  moraleOf,
-  prioritiesFollowed,
-} from '../sim/morale';
 import { resourcesOf } from '../sim/resource';
 import { xpToNext } from '../sim/progress';
 import type Unit from '../sim/unit';
@@ -31,7 +24,7 @@ import StatSheet from './stat-sheet';
 import { nextWeapon } from '../game/recipes';
 import { type WeaponTier, weaponOf } from '../sim/weapon';
 
-// How many target priorities a merc follows. Discipline will set this later.
+// How many target priorities a merc follows.
 const MAX_PRIORITIES = 3;
 const MIN_CHASE = 3;
 const MAX_CHASE = 12;
@@ -95,14 +88,6 @@ function describeWeapon(t: WeaponTier): string {
     parts.push(`block ${t.block.chance}%`);
   }
   return parts.join(', ');
-}
-
-// How a morale reads on its badge: red when low, green when high
-function getMoraleTone(m: Morale): 'bad' | 'good' | 'plain' {
-  if (m <= Morale.Low) {
-    return 'bad';
-  }
-  return m > Morale.Normal ? 'good' : 'plain';
 }
 
 // How far the merc chases with its orders at `chase`, after what its job
@@ -309,10 +294,6 @@ export default function MercPanel(props: Props): JSX.Element {
     }
     return potions.length > 0 ? potions.join(', ') : 'nothing';
   };
-  // A Veteran follows one more target priority.
-  const maxPriorities = (): number =>
-    MAX_PRIORITIES + (props.unit.traits.includes('veteran') ? 1 : 0);
-  const followed = (): number => (version() >= 0 ? prioritiesFollowed(props.unit) : 0);
   const [toggles, setToggles] = createSignal<Toggles>(
     copyToggles(props.unit.toggles ?? DEFAULT_TOGGLES),
   );
@@ -371,7 +352,6 @@ export default function MercPanel(props: Props): JSX.Element {
     }
     return out;
   };
-  const morale = (): Morale => (version() >= 0 ? moraleOf(props.unit) : Morale.Normal);
   // The priority held down to drag it to another slot; a release anywhere drops it
   const [dragged, setDragged] = createSignal<number | null>(null);
   const drop = (): void => {
@@ -513,32 +493,6 @@ export default function MercPanel(props: Props): JSX.Element {
             </p>
           }
         />
-        <Badge
-          icon="morale"
-          label={`Morale ${MORALE_NAME[morale()]}`}
-          value={Math.round(live().morale)}
-          tone={getMoraleTone(morale())}
-          tip={
-            <p>
-              <span class="font-semibold text-neutral-50">Morale: {MORALE_NAME[morale()]}.</span>
-            </p>
-          }
-        />
-        <Badge
-          icon="discipline"
-          label={`Discipline ${live().discipline}`}
-          value={effectiveDiscipline(live())}
-          tip={
-            <p>
-              <span class="font-semibold text-neutral-50">
-                Discipline {live().discipline}
-                {live().disciplineBonus > 0 ? ` +${live().disciplineBonus}` : ''},{' '}
-                {effectiveDiscipline(live())} in a fight.
-              </span>{' '}
-              Sets how many target priorities it follows, and how fast it answers a shout.
-            </p>
-          }
-        />
         <WeaponBadge
           unit={props.unit}
           atGuild={props.atGuild}
@@ -639,9 +593,6 @@ export default function MercPanel(props: Props): JSX.Element {
                               <span class="font-semibold text-neutral-50">
                                 {i() + 1}. {findPriority(p).name}.
                               </span>
-                              {i() >= followed()
-                                ? ` Ignored: its Discipline lets it follow only ${followed()}.`
-                                : ''}
                               <span class="block text-[11px] text-neutral-500">
                                 Drag to reorder, click to remove
                               </span>
@@ -655,7 +606,6 @@ export default function MercPanel(props: Props): JSX.Element {
                               aria-label={findPriority(p).name}
                               class="grid size-11 cursor-grab place-items-center rounded-lg bg-white/5 text-neutral-100 ring-1 ring-white/15 transition outline-none hover:ring-red-400/50 focus-visible:ring-2 focus-visible:ring-accent active:scale-95"
                               classList={{
-                                'opacity-35 grayscale': i() >= followed(),
                                 'opacity-50': dragged() === i(),
                               }}
                               onClick={() => {
@@ -673,7 +623,7 @@ export default function MercPanel(props: Props): JSX.Element {
                     )}
                   </For>
                 </ol>
-                <Show when={toggles().priorities.length < maxPriorities() && unused().length > 0}>
+                <Show when={toggles().priorities.length < MAX_PRIORITIES && unused().length > 0}>
                   <span class="mx-0.5 h-6 w-px bg-white/10" />
                   <ul class="flex flex-wrap gap-1" aria-label="More targets">
                     <For each={unused()}>

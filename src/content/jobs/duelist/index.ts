@@ -19,7 +19,6 @@ const DUELIST: JobDef = {
     weapon: { min: 5, max: 8, matk: 0 },
     kit: { reach: 1.0, interval: 0.8, hitAt: 0.5, moveSpeed: 2.8 },
   },
-  discipline: 35,
   role: 'striker',
   fighter: true,
   hireable: true,

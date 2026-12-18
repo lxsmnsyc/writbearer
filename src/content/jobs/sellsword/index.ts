@@ -29,7 +29,6 @@ const SELLSWORD: JobDef = {
     kit: { reach: 1.1, interval: 1.0, hitAt: 0.55, moveSpeed: 2.6 },
   },
   // Paid to fight, not sworn to.
-  discipline: 30,
   role: 'striker',
   fighter: true,
   hireable: true,

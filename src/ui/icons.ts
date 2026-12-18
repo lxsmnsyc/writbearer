@@ -64,8 +64,6 @@ import GiPadlock from '~icons/game-icons/padlock';
 import GiMagnifyingGlass from '~icons/game-icons/magnifying-glass';
 import GiCycle from '~icons/game-icons/cycle';
 import GiCancel from '~icons/game-icons/cancel';
-import GiHeartWings from '~icons/game-icons/heart-wings';
-import GiRank3 from '~icons/game-icons/rank-3';
 import GiTargetArrows from '~icons/game-icons/target-arrows';
 import GiBrokenHeart from '~icons/game-icons/broken-heart';
 import GiMagicSwirl from '~icons/game-icons/magic-swirl';
@@ -243,8 +241,6 @@ export const ICONS = {
   modeAuto: GiCycle,
   modeElites: GiCrownedSkull,
   modeOff: GiCancel,
-  morale: GiHeartWings,
-  discipline: GiRank3,
   nearest: GiTargetArrows,
   weakest: GiBrokenHeart,
   casters: GiMagicSwirl,
