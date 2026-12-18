@@ -25,7 +25,6 @@ import {
   unequip,
 } from './unit/gear';
 import { DEFAULT_KIT, type Kit, type UnitSpec } from './unit/kit';
-import type { Heel } from './ai/heel';
 import { face, isFlankedBy, speedOf, travel, walkTo } from './unit/movement';
 import { addStatus, buildUp, clearStatuses, removeStatus, tickStatuses } from './unit/statuses';
 
@@ -154,8 +153,6 @@ export default class Unit {
   hunt: Hunt | undefined;
   // Where the bearer was told to walk.
   order: { x: number; z: number } | null = null;
-  // How a Guard merc keeps to the bearer out of a fight (src/sim/ai/heel.ts)
-  heel: Heel | null = null;
   // The path being followed around obstacles, and the goal it was found for
   // internal: written only by src/sim/unit/*
   route: { x: number; z: number; at: number; points: Spot[] } | null = null;

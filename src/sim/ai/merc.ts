@@ -10,7 +10,6 @@ import { Range, Rank, Side } from '../types';
 import type Unit from '../unit';
 import { MENDING, REFRESHING } from '../statuses';
 import { engage, flee, nearest } from './common';
-import { LEASH, RALLY_LEASH, heel } from './heel';
 import {
   DEFAULT_TOGGLES,
   MANA_AT,
@@ -247,24 +246,16 @@ export function thinkMerc(sim: Sim, u: Unit, dt: number): void {
   if (!bearer || toggles.stance === Stance.Hold) {
     return;
   }
+  // Guard spots sit to each side of the bearer. Advance spots sit ahead.
   const mercs = sim.living(Side.Party).filter((m) => m !== bearer);
   const slot = mercs.indexOf(u);
-  // A Guard merc follows the bearer loosely, on its own.
-  if (toggles.stance === Stance.Guard) {
-    // A Rally pulls the merc in close, and a loyal merc keeps closer.
-    let leash = u.traits.includes('loyal') ? LEASH * 0.75 : LEASH;
-    if (heard?.shout === Shout.Rally) {
-      leash = RALLY_LEASH;
-    }
-    heel(sim, u, bearer, slot, mercs.length, dt, leash);
-    return;
-  }
-  // Advance spots sit ahead of the bearer: the first two at its sides, the
-  // next two further out and less far ahead.
+  // Up to four mercs: the first two at the bearer's sides, the next two
+  // further back or further out.
   const side = slot % 2 === 0 ? 1 : -1;
   const row = Math.floor(slot / 2);
-  const ahead = 2.5 - row * 0.8;
-  const spread = 0.8 * (u.traits.includes('loyal') ? 0.75 : 1) + row * 0.6;
+  const advance = toggles.stance === Stance.Advance;
+  const ahead = advance ? 2.5 - row * 0.8 : 0.6 - row * 1.2;
+  const spread = (advance ? 0.8 : 1.1) * (u.traits.includes('loyal') ? 0.75 : 1) + row * 0.6;
   const a = bearer.angle;
   const gx = bearer.x + Math.cos(a) * ahead - Math.sin(a) * spread * side;
   const gz = bearer.z + Math.sin(a) * ahead + Math.cos(a) * spread * side;
