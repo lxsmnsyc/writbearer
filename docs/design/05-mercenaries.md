@@ -46,6 +46,8 @@ The maintainer removed wages and the paymaster on 2026-12-10. They added nothing
 
 ## Morale
 
+Removed (maintainer, 2026-12-18), with Discipline: see [party orders](22-party-orders.md#what-is-removed). The text below is how it worked.
+
 Morale is how a merc feels about the job, from 0 to 100. Every merc starts at 60; a Loyal one at 75.
 
 | Morale | From | Discipline kept in a fight |
@@ -83,6 +85,8 @@ The player raises stats with points on level up.
 The first five follow rAthena. WIL replaces LUK, since mercs do not loot and luck-based drops belong to the citizen.
 
 ### Discipline
+
+Removed (maintainer, 2026-12-18), with Discipline: see [party orders](22-party-orders.md#what-is-removed). The text below is how it worked.
 
 Discipline is how well a merc follows the player's toggles. It turns control into a resource. A strong but undisciplined merc hits hard and ignores orders. A disciplined merc does what it is told.
 

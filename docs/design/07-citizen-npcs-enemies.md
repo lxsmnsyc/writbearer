@@ -19,6 +19,8 @@ The citizen never deals damage. The player controls the citizen directly.
 
 #### Shouts in the game so far
 
+Replaced by [party orders](22-party-orders.md) (maintainer, 2026-12-18). The text below is how they worked.
+
 | Key | Shout | Lasts | Cooldown | What the mercs do |
 |---|---|---|---|---|
 | Z | Rally | 5 s | 12 s | Gather on the bearer in Guard, and fight only what comes within 2 tiles of it. |

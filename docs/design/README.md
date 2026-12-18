@@ -33,6 +33,7 @@ Docs 17 and 18 hold the settled rules of the three phases. Where an older doc di
 19. [Omens and Events: the Major Arcana and the Event redesign](19-omens-and-events.md) (draft)
 20. [Spell archetypes: the axes a spell is built from](20-spell-archetypes.md) (draft)
 21. [Spell audit: weak spells and Covenants, and how to change them](21-spell-audit.md) (draft)
+22. [Party orders: move, attack, hold and stop for the whole party](22-party-orders.md)
 
 ## Decisions so far
 
@@ -44,7 +45,7 @@ Docs 17 and 18 hold the settled rules of the three phases. Where an older doc di
 | Platform | Desktop first, running in the browser. |
 | Language | TypeScript. |
 | Citizen | Never deals damage. |
-| Merc control | Toggles, not a full rule list. |
+| Merc control | Orders for the whole party (move, attack, hold, stop), and toggles when idle. See [party orders](22-party-orders.md). |
 | Tone | Adult. |
 | Skill cost | Mana for every skill. Basic attacks are free. |
 | Damage model | Physical and magical split, resolved through an event engine with before, current and after steps. |
