@@ -32,6 +32,7 @@ Docs 17 and 18 hold the settled rules of the three phases. Where an older doc di
 18. [Difficulty: monster pairs, area effects, the rating, levels and monster strength](18-difficulty.md)
 19. [Omens and Events: the Major Arcana and the Event redesign](19-omens-and-events.md) (draft)
 20. [Spell archetypes: the axes a spell is built from](20-spell-archetypes.md) (draft)
+21. [Spell audit: weak spells and Covenants, and how to change them](21-spell-audit.md) (draft)
 
 ## Decisions so far
 
