@@ -68,6 +68,39 @@ When a filter leaves several units and the spell needs fewer, it picks by:
 
 After a hit, the projectile picks its next target with a filter and a priority, and flies on. Bouncing extends projectiles.
 
+### Effect
+
+What the spell does to the units it picks. A spell can have more than one.
+
+- deal damage
+- heal
+- apply a buff
+- apply a debuff
+
+### Cost
+
+- mana
+- health
+
+### Original effect
+
+The axes above make the archetype. On top of it, a spell can carry an original effect: a rule of its own that no axis describes. The archetype makes the spell readable, and the original effect makes it memorable.
+
+Example: Spear of Mars (Dota 2).
+
+| Part | Value |
+|---|---|
+| Cast type | Regular |
+| Cast target | Point |
+| Projectile | Missile, skill shot |
+| Hit kind | Hit multiple, up to 1 or 2 units |
+| Filter | Enemy, alive |
+| Priority | Random |
+| Effect | Damage |
+| Original effect | Drags the units it hits along with it. When it meets terrain, the dragged units are pinned there and stunned. |
+
+The original effect is what a player remembers. It also ties the spell to the map: the spell is strong next to walls, which makes positioning matter.
+
 ## Extensions
 
 ### More cast types
@@ -105,6 +138,8 @@ The bearer is a target class of its own here. A spell can filter "the bearer onl
 ### Area shapes
 
 A point or no target spell hits an area. The shape is its own axis.
+
+A shape can also pick targets instead of hitting all of them. The spell looks inside the shape, applies its filter, then takes as many units as it needs by its priority. Example: "the 2 weakest enemies in a cone in front of the caster" or "a random ally in a ring around the bearer". The same shapes therefore serve both as the area that is hit and as the area where targets are picked.
 
 | Shape | Notes | Examples |
 |---|---|---|
@@ -198,7 +233,7 @@ The caster as the projectile has its own forms:
 
 ### Payloads
 
-What a hit does, apart from damage. A spell can have more than one.
+Effects beyond damage, heal, buff and debuff, as found in the references. Many of them started as one spell's original effect.
 
 - **Status:** stun, slow, root, silence, disarm, fear, taunt, sleep (breaks on damage), blind.
 - **Move:** knockback, pull, swap, throw (Tiny's Toss).
@@ -214,9 +249,8 @@ What a hit does, apart from damage. A spell can have more than one.
 
 ### Costs and timing
 
-- Mana, already the rule for every spell.
 - A job resource (`src/sim/resource.ts`), paid beside the mana.
-- Health. Huskar's Burning Spear. Fits a desperate job.
+- Health only, with no mana, as Huskar's Burning Spear. Fits a desperate job. Today every skill costs mana, so this would change that rule for the spells that use it.
 - Charges, in place of one cooldown.
 - Cast point and backswing. Today's `windup` and `recovery`. Whether the backswing can be cancelled by moving is a per-spell choice.
 
@@ -258,6 +292,7 @@ Each line reads: cast type, target, delivery, shape or projectile, hit rule, fil
 | Charge of Darkness (Dota 2) | Regular, unit target, caster body charge, knocks aside units on its path, bash on arrival. |
 | Snowball (Dota 2) | Regular, unit target, caster body roll that drags allies along, grows as it flies, stun on arrival. |
 | Illusory Orb then Ethereal Jaunt (Dota 2) | Re-cast, point target, missile that hits each unit once, second cast blinks the caster to the orb. |
+| Spear of Mars (Dota 2) | Regular, point target, missile skill shot, hits up to 1 or 2 units, filter enemy and alive, priority random, damage. Original effect: drags the units hit and pins them to terrain with a stun. |
 | Ice Blast (Dota 2) | Re-cast, global point target, missile then ground zone, mark that shatters units under a threshold. |
 
 ## Using this when designing a job
