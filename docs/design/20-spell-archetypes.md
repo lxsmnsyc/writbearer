@@ -134,7 +134,7 @@ Rules worth settling per channel:
 | Target | What it picks | Examples |
 |---|---|---|
 | Self | The caster only. | Most shouts and stances |
-| Vector | A point and a direction, so a start and an end. | Pangolier's Swashbuckle, Grimstroke's Stroke of Fate |
+| Vector | A point and a direction, so a start and an end. A missile can also use the two points as Bézier control points and fly a curve from the caster. | Pangolier's Swashbuckle, Grimstroke's Stroke of Fate, Puck's Illusory Orb (a curve) |
 | Corpse | A dead unit's body. | Corpse Explosion, Raise Skeleton (D2) |
 | Ally only | A unit on the caster's side, such as the bearer. | Abaddon's Aphotic Shield |
 | Global | Every unit that passes the filter, anywhere in the area. | Zeus's Thundergod's Wrath |
@@ -297,7 +297,7 @@ Each line reads: cast type, target, delivery, shape or projectile, hit rule, fil
 | Sacred Arrow (Dota 2) | Regular, point target, missile, hit the first unit and stop, grows as it flies, stun. |
 | Charge of Darkness (Dota 2) | Regular, unit target, caster body charge, knocks aside units on its path, bash on arrival. |
 | Snowball (Dota 2) | Regular, unit target, caster body roll that drags allies along, grows as it flies, stun on arrival. |
-| Illusory Orb then Ethereal Jaunt (Dota 2) | Re-cast, point target, missile that hits each unit once, second cast blinks the caster to the orb. |
+| Illusory Orb then Ethereal Jaunt (Dota 2) | Re-cast, vector target, missile along a Bézier curve set by the vector, hits each unit once and pulses its area in flight, second cast blinks the caster to the orb. Straight to a point before patch 7.41. |
 | Spear of Mars (Dota 2) | Regular, point target, missile skill shot, hits up to 1 or 2 units, filter enemy and alive, priority random, damage. Original effect: drags the units hit and pins them to terrain with a stun. |
 | Ice Blast (Dota 2) | Re-cast, global point target, missile then ground zone, mark that shatters units under a threshold. |
 

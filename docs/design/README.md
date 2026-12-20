@@ -34,6 +34,7 @@ Docs 17 and 18 hold the settled rules of the three phases. Where an older doc di
 20. [Spell archetypes: the axes a spell is built from](20-spell-archetypes.md) (draft)
 21. [Spell audit: weak spells and Covenants, and how to change them](21-spell-audit.md) (draft)
 22. [Party orders: move, attack, hold and stop for the whole party](22-party-orders.md)
+23. [Projectile system: interface, motions, behaviors, and Dota 2 archetypes not yet covered](23-projectile-system.md) (draft)
 
 ## Decisions so far
 
